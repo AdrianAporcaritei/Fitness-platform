@@ -31,9 +31,9 @@ No contract, domain model or dependency changes.
 | 1 | done |
 | 2 | done |
 | 3 | done (235 Flutter tests green) |
-| 4 | pending |
+| 4 | done |
 
 ## Verification notes (2026-10-13)
 
 - Flutter: `flutter analyze` clean, `flutter test` – 235 tests green (10 new in `relationship_actions_test.dart`). Mutation check: skipping the End confirmation makes "Keep client sends nothing" fail.
-- Browser check: pending.
+- Browser check (2026-10-14): Adrian confirmed pause, resume and end work in the browser.
