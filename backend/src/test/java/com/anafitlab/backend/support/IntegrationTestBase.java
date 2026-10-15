@@ -1,11 +1,15 @@
 package com.anafitlab.backend.support;
 
+import javax.sql.DataSource;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.anafitlab.backend.TestcontainersConfiguration;
@@ -21,6 +25,9 @@ public abstract class IntegrationTestBase {
 	private JdbcTemplate jdbc;
 
 	@Autowired
+	private DataSource dataSource;
+
+	@Autowired
 	private MutableClock clock;
 
 	@Autowired
@@ -34,7 +41,8 @@ public abstract class IntegrationTestBase {
 		clock.set(TestSupportConfig.START);
 		rateLimiter.reset();
 		emailSender.clear();
-		jdbc.execute("TRUNCATE app_user, coach_profile, coach_client, coach_invite, refresh_token, user_action_token CASCADE");
+		jdbc.execute("TRUNCATE app_user, coach_profile, coach_client, coach_invite, refresh_token, user_action_token, exercise CASCADE");
+		new ResourceDatabasePopulator(new ClassPathResource("db/migration/V5__seed_global_exercises.sql")).execute(dataSource);
 	}
 
 }

@@ -1,0 +1,6 @@
+package com.anafitlab.backend.workout.entity;
+
+public enum MuscleGroup {
+	CHEST, BACK, SHOULDERS, BICEPS, TRICEPS, FOREARMS, ABS, OBLIQUES,
+	GLUTES, QUADRICEPS, HAMSTRINGS, CALVES, ADDUCTORS, ABDUCTORS, FULL_BODY
+}

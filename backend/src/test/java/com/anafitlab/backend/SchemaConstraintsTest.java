@@ -104,4 +104,51 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT used_by_client_id FROM coach_invite", UUID.class)).isNull();
 	}
 
+	private void insertExercise(String primary, String secondary, String equipment, UUID ownerId) {
+		jdbc.update("""
+				INSERT INTO exercise (name, primary_muscle_group, secondary_muscle_groups, equipment, owner_id)
+				VALUES ('Test', ?, ?::varchar[], ?, ?)
+				""", primary, secondary, equipment, ownerId);
+	}
+
+	@Test
+	void rejectsUnknownPrimaryMuscleGroup() {
+		assertThatThrownBy(() -> insertExercise("NECK", "{}", "BARBELL", null))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsUnknownSecondaryMuscleGroup() {
+		assertThatThrownBy(() -> insertExercise("CHEST", "{NECK}", "BARBELL", null))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsSecondaryContainingPrimary() {
+		assertThatThrownBy(() -> insertExercise("CHEST", "{CHEST}", "BARBELL", null))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsUnknownEquipment() {
+		assertThatThrownBy(() -> insertExercise("CHEST", "{}", "ROWER", null))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void deletingCoachDeletesTheirExercises() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		insertExercise("CHEST", "{}", "BARBELL", coach);
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", coach);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM exercise WHERE owner_id = ?", Integer.class, coach)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM exercise WHERE owner_id IS NULL", Integer.class)).isEqualTo(100);
+	}
+
+	@Test
+	void seedHasOneHundredGlobalExercises() {
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM exercise WHERE owner_id IS NULL", Integer.class)).isEqualTo(100);
+	}
+
 }
