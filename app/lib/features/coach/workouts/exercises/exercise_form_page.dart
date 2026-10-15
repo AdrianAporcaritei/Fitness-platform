@@ -72,7 +72,9 @@ class ExerciseFormPage extends ConsumerWidget {
                   id == null ? Routes.coachExercises : Routes.coachExercise(id),
                 ),
                 icon: const Icon(Icons.arrow_back, size: 18),
-                label: Text(l.exerciseBackToList),
+                label: Text(
+                  id == null ? l.exerciseBackToList : l.exerciseBackToExercise,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -177,6 +179,18 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
     }
   }
 
+  /// Drops the server error of [field] once the user edits it (call inside
+  /// setState).
+  void _clearError(String field) {
+    final e = _error;
+    if (e == null) return;
+    final rest = e.fieldErrors.where((x) => x.field != field).toList();
+    if (rest.length == e.fieldErrors.length) return;
+    _error = rest.isEmpty
+        ? null
+        : ApiError(status: e.status, code: e.code, fieldErrors: rest);
+  }
+
   String? _fieldError(AppLocalizations l, String field) {
     final match = _error?.fieldErrors.where((e) => e.field == field);
     return match == null || match.isEmpty
@@ -233,6 +247,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
             AppTextField(
               label: l.exerciseFieldName,
               controller: _name,
+              onChanged: (_) => setState(() => _clearError('name')),
               validator: _validateName,
               errorText: _fieldError(l, 'name'),
               textInputAction: TextInputAction.next,
@@ -257,6 +272,8 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
                 _primary = m;
                 _primaryMissing = false;
                 _secondary.remove(m);
+                _clearError('primaryMuscleGroup');
+                _clearError('secondaryMuscleGroups');
               }),
             ),
             const SizedBox(height: 16),
@@ -274,9 +291,10 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
                     FilterChip(
                       label: Text(muscleGroupLabel(l, m)),
                       selected: _secondary.contains(m),
-                      onSelected: (on) => setState(
-                        () => on ? _secondary.add(m) : _secondary.remove(m),
-                      ),
+                      onSelected: (on) => setState(() {
+                        on ? _secondary.add(m) : _secondary.remove(m);
+                        _clearError('secondaryMuscleGroups');
+                      }),
                     ),
               ],
             ),
@@ -306,11 +324,15 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
                     child: Text(equipmentLabel(l, e)),
                   ),
               ],
-              onChanged: (e) => setState(() => _equipment = e),
+              onChanged: (e) => setState(() {
+                _equipment = e;
+                _clearError('equipment');
+              }),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _instructions,
+              onChanged: (_) => setState(() => _clearError('instructions')),
               minLines: 4,
               maxLines: 12,
               keyboardType: TextInputType.multiline,

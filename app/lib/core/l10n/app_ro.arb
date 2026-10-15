@@ -236,6 +236,7 @@
   "exerciseDeletedNote": "Acest exercițiu a fost șters. Rămâne vizibil aici deoarece antrenamentele îl pot folosi încă.",
   "exerciseNotFound": "Acest exercițiu nu există sau nu îți este disponibil.",
   "exerciseBackToList": "Înapoi la exerciții",
+  "exerciseBackToExercise": "Înapoi la exercițiu",
   "exerciseNoMedia": "Încă nu există video sau imagine.",
   "exerciseNoInstructions": "Încă nu există instrucțiuni.",
   "exerciseFormNewTitle": "Exercițiu nou",

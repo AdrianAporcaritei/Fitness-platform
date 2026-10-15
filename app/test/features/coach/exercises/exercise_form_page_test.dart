@@ -220,6 +220,70 @@ void main() {
     expect(api.count('POST', '/coach/exercises'), 1);
   });
 
+  testWidgets('editing a field clears its stale server error', (t) async {
+    final api = await open(t, Routes.coachExerciseNew);
+    api.on(
+      'POST',
+      '/coach/exercises',
+      (_) => FakeResponse.problem(
+        400,
+        'VALIDATION_FAILED',
+        errors: [
+          {
+            'field': 'secondaryMuscleGroups',
+            'code': 'SECONDARY_INCLUDES_PRIMARY',
+          },
+        ],
+      ),
+    );
+    await go(t, Routes.coachExerciseNew);
+    await t.enterText(find.widgetWithText(TextFormField, 'Name'), 'Lunge');
+    await pickDropdown(t, 'Primary muscle group', 'Chest');
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    const msg = 'The secondary groups cannot include the primary group.';
+    expect(find.text(msg), findsOneWidget);
+    await pickDropdown(t, 'Primary muscle group', 'Back');
+    expect(find.text(msg), findsNothing);
+  });
+
+  testWidgets('a name over 120 characters is rejected locally', (t) async {
+    final api = await open(t, Routes.coachExerciseNew);
+    await go(t, Routes.coachExerciseNew);
+    await t.enterText(find.widgetWithText(TextFormField, 'Name'), 'x' * 121);
+    await pickDropdown(t, 'Primary muscle group', 'Chest');
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(find.text('Too long'), findsOneWidget);
+    expect(api.count('POST', '/coach/exercises'), 0);
+  });
+
+  testWidgets('a 403 on save shows the banner and stays on the form', (
+    t,
+  ) async {
+    final api = await open(t, Routes.coachExerciseNew);
+    api.on(
+      'PUT',
+      '/coach/exercises/e1',
+      (_) => FakeResponse.problem(403, 'EXERCISE_READ_ONLY'),
+    );
+    api.on(
+      'GET',
+      '/coach/exercises/e1',
+      (_) => FakeResponse.json(200, exerciseJson(scope: 'MINE')),
+    );
+    await go(t, Routes.coachExerciseEdit('e1'));
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'Library exercises cannot be changed. Duplicate it to make your own copy.',
+      ),
+      findsOneWidget,
+    );
+    expect(currentLocation(t), Routes.coachExerciseEdit('e1'));
+  });
+
   for (final entry in {
     'global': exerciseJson(),
     'deleted': exerciseJson(scope: 'MINE', deleted: true),

@@ -1304,6 +1304,12 @@ abstract class AppLocalizations {
   /// **'Back to exercises'**
   String get exerciseBackToList;
 
+  /// No description provided for @exerciseBackToExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to exercise'**
+  String get exerciseBackToExercise;
+
   /// No description provided for @exerciseNoMedia.
   ///
   /// In en, this message translates to:

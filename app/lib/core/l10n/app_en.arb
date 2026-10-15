@@ -312,6 +312,7 @@
   "exerciseDeletedNote": "This exercise was deleted. It stays visible here because workouts may still use it.",
   "exerciseNotFound": "This exercise does not exist or is not available to you.",
   "exerciseBackToList": "Back to exercises",
+  "exerciseBackToExercise": "Back to exercise",
   "exerciseNoMedia": "No video or image yet.",
   "exerciseNoInstructions": "No instructions yet.",
   "exerciseFormNewTitle": "New exercise",

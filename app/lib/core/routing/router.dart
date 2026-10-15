@@ -15,7 +15,6 @@ import '../../features/coach/workouts/exercises/exercise_detail_page.dart';
 import '../../features/coach/workouts/exercises/exercise_form_page.dart';
 import '../../features/coach/workouts/exercises/exercise_list_query.dart';
 import '../../features/coach/workouts/exercises/exercises_page.dart';
-import '../../features/coach/workouts/workouts_tabs.dart';
 import '../../features/home/home_page.dart';
 import '../api/generated/export.dart';
 import '../auth/auth_controller.dart';
@@ -180,7 +179,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           // The guard sends this to the exercises tab; the route only has to exist.
           GoRoute(
             path: Routes.coachWorkouts,
-            builder: (_, s) => _ExercisesPlaceholder(location: s.uri.path),
+            builder: (_, _) => const SizedBox.shrink(),
           ),
           GoRoute(
             path: Routes.coachExercises,
@@ -213,13 +212,3 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
-
-/// Stand-in for the exercise form pages until they are built.
-class _ExercisesPlaceholder extends StatelessWidget {
-  const _ExercisesPlaceholder({required this.location});
-
-  final String location;
-
-  @override
-  Widget build(BuildContext context) => WorkoutsTabs(location: location);
-}

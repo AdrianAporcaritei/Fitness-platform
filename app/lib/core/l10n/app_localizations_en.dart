@@ -662,6 +662,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseBackToList => 'Back to exercises';
 
   @override
+  String get exerciseBackToExercise => 'Back to exercise';
+
+  @override
   String get exerciseNoMedia => 'No video or image yet.';
 
   @override

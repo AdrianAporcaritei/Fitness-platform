@@ -665,6 +665,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get exerciseBackToList => 'Înapoi la exerciții';
 
   @override
+  String get exerciseBackToExercise => 'Înapoi la exercițiu';
+
+  @override
   String get exerciseNoMedia => 'Încă nu există video sau imagine.';
 
   @override

@@ -18,6 +18,7 @@ class AppTextField extends StatefulWidget {
     this.keyboardType,
     this.validator,
     this.onSubmitted,
+    this.onChanged,
     this.textInputAction,
   });
 
@@ -30,6 +31,7 @@ class AppTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final void Function(String)? onSubmitted;
+  final void Function(String)? onChanged;
   final TextInputAction? textInputAction;
 
   @override
@@ -52,6 +54,7 @@ class _AppTextFieldState extends State<AppTextField> {
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
       onFieldSubmitted: widget.onSubmitted,
+      onChanged: widget.onChanged,
       validator: validator == null
           ? null
           : (value) {
