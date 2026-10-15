@@ -510,4 +510,199 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_CLIENT_NOT_FOUND =>
       'This client is no longer linked to you.';
+
+  @override
+  String get muscle_CHEST => 'Chest';
+
+  @override
+  String get muscle_BACK => 'Back';
+
+  @override
+  String get muscle_SHOULDERS => 'Shoulders';
+
+  @override
+  String get muscle_BICEPS => 'Biceps';
+
+  @override
+  String get muscle_TRICEPS => 'Triceps';
+
+  @override
+  String get muscle_FOREARMS => 'Forearms';
+
+  @override
+  String get muscle_ABS => 'Abs';
+
+  @override
+  String get muscle_OBLIQUES => 'Obliques';
+
+  @override
+  String get muscle_GLUTES => 'Glutes';
+
+  @override
+  String get muscle_QUADRICEPS => 'Quadriceps';
+
+  @override
+  String get muscle_HAMSTRINGS => 'Hamstrings';
+
+  @override
+  String get muscle_CALVES => 'Calves';
+
+  @override
+  String get muscle_ADDUCTORS => 'Adductors';
+
+  @override
+  String get muscle_ABDUCTORS => 'Abductors';
+
+  @override
+  String get muscle_FULL_BODY => 'Full body';
+
+  @override
+  String get equipment_BARBELL => 'Barbell';
+
+  @override
+  String get equipment_DUMBBELL => 'Dumbbell';
+
+  @override
+  String get equipment_KETTLEBELL => 'Kettlebell';
+
+  @override
+  String get equipment_MACHINE => 'Machine';
+
+  @override
+  String get equipment_CABLE => 'Cable';
+
+  @override
+  String get equipment_BODYWEIGHT => 'Bodyweight';
+
+  @override
+  String get equipment_BAND => 'Resistance band';
+
+  @override
+  String get equipment_SMITH_MACHINE => 'Smith machine';
+
+  @override
+  String get equipment_EZ_BAR => 'EZ bar';
+
+  @override
+  String get equipment_OTHER => 'Other';
+
+  @override
+  String get exerciseValueUnknown => 'Unknown';
+
+  @override
+  String get workoutsTabExercises => 'Exercises';
+
+  @override
+  String get exercisesSearchHint => 'Search exercises';
+
+  @override
+  String get exercisesFilterMuscle => 'Muscle group';
+
+  @override
+  String get exercisesFilterEquipment => 'Equipment';
+
+  @override
+  String get exercisesFilterAny => 'Any';
+
+  @override
+  String get exercisesScopeAll => 'All';
+
+  @override
+  String get exercisesScopeGlobal => 'Library';
+
+  @override
+  String get exercisesScopeMine => 'My exercises';
+
+  @override
+  String get exercisesNew => 'New exercise';
+
+  @override
+  String get exercisesEmpty => 'You have no exercises yet.';
+
+  @override
+  String get exercisesEmptyFiltered => 'No exercises match your filters.';
+
+  @override
+  String get exercisesClearFilters => 'Clear filters';
+
+  @override
+  String get exerciseMineBadge => 'Mine';
+
+  @override
+  String get exerciseDuplicate => 'Duplicate';
+
+  @override
+  String get exerciseEdit => 'Edit';
+
+  @override
+  String get exerciseDelete => 'Delete';
+
+  @override
+  String get exerciseDeleteConfirmTitle => 'Delete this exercise?';
+
+  @override
+  String get exerciseDeleteConfirmBody =>
+      'It disappears from your library. Workouts that already use it keep working.';
+
+  @override
+  String get exerciseDeleted => 'Exercise deleted.';
+
+  @override
+  String get exerciseDeletedNote =>
+      'This exercise was deleted. It stays visible here because workouts may still use it.';
+
+  @override
+  String get exerciseNotFound =>
+      'This exercise does not exist or is not available to you.';
+
+  @override
+  String get exerciseBackToList => 'Back to exercises';
+
+  @override
+  String get exerciseNoMedia => 'No video or image yet.';
+
+  @override
+  String get exerciseNoInstructions => 'No instructions yet.';
+
+  @override
+  String get exerciseFormNewTitle => 'New exercise';
+
+  @override
+  String get exerciseFormEditTitle => 'Edit exercise';
+
+  @override
+  String get exerciseFieldName => 'Name';
+
+  @override
+  String get exerciseFieldPrimary => 'Primary muscle group';
+
+  @override
+  String get exerciseFieldSecondary => 'Secondary muscle groups';
+
+  @override
+  String get exerciseFieldEquipment => 'Equipment';
+
+  @override
+  String get exerciseEquipmentNone => 'No equipment';
+
+  @override
+  String get exerciseFieldInstructions => 'Instructions';
+
+  @override
+  String get exerciseSave => 'Save';
+
+  @override
+  String get error_EXERCISE_NOT_FOUND =>
+      'This exercise does not exist or is not available to you.';
+
+  @override
+  String get error_EXERCISE_READ_ONLY =>
+      'Library exercises cannot be changed. Duplicate it to make your own copy.';
+
+  @override
+  String get error_SECONDARY_INCLUDES_PRIMARY =>
+      'The secondary groups cannot include the primary group.';
+
+  @override
+  String get error_DUPLICATE_VALUES => 'Each value can be chosen only once.';
 }

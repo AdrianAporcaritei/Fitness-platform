@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +11,8 @@ import '../../features/auth/verify_email/verify_email_page.dart';
 import '../../features/coach/clients/clients_page.dart';
 import '../../features/coach/clients/client_list_query.dart';
 import '../../features/coach/shell/coach_shell.dart';
+import '../../features/coach/workouts/exercises/exercise_list_query.dart';
+import '../../features/coach/workouts/workouts_tabs.dart';
 import '../../features/home/home_page.dart';
 import '../api/generated/export.dart';
 import '../auth/auth_controller.dart';
@@ -27,6 +29,11 @@ abstract final class Routes {
   static const resetPassword = '/reset-password';
   static const home = '/home';
   static const coachClients = '/coach/clients';
+  static const coachWorkouts = '/coach/workouts';
+  static const coachExercises = '/coach/workouts/exercises';
+  static const coachExerciseNew = '/coach/workouts/exercises/new';
+  static String coachExercise(String id) => '$coachExercises/$id';
+  static String coachExerciseEdit(String id) => '$coachExercises/$id/edit';
 
   /// `/login?from=<location>`, the target after sign-in.
   static String loginFrom(String from) =>
@@ -34,7 +41,7 @@ abstract final class Routes {
 }
 
 const _signedOutOnly = {Routes.login, Routes.register, Routes.forgotPassword};
-const _signedInOnly = {Routes.home, Routes.coachClients};
+const _signedInOnly = {Routes.home, Routes.coachClients, Routes.coachWorkouts};
 const _known = {
   Routes.root,
   Routes.loading,
@@ -45,8 +52,12 @@ const _known = {
   Routes.resetPassword,
   Routes.home,
   Routes.coachClients,
+  Routes.coachWorkouts,
 };
 final _joinPath = RegExp(r'^/join/[^/]+$');
+final _exercisePath = RegExp(
+  r'^/coach/workouts/exercises(/new|/[^/]+(/edit)?)?$',
+);
 
 /// [from] when it is an in-app location (a single leading `/`, no scheme,
 /// no backslash); otherwise `null`. The only place a `from`/`to` target is
@@ -67,7 +78,11 @@ String? safeFrom(String? from) {
 @visibleForTesting
 String? authRedirect(AuthState auth, Uri uri) {
   final path = uri.path;
-  if (!_known.contains(path) && !_joinPath.hasMatch(path)) return Routes.root;
+  final known =
+      _known.contains(path) ||
+      _joinPath.hasMatch(path) ||
+      _exercisePath.hasMatch(path);
+  if (!known) return Routes.root;
 
   if (auth is AuthUnknown) {
     if (path == Routes.loading) return null;
@@ -91,7 +106,9 @@ String? authRedirect(AuthState auth, Uri uri) {
       return safeFrom(uri.queryParameters['from']) ?? Routes.home;
   }
   if (signedIn && _signedOutOnly.contains(path)) return Routes.home;
-  if (!signedIn && _signedInOnly.contains(path)) {
+  if (path == Routes.coachWorkouts && signedIn) return Routes.coachExercises;
+  if (!signedIn &&
+      (_signedInOnly.contains(path) || _exercisePath.hasMatch(path))) {
     return Routes.loginFrom(uri.toString());
   }
   if (auth is SignedIn) {
@@ -157,6 +174,36 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, s) =>
                 ClientsPage(query: ClientListQuery.fromUri(s.uri)),
           ),
+          // The guard sends this to the exercises tab; the route only has to exist.
+          GoRoute(
+            path: Routes.coachWorkouts,
+            builder: (_, s) => _ExercisesPlaceholder(location: s.uri.path),
+          ),
+          GoRoute(
+            path: Routes.coachExercises,
+            builder: (_, s) => _ExercisesPlaceholder(
+              location: s.uri.path,
+              query: ExerciseListQuery.fromUri(s.uri),
+            ),
+            routes: [
+              // Declared before `:id` so "new" is not read as an id.
+              GoRoute(
+                path: 'new',
+                builder: (_, s) => _ExercisesPlaceholder(location: s.uri.path),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (_, s) => _ExercisesPlaceholder(location: s.uri.path),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, s) =>
+                        _ExercisesPlaceholder(location: s.uri.path),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     ],
@@ -167,3 +214,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// Stand-in for the exercise pages until they are built.
+class _ExercisesPlaceholder extends StatelessWidget {
+  const _ExercisesPlaceholder({required this.location, this.query});
+
+  final String location;
+  final ExerciseListQuery? query;
+
+  @override
+  Widget build(BuildContext context) => WorkoutsTabs(location: location);
+}

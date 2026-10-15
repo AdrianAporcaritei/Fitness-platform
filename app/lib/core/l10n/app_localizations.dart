@@ -1009,6 +1009,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This client is no longer linked to you.'**
   String get error_CLIENT_NOT_FOUND;
+
+  /// No description provided for @muscle_CHEST.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get muscle_CHEST;
+
+  /// No description provided for @muscle_BACK.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get muscle_BACK;
+
+  /// No description provided for @muscle_SHOULDERS.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders'**
+  String get muscle_SHOULDERS;
+
+  /// No description provided for @muscle_BICEPS.
+  ///
+  /// In en, this message translates to:
+  /// **'Biceps'**
+  String get muscle_BICEPS;
+
+  /// No description provided for @muscle_TRICEPS.
+  ///
+  /// In en, this message translates to:
+  /// **'Triceps'**
+  String get muscle_TRICEPS;
+
+  /// No description provided for @muscle_FOREARMS.
+  ///
+  /// In en, this message translates to:
+  /// **'Forearms'**
+  String get muscle_FOREARMS;
+
+  /// No description provided for @muscle_ABS.
+  ///
+  /// In en, this message translates to:
+  /// **'Abs'**
+  String get muscle_ABS;
+
+  /// No description provided for @muscle_OBLIQUES.
+  ///
+  /// In en, this message translates to:
+  /// **'Obliques'**
+  String get muscle_OBLIQUES;
+
+  /// No description provided for @muscle_GLUTES.
+  ///
+  /// In en, this message translates to:
+  /// **'Glutes'**
+  String get muscle_GLUTES;
+
+  /// No description provided for @muscle_QUADRICEPS.
+  ///
+  /// In en, this message translates to:
+  /// **'Quadriceps'**
+  String get muscle_QUADRICEPS;
+
+  /// No description provided for @muscle_HAMSTRINGS.
+  ///
+  /// In en, this message translates to:
+  /// **'Hamstrings'**
+  String get muscle_HAMSTRINGS;
+
+  /// No description provided for @muscle_CALVES.
+  ///
+  /// In en, this message translates to:
+  /// **'Calves'**
+  String get muscle_CALVES;
+
+  /// No description provided for @muscle_ADDUCTORS.
+  ///
+  /// In en, this message translates to:
+  /// **'Adductors'**
+  String get muscle_ADDUCTORS;
+
+  /// No description provided for @muscle_ABDUCTORS.
+  ///
+  /// In en, this message translates to:
+  /// **'Abductors'**
+  String get muscle_ABDUCTORS;
+
+  /// No description provided for @muscle_FULL_BODY.
+  ///
+  /// In en, this message translates to:
+  /// **'Full body'**
+  String get muscle_FULL_BODY;
+
+  /// No description provided for @equipment_BARBELL.
+  ///
+  /// In en, this message translates to:
+  /// **'Barbell'**
+  String get equipment_BARBELL;
+
+  /// No description provided for @equipment_DUMBBELL.
+  ///
+  /// In en, this message translates to:
+  /// **'Dumbbell'**
+  String get equipment_DUMBBELL;
+
+  /// No description provided for @equipment_KETTLEBELL.
+  ///
+  /// In en, this message translates to:
+  /// **'Kettlebell'**
+  String get equipment_KETTLEBELL;
+
+  /// No description provided for @equipment_MACHINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine'**
+  String get equipment_MACHINE;
+
+  /// No description provided for @equipment_CABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'Cable'**
+  String get equipment_CABLE;
+
+  /// No description provided for @equipment_BODYWEIGHT.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodyweight'**
+  String get equipment_BODYWEIGHT;
+
+  /// No description provided for @equipment_BAND.
+  ///
+  /// In en, this message translates to:
+  /// **'Resistance band'**
+  String get equipment_BAND;
+
+  /// No description provided for @equipment_SMITH_MACHINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Smith machine'**
+  String get equipment_SMITH_MACHINE;
+
+  /// No description provided for @equipment_EZ_BAR.
+  ///
+  /// In en, this message translates to:
+  /// **'EZ bar'**
+  String get equipment_EZ_BAR;
+
+  /// No description provided for @equipment_OTHER.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get equipment_OTHER;
+
+  /// No description provided for @exerciseValueUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get exerciseValueUnknown;
+
+  /// No description provided for @workoutsTabExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercises'**
+  String get workoutsTabExercises;
+
+  /// No description provided for @exercisesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercises'**
+  String get exercisesSearchHint;
+
+  /// No description provided for @exercisesFilterMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle group'**
+  String get exercisesFilterMuscle;
+
+  /// No description provided for @exercisesFilterEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get exercisesFilterEquipment;
+
+  /// No description provided for @exercisesFilterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get exercisesFilterAny;
+
+  /// No description provided for @exercisesScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get exercisesScopeAll;
+
+  /// No description provided for @exercisesScopeGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get exercisesScopeGlobal;
+
+  /// No description provided for @exercisesScopeMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My exercises'**
+  String get exercisesScopeMine;
+
+  /// No description provided for @exercisesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New exercise'**
+  String get exercisesNew;
+
+  /// No description provided for @exercisesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no exercises yet.'**
+  String get exercisesEmpty;
+
+  /// No description provided for @exercisesEmptyFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises match your filters.'**
+  String get exercisesEmptyFiltered;
+
+  /// No description provided for @exercisesClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get exercisesClearFilters;
+
+  /// No description provided for @exerciseMineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get exerciseMineBadge;
+
+  /// No description provided for @exerciseDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get exerciseDuplicate;
+
+  /// No description provided for @exerciseEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get exerciseEdit;
+
+  /// No description provided for @exerciseDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get exerciseDelete;
+
+  /// No description provided for @exerciseDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this exercise?'**
+  String get exerciseDeleteConfirmTitle;
+
+  /// No description provided for @exerciseDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from your library. Workouts that already use it keep working.'**
+  String get exerciseDeleteConfirmBody;
+
+  /// No description provided for @exerciseDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise deleted.'**
+  String get exerciseDeleted;
+
+  /// No description provided for @exerciseDeletedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This exercise was deleted. It stays visible here because workouts may still use it.'**
+  String get exerciseDeletedNote;
+
+  /// No description provided for @exerciseNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This exercise does not exist or is not available to you.'**
+  String get exerciseNotFound;
+
+  /// No description provided for @exerciseBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to exercises'**
+  String get exerciseBackToList;
+
+  /// No description provided for @exerciseNoMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'No video or image yet.'**
+  String get exerciseNoMedia;
+
+  /// No description provided for @exerciseNoInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'No instructions yet.'**
+  String get exerciseNoInstructions;
+
+  /// No description provided for @exerciseFormNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New exercise'**
+  String get exerciseFormNewTitle;
+
+  /// No description provided for @exerciseFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit exercise'**
+  String get exerciseFormEditTitle;
+
+  /// No description provided for @exerciseFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get exerciseFieldName;
+
+  /// No description provided for @exerciseFieldPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary muscle group'**
+  String get exerciseFieldPrimary;
+
+  /// No description provided for @exerciseFieldSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary muscle groups'**
+  String get exerciseFieldSecondary;
+
+  /// No description provided for @exerciseFieldEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get exerciseFieldEquipment;
+
+  /// No description provided for @exerciseEquipmentNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No equipment'**
+  String get exerciseEquipmentNone;
+
+  /// No description provided for @exerciseFieldInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get exerciseFieldInstructions;
+
+  /// No description provided for @exerciseSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get exerciseSave;
+
+  /// No description provided for @error_EXERCISE_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This exercise does not exist or is not available to you.'**
+  String get error_EXERCISE_NOT_FOUND;
+
+  /// No description provided for @error_EXERCISE_READ_ONLY.
+  ///
+  /// In en, this message translates to:
+  /// **'Library exercises cannot be changed. Duplicate it to make your own copy.'**
+  String get error_EXERCISE_READ_ONLY;
+
+  /// No description provided for @error_SECONDARY_INCLUDES_PRIMARY.
+  ///
+  /// In en, this message translates to:
+  /// **'The secondary groups cannot include the primary group.'**
+  String get error_SECONDARY_INCLUDES_PRIMARY;
+
+  /// No description provided for @error_DUPLICATE_VALUES.
+  ///
+  /// In en, this message translates to:
+  /// **'Each value can be chosen only once.'**
+  String get error_DUPLICATE_VALUES;
 }
 
 class _AppLocalizationsDelegate
