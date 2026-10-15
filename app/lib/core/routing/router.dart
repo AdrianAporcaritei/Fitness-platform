@@ -12,6 +12,7 @@ import '../../features/coach/clients/clients_page.dart';
 import '../../features/coach/clients/client_list_query.dart';
 import '../../features/coach/shell/coach_shell.dart';
 import '../../features/coach/workouts/exercises/exercise_detail_page.dart';
+import '../../features/coach/workouts/exercises/exercise_form_page.dart';
 import '../../features/coach/workouts/exercises/exercise_list_query.dart';
 import '../../features/coach/workouts/exercises/exercises_page.dart';
 import '../../features/coach/workouts/workouts_tabs.dart';
@@ -187,10 +188,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ExercisesPage(query: ExerciseListQuery.fromUri(s.uri)),
             routes: [
               // Declared before `:id` so "new" is not read as an id.
-              GoRoute(
-                path: 'new',
-                builder: (_, s) => _ExercisesPlaceholder(location: s.uri.path),
-              ),
+              GoRoute(path: 'new', builder: (_, _) => const ExerciseFormPage()),
               GoRoute(
                 path: ':id',
                 builder: (_, s) =>
@@ -199,7 +197,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'edit',
                     builder: (_, s) =>
-                        _ExercisesPlaceholder(location: s.uri.path),
+                        ExerciseFormPage(id: s.pathParameters['id']),
                   ),
                 ],
               ),
