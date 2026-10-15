@@ -134,7 +134,8 @@ class _ExercisesPageState extends ConsumerState<ExercisesPage> {
                 ),
               )
             else if (page != null)
-              // While reloading, the previous rows stay visible.
+              // After invalidate or Retry the previous rows stay visible while
+              // reloading; a new filter or page shows the spinner instead.
               _buildPage(context, page)
             else
               const _Centered(child: CircularProgressIndicator()),

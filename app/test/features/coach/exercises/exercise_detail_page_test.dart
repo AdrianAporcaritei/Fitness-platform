@@ -124,4 +124,40 @@ void main() {
     await t.pumpAndSettle();
     expect(currentLocation(t), Routes.coachExercises);
   });
+
+  testWidgets('a failed delete shows the message and stays on the detail', (
+    t,
+  ) async {
+    final api = await open(
+      t,
+      exerciseJson(scope: 'MINE'),
+      delete: (_) => FakeResponse.problem(403, 'EXERCISE_READ_ONLY'),
+    );
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Delete').last);
+    await t.pumpAndSettle();
+    expect(api.count('DELETE', '/coach/exercises/e1'), 1);
+    expect(
+      find.text(
+        'Library exercises cannot be changed. Duplicate it to make your own copy.',
+      ),
+      findsOneWidget,
+    );
+    expect(currentLocation(t), Routes.coachExercise('e1'));
+  });
+
+  testWidgets('cancelling the delete dialog sends no request', (t) async {
+    final api = await open(
+      t,
+      exerciseJson(scope: 'MINE'),
+      delete: (_) => FakeResponse.empty(204),
+    );
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(api.count('DELETE', '/coach/exercises/e1'), 0);
+    expect(currentLocation(t), Routes.coachExercise('e1'));
+  });
 }
