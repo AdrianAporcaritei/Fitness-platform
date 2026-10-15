@@ -154,6 +154,7 @@
   "clientsNoMatchTitle": "No clients match these filters",
   "clientsClearFilters": "Clear filters",
   "clientsLoadError": "Couldn't load your clients.",
+  "exercisesLoadError": "Couldn't load the exercises.",
   "clientsRange": "{from}–{to} of {total}",
   "@clientsRange": {
     "placeholders": {

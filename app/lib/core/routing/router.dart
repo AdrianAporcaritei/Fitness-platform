@@ -11,7 +11,9 @@ import '../../features/auth/verify_email/verify_email_page.dart';
 import '../../features/coach/clients/clients_page.dart';
 import '../../features/coach/clients/client_list_query.dart';
 import '../../features/coach/shell/coach_shell.dart';
+import '../../features/coach/workouts/exercises/exercise_detail_page.dart';
 import '../../features/coach/workouts/exercises/exercise_list_query.dart';
+import '../../features/coach/workouts/exercises/exercises_page.dart';
 import '../../features/coach/workouts/workouts_tabs.dart';
 import '../../features/home/home_page.dart';
 import '../api/generated/export.dart';
@@ -181,10 +183,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.coachExercises,
-            builder: (_, s) => _ExercisesPlaceholder(
-              location: s.uri.path,
-              query: ExerciseListQuery.fromUri(s.uri),
-            ),
+            builder: (_, s) =>
+                ExercisesPage(query: ExerciseListQuery.fromUri(s.uri)),
             routes: [
               // Declared before `:id` so "new" is not read as an id.
               GoRoute(
@@ -193,7 +193,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: ':id',
-                builder: (_, s) => _ExercisesPlaceholder(location: s.uri.path),
+                builder: (_, s) =>
+                    ExerciseDetailPage(id: s.pathParameters['id']!),
                 routes: [
                   GoRoute(
                     path: 'edit',
@@ -215,12 +216,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// Stand-in for the exercise pages until they are built.
+/// Stand-in for the exercise form pages until they are built.
 class _ExercisesPlaceholder extends StatelessWidget {
-  const _ExercisesPlaceholder({required this.location, this.query});
+  const _ExercisesPlaceholder({required this.location});
 
   final String location;
-  final ExerciseListQuery? query;
 
   @override
   Widget build(BuildContext context) => WorkoutsTabs(location: location);

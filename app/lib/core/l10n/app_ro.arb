@@ -147,6 +147,7 @@
   "clientsNoMatchTitle": "Niciun client nu corespunde filtrelor",
   "clientsClearFilters": "Șterge filtrele",
   "clientsLoadError": "Nu am putut încărca clienții.",
+  "exercisesLoadError": "Nu am putut încărca exercițiile.",
   "clientsRange": "{from}–{to} din {total}",
   "previousPage": "Pagina anterioară",
   "nextPage": "Pagina următoare",

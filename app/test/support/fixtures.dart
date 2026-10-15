@@ -67,3 +67,52 @@ Map<String, dynamic> clientPageJson({
     'totalPages': (total + size - 1) ~/ size,
   };
 }
+
+Map<String, dynamic> exerciseJson({
+  String id = 'e1',
+  String name = 'Back Squat',
+  String primary = 'QUADRICEPS',
+  List<String> secondary = const ['GLUTES'],
+  String? equipment = 'BARBELL',
+  String instructions = 'Stand tall.\nSquat down.',
+  String scope = 'GLOBAL',
+  bool deleted = false,
+}) => {
+  'id': id,
+  'name': name,
+  'primaryMuscleGroup': primary,
+  'secondaryMuscleGroups': secondary,
+  'equipment': equipment,
+  'instructions': instructions,
+  'scope': scope,
+  'deleted': deleted,
+  'videoUrl': null,
+};
+
+Map<String, dynamic> exerciseItemJson({
+  String id = 'e1',
+  String name = 'Back Squat',
+  String primary = 'QUADRICEPS',
+  List<String> secondary = const ['GLUTES'],
+  String? equipment = 'BARBELL',
+  String scope = 'GLOBAL',
+}) => {
+  'id': id,
+  'name': name,
+  'primaryMuscleGroup': primary,
+  'secondaryMuscleGroups': secondary,
+  'equipment': equipment,
+  'scope': scope,
+};
+
+Map<String, dynamic> exercisePageJson({
+  List<Map<String, dynamic>> items = const [],
+  int page = 0,
+  int size = 20,
+  int? totalItems,
+}) => clientPageJson(
+  items: items,
+  page: page,
+  size: size,
+  totalItems: totalItems,
+);

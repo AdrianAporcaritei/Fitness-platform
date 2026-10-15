@@ -367,6 +367,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientsLoadError => 'Couldn\'t load your clients.';
 
   @override
+  String get exercisesLoadError => 'Couldn\'t load the exercises.';
+
+  @override
   String clientsRange(int from, int to, int total) {
     return '$from–$to of $total';
   }

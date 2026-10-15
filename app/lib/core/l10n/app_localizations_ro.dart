@@ -369,6 +369,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get clientsLoadError => 'Nu am putut încărca clienții.';
 
   @override
+  String get exercisesLoadError => 'Nu am putut încărca exercițiile.';
+
+  @override
   String clientsRange(int from, int to, int total) {
     return '$from–$to din $total';
   }

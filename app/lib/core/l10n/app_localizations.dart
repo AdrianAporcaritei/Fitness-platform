@@ -770,6 +770,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load your clients.'**
   String get clientsLoadError;
 
+  /// No description provided for @exercisesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the exercises.'**
+  String get exercisesLoadError;
+
   /// No description provided for @clientsRange.
   ///
   /// In en, this message translates to:

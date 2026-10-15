@@ -33,6 +33,11 @@ void main() {
     expect(currentLocation(t), '/coach/workouts/exercises');
     expect(find.byType(WorkoutsTabs), findsOneWidget);
     expect(find.text('Exercises'), findsOneWidget);
+    // The selected sidebar item is drawn bold.
+    final label = t.widget<Text>(find.text('Workouts'));
+    expect(label.style?.fontWeight, FontWeight.w600);
+    final clients = t.widget<Text>(find.text('Clients'));
+    expect(clients.style?.fontWeight, FontWeight.w500);
   });
 
   testWidgets('shows the coach and signs out', (t) async {
