@@ -752,6 +752,42 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createExercise
+      summary: Create one of the coach's own exercises.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExerciseRequest'
+      responses:
+        '201':
+          description: The created exercise (scope MINE).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG, SECONDARY_INCLUDES_PRIMARY or DUPLICATE_VALUES on secondaryMuscleGroups) or MALFORMED_REQUEST (unknown muscle group or equipment).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /coach/exercises/{id}:
     get:
       operationId: getExercise
@@ -792,6 +828,140 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: EXERCISE_NOT_FOUND (unknown id, or another coach's exercise).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      operationId: updateExercise
+      summary: Replace all fields of one of the coach's own exercises.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExerciseRequest'
+      responses:
+        '200':
+          description: The updated exercise.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        '400':
+          description: Validation failed (as for createExercise) or MALFORMED_REQUEST (id is not a UUID, unknown muscle group or equipment).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN), or a global exercise (EXERCISE_READ_ONLY).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: EXERCISE_NOT_FOUND (unknown id, another coach's exercise, or already deleted).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteExercise
+      summary: Soft-delete one of the coach's own exercises.
+      description: The exercise disappears from the library but stays readable by id, so workouts that use it keep working.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted.
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN), or a global exercise (EXERCISE_READ_ONLY).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: EXERCISE_NOT_FOUND (unknown id, another coach's exercise, or already deleted).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /coach/exercises/{id}/duplicate:
+    post:
+      operationId: duplicateExercise
+      summary: Copy a global exercise or one of the coach's own into a new own exercise.
+      description: The copy is named "<name> (copy)", cut so the whole name is at most 120 characters.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: The new exercise (scope MINE).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: EXERCISE_NOT_FOUND (unknown id, another coach's exercise, or already deleted).
           content:
             application/problem+json:
               schema:
@@ -1185,6 +1355,29 @@ components:
         deleted:
           type: boolean
           description: True for the coach's own soft-deleted exercise.
+    ExerciseRequest:
+      type: object
+      required: [name, primaryMuscleGroup]
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          description: Trimmed; 1 to 120 characters after trimming.
+        primaryMuscleGroup:
+          $ref: '#/components/schemas/MuscleGroup'
+        secondaryMuscleGroups:
+          type: array
+          description: No duplicates and not containing the primary group. Defaults to empty.
+          items:
+            $ref: '#/components/schemas/MuscleGroup'
+        equipment:
+          oneOf:
+            - $ref: '#/components/schemas/Equipment'
+            - type: 'null'
+        instructions:
+          type: string
+          maxLength: 5000
+          description: Defaults to empty.
     ExerciseListItem:
       type: object
       required: [id, name, primaryMuscleGroup, secondaryMuscleGroups, scope]

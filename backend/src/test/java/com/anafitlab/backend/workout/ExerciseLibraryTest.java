@@ -10,7 +10,10 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -21,6 +24,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -230,6 +234,178 @@ class ExerciseLibraryTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.code").value("EXERCISE_NOT_FOUND"));
 		detail(coach, UUID.randomUUID()).andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("EXERCISE_NOT_FOUND"));
+	}
+
+	private ResultActions send(MockHttpServletRequestBuilder request, AppUser actor, String json) throws Exception {
+		request.header(HttpHeaders.AUTHORIZATION, fixtures.bearer(actor));
+		if (json != null) {
+			request.contentType(MediaType.APPLICATION_JSON).content(json);
+		}
+		return mockMvc.perform(request);
+	}
+
+	private ResultActions create(AppUser actor, String json) throws Exception {
+		return send(post("/api/v1/coach/exercises"), actor, json);
+	}
+
+	private ResultActions update(AppUser actor, Object id, String json) throws Exception {
+		return send(put("/api/v1/coach/exercises/" + id), actor, json);
+	}
+
+	private ResultActions remove(AppUser actor, Object id) throws Exception {
+		return send(delete("/api/v1/coach/exercises/" + id), actor, null);
+	}
+
+	private ResultActions duplicate(AppUser actor, Object id) throws Exception {
+		return send(post("/api/v1/coach/exercises/" + id + "/duplicate"), actor, null);
+	}
+
+	private static final String VALID_BODY = "{\"name\":\"Sled Push\",\"primaryMuscleGroup\":\"QUADRICEPS\","
+			+ "\"secondaryMuscleGroups\":[\"GLUTES\",\"CALVES\"],\"equipment\":\"OTHER\",\"instructions\":\"Drive.\"}";
+
+	private ResultActions invalid(AppUser coach, String json, String field, String code) throws Exception {
+		return create(coach, json).andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.errors[0].field").value(field))
+			.andExpect(jsonPath("$.errors[0].code").value(code));
+	}
+
+	@Test
+	void searchTreatsBackslashLiterally() throws Exception {
+		AppUser coach = coach("c@x.test");
+		own(coach, "Up\\Down");
+		list(coach, "q", "\\").andExpect(jsonPath("$.totalItems").value(1))
+			.andExpect(jsonPath("$.items[0].name").value("Up\\Down"));
+	}
+
+	@Test
+	void detailWithNonUuidIdIs400() throws Exception {
+		detail(coach("c@x.test"), "not-a-uuid").andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+	}
+
+	@Test
+	void createsOwnExercise() throws Exception {
+		AppUser coach = coach("c@x.test");
+		create(coach, VALID_BODY).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.name").value("Sled Push"))
+			.andExpect(jsonPath("$.scope").value("MINE"))
+			.andExpect(jsonPath("$.deleted").value(false))
+			.andExpect(jsonPath("$.primaryMuscleGroup").value("QUADRICEPS"))
+			.andExpect(jsonPath("$.secondaryMuscleGroups", contains("GLUTES", "CALVES")))
+			.andExpect(jsonPath("$.equipment").value("OTHER"))
+			.andExpect(jsonPath("$.instructions").value("Drive."));
+		list(coach, "scope", "MINE").andExpect(jsonPath("$.items[*].name", contains("Sled Push")));
+	}
+
+	@Test
+	void createTrimsNameAndDefaults() throws Exception {
+		create(coach("c@x.test"), "{\"name\":\"  Sled Drag  \",\"primaryMuscleGroup\":\"BACK\"}")
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.name").value("Sled Drag"))
+			.andExpect(jsonPath("$.secondaryMuscleGroups", hasSize(0)))
+			.andExpect(jsonPath("$.instructions").value(""))
+			.andExpect(jsonPath("$.equipment").value(nullValue()));
+	}
+
+	@Test
+	void createRejectsInvalidInput() throws Exception {
+		AppUser coach = coach("c@x.test");
+		invalid(coach, "{\"name\":\"\",\"primaryMuscleGroup\":\"BACK\"}", "name", "REQUIRED");
+		invalid(coach, "{\"name\":\"   \",\"primaryMuscleGroup\":\"BACK\"}", "name", "REQUIRED");
+		invalid(coach, "{\"name\":\"" + "x".repeat(121) + "\",\"primaryMuscleGroup\":\"BACK\"}", "name", "TOO_LONG");
+		invalid(coach, "{\"name\":\"Row\"}", "primaryMuscleGroup", "REQUIRED");
+		invalid(coach, "{\"name\":\"Row\",\"primaryMuscleGroup\":\"BACK\",\"instructions\":\"" + "x".repeat(5001) + "\"}",
+				"instructions", "TOO_LONG");
+		invalid(coach, "{\"name\":\"Row\",\"primaryMuscleGroup\":\"CHEST\",\"secondaryMuscleGroups\":[\"CHEST\"]}",
+				"secondaryMuscleGroups", "SECONDARY_INCLUDES_PRIMARY");
+		invalid(coach, "{\"name\":\"Row\",\"primaryMuscleGroup\":\"BACK\",\"secondaryMuscleGroups\":[\"GLUTES\",\"GLUTES\"]}",
+				"secondaryMuscleGroups", "DUPLICATE_VALUES");
+		create(coach, "{\"name\":\"Row\",\"primaryMuscleGroup\":\"NECK\"}").andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+	}
+
+	@Test
+	void updatesOwnExercise() throws Exception {
+		AppUser coach = coach("c@x.test");
+		Exercise mine = own(coach, "Old");
+		update(coach, mine.getId(), VALID_BODY).andExpect(status().isOk())
+			.andExpect(jsonPath("$.id").value(mine.getId().toString()))
+			.andExpect(jsonPath("$.name").value("Sled Push"))
+			.andExpect(jsonPath("$.primaryMuscleGroup").value("QUADRICEPS"))
+			.andExpect(jsonPath("$.secondaryMuscleGroups", contains("GLUTES", "CALVES")))
+			.andExpect(jsonPath("$.equipment").value("OTHER"))
+			.andExpect(jsonPath("$.instructions").value("Drive."));
+		detail(coach, mine.getId()).andExpect(jsonPath("$.name").value("Sled Push"));
+	}
+
+	@Test
+	void cannotChangeGlobal() throws Exception {
+		AppUser coach = coach("c@x.test");
+		update(coach, BENCH_PRESS_ID, VALID_BODY).andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("EXERCISE_READ_ONLY"));
+		remove(coach, BENCH_PRESS_ID).andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("EXERCISE_READ_ONLY"));
+		detail(coach, BENCH_PRESS_ID).andExpect(jsonPath("$.name").value("Barbell Bench Press"))
+			.andExpect(jsonPath("$.deleted").value(false));
+	}
+
+	@Test
+	void cannotTouchOtherCoachesExercise() throws Exception {
+		AppUser coach = coach("c@x.test");
+		Exercise theirs = own(coach("o@x.test"), "Theirs");
+		update(coach, theirs.getId(), VALID_BODY).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("EXERCISE_NOT_FOUND"));
+		remove(coach, theirs.getId()).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("EXERCISE_NOT_FOUND"));
+		duplicate(coach, theirs.getId()).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("EXERCISE_NOT_FOUND"));
+	}
+
+	@Test
+	void deleteIsSoft() throws Exception {
+		AppUser coach = coach("c@x.test");
+		Exercise mine = own(coach, "Doomed");
+		remove(coach, mine.getId()).andExpect(status().isNoContent());
+		list(coach, "scope", "MINE").andExpect(jsonPath("$.totalItems").value(0));
+		detail(coach, mine.getId()).andExpect(status().isOk()).andExpect(jsonPath("$.deleted").value(true));
+		remove(coach, mine.getId()).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("EXERCISE_NOT_FOUND"));
+		update(coach, mine.getId(), VALID_BODY).andExpect(status().isNotFound());
+		duplicate(coach, mine.getId()).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void duplicatesGlobal() throws Exception {
+		AppUser coach = coach("c@x.test");
+		duplicate(coach, BENCH_PRESS_ID).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").value(not(BENCH_PRESS_ID)))
+			.andExpect(jsonPath("$.name").value("Barbell Bench Press (copy)"))
+			.andExpect(jsonPath("$.scope").value("MINE"))
+			.andExpect(jsonPath("$.primaryMuscleGroup").value("CHEST"))
+			.andExpect(jsonPath("$.secondaryMuscleGroups", contains("TRICEPS", "SHOULDERS")))
+			.andExpect(jsonPath("$.equipment").value("BARBELL"))
+			.andExpect(jsonPath("$.instructions").value(
+					com.jayway.jsonpath.JsonPath.read(detail(coach, BENCH_PRESS_ID).andReturn().getResponse().getContentAsString(),
+							"$.instructions").toString()));
+		list(coach, "scope", "MINE").andExpect(jsonPath("$.totalItems").value(1));
+	}
+
+	@Test
+	void duplicatesOwnWithLongName() throws Exception {
+		AppUser coach = coach("c@x.test");
+		Exercise mine = own(coach, "b".repeat(118));
+		String body = duplicate(coach, mine.getId()).andExpect(status().isCreated()).andReturn().getResponse()
+			.getContentAsString();
+		String name = com.jayway.jsonpath.JsonPath.read(body, "$.name");
+		assertEquals(120, name.length());
+		assertEquals("b".repeat(113) + " (copy)", name);
+	}
+
+	@Test
+	void clientCannotWrite() throws Exception {
+		AppUser client = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "cl@x.test");
+		create(client, VALID_BODY).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
 	}
 
 }

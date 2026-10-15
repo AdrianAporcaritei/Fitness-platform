@@ -2,9 +2,15 @@ package com.anafitlab.backend.common.validation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 
+import com.anafitlab.backend.workout.dto.ExerciseRequest;
+import com.anafitlab.backend.workout.entity.MuscleGroup;
+
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
@@ -70,6 +76,23 @@ class ValidatorsTest {
 		assertThat(valid(new Tz("Mars/Olympus"))).isFalse();
 		assertThat(valid(new Tz("+02:00"))).isFalse();
 		assertThat(VALIDATOR.validate(new Tz("+02:00")).iterator().next().getMessage()).isEqualTo("INVALID_TIMEZONE");
+	}
+
+	private List<String> secondaryCodes(MuscleGroup primary, List<MuscleGroup> secondary) {
+		return VALIDATOR.validate(new ExerciseRequest("Row", primary, secondary, null, null))
+			.stream()
+			.filter(v -> v.getPropertyPath().toString().equals("secondaryMuscleGroups"))
+			.map(ConstraintViolation::getMessage)
+			.toList();
+	}
+
+	@Test
+	void secondaryMusclesRejectsPrimaryAndDuplicates() {
+		assertThat(secondaryCodes(MuscleGroup.CHEST, List.of())).isEmpty();
+		assertThat(secondaryCodes(MuscleGroup.CHEST, List.of(MuscleGroup.TRICEPS, MuscleGroup.GLUTES))).isEmpty();
+		assertThat(secondaryCodes(MuscleGroup.CHEST, List.of(MuscleGroup.CHEST))).containsExactly("SECONDARY_INCLUDES_PRIMARY");
+		assertThat(secondaryCodes(MuscleGroup.CHEST, List.of(MuscleGroup.GLUTES, MuscleGroup.GLUTES)))
+			.containsExactly("DUPLICATE_VALUES");
 	}
 
 }
