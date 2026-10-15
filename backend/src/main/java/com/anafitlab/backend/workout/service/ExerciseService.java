@@ -67,6 +67,7 @@ public class ExerciseService {
 		copy.setSecondaryMuscleGroups(List.copyOf(source.getSecondaryMuscleGroups()));
 		copy.setEquipment(source.getEquipment());
 		copy.setInstructions(source.getInstructions());
+		copy.setVideoUrl(source.getVideoUrl());
 		return ExerciseResponse.of(exercises.save(copy));
 	}
 

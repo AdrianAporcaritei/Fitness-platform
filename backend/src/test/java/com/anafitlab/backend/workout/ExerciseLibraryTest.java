@@ -1,6 +1,7 @@
 package com.anafitlab.backend.workout;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.everyItem;
@@ -321,6 +322,13 @@ class ExerciseLibraryTest extends IntegrationTestBase {
 				"secondaryMuscleGroups", "SECONDARY_INCLUDES_PRIMARY");
 		invalid(coach, "{\"name\":\"Row\",\"primaryMuscleGroup\":\"BACK\",\"secondaryMuscleGroups\":[\"GLUTES\",\"GLUTES\"]}",
 				"secondaryMuscleGroups", "DUPLICATE_VALUES");
+		String nullEntry = create(coach,
+				"{\"name\":\"Row\",\"primaryMuscleGroup\":\"BACK\",\"secondaryMuscleGroups\":[null]}")
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.errors[0].code").value("REQUIRED"))
+			.andReturn().getResponse().getContentAsString();
+		assertTrue(((String) com.jayway.jsonpath.JsonPath.read(nullEntry, "$.errors[0].field")).startsWith("secondaryMuscleGroups"));
 		create(coach, "{\"name\":\"Row\",\"primaryMuscleGroup\":\"NECK\"}").andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
 	}
@@ -400,6 +408,16 @@ class ExerciseLibraryTest extends IntegrationTestBase {
 		String name = com.jayway.jsonpath.JsonPath.read(body, "$.name");
 		assertEquals(120, name.length());
 		assertEquals("b".repeat(113) + " (copy)", name);
+	}
+
+	@Test
+	void duplicateCopiesVideoUrl() throws Exception {
+		AppUser coach = coach("c@x.test");
+		Exercise mine = own(coach, "With Video");
+		jdbc.update("UPDATE exercise SET video_url = ? WHERE id = ?", "https://v.test/a.mp4", mine.getId());
+		String body = duplicate(coach, mine.getId()).andExpect(status().isCreated()).andReturn().getResponse()
+			.getContentAsString();
+		assertEquals("https://v.test/a.mp4", com.jayway.jsonpath.JsonPath.read(body, "$.videoUrl"));
 	}
 
 	@Test
