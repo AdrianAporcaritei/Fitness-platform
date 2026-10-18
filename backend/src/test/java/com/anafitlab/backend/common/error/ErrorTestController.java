@@ -29,6 +29,11 @@ class ErrorTestController {
 	void validate(@Valid @RequestBody NameRequest request) {
 	}
 
+	@GetMapping("/test/field-violation")
+	void fieldViolation() {
+		throw FieldValidationException.of("heightCm", "OUT_OF_RANGE");
+	}
+
 	@GetMapping("/test/rate-limited")
 	void rateLimited() {
 		throw new RateLimitedException(Duration.ofSeconds(90));

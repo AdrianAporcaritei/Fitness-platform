@@ -59,6 +59,12 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return respond(problem, headers);
 	}
 
+	@ExceptionHandler(FieldValidationException.class)
+	ResponseEntity<Object> handleFieldValidation(FieldValidationException ex, HttpServletRequest request) {
+		List<Map<String, String>> errors = ex.errors().stream().map(v -> error(v.field(), v.code())).toList();
+		return validationFailed(errors, localeResolver.resolve(request));
+	}
+
 	@ExceptionHandler(Exception.class)
 	ResponseEntity<Object> handleUnexpected(Exception ex, HttpServletRequest request) {
 		log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);
