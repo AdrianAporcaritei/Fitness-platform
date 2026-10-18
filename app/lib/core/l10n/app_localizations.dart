@@ -1009,6 +1009,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This client is no longer linked to you.'**
   String get error_CLIENT_NOT_FOUND;
+
+  /// No description provided for @sex_MALE.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get sex_MALE;
+
+  /// No description provided for @sex_FEMALE.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get sex_FEMALE;
+
+  /// No description provided for @activityLevel_SEDENTARY.
+  ///
+  /// In en, this message translates to:
+  /// **'Sedentary'**
+  String get activityLevel_SEDENTARY;
+
+  /// No description provided for @activityLevel_LIGHT.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightly active'**
+  String get activityLevel_LIGHT;
+
+  /// No description provided for @activityLevel_MODERATE.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderately active'**
+  String get activityLevel_MODERATE;
+
+  /// No description provided for @activityLevel_ACTIVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activityLevel_ACTIVE;
+
+  /// No description provided for @activityLevel_VERY_ACTIVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Very active'**
+  String get activityLevel_VERY_ACTIVE;
+
+  /// No description provided for @bmrFormula_MIFFLIN_ST_JEOR.
+  ///
+  /// In en, this message translates to:
+  /// **'Mifflin-St Jeor'**
+  String get bmrFormula_MIFFLIN_ST_JEOR;
+
+  /// No description provided for @bmrFormula_HARRIS_BENEDICT_ORIGINAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Harris-Benedict (original)'**
+  String get bmrFormula_HARRIS_BENEDICT_ORIGINAL;
+
+  /// No description provided for @bmrFormula_HARRIS_BENEDICT_REVISED.
+  ///
+  /// In en, this message translates to:
+  /// **'Harris-Benedict (revised)'**
+  String get bmrFormula_HARRIS_BENEDICT_REVISED;
+
+  /// No description provided for @bmrFormula_KATCH_MCARDLE.
+  ///
+  /// In en, this message translates to:
+  /// **'Katch-McArdle'**
+  String get bmrFormula_KATCH_MCARDLE;
+
+  /// No description provided for @bmrFormula_CUNNINGHAM.
+  ///
+  /// In en, this message translates to:
+  /// **'Cunningham'**
+  String get bmrFormula_CUNNINGHAM;
+
+  /// No description provided for @bmrFormula_SCHOFIELD.
+  ///
+  /// In en, this message translates to:
+  /// **'Schofield'**
+  String get bmrFormula_SCHOFIELD;
+
+  /// No description provided for @bmrFormula_OXFORD.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxford'**
+  String get bmrFormula_OXFORD;
+
+  /// No description provided for @diet_VEGETARIAN.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetarian'**
+  String get diet_VEGETARIAN;
+
+  /// No description provided for @diet_VEGAN.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegan'**
+  String get diet_VEGAN;
+
+  /// No description provided for @diet_PESCATARIAN.
+  ///
+  /// In en, this message translates to:
+  /// **'Pescatarian'**
+  String get diet_PESCATARIAN;
+
+  /// No description provided for @healthNoteType_INJURY.
+  ///
+  /// In en, this message translates to:
+  /// **'Injury'**
+  String get healthNoteType_INJURY;
+
+  /// No description provided for @healthNoteType_LIMITATION.
+  ///
+  /// In en, this message translates to:
+  /// **'Limitation'**
+  String get healthNoteType_LIMITATION;
+
+  /// No description provided for @healthNoteType_OTHER.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get healthNoteType_OTHER;
+
+  /// No description provided for @goalType_WEIGHT_LOSS.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight loss'**
+  String get goalType_WEIGHT_LOSS;
+
+  /// No description provided for @goalType_MUSCLE_GAIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle gain'**
+  String get goalType_MUSCLE_GAIN;
+
+  /// No description provided for @goalType_MAINTENANCE.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get goalType_MAINTENANCE;
+
+  /// No description provided for @goalType_PERFORMANCE.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
+  String get goalType_PERFORMANCE;
+
+  /// No description provided for @goalType_CUSTOM.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get goalType_CUSTOM;
+
+  /// No description provided for @goalUnit_KG.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get goalUnit_KG;
+
+  /// No description provided for @goalUnit_CM.
+  ///
+  /// In en, this message translates to:
+  /// **'cm'**
+  String get goalUnit_CM;
+
+  /// No description provided for @goalUnit_PERCENT.
+  ///
+  /// In en, this message translates to:
+  /// **'%'**
+  String get goalUnit_PERCENT;
+
+  /// No description provided for @goalStatus_ACTIVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get goalStatus_ACTIVE;
+
+  /// No description provided for @goalStatus_ACHIEVED.
+  ///
+  /// In en, this message translates to:
+  /// **'Achieved'**
+  String get goalStatus_ACHIEVED;
+
+  /// No description provided for @goalStatus_ABANDONED.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandoned'**
+  String get goalStatus_ABANDONED;
+
+  /// No description provided for @error_CLIENT_PROFILE_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This client hasn\'t completed their profile yet.'**
+  String get error_CLIENT_PROFILE_NOT_FOUND;
+
+  /// No description provided for @error_BMR_FORMULA_COACH_ONLY.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the coach can change the BMR formula.'**
+  String get error_BMR_FORMULA_COACH_ONLY;
+
+  /// No description provided for @error_NOT_AUTHOR.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the author can edit this entry.'**
+  String get error_NOT_AUTHOR;
+
+  /// No description provided for @error_HEALTH_NOTE_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This health note no longer exists.'**
+  String get error_HEALTH_NOTE_NOT_FOUND;
+
+  /// No description provided for @error_GOAL_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal no longer exists.'**
+  String get error_GOAL_NOT_FOUND;
+
+  /// No description provided for @error_GOAL_CLOSED.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal is already closed and can\'t be changed.'**
+  String get error_GOAL_CLOSED;
+
+  /// No description provided for @error_OUT_OF_RANGE.
+  ///
+  /// In en, this message translates to:
+  /// **'This value is out of the allowed range.'**
+  String get error_OUT_OF_RANGE;
+
+  /// No description provided for @error_IN_FUTURE.
+  ///
+  /// In en, this message translates to:
+  /// **'This date can\'t be in the future.'**
+  String get error_IN_FUTURE;
+
+  /// No description provided for @error_UNIT_INCOMPLETE.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the target value together with its unit.'**
+  String get error_UNIT_INCOMPLETE;
+
+  /// No description provided for @error_DESCRIPTION_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a description.'**
+  String get error_DESCRIPTION_REQUIRED;
+
+  /// No description provided for @error_INVALID_STATUS_TRANSITION.
+  ///
+  /// In en, this message translates to:
+  /// **'This status change isn\'t allowed.'**
+  String get error_INVALID_STATUS_TRANSITION;
 }
 
 class _AppLocalizationsDelegate

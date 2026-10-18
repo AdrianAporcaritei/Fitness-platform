@@ -510,4 +510,137 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_CLIENT_NOT_FOUND =>
       'This client is no longer linked to you.';
+
+  @override
+  String get sex_MALE => 'Male';
+
+  @override
+  String get sex_FEMALE => 'Female';
+
+  @override
+  String get activityLevel_SEDENTARY => 'Sedentary';
+
+  @override
+  String get activityLevel_LIGHT => 'Lightly active';
+
+  @override
+  String get activityLevel_MODERATE => 'Moderately active';
+
+  @override
+  String get activityLevel_ACTIVE => 'Active';
+
+  @override
+  String get activityLevel_VERY_ACTIVE => 'Very active';
+
+  @override
+  String get bmrFormula_MIFFLIN_ST_JEOR => 'Mifflin-St Jeor';
+
+  @override
+  String get bmrFormula_HARRIS_BENEDICT_ORIGINAL =>
+      'Harris-Benedict (original)';
+
+  @override
+  String get bmrFormula_HARRIS_BENEDICT_REVISED => 'Harris-Benedict (revised)';
+
+  @override
+  String get bmrFormula_KATCH_MCARDLE => 'Katch-McArdle';
+
+  @override
+  String get bmrFormula_CUNNINGHAM => 'Cunningham';
+
+  @override
+  String get bmrFormula_SCHOFIELD => 'Schofield';
+
+  @override
+  String get bmrFormula_OXFORD => 'Oxford';
+
+  @override
+  String get diet_VEGETARIAN => 'Vegetarian';
+
+  @override
+  String get diet_VEGAN => 'Vegan';
+
+  @override
+  String get diet_PESCATARIAN => 'Pescatarian';
+
+  @override
+  String get healthNoteType_INJURY => 'Injury';
+
+  @override
+  String get healthNoteType_LIMITATION => 'Limitation';
+
+  @override
+  String get healthNoteType_OTHER => 'Other';
+
+  @override
+  String get goalType_WEIGHT_LOSS => 'Weight loss';
+
+  @override
+  String get goalType_MUSCLE_GAIN => 'Muscle gain';
+
+  @override
+  String get goalType_MAINTENANCE => 'Maintenance';
+
+  @override
+  String get goalType_PERFORMANCE => 'Performance';
+
+  @override
+  String get goalType_CUSTOM => 'Custom';
+
+  @override
+  String get goalUnit_KG => 'kg';
+
+  @override
+  String get goalUnit_CM => 'cm';
+
+  @override
+  String get goalUnit_PERCENT => '%';
+
+  @override
+  String get goalStatus_ACTIVE => 'Active';
+
+  @override
+  String get goalStatus_ACHIEVED => 'Achieved';
+
+  @override
+  String get goalStatus_ABANDONED => 'Abandoned';
+
+  @override
+  String get error_CLIENT_PROFILE_NOT_FOUND =>
+      'This client hasn\'t completed their profile yet.';
+
+  @override
+  String get error_BMR_FORMULA_COACH_ONLY =>
+      'Only the coach can change the BMR formula.';
+
+  @override
+  String get error_NOT_AUTHOR => 'Only the author can edit this entry.';
+
+  @override
+  String get error_HEALTH_NOTE_NOT_FOUND =>
+      'This health note no longer exists.';
+
+  @override
+  String get error_GOAL_NOT_FOUND => 'This goal no longer exists.';
+
+  @override
+  String get error_GOAL_CLOSED =>
+      'This goal is already closed and can\'t be changed.';
+
+  @override
+  String get error_OUT_OF_RANGE => 'This value is out of the allowed range.';
+
+  @override
+  String get error_IN_FUTURE => 'This date can\'t be in the future.';
+
+  @override
+  String get error_UNIT_INCOMPLETE =>
+      'Enter the target value together with its unit.';
+
+  @override
+  String get error_DESCRIPTION_REQUIRED => 'Add a description.';
+
+  @override
+  String get error_INVALID_STATUS_TRANSITION =>
+      'This status change isn\'t allowed.';
 }

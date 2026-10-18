@@ -512,4 +512,139 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_CLIENT_NOT_FOUND =>
       'Acest client nu mai este legat de tine.';
+
+  @override
+  String get sex_MALE => 'Bărbat';
+
+  @override
+  String get sex_FEMALE => 'Femeie';
+
+  @override
+  String get activityLevel_SEDENTARY => 'Sedentar';
+
+  @override
+  String get activityLevel_LIGHT => 'Ușor activ';
+
+  @override
+  String get activityLevel_MODERATE => 'Moderat activ';
+
+  @override
+  String get activityLevel_ACTIVE => 'Activ';
+
+  @override
+  String get activityLevel_VERY_ACTIVE => 'Foarte activ';
+
+  @override
+  String get bmrFormula_MIFFLIN_ST_JEOR => 'Mifflin-St Jeor';
+
+  @override
+  String get bmrFormula_HARRIS_BENEDICT_ORIGINAL =>
+      'Harris-Benedict (original)';
+
+  @override
+  String get bmrFormula_HARRIS_BENEDICT_REVISED =>
+      'Harris-Benedict (revizuită)';
+
+  @override
+  String get bmrFormula_KATCH_MCARDLE => 'Katch-McArdle';
+
+  @override
+  String get bmrFormula_CUNNINGHAM => 'Cunningham';
+
+  @override
+  String get bmrFormula_SCHOFIELD => 'Schofield';
+
+  @override
+  String get bmrFormula_OXFORD => 'Oxford';
+
+  @override
+  String get diet_VEGETARIAN => 'Vegetarian';
+
+  @override
+  String get diet_VEGAN => 'Vegan';
+
+  @override
+  String get diet_PESCATARIAN => 'Pescatarian';
+
+  @override
+  String get healthNoteType_INJURY => 'Accidentare';
+
+  @override
+  String get healthNoteType_LIMITATION => 'Limitare';
+
+  @override
+  String get healthNoteType_OTHER => 'Altele';
+
+  @override
+  String get goalType_WEIGHT_LOSS => 'Slăbire';
+
+  @override
+  String get goalType_MUSCLE_GAIN => 'Creștere în masă musculară';
+
+  @override
+  String get goalType_MAINTENANCE => 'Menținere';
+
+  @override
+  String get goalType_PERFORMANCE => 'Performanță';
+
+  @override
+  String get goalType_CUSTOM => 'Personalizat';
+
+  @override
+  String get goalUnit_KG => 'kg';
+
+  @override
+  String get goalUnit_CM => 'cm';
+
+  @override
+  String get goalUnit_PERCENT => '%';
+
+  @override
+  String get goalStatus_ACTIVE => 'Activ';
+
+  @override
+  String get goalStatus_ACHIEVED => 'Atins';
+
+  @override
+  String get goalStatus_ABANDONED => 'Abandonat';
+
+  @override
+  String get error_CLIENT_PROFILE_NOT_FOUND =>
+      'Acest client nu și-a completat încă profilul.';
+
+  @override
+  String get error_BMR_FORMULA_COACH_ONLY =>
+      'Doar antrenorul poate schimba formula BMR.';
+
+  @override
+  String get error_NOT_AUTHOR => 'Doar autorul poate edita această intrare.';
+
+  @override
+  String get error_HEALTH_NOTE_NOT_FOUND =>
+      'Această notă de sănătate nu mai există.';
+
+  @override
+  String get error_GOAL_NOT_FOUND => 'Acest obiectiv nu mai există.';
+
+  @override
+  String get error_GOAL_CLOSED =>
+      'Acest obiectiv este deja închis și nu mai poate fi modificat.';
+
+  @override
+  String get error_OUT_OF_RANGE =>
+      'Valoarea este în afara intervalului permis.';
+
+  @override
+  String get error_IN_FUTURE => 'Data nu poate fi în viitor.';
+
+  @override
+  String get error_UNIT_INCOMPLETE =>
+      'Introdu valoarea țintă împreună cu unitatea.';
+
+  @override
+  String get error_DESCRIPTION_REQUIRED => 'Adaugă o descriere.';
+
+  @override
+  String get error_INVALID_STATUS_TRANSITION =>
+      'Această schimbare de status nu este permisă.';
 }
