@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -22,6 +23,7 @@ import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.support.IntegrationTestBase;
+import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.TestFixtures;
 import com.anafitlab.backend.support.TestSupportConfig;
 
@@ -34,6 +36,9 @@ class ClientProfileTest extends IntegrationTestBase {
 
 	@Autowired
 	TestFixtures fixtures;
+
+	@Autowired
+	MutableClock clock;
 
 	private AppUser coach(String email) {
 		return fixtures.user(Role.COACH, UserStatus.ACTIVE, email);
@@ -182,6 +187,30 @@ class ClientProfileTest extends IntegrationTestBase {
 		save(client, client.getId(), body(TODAY.minusYears(100).minusDays(1).toString(), "170", ""))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.errors[?(@.field=='birthDate')].code").value(hasItem("OUT_OF_RANGE")));
+	}
+
+
+	@Test
+	void birthDateAcceptsDateTimeShape() throws Exception {
+		AppUser client = client("cl@x.test");
+		save(client, client.getId(), body("1990-05-10T00:00:00.000", "170", "")).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.birthDate").value("1990-05-10"));
+	}
+
+	@Test
+	void roundedHeightIsValidated() throws Exception {
+		AppUser client = client("cl@x.test");
+		save(client, client.getId(), body("1990-05-20", "99.95", "")).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.heightCm").value(100.0));
+		save(client, client.getId(), body("1990-05-20", "250.04", "")).andExpect(status().isOk())
+			.andExpect(jsonPath("$.heightCm").value(250.0));
+	}
+
+	@Test
+	void ageBoundsUseTheClientsOwnDate() throws Exception {
+		AppUser client = client("cl@x.test");
+		clock.set(Instant.parse("2026-01-15T23:30:00Z"));
+		save(client, client.getId(), body("2012-01-16", "170", "")).andExpect(status().isCreated());
 	}
 
 }

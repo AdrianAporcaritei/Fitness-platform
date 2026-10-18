@@ -2,9 +2,7 @@ package com.anafitlab.backend.profile.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Clock;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -40,12 +38,12 @@ public class ClientProfileService {
 
 	private final ClientAccessPolicy policy;
 	private final ClientProfileRepository profiles;
-	private final Clock clock;
+	private final ClientToday today;
 
-	ClientProfileService(ClientAccessPolicy policy, ClientProfileRepository profiles, Clock clock) {
+	ClientProfileService(ClientAccessPolicy policy, ClientProfileRepository profiles, ClientToday today) {
 		this.policy = policy;
 		this.profiles = profiles;
-		this.clock = clock;
+		this.today = today;
 	}
 
 	@Transactional(readOnly = true)
@@ -66,7 +64,7 @@ public class ClientProfileService {
 			throw new ApiException(HttpStatus.FORBIDDEN, "BMR_FORMULA_COACH_ONLY");
 		}
 		BigDecimal height = request.heightCm().setScale(1, RoundingMode.HALF_UP);
-		validate(request.birthDate(), request.heightCm());
+		validate(request.birthDate(), height, today.of(clientId));
 		if (created) {
 			profile = new ClientProfile();
 			profile.setUserId(clientId);
@@ -80,9 +78,9 @@ public class ClientProfileService {
 		return new SaveResult(ClientProfileResponse.from(profiles.saveAndFlush(profile)), created);
 	}
 
-	private void validate(LocalDate birthDate, BigDecimal height) {
+	/** {@code height} is the rounded value that will be stored; {@code today} is the client's own date. */
+	private static void validate(LocalDate birthDate, BigDecimal height, LocalDate today) {
 		List<FieldViolation> errors = new ArrayList<>();
-		LocalDate today = LocalDate.now(clock.withZone(ZoneOffset.UTC));
 		if (birthDate.isAfter(today.minusYears(MIN_AGE)) || birthDate.isBefore(today.minusYears(MAX_AGE))) {
 			errors.add(new FieldViolation("birthDate", "OUT_OF_RANGE"));
 		}

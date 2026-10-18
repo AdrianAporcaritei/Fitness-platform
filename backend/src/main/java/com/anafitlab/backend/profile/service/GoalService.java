@@ -1,6 +1,7 @@
 package com.anafitlab.backend.profile.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -31,6 +32,8 @@ import com.anafitlab.backend.profile.repository.GoalRepository;
 public class GoalService {
 
 	private static final int MAX_DESCRIPTION = 200;
+
+	private static final int VALUE_SCALE = 2;
 
 	private static final BigDecimal MAX_VALUE = new BigDecimal("99999.99");
 
@@ -69,6 +72,7 @@ public class GoalService {
 	@Transactional
 	public GoalResponse create(CurrentUser current, UUID clientId, SaveGoalRequest request) {
 		policy.requireWriteAccess(current, clientId);
+		request = rounded(request);
 		validate(request);
 		Goal goal = new Goal();
 		goal.setClientId(clientId);
@@ -86,6 +90,7 @@ public class GoalService {
 		if (!current.id().equals(goal.getSetBy())) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "NOT_AUTHOR");
 		}
+		request = rounded(request);
 		validate(request);
 		apply(goal, request);
 		return respond(goals.saveAndFlush(goal), current);
@@ -111,6 +116,16 @@ public class GoalService {
 			throw new ApiException(HttpStatus.CONFLICT, "GOAL_CLOSED");
 		}
 		return goal;
+	}
+
+	/** Values at the stored scale, so validation, storage and the response all see the same number. */
+	private static SaveGoalRequest rounded(SaveGoalRequest request) {
+		return new SaveGoalRequest(request.type(), request.description(), scaled(request.startValue()),
+				scaled(request.targetValue()), request.unit(), request.targetDate());
+	}
+
+	private static BigDecimal scaled(BigDecimal value) {
+		return value == null ? null : value.setScale(VALUE_SCALE, RoundingMode.HALF_UP);
 	}
 
 	private static void apply(Goal goal, SaveGoalRequest request) {

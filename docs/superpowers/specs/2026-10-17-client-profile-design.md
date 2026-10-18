@@ -140,7 +140,7 @@ Response items: all fields + `createdBy` / `setBy` as `{id, firstName, lastName,
 
 ### 4.4 Validation
 
-`400` ProblemDetails with `errors[]` codes as today (`REQUIRED`, `TOO_LONG`, …) plus `OUT_OF_RANGE` (height, age), `IN_FUTURE` (`sinceDate`), `UNIT_INCOMPLETE` (values/unit not all set or all null), `DESCRIPTION_REQUIRED` (CUSTOM goal), `INVALID_STATUS_TRANSITION`. Messages ro/en through `MessageSource`.
+`400` ProblemDetails with `errors[]` codes as today (`REQUIRED`, `TOO_LONG`, …) plus `OUT_OF_RANGE` (height, age), `IN_FUTURE` (`sinceDate`), `UNIT_INCOMPLETE` (values/unit not all set or all null), `DESCRIPTION_REQUIRED` (CUSTOM goal), `INVALID_STATUS_TRANSITION`. Messages ro/en through `MessageSource`. "Today" for the age bounds and `IN_FUTURE` is the date in the client's own timezone (`app_user.timezone`), not UTC; heights and goal values are validated after rounding to their stored scale.
 
 ## 5. Backend structure
 

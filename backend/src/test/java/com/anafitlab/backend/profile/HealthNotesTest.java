@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -27,6 +28,7 @@ import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
+import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.TestFixtures;
 import com.anafitlab.backend.support.TestSupportConfig;
 import com.jayway.jsonpath.JsonPath;
@@ -43,6 +45,9 @@ class HealthNotesTest extends IntegrationTestBase {
 
 	@Autowired
 	CoachClientRepository links;
+
+	@Autowired
+	MutableClock clock;
 
 	private void changeStatus(CoachClient link, RelationshipStatus status) {
 		link.setStatus(status);
@@ -256,6 +261,22 @@ class HealthNotesTest extends IntegrationTestBase {
 		send(patch("/api/v1/clients/{id}/health-notes/{n}", id, note), client, "{}").andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.errors[0].field").value("active"))
 			.andExpect(jsonPath("$.errors[0].code").value("REQUIRED"));
+	}
+
+	@Test
+	void sinceDateAcceptsDateTimeShape() throws Exception {
+		AppUser client = client("cl@x.test");
+		create(client, client.getId(), json("INJURY", "ok", "2025-05-10T00:00:00.000")).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.sinceDate").value("2025-05-10"));
+	}
+
+	@Test
+	void todayIsTheClientsOwnDate() throws Exception {
+		AppUser client = client("cl@x.test");
+		clock.set(Instant.parse("2026-01-15T23:30:00Z"));
+		create(client, client.getId(), json("INJURY", "ok", "2026-01-16")).andExpect(status().isCreated());
+		create(client, client.getId(), json("INJURY", "ok", "2026-01-17")).andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.errors[0].code").value("IN_FUTURE"));
 	}
 
 	@Test

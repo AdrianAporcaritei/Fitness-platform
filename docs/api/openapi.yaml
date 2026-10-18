@@ -1721,7 +1721,7 @@ components:
         birthDate:
           type: string
           format: date
-          description: Age must be 14-100 full years.
+          description: Age must be 14-100 full years, counted from today in the client's own timezone.
         sex:
           $ref: '#/components/schemas/Sex'
         heightCm:
@@ -1803,7 +1803,7 @@ components:
             - type: string
               format: date
             - type: 'null'
-          description: Must not be in the future (UTC).
+          description: Must not be in the future (today in the client's own timezone).
     ChangeHealthNoteActiveRequest:
       type: object
       required: [active]

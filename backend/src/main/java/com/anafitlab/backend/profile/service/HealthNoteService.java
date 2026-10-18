@@ -1,8 +1,6 @@
 package com.anafitlab.backend.profile.service;
 
-import java.time.Clock;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -33,13 +31,14 @@ public class HealthNoteService {
 	private final ClientAccessPolicy policy;
 	private final HealthNoteRepository notes;
 	private final AuthorLookup authors;
-	private final Clock clock;
+	private final ClientToday today;
 
-	HealthNoteService(ClientAccessPolicy policy, HealthNoteRepository notes, AuthorLookup authors, Clock clock) {
+	HealthNoteService(ClientAccessPolicy policy, HealthNoteRepository notes, AuthorLookup authors,
+			ClientToday today) {
 		this.policy = policy;
 		this.notes = notes;
 		this.authors = authors;
-		this.clock = clock;
+		this.today = today;
 	}
 
 	/** Active notes first, then inactive; each group newest {@code updatedAt} first. */
@@ -61,7 +60,7 @@ public class HealthNoteService {
 	@Transactional
 	public HealthNoteResponse create(CurrentUser current, UUID clientId, SaveHealthNoteRequest request) {
 		policy.requireWriteAccess(current, clientId);
-		validate(request);
+		validate(clientId, request);
 		HealthNote note = new HealthNote();
 		note.setClientId(clientId);
 		note.setActive(true);
@@ -78,7 +77,7 @@ public class HealthNoteService {
 		if (!current.id().equals(note.getCreatedBy())) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "NOT_AUTHOR");
 		}
-		validate(request);
+		validate(clientId, request);
 		apply(note, request);
 		return respond(notes.saveAndFlush(note), current);
 	}
@@ -102,13 +101,13 @@ public class HealthNoteService {
 		note.setSinceDate(request.sinceDate());
 	}
 
-	private void validate(SaveHealthNoteRequest request) {
+	private void validate(UUID clientId, SaveHealthNoteRequest request) {
 		List<FieldViolation> errors = new ArrayList<>();
 		if (request.description().trim().length() > MAX_DESCRIPTION) {
 			errors.add(new FieldViolation("description", "TOO_LONG"));
 		}
 		LocalDate sinceDate = request.sinceDate();
-		if (sinceDate != null && sinceDate.isAfter(LocalDate.now(clock.withZone(ZoneOffset.UTC)))) {
+		if (sinceDate != null && sinceDate.isAfter(today.of(clientId))) {
 			errors.add(new FieldViolation("sinceDate", "IN_FUTURE"));
 		}
 		if (!errors.isEmpty()) {

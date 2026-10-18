@@ -259,6 +259,28 @@ class GoalsTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void valuesAreRoundedBeforeValidationAndStorage() throws Exception {
+		AppUser client = client("cl@x.test");
+		UUID id = client.getId();
+		expectField(create(client, id, measured("WEIGHT_LOSS", "0.004", "80", "KG")), "startValue", "OUT_OF_RANGE");
+		expectField(create(client, id, measured("WEIGHT_LOSS", "90", "0.004", "KG")), "targetValue", "OUT_OF_RANGE");
+		create(client, id, measured("WEIGHT_LOSS", "90", "80.555", "KG")).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.targetValue").value(80.56));
+		list(client, id).andExpect(jsonPath("$[0].targetValue").value(80.56));
+		String goal = createId(client, id);
+		replace(client, id, goal, measured("WEIGHT_LOSS", "80.555", "70", "KG")).andExpect(status().isOk())
+			.andExpect(jsonPath("$.startValue").value(80.56));
+	}
+
+	@Test
+	void targetDateAcceptsDateTimeShape() throws Exception {
+		AppUser client = client("cl@x.test");
+		create(client, client.getId(), json(type("WEIGHT_LOSS"), "\"targetDate\":\"2026-05-10T00:00:00.000\""))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.targetDate").value("2026-05-10"));
+	}
+
+	@Test
 	void requiredType() throws Exception {
 		AppUser client = client("cl@x.test");
 		expectField(create(client, client.getId(), "{}"), "type", "REQUIRED");
