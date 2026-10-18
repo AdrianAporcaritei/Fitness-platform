@@ -1205,6 +1205,219 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/goals:
+    get:
+      operationId: listGoals
+      tags: [client-profile]
+      summary: The client's goals.
+      description: >
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship. ACTIVE goals first (newest
+        `createdAt` first), then closed goals (newest `closedAt` first). Goals set by a previous coach stay visible
+        to the current one. `canEdit` and `canChangeStatus` are false for a closed goal and for a PAUSED coach.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The goals.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Goal'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createGoal
+      tags: [client-profile]
+      summary: Add a goal.
+      description: Callable by the client or a coach with an ACTIVE relationship. The caller becomes the author; the goal starts ACTIVE.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveGoalRequest'
+      responses:
+        '201':
+          description: The goal was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '400':
+          description: >
+            Validation failed (REQUIRED; TOO_LONG; DESCRIPTION_REQUIRED for a CUSTOM goal; UNIT_INCOMPLETE;
+            OUT_OF_RANGE) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, including a PAUSED coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/goals/{id}:
+    put:
+      operationId: updateGoal
+      tags: [client-profile]
+      summary: Replace a goal (author only).
+      description: >
+        Full replacement of the create fields; omitted or null optional fields are cleared. Only the author may
+        edit, and only while the goal is ACTIVE.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveGoalRequest'
+      responses:
+        '200':
+          description: The updated goal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '400':
+          description: >
+            Validation failed (REQUIRED; TOO_LONG; DESCRIPTION_REQUIRED for a CUSTOM goal; UNIT_INCOMPLETE;
+            OUT_OF_RANGE) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: NOT_AUTHOR (the caller did not write this goal, or its author was deleted).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or GOAL_NOT_FOUND (unknown id or another client's goal).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: GOAL_CLOSED (the goal is already ACHIEVED or ABANDONED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      operationId: closeGoal
+      tags: [client-profile]
+      summary: Mark a goal achieved or abandoned.
+      description: >
+        Either the client or a coach with an ACTIVE relationship, regardless of who set the goal. Closing is final.
+        `status: ACTIVE` is rejected with INVALID_STATUS_TRANSITION.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseGoalRequest'
+      responses:
+        '200':
+          description: The closed goal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '400':
+          description: Validation failed (REQUIRED; INVALID_STATUS_TRANSITION) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or GOAL_NOT_FOUND (unknown id or another client's goal).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: GOAL_CLOSED (the goal is already ACHIEVED or ABANDONED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -1597,6 +1810,108 @@ components:
       properties:
         active:
           type: boolean
+    GoalType:
+      type: string
+      enum: [WEIGHT_LOSS, MUSCLE_GAIN, MAINTENANCE, PERFORMANCE, CUSTOM]
+    GoalUnit:
+      type: string
+      enum: [KG, CM, PERCENT]
+    GoalStatus:
+      type: string
+      enum: [ACTIVE, ACHIEVED, ABANDONED]
+    Goal:
+      type: object
+      required: [id, type, description, startValue, targetValue, unit, targetDate, status, setBy, createdAt, updatedAt, closedAt, canEdit, canChangeStatus]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/GoalType'
+        description:
+          oneOf:
+            - type: string
+            - type: 'null'
+        startValue:
+          oneOf:
+            - type: number
+            - type: 'null'
+        targetValue:
+          oneOf:
+            - type: number
+            - type: 'null'
+        unit:
+          oneOf:
+            - $ref: '#/components/schemas/GoalUnit'
+            - type: 'null'
+        targetDate:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        status:
+          $ref: '#/components/schemas/GoalStatus'
+        setBy:
+          oneOf:
+            - $ref: '#/components/schemas/Author'
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        canEdit:
+          type: boolean
+          description: The caller is the author, has write access and the goal is ACTIVE.
+        canChangeStatus:
+          type: boolean
+          description: The caller has write access and the goal is ACTIVE.
+    SaveGoalRequest:
+      type: object
+      required: [type]
+      properties:
+        type:
+          $ref: '#/components/schemas/GoalType'
+        description:
+          oneOf:
+            - type: string
+              maxLength: 200
+            - type: 'null'
+          description: Trimmed; blank is stored as null. Required for a CUSTOM goal.
+        startValue:
+          oneOf:
+            - type: number
+              exclusiveMinimum: 0
+              maximum: 99999.99
+            - type: 'null'
+        targetValue:
+          oneOf:
+            - type: number
+              exclusiveMinimum: 0
+              maximum: 99999.99
+            - type: 'null'
+        unit:
+          oneOf:
+            - $ref: '#/components/schemas/GoalUnit'
+            - type: 'null'
+          description: startValue, targetValue and unit must be all set or all null.
+        targetDate:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+    CloseGoalRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/GoalStatus'
     Problem:
       type: object
       required: [type, title, status, code]
