@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$SaveHealthNoteRequest {
 
  HealthNoteType get type;/// Trimmed; must not be blank.
- String get description;/// Must not be in the future (UTC).
+ String get description;/// Must not be in the future (today in the client's own timezone).
  DateTime? get sinceDate;
 /// Create a copy of SaveHealthNoteRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -225,7 +225,7 @@ class _SaveHealthNoteRequest implements SaveHealthNoteRequest {
 @override final  HealthNoteType type;
 /// Trimmed; must not be blank.
 @override final  String description;
-/// Must not be in the future (UTC).
+/// Must not be in the future (today in the client's own timezone).
 @override final  DateTime? sinceDate;
 
 /// Create a copy of SaveHealthNoteRequest

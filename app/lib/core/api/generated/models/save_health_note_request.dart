@@ -17,7 +17,7 @@ abstract class SaveHealthNoteRequest with _$SaveHealthNoteRequest {
     /// Trimmed; must not be blank.
     required String description,
 
-    /// Must not be in the future (UTC).
+    /// Must not be in the future (today in the client's own timezone).
     DateTime? sinceDate,
   }) = _SaveHealthNoteRequest;
   

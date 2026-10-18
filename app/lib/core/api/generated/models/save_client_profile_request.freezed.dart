@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SaveClientProfileRequest {
 
-/// Age must be 14-100 full years.
+/// Age must be 14-100 full years, counted from today in the client's own timezone.
  DateTime get birthDate; Sex get sex; num get heightCm; ActivityLevel get activityLevel; DietaryPreference? get dietaryPreference; BmrFormula? get bmrFormula;
 /// Create a copy of SaveClientProfileRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -224,7 +224,7 @@ class _SaveClientProfileRequest implements SaveClientProfileRequest {
   const _SaveClientProfileRequest({required this.birthDate, required this.sex, required this.heightCm, required this.activityLevel, this.dietaryPreference, this.bmrFormula});
   factory _SaveClientProfileRequest.fromJson(Map<String, dynamic> json) => _$SaveClientProfileRequestFromJson(json);
 
-/// Age must be 14-100 full years.
+/// Age must be 14-100 full years, counted from today in the client's own timezone.
 @override final  DateTime birthDate;
 @override final  Sex sex;
 @override final  num heightCm;

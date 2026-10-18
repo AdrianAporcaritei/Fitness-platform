@@ -15,7 +15,7 @@ part 'save_client_profile_request.g.dart';
 @Freezed()
 abstract class SaveClientProfileRequest with _$SaveClientProfileRequest {
   const factory SaveClientProfileRequest({
-    /// Age must be 14-100 full years.
+    /// Age must be 14-100 full years, counted from today in the client's own timezone.
     required DateTime birthDate,
     required Sex sex,
     required num heightCm,
