@@ -304,5 +304,22 @@ Order of checks on both: access → `404 …_NOT_FOUND` → `409 GOAL_CLOSED` (g
 
 | Task | Status |
 |---|---|
-| A1 confirmed | pending |
-| 1–10 | pending |
+| A1 | adopted (PUT author edit / PATCH status only) |
+| 1–9 | done, each reviewed (Task 4: one fix round) |
+| Final review | With fixes: 4 important + 8 minor fixed in one wave, re-review clean |
+| 10 | suites green; browser check by Adrian pending |
+
+## Verification notes (2026-10-18)
+
+- Backend `./mvnw test`: 288 tests, 0 failures, 0 errors.
+- Flutter `flutter analyze`: no issues; `flutter test`: 318 passed.
+- Local run: separate database `anafitlab_profile` (the main checkout's `anafitlab` DB holds the exercise branch's V4/V5); Flyway "now at version v6"; backend :8080, Flutter web :5173.
+- Browser check: pending.
+
+## Decisions taken during execution
+
+- A1: PUT (author full edit) + PATCH (status only) for notes and goals.
+- Check order: single-field bean validation → access 404 → entry 404 → 409 → 403 NOT_AUTHOR → cross-field validation.
+- Age: accepted from today − 100 years to today − 14 years, both inclusive; "today" (also for `sinceDate`) is the client's own date in their `app_user.timezone`.
+- Description lengths are measured after trimming; goal values and height are rounded (2 / 1 decimals) before validation and storage.
+- Dates sent by the generated client as ISO date-time are accepted (pinned by tests).
