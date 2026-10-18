@@ -1,0 +1,5 @@
+package com.anafitlab.backend.profile.entity;
+
+public enum BmrFormula {
+	MIFFLIN_ST_JEOR, HARRIS_BENEDICT_ORIGINAL, HARRIS_BENEDICT_REVISED, KATCH_MCARDLE, CUNNINGHAM, SCHOFIELD, OXFORD
+}

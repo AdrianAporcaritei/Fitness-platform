@@ -20,6 +20,19 @@ import com.anafitlab.backend.client.entity.CoachProfile;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.client.repository.CoachProfileRepository;
+import com.anafitlab.backend.profile.entity.ActivityLevel;
+import com.anafitlab.backend.profile.entity.BmrFormula;
+import com.anafitlab.backend.profile.entity.ClientProfile;
+import com.anafitlab.backend.profile.entity.Goal;
+import com.anafitlab.backend.profile.entity.GoalStatus;
+import com.anafitlab.backend.profile.entity.GoalType;
+import com.anafitlab.backend.profile.entity.GoalUnit;
+import com.anafitlab.backend.profile.entity.HealthNote;
+import com.anafitlab.backend.profile.entity.HealthNoteType;
+import com.anafitlab.backend.profile.entity.Sex;
+import com.anafitlab.backend.profile.repository.ClientProfileRepository;
+import com.anafitlab.backend.profile.repository.GoalRepository;
+import com.anafitlab.backend.profile.repository.HealthNoteRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.TestFixtures;
 
@@ -31,6 +44,9 @@ class RepositoriesTest extends IntegrationTestBase {
 	@Autowired CoachProfileRepository profiles;
 	@Autowired RefreshTokenRepository tokens;
 	@Autowired TransactionTemplate tx;
+	@Autowired ClientProfileRepository clientProfiles;
+	@Autowired HealthNoteRepository notes;
+	@Autowired GoalRepository goals;
 
 	@Test
 	void userQueriesAndCurrentLinks() {
@@ -82,6 +98,59 @@ class RepositoriesTest extends IntegrationTestBase {
 		t.setFamilyId(family);
 		t.setExpiresAt(Instant.now().plusSeconds(3600));
 		tokens.save(t);
+	}
+
+	@Test
+	void clientProfileRoundTrips() {
+		AppUser client = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "client@x.ro");
+		ClientProfile p = new ClientProfile();
+		p.setUserId(client.getId());
+		p.setBirthDate(java.time.LocalDate.of(1990, 5, 1));
+		p.setSex(Sex.FEMALE);
+		p.setHeightCm(new java.math.BigDecimal("170.5"));
+		p.setActivityLevel(ActivityLevel.MODERATE);
+		p.setBmrFormula(BmrFormula.MIFFLIN_ST_JEOR);
+		clientProfiles.saveAndFlush(p);
+
+		ClientProfile loaded = clientProfiles.findById(client.getId()).orElseThrow();
+		assertThat(loaded.getSex()).isEqualTo(Sex.FEMALE);
+		assertThat(loaded.getHeightCm()).isEqualByComparingTo("170.5");
+		assertThat(loaded.getDietaryPreference()).isNull();
+		assertThat(loaded.getCreatedAt()).isNotNull();
+	}
+
+	@Test
+	void healthNotesAndGoalsAreScopedToClient() {
+		AppUser coach = fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach@x.ro");
+		AppUser client = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "client@x.ro");
+		AppUser other = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "other@x.ro");
+
+		HealthNote n = new HealthNote();
+		n.setClientId(client.getId());
+		n.setType(HealthNoteType.INJURY);
+		n.setDescription("knee");
+		n.setActive(true);
+		n.setCreatedBy(coach.getId());
+		notes.saveAndFlush(n);
+
+		Goal g = new Goal();
+		g.setClientId(client.getId());
+		g.setType(GoalType.WEIGHT_LOSS);
+		g.setStartValue(new java.math.BigDecimal("80"));
+		g.setTargetValue(new java.math.BigDecimal("72.5"));
+		g.setUnit(GoalUnit.KG);
+		g.setStatus(GoalStatus.ACTIVE);
+		g.setSetBy(coach.getId());
+		goals.saveAndFlush(g);
+
+		assertThat(notes.findByClientId(client.getId())).hasSize(1);
+		assertThat(notes.findByClientId(other.getId())).isEmpty();
+		assertThat(notes.findByIdAndClientId(n.getId(), client.getId())).isPresent();
+		assertThat(notes.findByIdAndClientId(n.getId(), other.getId())).isEmpty();
+		assertThat(goals.findByClientId(client.getId())).hasSize(1);
+		assertThat(goals.findByIdAndClientId(g.getId(), other.getId())).isEmpty();
+		assertThat(goals.findByIdAndClientId(g.getId(), client.getId()).orElseThrow().getTargetValue())
+				.isEqualByComparingTo("72.5");
 	}
 
 }
