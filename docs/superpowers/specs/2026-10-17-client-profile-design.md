@@ -129,11 +129,12 @@ Every endpoint first calls `ClientAccessPolicy`: `requireReadAccess` for GET (th
 | `PATCH /clients/{clientId}/goals/{id}` | `200 Goal`; either side with write access; body `{status}` (required, `ACHIEVED` or `ABANDONED`) |
 
 PUT and PATCH rules (amendment A1: PATCH cannot clear optional fields, so editing and status changes are separate calls). Checked in this order:
-1. Access (`ClientAccessPolicy`) → `404 CLIENT_NOT_FOUND`.
-2. Unknown id or another client's entry → `404 HEALTH_NOTE_NOT_FOUND` / `GOAL_NOT_FOUND`.
-3. Goal already closed → `409 GOAL_CLOSED` (PUT and PATCH).
-4. PUT only: caller is not the author (including author null) → `403 NOT_AUTHOR`.
-5. Validation (body rules; the merged goal is validated like a create, e.g. unit incomplete → `400`). PATCH goal with `status: ACTIVE` → `400` field `status`, code `INVALID_STATUS_TRANSITION`. Closing sets `closed_at`.
+1. Single-field bean validation (`@Valid`) → `400`. This runs first, by project convention.
+2. Access (`ClientAccessPolicy`) → `404 CLIENT_NOT_FOUND`.
+3. Unknown id or another client's entry → `404 HEALTH_NOTE_NOT_FOUND` / `GOAL_NOT_FOUND`.
+4. Goal already closed → `409 GOAL_CLOSED` (PUT and PATCH).
+5. PUT only: caller is not the author (including author null) → `403 NOT_AUTHOR`.
+6. Cross-field / service validation → `400` (e.g. `IN_FUTURE`, `TOO_LONG` on the trimmed description, `UNIT_INCOMPLETE`; the merged goal is validated like a create). PATCH goal with `status: ACTIVE` → `400` field `status`, code `INVALID_STATUS_TRANSITION`. Closing sets `closed_at`.
 
 Response items: all fields + `createdBy` / `setBy` as `{id, firstName, lastName, role}` or null, `canEdit` (caller is the author and has write access; for a goal, also not closed), `canChangeStatus` (caller has write access; for a goal, also not closed).
 

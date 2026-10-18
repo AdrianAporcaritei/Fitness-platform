@@ -1158,7 +1158,7 @@ paths:
       operationId: changeHealthNoteActive
       tags: [client-profile]
       summary: Mark a health note active or inactive.
-      description: Either the client or a coach with an ACTIVE relationship, whoever wrote the note.
+      description: Either the client or a coach with an ACTIVE relationship, regardless of who wrote the note.
       security:
         - bearerAuth: []
       parameters:

@@ -259,6 +259,37 @@ class HealthNotesTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void trimmedDescriptionLengthIsMeasured() throws Exception {
+		AppUser client = client("cl@x.test");
+		create(client, client.getId(), json("INJURY", "  " + "a".repeat(500) + "  ", null))
+			.andExpect(status().isCreated());
+	}
+
+	@Test
+	void checkOrderAuthorBeforeCrossFieldValidation() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = createId(client, client.getId(), "Knee");
+		replace(coach, client.getId(), id, json("INJURY", "valid", null)).andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("NOT_AUTHOR"));
+		replace(coach, client.getId(), id, json("INJURY", "valid", TODAY.plusDays(1).toString()))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("NOT_AUTHOR"));
+	}
+
+	@Test
+	void checkOrderAccessBeforeCrossFieldValidation() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		CoachClient link = fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		changeStatus(link, RelationshipStatus.PAUSED);
+		create(coach, client.getId(), json("INJURY", "valid", TODAY.plusDays(1).toString()))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
+	}
+
+	@Test
 	void adminGets404() throws Exception {
 		AppUser admin = fixtures.user(Role.ADMIN, UserStatus.ACTIVE, "a@x.test");
 		AppUser client = client("cl@x.test");

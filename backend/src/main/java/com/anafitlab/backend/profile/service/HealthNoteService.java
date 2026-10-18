@@ -3,6 +3,7 @@ package com.anafitlab.backend.profile.service;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
+import com.anafitlab.backend.common.error.FieldValidationException.FieldViolation;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.profile.dto.AuthorResponse;
 import com.anafitlab.backend.profile.dto.HealthNoteResponse;
@@ -25,6 +27,8 @@ import com.anafitlab.backend.profile.repository.HealthNoteRepository;
 
 @Service
 public class HealthNoteService {
+
+	private static final int MAX_DESCRIPTION = 500;
 
 	private final ClientAccessPolicy policy;
 	private final HealthNoteRepository notes;
@@ -57,7 +61,7 @@ public class HealthNoteService {
 	@Transactional
 	public HealthNoteResponse create(CurrentUser current, UUID clientId, SaveHealthNoteRequest request) {
 		policy.requireWriteAccess(current, clientId);
-		requireNotFuture(request.sinceDate());
+		validate(request);
 		HealthNote note = new HealthNote();
 		note.setClientId(clientId);
 		note.setActive(true);
@@ -74,7 +78,7 @@ public class HealthNoteService {
 		if (!current.id().equals(note.getCreatedBy())) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "NOT_AUTHOR");
 		}
-		requireNotFuture(request.sinceDate());
+		validate(request);
 		apply(note, request);
 		return respond(notes.saveAndFlush(note), current);
 	}
@@ -98,9 +102,17 @@ public class HealthNoteService {
 		note.setSinceDate(request.sinceDate());
 	}
 
-	private void requireNotFuture(LocalDate sinceDate) {
+	private void validate(SaveHealthNoteRequest request) {
+		List<FieldViolation> errors = new ArrayList<>();
+		if (request.description().trim().length() > MAX_DESCRIPTION) {
+			errors.add(new FieldViolation("description", "TOO_LONG"));
+		}
+		LocalDate sinceDate = request.sinceDate();
 		if (sinceDate != null && sinceDate.isAfter(LocalDate.now(clock.withZone(ZoneOffset.UTC)))) {
-			throw FieldValidationException.of("sinceDate", "IN_FUTURE");
+			errors.add(new FieldViolation("sinceDate", "IN_FUTURE"));
+		}
+		if (!errors.isEmpty()) {
+			throw new FieldValidationException(errors);
 		}
 	}
 
