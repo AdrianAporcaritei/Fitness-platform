@@ -643,4 +643,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_INVALID_STATUS_TRANSITION =>
       'This status change isn\'t allowed.';
+
+  @override
+  String get clientBackToClients => 'Clients';
+
+  @override
+  String get clientReadOnlyBadge => 'Read-only';
+
+  @override
+  String get profileSectionTitle => 'Profile';
+
+  @override
+  String get healthNotesSectionTitle => 'Health notes';
+
+  @override
+  String get goalsSectionTitle => 'Goals';
+
+  @override
+  String get profileNotCompleted =>
+      'This client hasn\'t completed their profile yet.';
+
+  @override
+  String get completeProfile => 'Complete profile';
+
+  @override
+  String get editProfile => 'Edit';
+
+  @override
+  String get profileFormTitle => 'Client profile';
+
+  @override
+  String get profileBirthDate => 'Date of birth';
+
+  @override
+  String get profileSex => 'Sex';
+
+  @override
+  String get profileHeight => 'Height (cm)';
+
+  @override
+  String get profileActivityLevel => 'Activity level';
+
+  @override
+  String get profileDiet => 'Dietary preference';
+
+  @override
+  String get profileDietNone => 'None';
+
+  @override
+  String get profileBmrFormula => 'BMR formula';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String healthNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count health notes',
+      one: '1 health note',
+      zero: 'No health notes yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+      zero: 'No goals yet.',
+    );
+    return '$_temp0';
+  }
 }

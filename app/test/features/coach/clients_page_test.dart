@@ -273,4 +273,73 @@ void main() {
     );
     expect(t.widget<PopupMenuItem<void>>(regenerate).enabled, isFalse);
   });
+
+  group(
+    'row navigation (active and paused open, invited and ended do not)',
+    () {
+      void clientRoutes(FakeApi api) {
+        for (final id in ['c1', 'c2']) {
+          api.on(
+            'GET',
+            '/clients/$id',
+            (_) => FakeResponse.json(200, clientSummaryJson(id: id)),
+          );
+          api.on(
+            'GET',
+            '/clients/$id/profile',
+            (_) => FakeResponse.problem(404, 'CLIENT_PROFILE_NOT_FOUND'),
+          );
+          api.on(
+            'GET',
+            '/clients/$id/health-notes',
+            (_) => FakeResponse.json(200, <Object>[]),
+          );
+          api.on(
+            'GET',
+            '/clients/$id/goals',
+            (_) => FakeResponse.json(200, <Object>[]),
+          );
+        }
+      }
+
+      for (final (name, id) in [
+        ('Andrei Popescu', 'c1'),
+        ('Radu Georgescu', 'c2'),
+      ]) {
+        for (final size in [const Size(1280, 900), const Size(390, 844)]) {
+          testWidgets(
+            '$name (${size.width.toInt()} px) opens the client page',
+            (t) async {
+              await pumpCoach(
+                t,
+                clients: _page(_rows),
+                size: size,
+                setup: clientRoutes,
+              );
+              await t.tap(find.text(name));
+              await t.pumpAndSettle();
+              expect(currentLocation(t), '/coach/clients/$id');
+            },
+          );
+        }
+      }
+
+      testWidgets('invited rows do not open a client page', (t) async {
+        await pumpCoach(t, clients: _page(_rows), setup: clientRoutes);
+        await t.tap(find.text('Irina Voicu'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Larisa Neagu'));
+        await t.pumpAndSettle();
+        expect(currentLocation(t), '/coach/clients');
+      });
+
+      testWidgets('the row menu does not navigate', (t) async {
+        await pumpCoach(t, clients: _page(_rows), setup: clientRoutes);
+        await t.tap(find.byTooltip('Client actions').first);
+        await t.pumpAndSettle();
+        expect(currentLocation(t), '/coach/clients');
+        expect(find.text('Pause'), findsOneWidget);
+      });
+    },
+  );
 }

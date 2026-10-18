@@ -67,3 +67,36 @@ Map<String, dynamic> clientPageJson({
     'totalPages': (total + size - 1) ~/ size,
   };
 }
+
+Map<String, dynamic> clientSummaryJson({
+  String id = 'c1',
+  String firstName = 'Andrei',
+  String lastName = 'Popescu',
+  String email = 'andrei@example.ro',
+  String? relationshipStatus = 'ACTIVE',
+  bool canWrite = true,
+}) => {
+  'id': id,
+  'firstName': firstName,
+  'lastName': lastName,
+  'email': email,
+  'relationshipStatus': relationshipStatus,
+  'canWrite': canWrite,
+};
+
+Map<String, dynamic> clientProfileJson({
+  String birthDate = '1990-05-10',
+  String sex = 'MALE',
+  num heightCm = 172.5,
+  String activityLevel = 'MODERATE',
+  String bmrFormula = 'MIFFLIN_ST_JEOR',
+  String? dietaryPreference,
+}) => {
+  'birthDate': birthDate,
+  'sex': sex,
+  'heightCm': heightCm,
+  'activityLevel': activityLevel,
+  'bmrFormula': bmrFormula,
+  'dietaryPreference': dietaryPreference,
+  'updatedAt': '2026-10-10T10:00:00Z',
+};

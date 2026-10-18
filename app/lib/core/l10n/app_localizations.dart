@@ -1261,6 +1261,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This status change isn\'t allowed.'**
   String get error_INVALID_STATUS_TRANSITION;
+
+  /// No description provided for @clientBackToClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get clientBackToClients;
+
+  /// No description provided for @clientReadOnlyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get clientReadOnlyBadge;
+
+  /// No description provided for @profileSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileSectionTitle;
+
+  /// No description provided for @healthNotesSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health notes'**
+  String get healthNotesSectionTitle;
+
+  /// No description provided for @goalsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goalsSectionTitle;
+
+  /// No description provided for @profileNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This client hasn\'t completed their profile yet.'**
+  String get profileNotCompleted;
+
+  /// No description provided for @completeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete profile'**
+  String get completeProfile;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editProfile;
+
+  /// No description provided for @profileFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Client profile'**
+  String get profileFormTitle;
+
+  /// No description provided for @profileBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get profileBirthDate;
+
+  /// No description provided for @profileSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get profileSex;
+
+  /// No description provided for @profileHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get profileHeight;
+
+  /// No description provided for @profileActivityLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity level'**
+  String get profileActivityLevel;
+
+  /// No description provided for @profileDiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary preference'**
+  String get profileDiet;
+
+  /// No description provided for @profileDietNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get profileDietNone;
+
+  /// No description provided for @profileBmrFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'BMR formula'**
+  String get profileBmrFormula;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @healthNotesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No health notes yet.} =1{1 health note} other{{count} health notes}}'**
+  String healthNotesCount(int count);
+
+  /// No description provided for @goalsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No goals yet.} =1{1 goal} other{{count} goals}}'**
+  String goalsCount(int count);
 }
 
 class _AppLocalizationsDelegate

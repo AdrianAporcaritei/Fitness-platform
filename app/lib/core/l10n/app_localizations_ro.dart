@@ -647,4 +647,82 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_INVALID_STATUS_TRANSITION =>
       'Această schimbare de status nu este permisă.';
+
+  @override
+  String get clientBackToClients => 'Clienți';
+
+  @override
+  String get clientReadOnlyBadge => 'Doar citire';
+
+  @override
+  String get profileSectionTitle => 'Profil';
+
+  @override
+  String get healthNotesSectionTitle => 'Note de sănătate';
+
+  @override
+  String get goalsSectionTitle => 'Obiective';
+
+  @override
+  String get profileNotCompleted =>
+      'Acest client nu și-a completat încă profilul.';
+
+  @override
+  String get completeProfile => 'Completează profilul';
+
+  @override
+  String get editProfile => 'Editează';
+
+  @override
+  String get profileFormTitle => 'Profilul clientului';
+
+  @override
+  String get profileBirthDate => 'Data nașterii';
+
+  @override
+  String get profileSex => 'Sex';
+
+  @override
+  String get profileHeight => 'Înălțime (cm)';
+
+  @override
+  String get profileActivityLevel => 'Nivel de activitate';
+
+  @override
+  String get profileDiet => 'Preferință alimentară';
+
+  @override
+  String get profileDietNone => 'Niciuna';
+
+  @override
+  String get profileBmrFormula => 'Formula BMR';
+
+  @override
+  String get save => 'Salvează';
+
+  @override
+  String healthNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de note de sănătate',
+      few: '$count note de sănătate',
+      one: '1 notă de sănătate',
+      zero: 'Nicio notă de sănătate încă.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de obiective',
+      few: '$count obiective',
+      one: '1 obiectiv',
+      zero: 'Niciun obiectiv încă.',
+    );
+    return '$_temp0';
+  }
 }

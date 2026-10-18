@@ -8,6 +8,7 @@ import '../../features/auth/password_reset/forgot_password_page.dart';
 import '../../features/auth/password_reset/reset_password_page.dart';
 import '../../features/auth/register_coach/register_coach_page.dart';
 import '../../features/auth/verify_email/verify_email_page.dart';
+import '../../features/client_profile/client_profile_page.dart';
 import '../../features/coach/clients/clients_page.dart';
 import '../../features/coach/clients/client_list_query.dart';
 import '../../features/coach/shell/coach_shell.dart';
@@ -28,6 +29,8 @@ abstract final class Routes {
   static const home = '/home';
   static const coachClients = '/coach/clients';
 
+  static String coachClient(String id) => '$coachClients/$id';
+
   /// `/login?from=<location>`, the target after sign-in.
   static String loginFrom(String from) =>
       Uri(path: login, queryParameters: {'from': from}).toString();
@@ -47,6 +50,7 @@ const _known = {
   Routes.coachClients,
 };
 final _joinPath = RegExp(r'^/join/[^/]+$');
+final _coachClientPath = RegExp(r'^/coach/clients/[^/]+$');
 
 /// [from] when it is an in-app location (a single leading `/`, no scheme,
 /// no backslash); otherwise `null`. The only place a `from`/`to` target is
@@ -67,7 +71,10 @@ String? safeFrom(String? from) {
 @visibleForTesting
 String? authRedirect(AuthState auth, Uri uri) {
   final path = uri.path;
-  if (!_known.contains(path) && !_joinPath.hasMatch(path)) return Routes.root;
+  final isClientPage = _coachClientPath.hasMatch(path);
+  if (!_known.contains(path) && !_joinPath.hasMatch(path) && !isClientPage) {
+    return Routes.root;
+  }
 
   if (auth is AuthUnknown) {
     if (path == Routes.loading) return null;
@@ -91,7 +98,7 @@ String? authRedirect(AuthState auth, Uri uri) {
       return safeFrom(uri.queryParameters['from']) ?? Routes.home;
   }
   if (signedIn && _signedOutOnly.contains(path)) return Routes.home;
-  if (!signedIn && _signedInOnly.contains(path)) {
+  if (!signedIn && (_signedInOnly.contains(path) || isClientPage)) {
     return Routes.loginFrom(uri.toString());
   }
   if (auth is SignedIn) {
@@ -156,6 +163,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.coachClients,
             builder: (_, s) =>
                 ClientsPage(query: ClientListQuery.fromUri(s.uri)),
+          ),
+          GoRoute(
+            path: '${Routes.coachClients}/:clientId',
+            builder: (_, s) =>
+                ClientProfilePage(clientId: s.pathParameters['clientId']!),
           ),
         ],
       ),
