@@ -1,0 +1,27 @@
+import 'package:flutter/material.dart';
+
+import '../../core/errors/api_error.dart';
+import '../../core/errors/error_messages.dart';
+import '../../core/l10n/app_localizations.dart';
+
+/// Runs a status change, then calls [reload]. When it fails the localized
+/// message is shown first (the entry may have changed or disappeared, so the
+/// list is reloaded either way).
+Future<void> runStatusChange(
+  BuildContext context, {
+  required Future<void> Function() change,
+  required VoidCallback reload,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l = AppLocalizations.of(context);
+  try {
+    await change();
+  } on ApiError catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+  } catch (_) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(errorMessage(l, const ApiError(code: 'UNKNOWN')))),
+    );
+  }
+  reload();
+}

@@ -10,8 +10,9 @@ import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
 import '../../core/theme/tokens.dart';
 import 'client_profile_repository.dart';
+import 'goals_section.dart';
+import 'health_notes_section.dart';
 import 'profile_section.dart';
-import 'section_card.dart';
 
 /// A client's profile, health notes and goals. Each section loads and fails
 /// on its own.
@@ -56,8 +57,11 @@ class ClientProfilePage extends ConsumerWidget {
                   canWrite: value.canWrite,
                   isCoach: isCoach,
                 ),
-                _HealthNotesSlot(clientId),
-                _GoalsSlot(clientId),
+                HealthNotesSection(
+                  clientId: clientId,
+                  canWrite: value.canWrite,
+                ),
+                GoalsSection(clientId: clientId, canWrite: value.canWrite),
               ],
               AsyncValue(:final error?) => [
                 _LoadError(
@@ -146,42 +150,6 @@ class _LoadError extends StatelessWidget {
         const SizedBox(height: 8),
         OutlinedButton(onPressed: onRetry, child: Text(l.retry)),
       ],
-    );
-  }
-}
-
-// Task 8 replaces the bodies of the two slots below.
-
-class _HealthNotesSlot extends ConsumerWidget {
-  const _HealthNotesSlot(this.clientId);
-
-  final String clientId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return SectionCard.async<List<HealthNote>>(
-      title: l.healthNotesSectionTitle,
-      value: ref.watch(healthNotesProvider(clientId)),
-      onRetry: () => ref.invalidate(healthNotesProvider(clientId)),
-      data: (notes) => Text(l.healthNotesCount(notes.length)),
-    );
-  }
-}
-
-class _GoalsSlot extends ConsumerWidget {
-  const _GoalsSlot(this.clientId);
-
-  final String clientId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return SectionCard.async<List<Goal>>(
-      title: l.goalsSectionTitle,
-      value: ref.watch(goalsProvider(clientId)),
-      onRetry: () => ref.invalidate(goalsProvider(clientId)),
-      data: (goals) => Text(l.goalsCount(goals.length)),
     );
   }
 }

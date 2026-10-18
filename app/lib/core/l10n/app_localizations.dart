@@ -1364,17 +1364,197 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get save;
 
-  /// No description provided for @healthNotesCount.
+  /// No description provided for @edit.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No health notes yet.} =1{1 health note} other{{count} health notes}}'**
-  String healthNotesCount(int count);
+  /// **'Edit'**
+  String get edit;
 
-  /// No description provided for @goalsCount.
+  /// No description provided for @clearDate.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No goals yet.} =1{1 goal} other{{count} goals}}'**
-  String goalsCount(int count);
+  /// **'Clear date'**
+  String get clearDate;
+
+  /// No description provided for @authorLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {role}'**
+  String authorLine(String name, String role);
+
+  /// No description provided for @authorFormerUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Former user'**
+  String get authorFormerUser;
+
+  /// No description provided for @addHealthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get addHealthNote;
+
+  /// No description provided for @healthNotesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No health notes yet.'**
+  String get healthNotesEmpty;
+
+  /// No description provided for @healthNoteFormTitleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add health note'**
+  String get healthNoteFormTitleAdd;
+
+  /// No description provided for @healthNoteFormTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit health note'**
+  String get healthNoteFormTitleEdit;
+
+  /// No description provided for @healthNoteFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get healthNoteFieldType;
+
+  /// No description provided for @healthNoteFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get healthNoteFieldDescription;
+
+  /// No description provided for @healthNoteFieldSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since'**
+  String get healthNoteFieldSince;
+
+  /// No description provided for @healthNoteSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String healthNoteSince(String date);
+
+  /// No description provided for @healthNoteInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get healthNoteInactive;
+
+  /// No description provided for @healthNoteDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark inactive'**
+  String get healthNoteDeactivate;
+
+  /// No description provided for @healthNoteReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark active'**
+  String get healthNoteReactivate;
+
+  /// No description provided for @addGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goal'**
+  String get addGoal;
+
+  /// No description provided for @goalsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet.'**
+  String get goalsEmpty;
+
+  /// No description provided for @goalFormTitleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goal'**
+  String get goalFormTitleAdd;
+
+  /// No description provided for @goalFormTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get goalFormTitleEdit;
+
+  /// No description provided for @goalFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get goalFieldType;
+
+  /// No description provided for @goalFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get goalFieldDescription;
+
+  /// No description provided for @goalFieldStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start value'**
+  String get goalFieldStart;
+
+  /// No description provided for @goalFieldTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target value'**
+  String get goalFieldTarget;
+
+  /// No description provided for @goalFieldUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get goalFieldUnit;
+
+  /// No description provided for @goalFieldTargetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get goalFieldTargetDate;
+
+  /// No description provided for @goalUnitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get goalUnitNone;
+
+  /// No description provided for @goalTargetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date: {date}'**
+  String goalTargetDate(String date);
+
+  /// No description provided for @goalMarkAchieved.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark achieved'**
+  String get goalMarkAchieved;
+
+  /// No description provided for @goalAbandon.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandon'**
+  String get goalAbandon;
+
+  /// No description provided for @goalAchieveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this goal as achieved?'**
+  String get goalAchieveConfirmTitle;
+
+  /// No description provided for @goalAbandonConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandon this goal?'**
+  String get goalAbandonConfirmTitle;
+
+  /// No description provided for @goalCloseConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal will be closed and can\'t be changed afterwards.'**
+  String get goalCloseConfirmBody;
 }
 
 class _AppLocalizationsDelegate

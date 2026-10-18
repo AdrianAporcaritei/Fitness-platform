@@ -66,3 +66,18 @@ String goalStatusLabel(AppLocalizations l, GoalStatus v) => switch (v) {
   GoalStatus.abandoned => l.goalStatus_ABANDONED,
   GoalStatus.$unknown => '',
 };
+
+String authorRoleLabel(AppLocalizations l, AuthorRole v) => switch (v) {
+  AuthorRole.coach => l.roleCoach,
+  AuthorRole.client => l.roleClient,
+  AuthorRole.admin => l.roleAdmin,
+  AuthorRole.$unknown => '',
+};
+
+/// "Ana Pop · Coach"; "Former user" when the author's account is gone.
+String authorLabel(AppLocalizations l, Author? author) => author == null
+    ? l.authorFormerUser
+    : l.authorLine(
+        '${author.firstName} ${author.lastName}',
+        authorRoleLabel(l, author.role),
+      );

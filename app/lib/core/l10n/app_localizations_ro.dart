@@ -701,28 +701,105 @@ class AppLocalizationsRo extends AppLocalizations {
   String get save => 'Salvează';
 
   @override
-  String healthNotesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de note de sănătate',
-      few: '$count note de sănătate',
-      one: '1 notă de sănătate',
-      zero: 'Nicio notă de sănătate încă.',
-    );
-    return '$_temp0';
+  String get edit => 'Editează';
+
+  @override
+  String get clearDate => 'Șterge data';
+
+  @override
+  String authorLine(String name, String role) {
+    return '$name · $role';
   }
 
   @override
-  String goalsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de obiective',
-      few: '$count obiective',
-      one: '1 obiectiv',
-      zero: 'Niciun obiectiv încă.',
-    );
-    return '$_temp0';
+  String get authorFormerUser => 'Fost utilizator';
+
+  @override
+  String get addHealthNote => 'Adaugă notă';
+
+  @override
+  String get healthNotesEmpty => 'Nicio notă de sănătate încă.';
+
+  @override
+  String get healthNoteFormTitleAdd => 'Adaugă notă de sănătate';
+
+  @override
+  String get healthNoteFormTitleEdit => 'Editează nota de sănătate';
+
+  @override
+  String get healthNoteFieldType => 'Tip';
+
+  @override
+  String get healthNoteFieldDescription => 'Descriere';
+
+  @override
+  String get healthNoteFieldSince => 'Din';
+
+  @override
+  String healthNoteSince(String date) {
+    return 'Din $date';
   }
+
+  @override
+  String get healthNoteInactive => 'Inactivă';
+
+  @override
+  String get healthNoteDeactivate => 'Marchează inactivă';
+
+  @override
+  String get healthNoteReactivate => 'Marchează activă';
+
+  @override
+  String get addGoal => 'Adaugă obiectiv';
+
+  @override
+  String get goalsEmpty => 'Niciun obiectiv încă.';
+
+  @override
+  String get goalFormTitleAdd => 'Adaugă obiectiv';
+
+  @override
+  String get goalFormTitleEdit => 'Editează obiectivul';
+
+  @override
+  String get goalFieldType => 'Tip';
+
+  @override
+  String get goalFieldDescription => 'Descriere';
+
+  @override
+  String get goalFieldStart => 'Valoare de start';
+
+  @override
+  String get goalFieldTarget => 'Valoare țintă';
+
+  @override
+  String get goalFieldUnit => 'Unitate';
+
+  @override
+  String get goalFieldTargetDate => 'Data țintă';
+
+  @override
+  String get goalUnitNone => 'Niciuna';
+
+  @override
+  String goalTargetDate(String date) {
+    return 'Data țintă: $date';
+  }
+
+  @override
+  String get goalMarkAchieved => 'Marchează atins';
+
+  @override
+  String get goalAbandon => 'Abandonează';
+
+  @override
+  String get goalAchieveConfirmTitle => 'Marchezi obiectivul ca atins?';
+
+  @override
+  String get goalAbandonConfirmTitle => 'Abandonezi acest obiectiv?';
+
+  @override
+  String get goalCloseConfirmBody =>
+      'Obiectivul va fi închis și nu va mai putea fi modificat.';
 }

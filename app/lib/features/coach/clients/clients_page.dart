@@ -13,11 +13,11 @@ import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import 'add_client_dialog.dart';
 import 'client_list_query.dart';
 import 'client_status_badge.dart';
 import 'clients_repository.dart';
-import 'confirm_dialog.dart';
 import 'invitation_link_view.dart';
 
 /// Below this width rows are shown as cards instead of a table.

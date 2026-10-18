@@ -100,3 +100,66 @@ Map<String, dynamic> clientProfileJson({
   'dietaryPreference': dietaryPreference,
   'updatedAt': '2026-10-10T10:00:00Z',
 };
+
+Map<String, dynamic> authorJson({
+  String id = 'u1',
+  String firstName = 'Ana',
+  String lastName = 'Pop',
+  String role = 'COACH',
+}) => {'id': id, 'firstName': firstName, 'lastName': lastName, 'role': role};
+
+Map<String, dynamic> healthNoteJson({
+  String id = 'n1',
+  String type = 'INJURY',
+  String description = 'Left knee pain',
+  String? sinceDate = '2026-03-01',
+  bool active = true,
+  Object? createdBy = const _Default(),
+  bool canEdit = true,
+  bool canChangeStatus = true,
+}) => {
+  'id': id,
+  'type': type,
+  'description': description,
+  'sinceDate': sinceDate,
+  'active': active,
+  'createdBy': createdBy is _Default ? authorJson() : createdBy,
+  'createdAt': '2026-10-01T10:00:00Z',
+  'updatedAt': '2026-10-01T10:00:00Z',
+  'canEdit': canEdit,
+  'canChangeStatus': canChangeStatus,
+};
+
+Map<String, dynamic> goalJson({
+  String id = 'g1',
+  String type = 'WEIGHT_LOSS',
+  String? description,
+  num? startValue = 80,
+  num? targetValue = 72,
+  String? unit = 'KG',
+  String? targetDate,
+  String status = 'ACTIVE',
+  Object? setBy = const _Default(),
+  bool canEdit = true,
+  bool canChangeStatus = true,
+}) => {
+  'id': id,
+  'type': type,
+  'description': description,
+  'startValue': startValue,
+  'targetValue': targetValue,
+  'unit': unit,
+  'targetDate': targetDate,
+  'status': status,
+  'setBy': setBy is _Default ? authorJson() : setBy,
+  'createdAt': '2026-10-01T10:00:00Z',
+  'updatedAt': '2026-10-01T10:00:00Z',
+  'closedAt': null,
+  'canEdit': canEdit,
+  'canChangeStatus': canChangeStatus,
+};
+
+/// Marks "argument not given" so an explicit null can be passed.
+class _Default {
+  const _Default();
+}

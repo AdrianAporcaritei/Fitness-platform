@@ -697,26 +697,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String healthNotesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count health notes',
-      one: '1 health note',
-      zero: 'No health notes yet.',
-    );
-    return '$_temp0';
+  String get edit => 'Edit';
+
+  @override
+  String get clearDate => 'Clear date';
+
+  @override
+  String authorLine(String name, String role) {
+    return '$name · $role';
   }
 
   @override
-  String goalsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count goals',
-      one: '1 goal',
-      zero: 'No goals yet.',
-    );
-    return '$_temp0';
+  String get authorFormerUser => 'Former user';
+
+  @override
+  String get addHealthNote => 'Add note';
+
+  @override
+  String get healthNotesEmpty => 'No health notes yet.';
+
+  @override
+  String get healthNoteFormTitleAdd => 'Add health note';
+
+  @override
+  String get healthNoteFormTitleEdit => 'Edit health note';
+
+  @override
+  String get healthNoteFieldType => 'Type';
+
+  @override
+  String get healthNoteFieldDescription => 'Description';
+
+  @override
+  String get healthNoteFieldSince => 'Since';
+
+  @override
+  String healthNoteSince(String date) {
+    return 'Since $date';
   }
+
+  @override
+  String get healthNoteInactive => 'Inactive';
+
+  @override
+  String get healthNoteDeactivate => 'Mark inactive';
+
+  @override
+  String get healthNoteReactivate => 'Mark active';
+
+  @override
+  String get addGoal => 'Add goal';
+
+  @override
+  String get goalsEmpty => 'No goals yet.';
+
+  @override
+  String get goalFormTitleAdd => 'Add goal';
+
+  @override
+  String get goalFormTitleEdit => 'Edit goal';
+
+  @override
+  String get goalFieldType => 'Type';
+
+  @override
+  String get goalFieldDescription => 'Description';
+
+  @override
+  String get goalFieldStart => 'Start value';
+
+  @override
+  String get goalFieldTarget => 'Target value';
+
+  @override
+  String get goalFieldUnit => 'Unit';
+
+  @override
+  String get goalFieldTargetDate => 'Target date';
+
+  @override
+  String get goalUnitNone => 'None';
+
+  @override
+  String goalTargetDate(String date) {
+    return 'Target date: $date';
+  }
+
+  @override
+  String get goalMarkAchieved => 'Mark achieved';
+
+  @override
+  String get goalAbandon => 'Abandon';
+
+  @override
+  String get goalAchieveConfirmTitle => 'Mark this goal as achieved?';
+
+  @override
+  String get goalAbandonConfirmTitle => 'Abandon this goal?';
+
+  @override
+  String get goalCloseConfirmBody =>
+      'The goal will be closed and can\'t be changed afterwards.';
 }
