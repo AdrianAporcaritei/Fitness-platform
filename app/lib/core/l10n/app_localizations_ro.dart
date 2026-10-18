@@ -802,4 +802,17 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get goalCloseConfirmBody =>
       'Obiectivul va fi închis și nu va mai putea fi modificat.';
+
+  @override
+  String get homeCompleteProfileTitle => 'Completează-ți profilul';
+
+  @override
+  String get homeCompleteProfileBody =>
+      'Antrenorul tău are nevoie de câteva detalii pentru a-ți face planul.';
+
+  @override
+  String get homeMyProfile => 'Profilul meu';
+
+  @override
+  String get profileBackHome => 'Acasă';
 }

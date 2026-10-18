@@ -67,7 +67,7 @@ void main() {
     await pumpApp(t, api: api, initialLocation: '/login');
     await _fillAndSubmit(t, email: '  ana@example.ro ');
     await t.pumpAndSettle();
-    final body = api.requests.last.data as Map;
+    final body = api.requests.lastWhere((r) => r.method == 'POST').data as Map;
     expect(body['email'], 'ana@example.ro');
   });
 

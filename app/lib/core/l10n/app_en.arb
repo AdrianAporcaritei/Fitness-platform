@@ -356,5 +356,9 @@
   "goalAbandon": "Abandon",
   "goalAchieveConfirmTitle": "Mark this goal as achieved?",
   "goalAbandonConfirmTitle": "Abandon this goal?",
-  "goalCloseConfirmBody": "The goal will be closed and can't be changed afterwards."
+  "goalCloseConfirmBody": "The goal will be closed and can't be changed afterwards.",
+  "homeCompleteProfileTitle": "Complete your profile",
+  "homeCompleteProfileBody": "Your coach needs a few details to build your plan.",
+  "homeMyProfile": "My profile",
+  "profileBackHome": "Home"
 }

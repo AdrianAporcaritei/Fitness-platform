@@ -1555,6 +1555,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The goal will be closed and can\'t be changed afterwards.'**
   String get goalCloseConfirmBody;
+
+  /// No description provided for @homeCompleteProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get homeCompleteProfileTitle;
+
+  /// No description provided for @homeCompleteProfileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach needs a few details to build your plan.'**
+  String get homeCompleteProfileBody;
+
+  /// No description provided for @homeMyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get homeMyProfile;
+
+  /// No description provided for @profileBackHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get profileBackHome;
 }
 
 class _AppLocalizationsDelegate

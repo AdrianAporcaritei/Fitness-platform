@@ -798,4 +798,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get goalCloseConfirmBody =>
       'The goal will be closed and can\'t be changed afterwards.';
+
+  @override
+  String get homeCompleteProfileTitle => 'Complete your profile';
+
+  @override
+  String get homeCompleteProfileBody =>
+      'Your coach needs a few details to build your plan.';
+
+  @override
+  String get homeMyProfile => 'My profile';
+
+  @override
+  String get profileBackHome => 'Home';
 }

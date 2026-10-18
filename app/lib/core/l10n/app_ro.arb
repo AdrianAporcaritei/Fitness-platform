@@ -280,5 +280,9 @@
   "goalAbandon": "Abandonează",
   "goalAchieveConfirmTitle": "Marchezi obiectivul ca atins?",
   "goalAbandonConfirmTitle": "Abandonezi acest obiectiv?",
-  "goalCloseConfirmBody": "Obiectivul va fi închis și nu va mai putea fi modificat."
+  "goalCloseConfirmBody": "Obiectivul va fi închis și nu va mai putea fi modificat.",
+  "homeCompleteProfileTitle": "Completează-ți profilul",
+  "homeCompleteProfileBody": "Antrenorul tău are nevoie de câteva detalii pentru a-ți face planul.",
+  "homeMyProfile": "Profilul meu",
+  "profileBackHome": "Acasă"
 }

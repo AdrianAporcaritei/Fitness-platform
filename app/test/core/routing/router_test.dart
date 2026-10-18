@@ -229,6 +229,23 @@ void main() {
     });
   });
 
+  group('own profile', () {
+    testWidgets('coach at /profile -> /coach/clients', (t) async {
+      await _pumpSignedIn(t, '/profile', role: 'COACH');
+      expect(currentLocation(t), '/coach/clients');
+    });
+
+    testWidgets('admin at /profile -> /home', (t) async {
+      await _pumpSignedIn(t, '/profile', role: 'ADMIN');
+      expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('signed out at /profile -> login with from', (t) async {
+      await pumpApp(t, initialLocation: '/profile');
+      expect(currentLocation(t), '/login?from=%2Fprofile');
+    });
+  });
+
   group('splash', () {
     testWidgets('pending start shows splash, then the requested page', (
       t,
