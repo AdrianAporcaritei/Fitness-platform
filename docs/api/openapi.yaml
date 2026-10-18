@@ -1010,6 +1010,201 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/health-notes:
+    get:
+      operationId: listHealthNotes
+      tags: [client-profile]
+      summary: The client's health notes.
+      description: >
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship. Active notes first, then inactive;
+        each group by `updatedAt`, newest first. Notes written by a previous coach stay visible to the current one.
+        `canEdit` and `canChangeStatus` are false for a PAUSED coach.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The health notes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HealthNote'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createHealthNote
+      tags: [client-profile]
+      summary: Add a health note.
+      description: Callable by the client or a coach with an ACTIVE relationship. The caller becomes the author; the note starts active.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveHealthNoteRequest'
+      responses:
+        '201':
+          description: The note was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthNote'
+        '400':
+          description: Validation failed (REQUIRED; TOO_LONG; IN_FUTURE for sinceDate) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, including a PAUSED coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/health-notes/{id}:
+    put:
+      operationId: updateHealthNote
+      tags: [client-profile]
+      summary: Replace a health note (author only).
+      description: >
+        Full replacement of `type`, `description` and `sinceDate`; a null or omitted `sinceDate` clears it.
+        Only the author may edit; `active` is unchanged.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveHealthNoteRequest'
+      responses:
+        '200':
+          description: The updated note.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthNote'
+        '400':
+          description: Validation failed (REQUIRED; TOO_LONG; IN_FUTURE for sinceDate) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: NOT_AUTHOR (the caller did not write this note, or its author was deleted).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or HEALTH_NOTE_NOT_FOUND (unknown id or another client's note).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      operationId: changeHealthNoteActive
+      tags: [client-profile]
+      summary: Mark a health note active or inactive.
+      description: Either the client or a coach with an ACTIVE relationship, whoever wrote the note.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeHealthNoteActiveRequest'
+      responses:
+        '200':
+          description: The updated note.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthNote'
+        '400':
+          description: Validation failed (REQUIRED) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or HEALTH_NOTE_NOT_FOUND (unknown id or another client's note).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -1328,6 +1523,80 @@ components:
             - type: 'null'
         bmrFormula:
           $ref: '#/components/schemas/BmrFormula'
+    Author:
+      type: object
+      description: Who wrote an entry. Entries whose author deleted their account carry null instead.
+      required: [id, firstName, lastName, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [COACH, CLIENT, ADMIN]
+    HealthNoteType:
+      type: string
+      enum: [INJURY, LIMITATION, OTHER]
+    HealthNote:
+      type: object
+      required: [id, type, description, sinceDate, active, createdBy, createdAt, updatedAt, canEdit, canChangeStatus]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/HealthNoteType'
+        description:
+          type: string
+        sinceDate:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+        active:
+          type: boolean
+        createdBy:
+          oneOf:
+            - $ref: '#/components/schemas/Author'
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        canEdit:
+          type: boolean
+          description: The caller is the author and has write access.
+        canChangeStatus:
+          type: boolean
+          description: The caller has write access.
+    SaveHealthNoteRequest:
+      type: object
+      required: [type, description]
+      properties:
+        type:
+          $ref: '#/components/schemas/HealthNoteType'
+        description:
+          type: string
+          maxLength: 500
+          description: Trimmed; must not be blank.
+        sinceDate:
+          oneOf:
+            - type: string
+              format: date
+            - type: 'null'
+          description: Must not be in the future (UTC).
+    ChangeHealthNoteActiveRequest:
+      type: object
+      required: [active]
+      properties:
+        active:
+          type: boolean
     Problem:
       type: object
       required: [type, title, status, code]

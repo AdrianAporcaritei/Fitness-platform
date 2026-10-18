@@ -121,17 +121,19 @@ Every endpoint first calls `ClientAccessPolicy`: `requireReadAccess` for GET (th
 |---|---|
 | `GET /clients/{clientId}/health-notes` | `200 [HealthNote]`: active first, then inactive; each group newest `updatedAt` first |
 | `POST /clients/{clientId}/health-notes` | `201 HealthNote`; body `type`, `description`, `sinceDate?`; author = caller |
-| `PATCH /clients/{clientId}/health-notes/{id}` | `200 HealthNote`; any of `type`, `description`, `sinceDate`, `active` |
+| `PUT /clients/{clientId}/health-notes/{id}` | `200 HealthNote`; author only; full replacement of `type`, `description`, `sinceDate` (same body as POST) |
+| `PATCH /clients/{clientId}/health-notes/{id}` | `200 HealthNote`; either side with write access; body `{active}` (required) |
 | `GET /clients/{clientId}/goals` | `200 [Goal]`: ACTIVE first (newest `createdAt` first), then closed (newest `closedAt` first) |
 | `POST /clients/{clientId}/goals` | `201 Goal`; body `type`, `description?`, `startValue?`, `targetValue?`, `unit?`, `targetDate?`; author = caller |
-| `PATCH /clients/{clientId}/goals/{id}` | `200 Goal`; any of the create fields, or `status` |
+| `PUT /clients/{clientId}/goals/{id}` | `200 Goal`; author only; full replacement of the create fields |
+| `PATCH /clients/{clientId}/goals/{id}` | `200 Goal`; either side with write access; body `{status}` (required, `ACHIEVED` or `ABANDONED`) |
 
-PATCH rules (checked in this order):
-1. Unknown id or another client's entry → `404 HEALTH_NOTE_NOT_FOUND` / `GOAL_NOT_FOUND`.
-2. Goal already closed → `409 GOAL_CLOSED` (any change).
-3. Caller is not the author (including author null) and sends anything besides `active` / `status` → `403 NOT_AUTHOR`.
-4. Goal `status` may only be `ACHIEVED` or `ABANDONED` → otherwise `400` with field error `INVALID_STATUS_TRANSITION`. Closing sets `closed_at`.
-5. The merged entity is validated like a create (e.g. clearing `unit` but keeping values → `400`).
+PUT and PATCH rules (amendment A1: PATCH cannot clear optional fields, so editing and status changes are separate calls). Checked in this order:
+1. Access (`ClientAccessPolicy`) → `404 CLIENT_NOT_FOUND`.
+2. Unknown id or another client's entry → `404 HEALTH_NOTE_NOT_FOUND` / `GOAL_NOT_FOUND`.
+3. Goal already closed → `409 GOAL_CLOSED` (PUT and PATCH).
+4. PUT only: caller is not the author (including author null) → `403 NOT_AUTHOR`.
+5. Validation (body rules; the merged goal is validated like a create, e.g. unit incomplete → `400`). PATCH goal with `status: ACTIVE` → `400` field `status`, code `INVALID_STATUS_TRANSITION`. Closing sets `closed_at`.
 
 Response items: all fields + `createdBy` / `setBy` as `{id, firstName, lastName, role}` or null, `canEdit` (caller is the author and has write access; for a goal, also not closed), `canChangeStatus` (caller has write access; for a goal, also not closed).
 
