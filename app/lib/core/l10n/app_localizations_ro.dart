@@ -668,6 +668,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acest client nu și-a completat încă profilul.';
 
   @override
+  String get profileNotCompletedOwn => 'Nu ți-ai completat încă profilul.';
+
+  @override
   String get completeProfile => 'Completează profilul';
 
   @override
@@ -675,6 +678,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get profileFormTitle => 'Profilul clientului';
+
+  @override
+  String get profileFormTitleOwn => 'Profilul meu';
 
   @override
   String get profileBirthDate => 'Data nașterii';

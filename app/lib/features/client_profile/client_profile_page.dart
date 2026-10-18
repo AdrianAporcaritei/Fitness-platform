@@ -15,7 +15,7 @@ import 'health_notes_section.dart';
 import 'profile_section.dart';
 
 /// A client's profile, health notes and goals. Each section loads and fails
-/// on its own.
+/// on its own; all four requests start together.
 class ClientProfilePage extends ConsumerWidget {
   const ClientProfilePage({super.key, required this.clientId});
 
@@ -25,6 +25,10 @@ class ClientProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final summary = ref.watch(clientSummaryProvider(clientId));
+    // Start the sections' requests now rather than after the summary arrives.
+    ref.watch(clientProfileProvider(clientId));
+    ref.watch(healthNotesProvider(clientId));
+    ref.watch(goalsProvider(clientId));
     final auth = ref.watch(authControllerProvider);
     final isCoach =
         auth is SignedIn && auth.user.role == UserResponseRole.coach;

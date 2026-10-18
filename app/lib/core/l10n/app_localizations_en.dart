@@ -664,6 +664,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This client hasn\'t completed their profile yet.';
 
   @override
+  String get profileNotCompletedOwn =>
+      'You haven\'t completed your profile yet.';
+
+  @override
   String get completeProfile => 'Complete profile';
 
   @override
@@ -671,6 +675,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileFormTitle => 'Client profile';
+
+  @override
+  String get profileFormTitleOwn => 'My profile';
 
   @override
   String get profileBirthDate => 'Date of birth';

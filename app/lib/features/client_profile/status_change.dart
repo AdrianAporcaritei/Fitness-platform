@@ -6,7 +6,8 @@ import '../../core/l10n/app_localizations.dart';
 
 /// Runs a status change, then calls [reload]. When it fails the localized
 /// message is shown first (the entry may have changed or disappeared, so the
-/// list is reloaded either way).
+/// list is reloaded either way). [reload] runs after an await, so it must
+/// check that its widget is still mounted.
 Future<void> runStatusChange(
   BuildContext context, {
   required Future<void> Function() change,

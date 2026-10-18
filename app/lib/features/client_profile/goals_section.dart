@@ -33,13 +33,20 @@ class _GoalsSectionState extends ConsumerState<GoalsSection> {
 
   void _reload() => ref.invalidate(goalsProvider(widget.clientId));
 
+  /// For callbacks that may run after the page was left.
+  void _reloadIfMounted() {
+    if (mounted) _reload();
+  }
+
+  /// Reloads whether or not the dialog saved: a failed save (closed, deleted
+  /// or someone else's goal) means the list on screen is stale.
   Future<void> _open(Goal? initial) async {
-    final saved = await GoalFormDialog.show(
+    await GoalFormDialog.show(
       context,
       clientId: widget.clientId,
       initial: initial,
     );
-    if (saved) _reload();
+    _reloadIfMounted();
   }
 
   Future<void> _close(Goal goal, GoalStatus status) async {
@@ -61,7 +68,7 @@ class _GoalsSectionState extends ConsumerState<GoalsSection> {
       change: () => ref
           .read(clientProfileRepositoryProvider)
           .closeGoal(widget.clientId, goal.id, status),
-      reload: _reload,
+      reload: _reloadIfMounted,
     );
     if (mounted) setState(() => _busy.remove(goal.id));
   }

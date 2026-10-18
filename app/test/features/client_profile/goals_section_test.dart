@@ -201,6 +201,86 @@ void main() {
     expect(find.text('Mark achieved'), findsNothing);
   });
 
+  testWidgets('a status change finishing after leaving the page is ignored', (
+    t,
+  ) async {
+    final pending = Completer<FakeResponse>();
+    await openClient(
+      t,
+      goals: _goals([goalJson()]),
+      more: (api) =>
+          api.on('PATCH', '/clients/c1/goals/g1', (_) => pending.future),
+    );
+    await t.tap(find.text('Mark achieved'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Mark achieved'));
+    await t.pump();
+    await t.tap(find.byIcon(Icons.arrow_back));
+    await t.pumpAndSettle();
+    expect(find.text('Goals'), findsNothing);
+
+    pending.complete(FakeResponse.json(200, goalJson(status: 'ACHIEVED')));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('closing the edit form after GOAL_CLOSED reloads the list', (
+    t,
+  ) async {
+    var closed = false;
+    var loads = 0;
+    await openClient(
+      t,
+      goals: (_) {
+        loads++;
+        return FakeResponse.json(200, [
+          goalJson(
+            status: closed ? 'ACHIEVED' : 'ACTIVE',
+            canEdit: !closed,
+            canChangeStatus: !closed,
+          ),
+        ]);
+      },
+      more: (api) => api.on('PUT', '/clients/c1/goals/g1', (_) {
+        closed = true;
+        return FakeResponse.problem(409, 'GOAL_CLOSED');
+      }),
+    );
+    await t.tap(find.text('Edit'));
+    await t.pumpAndSettle();
+    await t.enterText(_field('Target value'), '70');
+    await _save(t);
+    expect(
+      find.text("This goal is already closed and can't be changed."),
+      findsOneWidget,
+    );
+    final before = loads;
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+
+    expect(loads, before + 1);
+    expect(find.text('Achieved'), findsOneWidget);
+    expect(find.text('Edit'), findsNothing);
+  });
+
+  testWidgets('edit form prefills values in the user locale', (t) async {
+    await openClient(
+      t,
+      locale: 'ro',
+      goals: _goals([goalJson(startValue: 80.5, targetValue: 72)]),
+    );
+    await t.tap(find.text('Editează'));
+    await t.pumpAndSettle();
+    expect(
+      t.widget<TextFormField>(_field('Valoare de start')).controller!.text,
+      '80,5',
+    );
+    expect(
+      t.widget<TextFormField>(_field('Valoare țintă')).controller!.text,
+      '72',
+    );
+  });
+
   testWidgets('add sends POST with the values and unit', (t) async {
     final goals = <Map<String, dynamic>>[];
     Map<String, dynamic>? sent;

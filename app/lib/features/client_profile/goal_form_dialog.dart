@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/errors/api_error.dart';
@@ -42,12 +43,6 @@ class GoalFormDialog extends ConsumerStatefulWidget {
   ConsumerState<GoalFormDialog> createState() => _GoalFormDialogState();
 }
 
-String _numberText(num? v) => v == null
-    ? ''
-    : v == v.truncate()
-    ? '${v.truncate()}'
-    : '$v';
-
 class _GoalFormDialogState extends ConsumerState<GoalFormDialog> {
   static const _visibleFields = {
     'type',
@@ -63,16 +58,28 @@ class _GoalFormDialogState extends ConsumerState<GoalFormDialog> {
   late final _description = TextEditingController(
     text: widget.initial?.description ?? '',
   );
-  late final _start = TextEditingController(
-    text: _numberText(widget.initial?.startValue),
-  );
-  late final _target = TextEditingController(
-    text: _numberText(widget.initial?.targetValue),
-  );
+  final _start = TextEditingController();
+  final _target = TextEditingController();
   late GoalType? _type = widget.initial?.type;
   late GoalUnit? _unit = widget.initial?.unit;
   late DateTime? _targetDate = widget.initial?.targetDate;
   bool _submitting = false;
+  bool _prefilled = false;
+
+  /// Prefills the values in the user's locale ("80,5" in Romanian), without
+  /// grouping so they parse back.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_prefilled) return;
+    _prefilled = true;
+    final number = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    )..turnOffGrouping();
+    String text(num? v) => v == null ? '' : number.format(v);
+    _start.text = text(widget.initial?.startValue);
+    _target.text = text(widget.initial?.targetValue);
+  }
 
   @override
   void dispose() {

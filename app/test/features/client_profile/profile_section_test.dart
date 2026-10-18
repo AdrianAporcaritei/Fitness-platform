@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:ana_fit_lab/features/client_profile/profile_form_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
-import '../coach/coach_test_support.dart';
 import 'client_test_support.dart';
 
 Finder _field(String label) => find.widgetWithText(TextFormField, label);
@@ -51,6 +51,28 @@ void main() {
       },
     );
 
+    testWidgets('sections start loading together with the summary', (t) async {
+      var summaryDone = false;
+      final early = <String>[];
+      FakeHandler section(String name, Object body) => (_) {
+        if (!summaryDone) early.add(name);
+        return FakeResponse.json(200, body);
+      };
+      await openClient(
+        t,
+        summaryHandler: (_) async {
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+          summaryDone = true;
+          return FakeResponse.json(200, clientSummaryJson());
+        },
+        profileHandler: section('profile', clientProfileJson()),
+        healthNotes: section('health-notes', <Object>[]),
+        goals: section('goals', <Object>[]),
+      );
+      expect(find.text('Andrei Popescu'), findsOneWidget);
+      expect(early, unorderedEquals(['profile', 'health-notes', 'goals']));
+    });
+
     testWidgets('an active client has no read-only badge', (t) async {
       await openClient(t);
       expect(find.text('Andrei Popescu'), findsOneWidget);
@@ -58,14 +80,12 @@ void main() {
     });
 
     testWidgets('a client that is not found shows the message', (t) async {
-      await pumpCoach(
+      await openClient(
         t,
-        location: '/coach/clients/c1',
-        setup: (api) => api.on(
-          'GET',
-          '/clients/c1',
-          (_) => FakeResponse.problem(404, 'CLIENT_NOT_FOUND'),
-        ),
+        summaryHandler: (_) => FakeResponse.problem(404, 'CLIENT_NOT_FOUND'),
+        profileHandler: (_) => FakeResponse.problem(404, 'CLIENT_NOT_FOUND'),
+        healthNotes: (_) => FakeResponse.problem(404, 'CLIENT_NOT_FOUND'),
+        goals: (_) => FakeResponse.problem(404, 'CLIENT_NOT_FOUND'),
       );
       expect(
         find.text('This client is no longer linked to you.'),
@@ -263,6 +283,64 @@ void main() {
       expect(find.text('Save'), findsOneWidget);
     });
 
+    testWidgets('a server field error clears when the field is edited', (
+      t,
+    ) async {
+      await openClient(
+        t,
+        more: (api) => api.on(
+          'PUT',
+          '/clients/c1/profile',
+          (_) => FakeResponse.problem(
+            400,
+            'VALIDATION_FAILED',
+            errors: [
+              {'field': 'heightCm', 'code': 'OUT_OF_RANGE'},
+            ],
+          ),
+        ),
+      );
+      await t.tap(find.text('Complete profile'));
+      await t.pumpAndSettle();
+      await _fillForm(t);
+      await _save(t);
+      expect(
+        find.text('This value is out of the allowed range.'),
+        findsOneWidget,
+      );
+      await t.enterText(_field('Height (cm)'), '173');
+      await t.pump();
+      expect(
+        find.text('This value is out of the allowed range.'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('height is shown and prefilled in the user locale', (t) async {
+      await openClient(t, locale: 'ro', profile: clientProfileJson());
+      expect(find.text('172,5 cm'), findsOneWidget);
+      await t.tap(find.text('Editează'));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<TextFormField>(_field('Înălțime (cm)')).controller!.text,
+        '172,5',
+      );
+    });
+
+    testWidgets('date picker offers exactly the accepted birth dates', (
+      t,
+    ) async {
+      await openClient(t);
+      await t.tap(find.text('Complete profile'));
+      await t.pumpAndSettle();
+      await t.tap(_field('Date of birth'));
+      await t.pumpAndSettle();
+      final picker = t.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      // testNow is 2026-10-11.
+      expect(picker.firstDate, DateTime(1926, 10, 11));
+      expect(picker.lastDate, DateTime(2012, 10, 11));
+    });
+
     testWidgets('write after access lost shows client not found', (t) async {
       await openClient(
         t,
@@ -288,6 +366,23 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('BMR formula'), findsOneWidget);
       expect(t.takeException(), isNull);
+    });
+  });
+
+  group('birth date bounds', () {
+    final now = DateTime(2026, 10, 11, 15);
+
+    test('accepted from today - 100 years to today - 14 years', () {
+      expect(birthDateAccepted(DateTime(1926, 10, 11), now), isTrue);
+      expect(birthDateAccepted(DateTime(1926, 10, 10), now), isFalse);
+      expect(birthDateAccepted(DateTime(2012, 10, 11), now), isTrue);
+      expect(birthDateAccepted(DateTime(2012, 10, 12), now), isFalse);
+    });
+
+    test('29 February counts back to 28 February, as on the server', () {
+      final leap = DateTime(2028, 2, 29);
+      expect(birthDateBounds(leap).latest, DateTime(2014, 2, 28));
+      expect(birthDateBounds(leap).earliest, DateTime(1928, 2, 29));
     });
   });
 }

@@ -6,10 +6,12 @@ import '../../support/fixtures.dart';
 import '../coach/coach_test_support.dart';
 
 /// Registers the four read endpoints of client `c1`. [profile] null = not
-/// completed (404 CLIENT_PROFILE_NOT_FOUND); [profileHandler] overrides it.
+/// completed (404 CLIENT_PROFILE_NOT_FOUND); [profileHandler] and
+/// [summaryHandler] override the plain values.
 void clientRoutes(
   FakeApi api, {
   Map<String, dynamic>? summary,
+  FakeHandler? summaryHandler,
   Map<String, dynamic>? profile,
   FakeHandler? profileHandler,
   FakeHandler? healthNotes,
@@ -18,7 +20,8 @@ void clientRoutes(
   api.on(
     'GET',
     '/clients/c1',
-    (_) => FakeResponse.json(200, summary ?? clientSummaryJson()),
+    summaryHandler ??
+        (_) => FakeResponse.json(200, summary ?? clientSummaryJson()),
   );
   api.on(
     'GET',
@@ -43,20 +46,24 @@ void clientRoutes(
 Future<FakeApi> openClient(
   WidgetTester t, {
   Map<String, dynamic>? summary,
+  FakeHandler? summaryHandler,
   Map<String, dynamic>? profile,
   FakeHandler? profileHandler,
   FakeHandler? healthNotes,
   FakeHandler? goals,
   void Function(FakeApi api)? more,
   Size? size,
+  String locale = 'en',
 }) => pumpCoach(
   t,
   location: '/coach/clients/c1',
   size: size,
+  locale: locale,
   setup: (api) {
     clientRoutes(
       api,
       summary: summary,
+      summaryHandler: summaryHandler,
       profile: profile,
       profileHandler: profileHandler,
       healthNotes: healthNotes,

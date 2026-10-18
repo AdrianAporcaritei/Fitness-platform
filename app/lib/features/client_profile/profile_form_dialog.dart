@@ -11,20 +11,32 @@ import '../../core/time.dart';
 import '../../core/widgets/form_error_banner.dart';
 import 'client_profile_repository.dart';
 import 'profile_labels.dart';
+import 'server_errors.dart';
 
 const minHeightCm = 100.0;
 const maxHeightCm = 250.0;
 const minAgeYears = 14;
 const maxAgeYears = 100;
 
-/// Full years between [birth] and [now].
-int ageInYears(DateTime birth, DateTime now) {
-  var age = now.year - birth.year;
-  if (now.month < birth.month ||
-      (now.month == birth.month && now.day < birth.day)) {
-    age--;
-  }
-  return age;
+/// [now]'s date [years] years earlier; 29 February becomes 28 February in a
+/// common year (as `LocalDate.minusYears` on the server).
+DateTime _yearsBefore(DateTime now, int years) {
+  final year = now.year - years;
+  final lastDay = DateTime(year, now.month + 1, 0).day;
+  return DateTime(year, now.month, now.day > lastDay ? lastDay : now.day);
+}
+
+/// Birth dates the server accepts (age 14-100): from today - 100 years to
+/// today - 14 years, both included.
+({DateTime earliest, DateTime latest}) birthDateBounds(DateTime now) => (
+  earliest: _yearsBefore(now, maxAgeYears),
+  latest: _yearsBefore(now, minAgeYears),
+);
+
+bool birthDateAccepted(DateTime birth, DateTime now) {
+  final bounds = birthDateBounds(now);
+  final day = DateTime(birth.year, birth.month, birth.day);
+  return !day.isBefore(bounds.earliest) && !day.isAfter(bounds.latest);
 }
 
 /// "172.5" or "172,5" as a number; null when it is not one.
@@ -70,10 +82,9 @@ class ProfileFormDialog extends ConsumerStatefulWidget {
 
 class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
   final _form = GlobalKey<FormState>();
+  final _server = ServerErrors();
   final _birthText = TextEditingController();
-  late final _height = TextEditingController(
-    text: widget.initial == null ? '' : '${widget.initial!.heightCm}',
-  );
+  final _height = TextEditingController();
   DateTime? _birthDate;
   Sex? _sex;
   ActivityLevel? _activity;
@@ -81,8 +92,16 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
   late BmrFormula _formula =
       widget.initial?.bmrFormula ?? BmrFormula.mifflinStJeor;
   bool _submitting = false;
-  ApiError? _error;
-  bool _dateFormatted = false;
+  bool _prefilled = false;
+
+  Set<String> get _visibleFields => {
+    'birthDate',
+    'sex',
+    'heightCm',
+    'activityLevel',
+    'dietaryPreference',
+    if (widget.isCoach) 'bmrFormula',
+  };
 
   @override
   void initState() {
@@ -99,9 +118,14 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_dateFormatted && _birthDate != null) {
-      _dateFormatted = true;
-      _birthText.text = _formatDate(_birthDate!);
+    if (_prefilled) return;
+    _prefilled = true;
+    final p = widget.initial;
+    if (p != null) {
+      _birthText.text = _formatDate(p.birthDate);
+      _height.text = NumberFormat.decimalPattern(
+        Localizations.localeOf(context).toString(),
+      ).format(p.heightCm);
     }
   }
 
@@ -117,12 +141,7 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
 
   Future<void> _pickDate() async {
     final now = ref.read(nowProvider)();
-    final latest = DateTime(now.year - minAgeYears, now.month, now.day);
-    final earliest = DateTime(
-      now.year - maxAgeYears - 1,
-      now.month,
-      now.day + 1,
-    );
+    final (:earliest, :latest) = birthDateBounds(now);
     var initial = _birthDate ?? DateTime(now.year - 30, now.month, now.day);
     if (initial.isAfter(latest)) initial = latest;
     if (initial.isBefore(earliest)) initial = earliest;
@@ -136,14 +155,16 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
     setState(() {
       _birthDate = picked;
       _birthText.text = _formatDate(picked);
+      _server.clearField('birthDate');
     });
   }
 
   String? _validateBirth(String? _) {
     final birth = _birthDate;
     if (birth == null) return 'REQUIRED';
-    final age = ageInYears(birth, ref.read(nowProvider)());
-    return age < minAgeYears || age > maxAgeYears ? 'OUT_OF_RANGE' : null;
+    return birthDateAccepted(birth, ref.read(nowProvider)())
+        ? null
+        : 'OUT_OF_RANGE';
   }
 
   String? _validateHeight(String? text) {
@@ -156,11 +177,6 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
 
   String? _required(Object? v) => v == null ? 'REQUIRED' : null;
 
-  String? _fieldError(AppLocalizations l, String field) {
-    final code = _error?.fieldCode(field);
-    return code == null ? null : fieldErrorMessage(l, code);
-  }
-
   /// Wraps a validator so its error code is shown localized.
   FormFieldValidator<T> _localized<T>(
     AppLocalizations l,
@@ -172,9 +188,10 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
 
   Future<void> _submit() async {
     if (_submitting) return;
-    setState(() => _error = null);
+    setState(_server.clear);
     if (!_form.currentState!.validate()) return;
     setState(() => _submitting = true);
+    final l = AppLocalizations.of(context);
     try {
       await ref
           .read(clientProfileRepositoryProvider)
@@ -191,9 +208,13 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
           );
       if (mounted) Navigator.of(context).pop(true);
     } on ApiError catch (e) {
-      if (mounted) setState(() => _error = e);
+      if (mounted) setState(() => _server.set(l, e, _visibleFields));
     } catch (_) {
-      if (mounted) setState(() => _error = const ApiError(code: 'UNKNOWN'));
+      if (mounted) {
+        setState(
+          () => _server.set(l, const ApiError(code: 'UNKNOWN'), _visibleFields),
+        );
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -202,10 +223,7 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final error = _error;
-    final formError = error != null && error.fieldErrors.isEmpty
-        ? errorMessage(l, error)
-        : null;
+    final formError = _server.banner;
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
@@ -219,7 +237,7 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  l.profileFormTitle,
+                  widget.isCoach ? l.profileFormTitle : l.profileFormTitleOwn,
                   style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
@@ -235,7 +253,7 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
                   validator: _localized(l, _validateBirth),
                   decoration: InputDecoration(
                     labelText: l.profileBirthDate,
-                    errorText: _fieldError(l, 'birthDate'),
+                    errorText: _server.field(l, 'birthDate'),
                     errorMaxLines: 3,
                     suffixIcon: const Icon(Icons.calendar_today, size: 18),
                   ),
@@ -255,10 +273,12 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
+                  onChanged: (_) =>
+                      setState(() => _server.clearField('heightCm')),
                   validator: _localized(l, _validateHeight),
                   decoration: InputDecoration(
                     labelText: l.profileHeight,
-                    errorText: _fieldError(l, 'heightCm'),
+                    errorText: _server.field(l, 'heightCm'),
                     errorMaxLines: 3,
                   ),
                 ),
@@ -347,11 +367,14 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
             child: Text(text(v), overflow: TextOverflow.ellipsis),
           ),
       ],
-      onChanged: onChanged,
+      onChanged: (v) {
+        _server.clearField(field);
+        onChanged(v);
+      },
       validator: required ? _localized<T>(l, _required) : null,
       decoration: InputDecoration(
         labelText: label,
-        errorText: _fieldError(l, field),
+        errorText: _server.field(l, field),
         errorMaxLines: 3,
         floatingLabelBehavior: required ? null : FloatingLabelBehavior.always,
       ),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ana_fit_lab/core/auth/token_store.dart';
+import 'package:ana_fit_lab/core/widgets/form_error_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,9 +12,12 @@ import '../../support/test_app.dart';
 
 const _id = '11111111-1111-1111-1111-111111111111';
 
+/// [profile] null = not completed yet.
 Future<FakeApi> _openOwn(
   WidgetTester t, {
   required List<Map<String, dynamic>> goals,
+  Map<String, dynamic>? profile = const {},
+  String locale = 'en',
   void Function(FakeApi api)? more,
 }) async {
   final api = FakeApi();
@@ -26,7 +30,7 @@ Future<FakeApi> _openOwn(
       200,
       tokenJson(
         now: testNow,
-        user: userJson(role: 'CLIENT', status: 'ACTIVE'),
+        user: userJson(role: 'CLIENT', status: 'ACTIVE', locale: locale),
       ),
     ),
   );
@@ -38,7 +42,9 @@ Future<FakeApi> _openOwn(
   api.on(
     'GET',
     '/clients/$_id/profile',
-    (_) => FakeResponse.json(200, clientProfileJson()),
+    (_) => profile == null
+        ? FakeResponse.problem(404, 'CLIENT_PROFILE_NOT_FOUND')
+        : FakeResponse.json(200, clientProfileJson()),
   );
   api.on(
     'GET',
@@ -65,6 +71,56 @@ void main() {
     expect(
       find.descendant(of: dialog, matching: find.text('BMR formula')),
       findsNothing,
+    );
+  });
+
+  testWidgets('wording speaks to the client', (t) async {
+    await _openOwn(t, goals: [], profile: null);
+    expect(
+      find.text("You haven't completed your profile yet."),
+      findsOneWidget,
+    );
+    await t.tap(find.text('Complete profile'));
+    await t.pumpAndSettle();
+    expect(find.text('My profile'), findsOneWidget);
+  });
+
+  testWidgets('wording speaks to the client in Romanian', (t) async {
+    await _openOwn(t, goals: [], profile: null, locale: 'ro');
+    expect(find.text('Nu ți-ai completat încă profilul.'), findsOneWidget);
+    await t.tap(find.text('Completează profilul'));
+    await t.pumpAndSettle();
+    expect(find.text('Profilul meu'), findsOneWidget);
+  });
+
+  testWidgets('an error for a field the client does not see is a banner', (
+    t,
+  ) async {
+    await _openOwn(
+      t,
+      goals: [],
+      more: (api) => api.on(
+        'PUT',
+        '/clients/$_id/profile',
+        (_) => FakeResponse.problem(
+          400,
+          'VALIDATION_FAILED',
+          errors: [
+            {'field': 'bmrFormula', 'code': 'OUT_OF_RANGE'},
+          ],
+        ),
+      ),
+    );
+    await t.tap(find.text('Edit'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Save'));
+    await t.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(FormErrorBanner),
+        matching: find.text('This value is out of the allowed range.'),
+      ),
+      findsOneWidget,
     );
   });
 

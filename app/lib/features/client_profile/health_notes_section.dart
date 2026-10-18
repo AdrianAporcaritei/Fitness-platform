@@ -33,13 +33,20 @@ class _HealthNotesSectionState extends ConsumerState<HealthNotesSection> {
 
   void _reload() => ref.invalidate(healthNotesProvider(widget.clientId));
 
+  /// For callbacks that may run after the page was left.
+  void _reloadIfMounted() {
+    if (mounted) _reload();
+  }
+
+  /// Reloads whether or not the dialog saved: a failed save (deleted or
+  /// someone else's note) means the list on screen is stale.
   Future<void> _open(HealthNote? initial) async {
-    final saved = await HealthNoteFormDialog.show(
+    await HealthNoteFormDialog.show(
       context,
       clientId: widget.clientId,
       initial: initial,
     );
-    if (saved) _reload();
+    _reloadIfMounted();
   }
 
   Future<void> _setActive(HealthNote note, bool active) async {
@@ -49,7 +56,7 @@ class _HealthNotesSectionState extends ConsumerState<HealthNotesSection> {
       change: () => ref
           .read(clientProfileRepositoryProvider)
           .setHealthNoteActive(widget.clientId, note.id, active),
-      reload: _reload,
+      reload: _reloadIfMounted,
     );
     if (mounted) setState(() => _busy.remove(note.id));
   }

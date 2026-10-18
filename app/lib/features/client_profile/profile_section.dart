@@ -28,14 +28,16 @@ class ProfileSection extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final value = ref.watch(clientProfileProvider(clientId));
 
+    // Reloads whether or not the dialog saved (a failed save may mean the
+    // data changed), unless the page was left meanwhile.
     Future<void> open(ClientProfile? initial) async {
-      final saved = await ProfileFormDialog.show(
+      await ProfileFormDialog.show(
         context,
         clientId: clientId,
         initial: initial,
         isCoach: isCoach,
       );
-      if (saved) ref.invalidate(clientProfileProvider(clientId));
+      if (context.mounted) ref.invalidate(clientProfileProvider(clientId));
     }
 
     final profile = value.value;
@@ -51,7 +53,7 @@ class ProfileSection extends ConsumerWidget {
       onRetry: () => ref.invalidate(clientProfileProvider(clientId)),
       data: (profile) => profile == null
           ? Text(
-              l.profileNotCompleted,
+              isCoach ? l.profileNotCompleted : l.profileNotCompletedOwn,
               style: const TextStyle(color: AppTokens.textMuted),
             )
           : _ProfileValues(profile, showFormula: isCoach),
@@ -69,6 +71,7 @@ class _ProfileValues extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
+    final height = NumberFormat.decimalPattern(locale).format(profile.heightCm);
     final diet = profile.dietaryPreference;
     return Column(
       children: [
@@ -77,7 +80,7 @@ class _ProfileValues extends StatelessWidget {
           DateFormat.yMMMd(locale).format(profile.birthDate),
         ),
         _Row(l.profileSex, sexLabel(l, profile.sex)),
-        _Row(l.profileHeight, '${profile.heightCm} cm'),
+        _Row(l.profileHeight, '$height cm'),
         _Row(
           l.profileActivityLevel,
           activityLevelLabel(l, profile.activityLevel),

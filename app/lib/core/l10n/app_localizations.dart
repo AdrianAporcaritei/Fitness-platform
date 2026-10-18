@@ -1298,6 +1298,12 @@ abstract class AppLocalizations {
   /// **'This client hasn\'t completed their profile yet.'**
   String get profileNotCompleted;
 
+  /// No description provided for @profileNotCompletedOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t completed your profile yet.'**
+  String get profileNotCompletedOwn;
+
   /// No description provided for @completeProfile.
   ///
   /// In en, this message translates to:
@@ -1315,6 +1321,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Client profile'**
   String get profileFormTitle;
+
+  /// No description provided for @profileFormTitleOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get profileFormTitleOwn;
 
   /// No description provided for @profileBirthDate.
   ///
