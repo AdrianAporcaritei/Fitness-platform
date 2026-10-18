@@ -882,6 +882,134 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}:
+    get:
+      operationId: getClientSummary
+      tags: [client-profile]
+      summary: Name and access flags of a client.
+      description: >
+        Callable by the client themselves or a coach with an ACTIVE or PAUSED relationship.
+        `relationshipStatus` is null for the client. `canWrite` is false for a PAUSED coach.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The client summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientSummary'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (unknown id, not a client, or the caller has no access, e.g. other clients, unrelated or former coaches, admins).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/profile:
+    get:
+      operationId: getClientProfile
+      tags: [client-profile]
+      summary: The client's profile.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientProfile'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access) or CLIENT_PROFILE_NOT_FOUND (the client has not saved a profile yet).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      operationId: saveClientProfile
+      tags: [client-profile]
+      summary: Create or fully replace the client's profile.
+      description: >
+        Callable by the client or a coach with an ACTIVE relationship. `bmrFormula`: a coach may set any value;
+        omitted keeps the current one (MIFFLIN_ST_JEOR on create). A client may omit it or resend the current value.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveClientProfileRequest'
+      responses:
+        '200':
+          description: The profile was replaced.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientProfile'
+        '201':
+          description: The profile was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientProfile'
+        '400':
+          description: Validation failed (REQUIRED; OUT_OF_RANGE for heightCm outside 100.0-250.0 or age outside 14-100 years) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: BMR_FORMULA_COACH_ONLY (a client tried to change the BMR formula).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, including a PAUSED coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -1122,6 +1250,84 @@ components:
             type: string
             minLength: 1
             maxLength: 50
+    ClientSummary:
+      type: object
+      required: [id, firstName, lastName, email, relationshipStatus, canWrite]
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          format: email
+        relationshipStatus:
+          type: [string, 'null']
+          enum: [ACTIVE, PAUSED, null]
+          description: The caller coach's relationship; null when the caller is the client.
+        canWrite:
+          type: boolean
+    Sex:
+      type: string
+      enum: [MALE, FEMALE]
+    ActivityLevel:
+      type: string
+      enum: [SEDENTARY, LIGHT, MODERATE, ACTIVE, VERY_ACTIVE]
+    BmrFormula:
+      type: string
+      enum: [MIFFLIN_ST_JEOR, HARRIS_BENEDICT_ORIGINAL, HARRIS_BENEDICT_REVISED, KATCH_MCARDLE, CUNNINGHAM, SCHOFIELD, OXFORD]
+    DietaryPreference:
+      type: string
+      enum: [VEGETARIAN, VEGAN, PESCATARIAN]
+    ClientProfile:
+      type: object
+      required: [birthDate, sex, heightCm, activityLevel, bmrFormula, dietaryPreference, updatedAt]
+      properties:
+        birthDate:
+          type: string
+          format: date
+        sex:
+          $ref: '#/components/schemas/Sex'
+        heightCm:
+          type: number
+          minimum: 100.0
+          maximum: 250.0
+        activityLevel:
+          $ref: '#/components/schemas/ActivityLevel'
+        bmrFormula:
+          $ref: '#/components/schemas/BmrFormula'
+        dietaryPreference:
+          oneOf:
+            - $ref: '#/components/schemas/DietaryPreference'
+            - type: 'null'
+        updatedAt:
+          type: string
+          format: date-time
+    SaveClientProfileRequest:
+      type: object
+      required: [birthDate, sex, heightCm, activityLevel]
+      properties:
+        birthDate:
+          type: string
+          format: date
+          description: Age must be 14-100 full years.
+        sex:
+          $ref: '#/components/schemas/Sex'
+        heightCm:
+          type: number
+          minimum: 100.0
+          maximum: 250.0
+        activityLevel:
+          $ref: '#/components/schemas/ActivityLevel'
+        dietaryPreference:
+          oneOf:
+            - $ref: '#/components/schemas/DietaryPreference'
+            - type: 'null'
+        bmrFormula:
+          $ref: '#/components/schemas/BmrFormula'
     Problem:
       type: object
       required: [type, title, status, code]
