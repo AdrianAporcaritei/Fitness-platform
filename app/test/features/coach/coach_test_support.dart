@@ -8,14 +8,15 @@ import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 
 /// Signs in as a coach (UI in [locale]) and opens [location]. [clients] answers
-/// `GET /coach/clients` (default: an empty list). [setup] registers more
-/// routes before the app starts.
+/// `GET /coach/clients` and [exercises] `GET /coach/exercises` (default:
+/// empty lists). [setup] registers more routes before the app starts.
 Future<FakeApi> pumpCoach(
   WidgetTester t, {
   String location = '/coach/clients',
   String status = 'ACTIVE',
   String locale = 'en',
   FakeHandler? clients,
+  FakeHandler? exercises,
   Size? size,
   void Function(FakeApi api)? setup,
 }) async {
@@ -38,6 +39,11 @@ Future<FakeApi> pumpCoach(
     '/coach/clients',
     clients ?? (_) => FakeResponse.json(200, clientPageJson()),
   );
+  api.on(
+    'GET',
+    '/coach/exercises',
+    exercises ?? (_) => FakeResponse.json(200, exercisePageJson()),
+  );
   setup?.call(api);
   await pumpApp(t, api: api, store: store, initialLocation: location);
   if (size != null) {
@@ -50,4 +56,9 @@ Future<FakeApi> pumpCoach(
 /// Query parameters of the last `GET /coach/clients`.
 Map<String, dynamic> lastListQuery(FakeApi api) => api.requests
     .lastWhere((r) => r.method == 'GET' && r.path.endsWith('/coach/clients'))
+    .queryParameters;
+
+/// Query parameters of the last `GET /coach/exercises`.
+Map<String, dynamic> lastExerciseQuery(FakeApi api) => api.requests
+    .lastWhere((r) => r.method == 'GET' && r.path.endsWith('/coach/exercises'))
     .queryParameters;

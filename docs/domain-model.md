@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.8)
+# Domain Model – Fitness Platform (v0.9)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.8 – actualizat după deciziile din secțiunea 9 (ultima: #34, profilul clientului, notele de sănătate și obiectivele). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.9 – actualizat după deciziile din secțiunea 9 (ultimele: #33, biblioteca de exerciții; #34, profilul clientului, notele de sănătate și obiectivele). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -401,15 +401,25 @@ Ierarhie: `workout_plan` → `workout` → `workout_exercise` → `workout_set`.
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| name | varchar | |
-| primary_muscle_group | varchar | |
-| secondary_muscle_groups | text[] | |
-| equipment | varchar, null | |
-| instructions | text | |
-| video_url | varchar, null | |
-| owner_id | uuid, null FK → app_user | null = global |
+| name | varchar(120), not null | |
+| primary_muscle_group | varchar(30), not null | CHECK în lista grupelor musculare (mai jos) |
+| secondary_muscle_groups | varchar(30)[], not null, implicit `'{}'` | CHECK: toate valorile din lista grupelor musculare; nu poate conține `primary_muscle_group` |
+| equipment | varchar(30), null | CHECK în lista echipamentelor (mai jos) |
+| instructions | text, not null, implicit `''` | text simplu, cu liniile noi păstrate |
+| video_url | varchar(500), null | neutilizat până la slice-ul de media (decizia #33) |
+| owner_id | uuid, null FK → app_user, `ON DELETE CASCADE` | null = global |
+| created_at, updated_at | timestamptz, not null | |
+| deleted_at | timestamptz, null | soft delete; se șterg doar exercițiile proprii |
+
+**Grupe musculare (15):** `CHEST`, `BACK`, `SHOULDERS`, `BICEPS`, `TRICEPS`, `FOREARMS`, `ABS`, `OBLIQUES`, `GLUTES`, `QUADRICEPS`, `HAMSTRINGS`, `CALVES`, `ADDUCTORS`, `ABDUCTORS`, `FULL_BODY`.
+
+**Echipament (10):** `BARBELL`, `DUMBBELL`, `KETTLEBELL`, `MACHINE`, `CABLE`, `BODYWEIGHT`, `BAND`, `SMITH_MACHINE`, `EZ_BAR`, `OTHER`.
+
+Ambele liste sunt fixe (varchar + CHECK); adăugarea unei valori = migrare care înlocuiește CHECK-ul, plus cheie nouă în `.arb` și valoare nouă în enum-ul Java. Regulă: `secondary_muscle_groups` nu conține `primary_muscle_group`. Fără unicitate pe `name` (un coach poate avea „Squat” și „Squat (copy)”). Indexuri: `(owner_id) WHERE deleted_at IS NULL`; `(lower(name))`.
 
 Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor să rămână intact.
+
+`ON DELETE CASCADE` pe `owner_id` e sigur acum (niciun workout nu referă încă exerciții). Ștergerea contului de coach rămâne deschisă (§10 #2); după ce 3b face ca workout-urile să refere exerciții, poate deveni blocare la ștergere.
 
 ### workout_plan
 | Câmp | Tip | Note |
@@ -578,7 +588,9 @@ Mesajele aparțin relației `coach_client`; dacă relația se încheie și clien
 | name | varchar | |
 | | | PK (food_id, locale) |
 
-### exercise_translation
+### exercise_translation  *(amânat)*
+Tabelul **nu este creat** în slice-ul 3a (decizia #33): exercițiile globale sunt doar în engleză până se adaugă traducerile, ca o schimbare separată.
+
 | Câmp | Tip | Note |
 |---|---|---|
 | exercise_id | uuid FK → exercise | |
@@ -638,6 +650,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 30 | Înregistrare coach deschisă | Oricine se poate înregistra ca coach; devine `ACTIVE` după verificarea emailului; primul ADMIN se creează la pornire din `ADMIN_EMAIL` / `ADMIN_PASSWORD` |
 | 31 | `PAUSED` și încheierea relației | `PAUSED` = încă coach curent, coach-ul are acces doar pentru citire, chatul rămâne deschis; coach-ul sau clientul poate încheia relația, doar coach-ul poate pune în pauză / relua (§2) |
 | 32 | Lista de clienți a coach-ului | „Adaugă client" = invitație cu nume (`label`) + email (coloană nouă în `coach_invite`); `INVITED` nu revine în `coach_client`, ci se derivă din invitațiile `PENDING` (inclusiv expirate, marcate ca atare). Lista: paginată, căutare după nume/email (fără diferență de majuscule), filtru `INVITED` / `ACTIVE` / `PAUSED` / `ENDED`; implicit fără `ENDED`; `ENDED` doar la filtrare explicită, doar nume/email/date, un rând per client. Invitațiile se pot regenera (cod nou, același rând) sau anula. Fără email automat (§2) |
+| 33 | Biblioteca de exerciții (slice 3a) | Seed de 100 de exerciții globale în engleză, scrise pentru proiect (migrare Flyway). `exercise_translation` nu se creează acum (§8.1); traducerile vin ulterior. Grupele musculare și echipamentul sunt liste fixe (varchar + CHECK), etichetele sunt în `.arb`, API-ul poartă doar coduri. Coach-ul creează, editează, duplică și șterge (soft) doar exercițiile proprii; cele globale sunt doar pentru citire, „Duplică” copiază un exercițiu global sau propriu în cele proprii; clienții nu răsfoiesc biblioteca. `video_url` rămâne coloană neutilizată; încărcarea și playerul vin într-un slice ulterior de media |
 | 34 | Profil client, note de sănătate, obiective | Clientul completează profilul după înregistrare; coach-ul cu relație `ACTIVE` îl poate completa sau edita; `bmr_formula` o schimbă doar coach-ul. Notele de sănătate (`medical_info`) și obiectivele au autor (`created_by` / `set_by`); doar autorul editează, oricare parte închide un obiectiv sau schimbă `active` la o notă; fără ștergere. `client_id` → `app_user` (pot exista înaintea profilului). Coach-ul `PAUSED` doar citește. Schimbarea de coach: noul coach vede tot istoricul (§10 #1) (§3) |
 
 ### Notă privind datele personale
@@ -651,7 +664,7 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
 2. **Ștergerea contului de coach:** ce se întâmplă cu planurile deja atribuite clienților? Propunere: ștergerea e permisă doar după ce clienții sunt detașați; planurile rămân clientului, cu `coach_id` null.
 3. **Rolul ADMIN:** ce poate face exact? Propunere: gestionare conturi, alimente și exerciții globale, traduceri. Fără acces la datele clienților (poze, măsurători, mesaje). *Slice 1 nu are endpointuri ADMIN* (doar crearea primului ADMIN la pornire, decizia #30); suspendarea / reactivarea se face direct în DB până la slice-ul de administrare.
 4. **Poze de progres:** limite (dimensiune maximă, formate acceptate, număr per client) și regiune de hosting (în UE)?
-5. **Traduceri conținut global:** cine le face la început (seed în ambele limbi pentru alimentele și exercițiile de pornire)?
+5. **Traduceri conținut global:** *răspuns parțial (decizia #33):* seed-ul de exerciții este în engleză, scris pentru proiect, iar traducerea în română vine ulterior. Rămâne de decis pentru alimente.
 6. **Rate limiting în spatele unui proxy (înainte de deploy):** limitele per IP folosesc acum adresa directă a cererii (`ClientIp`), fără headere `X-Forwarded-For`. În spatele unui reverse proxy / load balancer toți utilizatorii ar împărți aceeași limită. La configurarea deploy-ului: `server.forward-headers-strategy` + lista de proxy-uri de încredere.
 7. **Rate limiter în memorie:** contoarele sunt într-un singur proces (o singură instanță, decizia din slice 1). Un atacator cu multe chei distincte poate crește harta și costul curățării. De revăzut împreună cu punctul 6 (limită de dimensiune sau un store partajat, ex. Redis, dacă rulăm mai multe instanțe).
 8. **Blocarea țintită a unui cont:** oricine știe emailul unui utilizator poate consuma limitele per email (login 5/15 min, resetare parolă 3/oră) și îl poate bloca temporar. Opțiuni ulterioare: cheie email + IP, CAPTCHA după câteva eșecuri.
@@ -665,7 +678,10 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
 
 1. `app_user` (roluri COACH/CLIENT/ADMIN), `coach_profile`, `coach_client`, autentificare JWT, localizare ro/en
 2. `client_profile`, `medical_info`, `goal`, `progress_measurement`, `progress_photo` (+ storage), `audit_log`
-3. `exercise`, `workout_plan`, `workout`, `workout_exercise`, `workout_set`, `feedback` ← **MVP**
+3. Antrenamente ← **MVP**, în trei sub-slice-uri:
+   - 3a: `exercise` (biblioteca de exerciții: globale + proprii ale coach-ului)
+   - 3b: `workout_plan`, `workout`, `workout_exercise`, `workout_set` (șabloane, atribuire la client, editarea copiei)
+   - 3c: antrenamentele clientului (logare seturi, finalizare/omitere, `feedback`)
 4. `message` (WebSocket) + ștergerea contului (8.2)
 5. `food`, `food_product`, `barcode` (+ import extern), `recipe`, `recipe_ingredient`
 6. `meal_plan`, `meal_plan_day`, `meal`, `meal_recipe`, `meal_recipe_ingredient`, `food_diary`, `food_diary_entry`

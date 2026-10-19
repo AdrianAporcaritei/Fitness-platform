@@ -1,3 +1,4 @@
+import 'package:ana_fit_lab/features/coach/workouts/workouts_tabs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -6,25 +7,37 @@ import '../../support/test_app.dart';
 import 'coach_test_support.dart';
 
 void main() {
-  testWidgets('sidebar: only Clients is active, the rest are coming soon', (
-    t,
-  ) async {
-    await pumpCoach(t);
-    for (final label in [
-      'Dashboard',
-      'Clients',
-      'Workouts',
-      'Meal plans',
-      'Chat',
-    ]) {
-      expect(find.text(label), findsWidgets, reason: label);
-    }
-    expect(find.text('Coming soon'), findsNWidgets(4));
+  testWidgets(
+    'sidebar: Clients and Workouts are active, the rest are coming soon',
+    (t) async {
+      await pumpCoach(t);
+      for (final label in [
+        'Dashboard',
+        'Clients',
+        'Workouts',
+        'Meal plans',
+        'Chat',
+      ]) {
+        expect(find.text(label), findsWidgets, reason: label);
+      }
+      expect(find.text('Coming soon'), findsNWidgets(3));
 
+      expect(find.byType(Drawer), findsNothing);
+    },
+  );
+
+  testWidgets('Workouts opens the exercise library', (t) async {
+    await pumpCoach(t);
     await t.tap(find.text('Workouts'));
     await t.pumpAndSettle();
-    expect(currentLocation(t), '/coach/clients');
-    expect(find.byType(Drawer), findsNothing);
+    expect(currentLocation(t), '/coach/workouts/exercises');
+    expect(find.byType(WorkoutsTabs), findsOneWidget);
+    expect(find.text('Exercises'), findsOneWidget);
+    // The selected sidebar item is drawn bold.
+    final label = t.widget<Text>(find.text('Workouts'));
+    expect(label.style?.fontWeight, FontWeight.w600);
+    final clients = t.widget<Text>(find.text('Clients'));
+    expect(clients.style?.fontWeight, FontWeight.w500);
   });
 
   testWidgets('shows the coach and signs out', (t) async {

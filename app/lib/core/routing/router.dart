@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,6 +13,10 @@ import '../../features/client_profile/client_profile_page.dart';
 import '../../features/coach/clients/clients_page.dart';
 import '../../features/coach/clients/client_list_query.dart';
 import '../../features/coach/shell/coach_shell.dart';
+import '../../features/coach/workouts/exercises/exercise_detail_page.dart';
+import '../../features/coach/workouts/exercises/exercise_form_page.dart';
+import '../../features/coach/workouts/exercises/exercise_list_query.dart';
+import '../../features/coach/workouts/exercises/exercises_page.dart';
 import '../../features/home/home_page.dart';
 import '../api/generated/export.dart';
 import '../auth/auth_controller.dart';
@@ -30,6 +34,11 @@ abstract final class Routes {
   static const home = '/home';
   static const profile = '/profile';
   static const coachClients = '/coach/clients';
+  static const coachWorkouts = '/coach/workouts';
+  static const coachExercises = '/coach/workouts/exercises';
+  static const coachExerciseNew = '/coach/workouts/exercises/new';
+  static String coachExercise(String id) => '$coachExercises/$id';
+  static String coachExerciseEdit(String id) => '$coachExercises/$id/edit';
 
   static String coachClient(String id) => '$coachClients/$id';
 
@@ -39,7 +48,12 @@ abstract final class Routes {
 }
 
 const _signedOutOnly = {Routes.login, Routes.register, Routes.forgotPassword};
-const _signedInOnly = {Routes.home, Routes.profile, Routes.coachClients};
+const _signedInOnly = {
+  Routes.home,
+  Routes.profile,
+  Routes.coachClients,
+  Routes.coachWorkouts,
+};
 const _known = {
   Routes.root,
   Routes.loading,
@@ -51,9 +65,13 @@ const _known = {
   Routes.home,
   Routes.profile,
   Routes.coachClients,
+  Routes.coachWorkouts,
 };
 final _joinPath = RegExp(r'^/join/[^/]+$');
 final _coachClientPath = RegExp(r'^/coach/clients/[^/]+$');
+final _exercisePath = RegExp(
+  r'^/coach/workouts/exercises(/new|/[^/]+(/edit)?)?$',
+);
 
 /// [from] when it is an in-app location (a single leading `/`, no scheme,
 /// no backslash); otherwise `null`. The only place a `from`/`to` target is
@@ -75,9 +93,13 @@ String? safeFrom(String? from) {
 String? authRedirect(AuthState auth, Uri uri) {
   final path = uri.path;
   final isClientPage = _coachClientPath.hasMatch(path);
-  if (!_known.contains(path) && !_joinPath.hasMatch(path) && !isClientPage) {
-    return Routes.root;
-  }
+  final isExercisePage = _exercisePath.hasMatch(path);
+  final known =
+      _known.contains(path) ||
+      _joinPath.hasMatch(path) ||
+      isClientPage ||
+      isExercisePage;
+  if (!known) return Routes.root;
 
   if (auth is AuthUnknown) {
     if (path == Routes.loading) return null;
@@ -101,7 +123,9 @@ String? authRedirect(AuthState auth, Uri uri) {
       return safeFrom(uri.queryParameters['from']) ?? Routes.home;
   }
   if (signedIn && _signedOutOnly.contains(path)) return Routes.home;
-  if (!signedIn && (_signedInOnly.contains(path) || isClientPage)) {
+  if (path == Routes.coachWorkouts && signedIn) return Routes.coachExercises;
+  if (!signedIn &&
+      (_signedInOnly.contains(path) || isClientPage || isExercisePage)) {
     return Routes.loginFrom(uri.toString());
   }
   if (auth is SignedIn) {
@@ -180,6 +204,32 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '${Routes.coachClients}/:clientId',
             builder: (_, s) =>
                 ClientProfilePage(clientId: s.pathParameters['clientId']!),
+          ),
+          // The guard sends this to the exercises tab; the route only has to exist.
+          GoRoute(
+            path: Routes.coachWorkouts,
+            builder: (_, _) => const SizedBox.shrink(),
+          ),
+          GoRoute(
+            path: Routes.coachExercises,
+            builder: (_, s) =>
+                ExercisesPage(query: ExerciseListQuery.fromUri(s.uri)),
+            routes: [
+              // Declared before `:id` so "new" is not read as an id.
+              GoRoute(path: 'new', builder: (_, _) => const ExerciseFormPage()),
+              GoRoute(
+                path: ':id',
+                builder: (_, s) =>
+                    ExerciseDetailPage(id: s.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, s) =>
+                        ExerciseFormPage(id: s.pathParameters['id']),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),

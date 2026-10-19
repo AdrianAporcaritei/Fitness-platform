@@ -6,7 +6,6 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -14,6 +13,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.anafitlab.backend.client.dto.ClientListStatus;
+import com.anafitlab.backend.common.util.LikePatterns;
 
 /**
  * The coach's client list: pending invites (INVITED) and coach_client relationships in one paginated,
@@ -73,7 +73,7 @@ public class ClientListQuery {
 		String where = "";
 		if (search != null && !search.isBlank()) {
 			where = " WHERE lower(coalesce(name, '')) LIKE :pattern ESCAPE '\\' OR lower(coalesce(email, '')) LIKE :pattern ESCAPE '\\'";
-			params.addValue("pattern", "%" + escapeLike(search.strip().toLowerCase(Locale.ROOT)) + "%");
+			params.addValue("pattern", LikePatterns.contains(search));
 		}
 		String from = " FROM (" + roster + ") roster" + where;
 
@@ -98,10 +98,6 @@ public class ClientListQuery {
 			parts.add(ENDED);
 		}
 		return String.join(" UNION ALL ", parts);
-	}
-
-	private static String escapeLike(String value) {
-		return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 	}
 
 	private static Row row(ResultSet rs) throws SQLException {

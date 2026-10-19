@@ -35,6 +35,9 @@ import com.anafitlab.backend.profile.repository.GoalRepository;
 import com.anafitlab.backend.profile.repository.HealthNoteRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.TestFixtures;
+import com.anafitlab.backend.workout.entity.Exercise;
+import com.anafitlab.backend.workout.entity.MuscleGroup;
+import com.anafitlab.backend.workout.repository.ExerciseRepository;
 
 class RepositoriesTest extends IntegrationTestBase {
 
@@ -43,6 +46,7 @@ class RepositoriesTest extends IntegrationTestBase {
 	@Autowired CoachClientRepository links;
 	@Autowired CoachProfileRepository profiles;
 	@Autowired RefreshTokenRepository tokens;
+	@Autowired ExerciseRepository exercises;
 	@Autowired TransactionTemplate tx;
 	@Autowired ClientProfileRepository clientProfiles;
 	@Autowired HealthNoteRepository notes;
@@ -151,6 +155,21 @@ class RepositoriesTest extends IntegrationTestBase {
 		assertThat(goals.findByIdAndClientId(g.getId(), other.getId())).isEmpty();
 		assertThat(goals.findByIdAndClientId(g.getId(), client.getId()).orElseThrow().getTargetValue())
 				.isEqualByComparingTo("72.5");
+	}
+
+	@Test
+	void exerciseRoundTripsSecondaryMuscleArray() {
+		Exercise e = new Exercise();
+		e.setName("Test lift");
+		e.setPrimaryMuscleGroup(MuscleGroup.QUADRICEPS);
+		e.setSecondaryMuscleGroups(List.of("GLUTES", "HAMSTRINGS"));
+		e.setInstructions("");
+		UUID id = exercises.saveAndFlush(e).getId();
+
+		Exercise loaded = tx.execute(s -> exercises.findById(id).orElseThrow());
+
+		assertThat(loaded.getSecondaryMuscleGroups()).containsExactly("GLUTES", "HAMSTRINGS");
+		assertThat(loaded.isGlobal()).isTrue();
 	}
 
 }

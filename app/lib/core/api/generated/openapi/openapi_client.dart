@@ -18,12 +18,18 @@ import '../models/coach_client_response.dart';
 import '../models/coach_link_request.dart';
 import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
+import '../models/equipment.dart';
+import '../models/exercise.dart';
+import '../models/exercise_list_page.dart';
+import '../models/exercise_list_scope.dart';
+import '../models/exercise_request.dart';
 import '../models/goal.dart';
 import '../models/health_note.dart';
 import '../models/invitation_link_response.dart';
 import '../models/invite_preview_response.dart';
 import '../models/login_request.dart';
 import '../models/logout_request.dart';
+import '../models/muscle_group.dart';
 import '../models/my_coach_response.dart';
 import '../models/password_reset_confirm_request.dart';
 import '../models/password_reset_request.dart';
@@ -180,6 +186,60 @@ abstract class OpenapiClient {
   @POST('/coach/clients')
   Future<InvitationLinkResponse> addClient({
     @Body() required AddClientRequest body,
+  });
+
+  /// The exercise library - global exercises plus the coach's own, paginated, ordered by name.
+  ///
+  /// Never includes other coaches' exercises or the coach's own deleted exercises. Available to coaches whose email is not yet verified.
+  ///
+  /// [q] - Case-insensitive substring of the name.
+  ///
+  /// [muscle] - Matches the primary or any secondary muscle group.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/coach/exercises')
+  Future<ExerciseListPage> listExercises({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+    @Query('q') String? q,
+    @Query('muscle') MuscleGroup? muscle,
+    @Query('equipment') Equipment? equipment,
+    @Query('scope') ExerciseListScope? scope,
+  });
+
+  /// Create one of the coach's own exercises.
+  @POST('/coach/exercises')
+  Future<Exercise> createExercise({
+    @Body() required ExerciseRequest body,
+  });
+
+  /// A global exercise or one of the coach's own, including the coach's own deleted ones.
+  @GET('/coach/exercises/{id}')
+  Future<Exercise> getExercise({
+    @Path('id') required String id,
+  });
+
+  /// Replace all fields of one of the coach's own exercises.
+  @PUT('/coach/exercises/{id}')
+  Future<Exercise> updateExercise({
+    @Path('id') required String id,
+    @Body() required ExerciseRequest body,
+  });
+
+  /// Soft-delete one of the coach's own exercises.
+  ///
+  /// The exercise disappears from the library but stays readable by id, so workouts that use it keep working.
+  @DELETE('/coach/exercises/{id}')
+  Future<void> deleteExercise({
+    @Path('id') required String id,
+  });
+
+  /// Copy a global exercise or one of the coach's own into a new own exercise.
+  ///
+  /// The copy is named "<name> (copy)", cut so the whole name is at most 120 characters.
+  @POST('/coach/exercises/{id}/duplicate')
+  Future<Exercise> duplicateExercise({
+    @Path('id') required String id,
   });
 
   /// Pause, resume or end the relationship with a client.

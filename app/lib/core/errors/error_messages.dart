@@ -43,6 +43,10 @@ const knownErrorCodes = <String>[
   'UNIT_INCOMPLETE',
   'DESCRIPTION_REQUIRED',
   'INVALID_STATUS_TRANSITION',
+  'EXERCISE_NOT_FOUND',
+  'EXERCISE_READ_ONLY',
+  'SECONDARY_INCLUDES_PRIMARY',
+  'DUPLICATE_VALUES',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -90,5 +94,9 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'UNIT_INCOMPLETE' => l.error_UNIT_INCOMPLETE,
   'DESCRIPTION_REQUIRED' => l.error_DESCRIPTION_REQUIRED,
   'INVALID_STATUS_TRANSITION' => l.error_INVALID_STATUS_TRANSITION,
+  'EXERCISE_NOT_FOUND' => l.error_EXERCISE_NOT_FOUND,
+  'EXERCISE_READ_ONLY' => l.error_EXERCISE_READ_ONLY,
+  'SECONDARY_INCLUDES_PRIMARY' => l.error_SECONDARY_INCLUDES_PRIMARY,
+  'DUPLICATE_VALUES' => l.error_DUPLICATE_VALUES,
   _ => l.error_UNKNOWN,
 };

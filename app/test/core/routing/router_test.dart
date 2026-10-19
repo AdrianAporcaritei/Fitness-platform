@@ -46,6 +46,16 @@ Future<FakeApi> _pumpSignedIn(
     '/coach/clients',
     (_) => FakeResponse.json(200, clientPageJson()),
   );
+  api.on(
+    'GET',
+    '/coach/exercises',
+    (_) => FakeResponse.json(200, exercisePageJson()),
+  );
+  api.on(
+    'GET',
+    '/coach/exercises/abc',
+    (_) => FakeResponse.json(200, exerciseJson(id: 'abc')),
+  );
   await pumpApp(
     t,
     api: api,
@@ -197,6 +207,43 @@ void main() {
     testWidgets('coach deep link keeps the list query', (t) async {
       await _pumpSignedIn(t, '/coach/clients?status=invited', role: 'COACH');
       expect(currentLocation(t), '/coach/clients?status=invited');
+    });
+
+    for (final path in [
+      '/coach/workouts/exercises/abc',
+      '/coach/workouts/exercises/abc/edit',
+      '/coach/workouts/exercises/new',
+      '/coach/workouts/exercises?muscle=chest',
+    ]) {
+      testWidgets('coach can open $path directly', (t) async {
+        await _pumpSignedIn(t, path, role: 'COACH');
+        expect(currentLocation(t), path);
+      });
+    }
+
+    testWidgets('/coach/workouts goes to the exercises tab', (t) async {
+      await _pumpSignedIn(t, '/coach/workouts', role: 'COACH');
+      expect(currentLocation(t), '/coach/workouts/exercises');
+    });
+
+    testWidgets('signed-out deep link to an exercise asks for login', (
+      t,
+    ) async {
+      await pumpApp(t, initialLocation: '/coach/workouts/exercises/abc');
+      expect(
+        currentLocation(t),
+        '/login?from=%2Fcoach%2Fworkouts%2Fexercises%2Fabc',
+      );
+    });
+
+    testWidgets('clients are kept out of exercise routes', (t) async {
+      await _pumpSignedIn(t, '/coach/workouts/exercises/abc');
+      expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('unknown paths under exercises go to the start', (t) async {
+      await _pumpSignedIn(t, '/coach/workouts/exercises/a/b', role: 'COACH');
+      expect(currentLocation(t), '/coach/clients');
     });
 
     for (final role in ['CLIENT', 'ADMIN']) {

@@ -369,6 +369,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get clientsLoadError => 'Nu am putut încărca clienții.';
 
   @override
+  String get exercisesLoadError => 'Nu am putut încărca exercițiile.';
+
+  @override
   String clientsRange(int from, int to, int total) {
     return '$from–$to din $total';
   }
@@ -821,4 +824,204 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get profileBackHome => 'Acasă';
+
+  @override
+  String get muscle_CHEST => 'Piept';
+
+  @override
+  String get muscle_BACK => 'Spate';
+
+  @override
+  String get muscle_SHOULDERS => 'Umeri';
+
+  @override
+  String get muscle_BICEPS => 'Biceps';
+
+  @override
+  String get muscle_TRICEPS => 'Triceps';
+
+  @override
+  String get muscle_FOREARMS => 'Antebrațe';
+
+  @override
+  String get muscle_ABS => 'Abdomen';
+
+  @override
+  String get muscle_OBLIQUES => 'Oblici';
+
+  @override
+  String get muscle_GLUTES => 'Fesieri';
+
+  @override
+  String get muscle_QUADRICEPS => 'Cvadricepși';
+
+  @override
+  String get muscle_HAMSTRINGS => 'Ischiogambieri';
+
+  @override
+  String get muscle_CALVES => 'Gambe';
+
+  @override
+  String get muscle_ADDUCTORS => 'Adductori';
+
+  @override
+  String get muscle_ABDUCTORS => 'Abductori';
+
+  @override
+  String get muscle_FULL_BODY => 'Tot corpul';
+
+  @override
+  String get equipment_BARBELL => 'Halteră';
+
+  @override
+  String get equipment_DUMBBELL => 'Gantere';
+
+  @override
+  String get equipment_KETTLEBELL => 'Kettlebell';
+
+  @override
+  String get equipment_MACHINE => 'Aparat';
+
+  @override
+  String get equipment_CABLE => 'Scripete';
+
+  @override
+  String get equipment_BODYWEIGHT => 'Greutatea corpului';
+
+  @override
+  String get equipment_BAND => 'Bandă elastică';
+
+  @override
+  String get equipment_SMITH_MACHINE => 'Aparat Smith';
+
+  @override
+  String get equipment_EZ_BAR => 'Bară EZ';
+
+  @override
+  String get equipment_OTHER => 'Altele';
+
+  @override
+  String get exerciseValueUnknown => 'Necunoscut';
+
+  @override
+  String get workoutsTabExercises => 'Exerciții';
+
+  @override
+  String get exercisesSearchHint => 'Caută exerciții';
+
+  @override
+  String get exercisesFilterMuscle => 'Grupă musculară';
+
+  @override
+  String get exercisesFilterEquipment => 'Echipament';
+
+  @override
+  String get exercisesFilterAny => 'Oricare';
+
+  @override
+  String get exercisesScopeAll => 'Toate';
+
+  @override
+  String get exercisesScopeGlobal => 'Bibliotecă';
+
+  @override
+  String get exercisesScopeMine => 'Exercițiile mele';
+
+  @override
+  String get exercisesNew => 'Exercițiu nou';
+
+  @override
+  String get exercisesEmpty => 'Nu ai încă niciun exercițiu.';
+
+  @override
+  String get exercisesEmptyFiltered =>
+      'Niciun exercițiu nu corespunde filtrelor.';
+
+  @override
+  String get exercisesClearFilters => 'Șterge filtrele';
+
+  @override
+  String get exerciseMineBadge => 'Al meu';
+
+  @override
+  String get exerciseDuplicate => 'Duplică';
+
+  @override
+  String get exerciseEdit => 'Editează';
+
+  @override
+  String get exerciseDelete => 'Șterge';
+
+  @override
+  String get exerciseDeleteConfirmTitle => 'Ștergi acest exercițiu?';
+
+  @override
+  String get exerciseDeleteConfirmBody =>
+      'Dispare din biblioteca ta. Antrenamentele care îl folosesc continuă să funcționeze.';
+
+  @override
+  String get exerciseDeleted => 'Exercițiul a fost șters.';
+
+  @override
+  String get exerciseDeletedNote =>
+      'Acest exercițiu a fost șters. Rămâne vizibil aici deoarece antrenamentele îl pot folosi încă.';
+
+  @override
+  String get exerciseNotFound =>
+      'Acest exercițiu nu există sau nu îți este disponibil.';
+
+  @override
+  String get exerciseBackToList => 'Înapoi la exerciții';
+
+  @override
+  String get exerciseBackToExercise => 'Înapoi la exercițiu';
+
+  @override
+  String get exerciseNoMedia => 'Încă nu există video sau imagine.';
+
+  @override
+  String get exerciseNoInstructions => 'Încă nu există instrucțiuni.';
+
+  @override
+  String get exerciseFormNewTitle => 'Exercițiu nou';
+
+  @override
+  String get exerciseFormEditTitle => 'Editează exercițiul';
+
+  @override
+  String get exerciseFieldName => 'Nume';
+
+  @override
+  String get exerciseFieldPrimary => 'Grupa musculară principală';
+
+  @override
+  String get exerciseFieldSecondary => 'Grupe musculare secundare';
+
+  @override
+  String get exerciseFieldEquipment => 'Echipament';
+
+  @override
+  String get exerciseEquipmentNone => 'Fără echipament';
+
+  @override
+  String get exerciseFieldInstructions => 'Instrucțiuni';
+
+  @override
+  String get exerciseSave => 'Salvează';
+
+  @override
+  String get error_EXERCISE_NOT_FOUND =>
+      'Acest exercițiu nu există sau nu îți este disponibil.';
+
+  @override
+  String get error_EXERCISE_READ_ONLY =>
+      'Exercițiile din bibliotecă nu pot fi modificate. Duplică-l pentru a-ți face propria copie.';
+
+  @override
+  String get error_SECONDARY_INCLUDES_PRIMARY =>
+      'Grupele secundare nu pot include grupa principală.';
+
+  @override
+  String get error_DUPLICATE_VALUES =>
+      'Fiecare valoare poate fi aleasă o singură dată.';
 }
