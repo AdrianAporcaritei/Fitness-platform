@@ -1009,6 +1009,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This client is no longer linked to you.'**
   String get error_CLIENT_NOT_FOUND;
+
+  /// No description provided for @sex_MALE.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get sex_MALE;
+
+  /// No description provided for @sex_FEMALE.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get sex_FEMALE;
+
+  /// No description provided for @activityLevel_SEDENTARY.
+  ///
+  /// In en, this message translates to:
+  /// **'Sedentary'**
+  String get activityLevel_SEDENTARY;
+
+  /// No description provided for @activityLevel_LIGHT.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightly active'**
+  String get activityLevel_LIGHT;
+
+  /// No description provided for @activityLevel_MODERATE.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderately active'**
+  String get activityLevel_MODERATE;
+
+  /// No description provided for @activityLevel_ACTIVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activityLevel_ACTIVE;
+
+  /// No description provided for @activityLevel_VERY_ACTIVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Very active'**
+  String get activityLevel_VERY_ACTIVE;
+
+  /// No description provided for @bmrFormula_MIFFLIN_ST_JEOR.
+  ///
+  /// In en, this message translates to:
+  /// **'Mifflin-St Jeor'**
+  String get bmrFormula_MIFFLIN_ST_JEOR;
+
+  /// No description provided for @bmrFormula_HARRIS_BENEDICT_ORIGINAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Harris-Benedict (original)'**
+  String get bmrFormula_HARRIS_BENEDICT_ORIGINAL;
+
+  /// No description provided for @bmrFormula_HARRIS_BENEDICT_REVISED.
+  ///
+  /// In en, this message translates to:
+  /// **'Harris-Benedict (revised)'**
+  String get bmrFormula_HARRIS_BENEDICT_REVISED;
+
+  /// No description provided for @bmrFormula_KATCH_MCARDLE.
+  ///
+  /// In en, this message translates to:
+  /// **'Katch-McArdle'**
+  String get bmrFormula_KATCH_MCARDLE;
+
+  /// No description provided for @bmrFormula_CUNNINGHAM.
+  ///
+  /// In en, this message translates to:
+  /// **'Cunningham'**
+  String get bmrFormula_CUNNINGHAM;
+
+  /// No description provided for @bmrFormula_SCHOFIELD.
+  ///
+  /// In en, this message translates to:
+  /// **'Schofield'**
+  String get bmrFormula_SCHOFIELD;
+
+  /// No description provided for @bmrFormula_OXFORD.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxford'**
+  String get bmrFormula_OXFORD;
+
+  /// No description provided for @diet_VEGETARIAN.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetarian'**
+  String get diet_VEGETARIAN;
+
+  /// No description provided for @diet_VEGAN.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegan'**
+  String get diet_VEGAN;
+
+  /// No description provided for @diet_PESCATARIAN.
+  ///
+  /// In en, this message translates to:
+  /// **'Pescatarian'**
+  String get diet_PESCATARIAN;
+
+  /// No description provided for @healthNoteType_INJURY.
+  ///
+  /// In en, this message translates to:
+  /// **'Injury'**
+  String get healthNoteType_INJURY;
+
+  /// No description provided for @healthNoteType_LIMITATION.
+  ///
+  /// In en, this message translates to:
+  /// **'Limitation'**
+  String get healthNoteType_LIMITATION;
+
+  /// No description provided for @healthNoteType_OTHER.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get healthNoteType_OTHER;
+
+  /// No description provided for @goalType_WEIGHT_LOSS.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight loss'**
+  String get goalType_WEIGHT_LOSS;
+
+  /// No description provided for @goalType_MUSCLE_GAIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle gain'**
+  String get goalType_MUSCLE_GAIN;
+
+  /// No description provided for @goalType_MAINTENANCE.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get goalType_MAINTENANCE;
+
+  /// No description provided for @goalType_PERFORMANCE.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
+  String get goalType_PERFORMANCE;
+
+  /// No description provided for @goalType_CUSTOM.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get goalType_CUSTOM;
+
+  /// No description provided for @goalUnit_KG.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get goalUnit_KG;
+
+  /// No description provided for @goalUnit_CM.
+  ///
+  /// In en, this message translates to:
+  /// **'cm'**
+  String get goalUnit_CM;
+
+  /// No description provided for @goalUnit_PERCENT.
+  ///
+  /// In en, this message translates to:
+  /// **'%'**
+  String get goalUnit_PERCENT;
+
+  /// No description provided for @goalStatus_ACTIVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get goalStatus_ACTIVE;
+
+  /// No description provided for @goalStatus_ACHIEVED.
+  ///
+  /// In en, this message translates to:
+  /// **'Achieved'**
+  String get goalStatus_ACHIEVED;
+
+  /// No description provided for @goalStatus_ABANDONED.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandoned'**
+  String get goalStatus_ABANDONED;
+
+  /// No description provided for @error_CLIENT_PROFILE_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This client hasn\'t completed their profile yet.'**
+  String get error_CLIENT_PROFILE_NOT_FOUND;
+
+  /// No description provided for @error_BMR_FORMULA_COACH_ONLY.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the coach can change the BMR formula.'**
+  String get error_BMR_FORMULA_COACH_ONLY;
+
+  /// No description provided for @error_NOT_AUTHOR.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the author can edit this entry.'**
+  String get error_NOT_AUTHOR;
+
+  /// No description provided for @error_HEALTH_NOTE_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This health note no longer exists.'**
+  String get error_HEALTH_NOTE_NOT_FOUND;
+
+  /// No description provided for @error_GOAL_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal no longer exists.'**
+  String get error_GOAL_NOT_FOUND;
+
+  /// No description provided for @error_GOAL_CLOSED.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal is already closed and can\'t be changed.'**
+  String get error_GOAL_CLOSED;
+
+  /// No description provided for @error_OUT_OF_RANGE.
+  ///
+  /// In en, this message translates to:
+  /// **'This value is out of the allowed range.'**
+  String get error_OUT_OF_RANGE;
+
+  /// No description provided for @error_IN_FUTURE.
+  ///
+  /// In en, this message translates to:
+  /// **'This date can\'t be in the future.'**
+  String get error_IN_FUTURE;
+
+  /// No description provided for @error_UNIT_INCOMPLETE.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the target value together with its unit.'**
+  String get error_UNIT_INCOMPLETE;
+
+  /// No description provided for @error_DESCRIPTION_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a description.'**
+  String get error_DESCRIPTION_REQUIRED;
+
+  /// No description provided for @error_INVALID_STATUS_TRANSITION.
+  ///
+  /// In en, this message translates to:
+  /// **'This status change isn\'t allowed.'**
+  String get error_INVALID_STATUS_TRANSITION;
+
+  /// No description provided for @clientBackToClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get clientBackToClients;
+
+  /// No description provided for @clientReadOnlyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get clientReadOnlyBadge;
+
+  /// No description provided for @profileSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileSectionTitle;
+
+  /// No description provided for @healthNotesSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health notes'**
+  String get healthNotesSectionTitle;
+
+  /// No description provided for @goalsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goalsSectionTitle;
+
+  /// No description provided for @profileNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This client hasn\'t completed their profile yet.'**
+  String get profileNotCompleted;
+
+  /// No description provided for @profileNotCompletedOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t completed your profile yet.'**
+  String get profileNotCompletedOwn;
+
+  /// No description provided for @completeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete profile'**
+  String get completeProfile;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editProfile;
+
+  /// No description provided for @profileFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Client profile'**
+  String get profileFormTitle;
+
+  /// No description provided for @profileFormTitleOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get profileFormTitleOwn;
+
+  /// No description provided for @profileBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get profileBirthDate;
+
+  /// No description provided for @profileSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get profileSex;
+
+  /// No description provided for @profileHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get profileHeight;
+
+  /// No description provided for @profileActivityLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity level'**
+  String get profileActivityLevel;
+
+  /// No description provided for @profileDiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary preference'**
+  String get profileDiet;
+
+  /// No description provided for @profileDietNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get profileDietNone;
+
+  /// No description provided for @profileBmrFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'BMR formula'**
+  String get profileBmrFormula;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @clearDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get clearDate;
+
+  /// No description provided for @authorLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {role}'**
+  String authorLine(String name, String role);
+
+  /// No description provided for @authorFormerUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Former user'**
+  String get authorFormerUser;
+
+  /// No description provided for @addHealthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get addHealthNote;
+
+  /// No description provided for @healthNotesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No health notes yet.'**
+  String get healthNotesEmpty;
+
+  /// No description provided for @healthNoteFormTitleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add health note'**
+  String get healthNoteFormTitleAdd;
+
+  /// No description provided for @healthNoteFormTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit health note'**
+  String get healthNoteFormTitleEdit;
+
+  /// No description provided for @healthNoteFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get healthNoteFieldType;
+
+  /// No description provided for @healthNoteFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get healthNoteFieldDescription;
+
+  /// No description provided for @healthNoteFieldSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since'**
+  String get healthNoteFieldSince;
+
+  /// No description provided for @healthNoteSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String healthNoteSince(String date);
+
+  /// No description provided for @healthNoteInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get healthNoteInactive;
+
+  /// No description provided for @healthNoteDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark inactive'**
+  String get healthNoteDeactivate;
+
+  /// No description provided for @healthNoteReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark active'**
+  String get healthNoteReactivate;
+
+  /// No description provided for @addGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goal'**
+  String get addGoal;
+
+  /// No description provided for @goalsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet.'**
+  String get goalsEmpty;
+
+  /// No description provided for @goalFormTitleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goal'**
+  String get goalFormTitleAdd;
+
+  /// No description provided for @goalFormTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get goalFormTitleEdit;
+
+  /// No description provided for @goalFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get goalFieldType;
+
+  /// No description provided for @goalFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get goalFieldDescription;
+
+  /// No description provided for @goalFieldStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start value'**
+  String get goalFieldStart;
+
+  /// No description provided for @goalFieldTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target value'**
+  String get goalFieldTarget;
+
+  /// No description provided for @goalFieldUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get goalFieldUnit;
+
+  /// No description provided for @goalFieldTargetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get goalFieldTargetDate;
+
+  /// No description provided for @goalUnitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get goalUnitNone;
+
+  /// No description provided for @goalTargetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date: {date}'**
+  String goalTargetDate(String date);
+
+  /// No description provided for @goalMarkAchieved.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark achieved'**
+  String get goalMarkAchieved;
+
+  /// No description provided for @goalAbandon.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandon'**
+  String get goalAbandon;
+
+  /// No description provided for @goalAchieveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this goal as achieved?'**
+  String get goalAchieveConfirmTitle;
+
+  /// No description provided for @goalAbandonConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Abandon this goal?'**
+  String get goalAbandonConfirmTitle;
+
+  /// No description provided for @goalCloseConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal will be closed and can\'t be changed afterwards.'**
+  String get goalCloseConfirmBody;
+
+  /// No description provided for @homeCompleteProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get homeCompleteProfileTitle;
+
+  /// No description provided for @homeCompleteProfileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach needs a few details to build your plan.'**
+  String get homeCompleteProfileBody;
+
+  /// No description provided for @homeMyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get homeMyProfile;
+
+  /// No description provided for @profileBackHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get profileBackHome;
 }
 
 class _AppLocalizationsDelegate

@@ -7,8 +7,23 @@ import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 
-Future<FakeApi> _pumpHome(WidgetTester t, Map<String, dynamic> user) async {
+Future<FakeApi> _pumpHome(
+  WidgetTester t,
+  Map<String, dynamic> user, {
+  Map<String, dynamic>? profile,
+}) async {
   final api = FakeApi();
+  const own = '/clients/11111111-1111-1111-1111-111111111111';
+  api.on('GET', own, (_) => FakeResponse.json(200, clientSummaryJson()));
+  api.on('GET', '$own/health-notes', (_) => FakeResponse.json(200, <Object>[]));
+  api.on('GET', '$own/goals', (_) => FakeResponse.json(200, <Object>[]));
+  api.on(
+    'GET',
+    '$own/profile',
+    (_) => profile == null
+        ? FakeResponse.problem(404, 'CLIENT_PROFILE_NOT_FOUND')
+        : FakeResponse.json(200, profile),
+  );
   final store = MemoryTokenStore();
   await store.write('r1', testNow.add(const Duration(days: 10)));
   api.on(
@@ -72,5 +87,60 @@ void main() {
     await t.pumpAndSettle();
     expect(currentLocation(t), startsWith('/login'));
     expect(api.count('POST', '/auth/logout'), 1);
+  });
+
+  testWidgets('client home shows Complete your profile until it exists', (
+    t,
+  ) async {
+    await _pumpHome(t, userJson(role: 'CLIENT', status: 'ACTIVE'));
+    expect(find.text('Complete your profile'), findsOneWidget);
+    expect(find.text('My profile'), findsNothing);
+    await t.tap(find.widgetWithText(FilledButton, 'Complete profile'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/profile');
+  });
+
+  testWidgets('client home shows My profile link once completed', (t) async {
+    await _pumpHome(
+      t,
+      userJson(role: 'CLIENT', status: 'ACTIVE'),
+      profile: clientProfileJson(),
+    );
+    expect(find.text('My profile'), findsOneWidget);
+    expect(find.text('Complete your profile'), findsNothing);
+  });
+
+  testWidgets('client home shows My profile when the profile fails to load', (
+    t,
+  ) async {
+    final api = FakeApi();
+    final store = MemoryTokenStore();
+    await store.write('r1', testNow.add(const Duration(days: 10)));
+    api.on(
+      'POST',
+      '/auth/refresh',
+      (_) => FakeResponse.json(
+        200,
+        tokenJson(
+          now: testNow,
+          user: userJson(role: 'CLIENT', status: 'ACTIVE'),
+        ),
+      ),
+    );
+    api.on(
+      'GET',
+      '/clients/11111111-1111-1111-1111-111111111111/profile',
+      (_) => FakeResponse.problem(500, 'INTERNAL_ERROR'),
+    );
+    await pumpApp(t, api: api, store: store, initialLocation: '/home');
+    expect(find.text('My profile'), findsOneWidget);
+    expect(find.text('Complete your profile'), findsNothing);
+  });
+
+  testWidgets('admin home shows neither', (t) async {
+    final api = await _pumpHome(t, userJson(role: 'ADMIN', status: 'ACTIVE'));
+    expect(find.text('Complete your profile'), findsNothing);
+    expect(find.text('My profile'), findsNothing);
+    expect(api.requests.where((r) => r.path.endsWith('/profile')), isEmpty);
   });
 }

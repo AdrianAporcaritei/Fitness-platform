@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.6)
+# Domain Model – Fitness Platform (v0.8)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.6 – actualizat după deciziile din secțiunea 9 (ultima: #32, lista de clienți a coach-ului și invitațiile cu nume + email). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.8 – actualizat după deciziile din secțiunea 9 (ultima: #34, profilul clientului, notele de sănătate și obiectivele). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -129,34 +129,46 @@ Emiterea unui token marchează ca folosite tokenurile anterioare nefolosite ale 
 | Câmp | Tip | Note |
 |---|---|---|
 | user_id | uuid PK/FK → app_user | |
-| birth_date | date | necesar pentru formulele BMR |
-| sex | varchar | necesar pentru formulele BMR |
-| height_cm | numeric(5,1) | |
+| birth_date | date | necesar pentru formulele BMR; vârsta 14–100 |
+| sex | varchar | `MALE`, `FEMALE`; necesar pentru formulele BMR |
+| height_cm | numeric(4,1) | 100.0–250.0 |
 | activity_level | varchar | `SEDENTARY`, `LIGHT`, `MODERATE`, `ACTIVE`, `VERY_ACTIVE` |
-| bmr_formula | varchar | formula aleasă pentru acest client (vezi `calculation`); implicit `MIFFLIN_ST_JEOR` |
-| dietary_preference | varchar, null | ex. `VEGETARIAN` |
+| bmr_formula | varchar | formula aleasă pentru acest client (vezi `calculation`); implicit `MIFFLIN_ST_JEOR`; **o schimbă doar coach-ul** (decizia #34) |
+| dietary_preference | varchar, null | `VEGETARIAN`, `VEGAN`, `PESCATARIAN` |
+| created_at, updated_at | timestamptz | |
+
+Rândul se creează la prima salvare (de client sau de coach-ul cu relație `ACTIVE`), nu la înregistrare.
 
 ### medical_info  *(simplificat: informații generale, ex. accidentări)*
 Câmp de informații generale utile antrenorului. **Nu** se colectează date medicale personale detaliate. Vizibil doar clientului și coach-ului curent.
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| client_id | uuid FK → client_profile | |
+| client_id | uuid FK → app_user, `ON DELETE CASCADE` | nu → `client_profile`: notele pot exista înaintea profilului |
 | type | varchar | `INJURY`, `LIMITATION`, `OTHER` |
-| description | text | text liber, scurt |
-| since_date | date, null | |
+| description | varchar(500) | text liber, scurt |
+| since_date | date, null | nu în viitor |
 | active | boolean | |
+| created_by | uuid, null FK → app_user, `ON DELETE SET NULL` | autorul; null = contul autorului a fost șters |
+| created_at, updated_at | timestamptz | |
+
+**Reguli (decizia #34):** clientul și coach-ul cu relație `ACTIVE` adaugă note. Doar autorul editează o notă; oricare dintre ei poate schimba `active` (în ambele sensuri). Notele nu se șterg (doar odată cu contul). În aplicație apar ca „note de sănătate".
 
 ### goal
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| client_id | uuid FK | |
+| client_id | uuid FK → app_user, `ON DELETE CASCADE` | |
 | type | varchar | `WEIGHT_LOSS`, `MUSCLE_GAIN`, `MAINTENANCE`, `PERFORMANCE`, `CUSTOM` |
-| start_value, target_value, unit | numeric, numeric, varchar | |
+| description | varchar(200), null | obligatoriu pentru `CUSTOM` |
+| start_value, target_value, unit | numeric, numeric, varchar | toate trei completate sau toate null; `unit`: `KG`, `CM`, `PERCENT` |
 | target_date | date, null | |
-| status | varchar | `ACTIVE`, `ACHIEVED`, `ABANDONED` |
-| set_by | uuid FK → app_user | |
+| status | varchar | `ACTIVE`, `ACHIEVED`, `ABANDONED`; `ACHIEVED` și `ABANDONED` sunt finale |
+| set_by | uuid, null FK → app_user, `ON DELETE SET NULL` | autorul; null = contul autorului a fost șters |
+| created_at, updated_at | timestamptz | |
+| closed_at | timestamptz, null | setat când statusul iese din `ACTIVE` |
+
+**Reguli (decizia #34):** clientul și coach-ul cu relație `ACTIVE` adaugă obiective. Doar autorul editează un obiectiv activ; oricare dintre ei îl poate închide (`ACHIEVED` / `ABANDONED`). Un obiectiv închis nu se mai modifică. Obiectivele nu se șterg (doar odată cu contul).
 
 ### progress_measurement
 | Câmp | Tip | Note |
@@ -626,6 +638,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 30 | Înregistrare coach deschisă | Oricine se poate înregistra ca coach; devine `ACTIVE` după verificarea emailului; primul ADMIN se creează la pornire din `ADMIN_EMAIL` / `ADMIN_PASSWORD` |
 | 31 | `PAUSED` și încheierea relației | `PAUSED` = încă coach curent, coach-ul are acces doar pentru citire, chatul rămâne deschis; coach-ul sau clientul poate încheia relația, doar coach-ul poate pune în pauză / relua (§2) |
 | 32 | Lista de clienți a coach-ului | „Adaugă client" = invitație cu nume (`label`) + email (coloană nouă în `coach_invite`); `INVITED` nu revine în `coach_client`, ci se derivă din invitațiile `PENDING` (inclusiv expirate, marcate ca atare). Lista: paginată, căutare după nume/email (fără diferență de majuscule), filtru `INVITED` / `ACTIVE` / `PAUSED` / `ENDED`; implicit fără `ENDED`; `ENDED` doar la filtrare explicită, doar nume/email/date, un rând per client. Invitațiile se pot regenera (cod nou, același rând) sau anula. Fără email automat (§2) |
+| 34 | Profil client, note de sănătate, obiective | Clientul completează profilul după înregistrare; coach-ul cu relație `ACTIVE` îl poate completa sau edita; `bmr_formula` o schimbă doar coach-ul. Notele de sănătate (`medical_info`) și obiectivele au autor (`created_by` / `set_by`); doar autorul editează, oricare parte închide un obiectiv sau schimbă `active` la o notă; fără ștergere. `client_id` → `app_user` (pot exista înaintea profilului). Coach-ul `PAUSED` doar citește. Schimbarea de coach: noul coach vede tot istoricul (§10 #1) (§3) |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
@@ -634,7 +647,7 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
 
 ## 10. Întrebări rămase deschise
 
-1. **Schimbare de coach (de confirmat):** am interpretat „nu avem nevoie de opțiune" ca *regulă fixă, fără alegere*. Propunerea mea: datele aparțin clientului, deci noul coach vede istoricul lui (profil, măsurători, antrenamente finalizate, jurnal), dar **nu** mesajele dintre client și fostul coach. E în regulă, sau noul coach pornește de la zero?
+1. **Schimbare de coach – decis (#34):** datele aparțin clientului, deci noul coach vede istoricul lui (profil, note de sănătate, obiective, măsurători, antrenamente finalizate, jurnal), dar **nu** mesajele dintre client și fostul coach. Intrările scrise de fostul coach nu mai pot fi editate de nimeni; pot fi doar închise / dezactivate.
 2. **Ștergerea contului de coach:** ce se întâmplă cu planurile deja atribuite clienților? Propunere: ștergerea e permisă doar după ce clienții sunt detașați; planurile rămân clientului, cu `coach_id` null.
 3. **Rolul ADMIN:** ce poate face exact? Propunere: gestionare conturi, alimente și exerciții globale, traduceri. Fără acces la datele clienților (poze, măsurători, mesaje). *Slice 1 nu are endpointuri ADMIN* (doar crearea primului ADMIN la pornire, decizia #30); suspendarea / reactivarea se face direct în DB până la slice-ul de administrare.
 4. **Poze de progres:** limite (dimensiune maximă, formate acceptate, număr per client) și regiune de hosting (în UE)?

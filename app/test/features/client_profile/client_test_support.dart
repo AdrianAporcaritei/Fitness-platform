@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_api.dart';
+import '../../support/fixtures.dart';
+import '../coach/coach_test_support.dart';
+
+/// Registers the four read endpoints of client `c1`. [profile] null = not
+/// completed (404 CLIENT_PROFILE_NOT_FOUND); [profileHandler] and
+/// [summaryHandler] override the plain values.
+void clientRoutes(
+  FakeApi api, {
+  Map<String, dynamic>? summary,
+  FakeHandler? summaryHandler,
+  Map<String, dynamic>? profile,
+  FakeHandler? profileHandler,
+  FakeHandler? healthNotes,
+  FakeHandler? goals,
+}) {
+  api.on(
+    'GET',
+    '/clients/c1',
+    summaryHandler ??
+        (_) => FakeResponse.json(200, summary ?? clientSummaryJson()),
+  );
+  api.on(
+    'GET',
+    '/clients/c1/profile',
+    profileHandler ??
+        (_) => profile == null
+            ? FakeResponse.problem(404, 'CLIENT_PROFILE_NOT_FOUND')
+            : FakeResponse.json(200, profile),
+  );
+  api.on(
+    'GET',
+    '/clients/c1/health-notes',
+    healthNotes ?? (_) => FakeResponse.json(200, <Object>[]),
+  );
+  api.on(
+    'GET',
+    '/clients/c1/goals',
+    goals ?? (_) => FakeResponse.json(200, <Object>[]),
+  );
+}
+
+Future<FakeApi> openClient(
+  WidgetTester t, {
+  Map<String, dynamic>? summary,
+  FakeHandler? summaryHandler,
+  Map<String, dynamic>? profile,
+  FakeHandler? profileHandler,
+  FakeHandler? healthNotes,
+  FakeHandler? goals,
+  void Function(FakeApi api)? more,
+  Size? size,
+  String locale = 'en',
+}) => pumpCoach(
+  t,
+  location: '/coach/clients/c1',
+  size: size,
+  locale: locale,
+  setup: (api) {
+    clientRoutes(
+      api,
+      summary: summary,
+      summaryHandler: summaryHandler,
+      profile: profile,
+      profileHandler: profileHandler,
+      healthNotes: healthNotes,
+      goals: goals,
+    );
+    more?.call(api);
+  },
+);

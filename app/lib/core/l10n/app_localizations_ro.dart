@@ -512,4 +512,313 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_CLIENT_NOT_FOUND =>
       'Acest client nu mai este legat de tine.';
+
+  @override
+  String get sex_MALE => 'Bărbat';
+
+  @override
+  String get sex_FEMALE => 'Femeie';
+
+  @override
+  String get activityLevel_SEDENTARY => 'Sedentar';
+
+  @override
+  String get activityLevel_LIGHT => 'Ușor activ';
+
+  @override
+  String get activityLevel_MODERATE => 'Moderat activ';
+
+  @override
+  String get activityLevel_ACTIVE => 'Activ';
+
+  @override
+  String get activityLevel_VERY_ACTIVE => 'Foarte activ';
+
+  @override
+  String get bmrFormula_MIFFLIN_ST_JEOR => 'Mifflin-St Jeor';
+
+  @override
+  String get bmrFormula_HARRIS_BENEDICT_ORIGINAL =>
+      'Harris-Benedict (original)';
+
+  @override
+  String get bmrFormula_HARRIS_BENEDICT_REVISED =>
+      'Harris-Benedict (revizuită)';
+
+  @override
+  String get bmrFormula_KATCH_MCARDLE => 'Katch-McArdle';
+
+  @override
+  String get bmrFormula_CUNNINGHAM => 'Cunningham';
+
+  @override
+  String get bmrFormula_SCHOFIELD => 'Schofield';
+
+  @override
+  String get bmrFormula_OXFORD => 'Oxford';
+
+  @override
+  String get diet_VEGETARIAN => 'Vegetarian';
+
+  @override
+  String get diet_VEGAN => 'Vegan';
+
+  @override
+  String get diet_PESCATARIAN => 'Pescatarian';
+
+  @override
+  String get healthNoteType_INJURY => 'Accidentare';
+
+  @override
+  String get healthNoteType_LIMITATION => 'Limitare';
+
+  @override
+  String get healthNoteType_OTHER => 'Altele';
+
+  @override
+  String get goalType_WEIGHT_LOSS => 'Slăbire';
+
+  @override
+  String get goalType_MUSCLE_GAIN => 'Creștere în masă musculară';
+
+  @override
+  String get goalType_MAINTENANCE => 'Menținere';
+
+  @override
+  String get goalType_PERFORMANCE => 'Performanță';
+
+  @override
+  String get goalType_CUSTOM => 'Personalizat';
+
+  @override
+  String get goalUnit_KG => 'kg';
+
+  @override
+  String get goalUnit_CM => 'cm';
+
+  @override
+  String get goalUnit_PERCENT => '%';
+
+  @override
+  String get goalStatus_ACTIVE => 'Activ';
+
+  @override
+  String get goalStatus_ACHIEVED => 'Atins';
+
+  @override
+  String get goalStatus_ABANDONED => 'Abandonat';
+
+  @override
+  String get error_CLIENT_PROFILE_NOT_FOUND =>
+      'Acest client nu și-a completat încă profilul.';
+
+  @override
+  String get error_BMR_FORMULA_COACH_ONLY =>
+      'Doar antrenorul poate schimba formula BMR.';
+
+  @override
+  String get error_NOT_AUTHOR => 'Doar autorul poate edita această intrare.';
+
+  @override
+  String get error_HEALTH_NOTE_NOT_FOUND =>
+      'Această notă de sănătate nu mai există.';
+
+  @override
+  String get error_GOAL_NOT_FOUND => 'Acest obiectiv nu mai există.';
+
+  @override
+  String get error_GOAL_CLOSED =>
+      'Acest obiectiv este deja închis și nu mai poate fi modificat.';
+
+  @override
+  String get error_OUT_OF_RANGE =>
+      'Valoarea este în afara intervalului permis.';
+
+  @override
+  String get error_IN_FUTURE => 'Data nu poate fi în viitor.';
+
+  @override
+  String get error_UNIT_INCOMPLETE =>
+      'Introdu valoarea țintă împreună cu unitatea.';
+
+  @override
+  String get error_DESCRIPTION_REQUIRED => 'Adaugă o descriere.';
+
+  @override
+  String get error_INVALID_STATUS_TRANSITION =>
+      'Această schimbare de status nu este permisă.';
+
+  @override
+  String get clientBackToClients => 'Clienți';
+
+  @override
+  String get clientReadOnlyBadge => 'Doar citire';
+
+  @override
+  String get profileSectionTitle => 'Profil';
+
+  @override
+  String get healthNotesSectionTitle => 'Note de sănătate';
+
+  @override
+  String get goalsSectionTitle => 'Obiective';
+
+  @override
+  String get profileNotCompleted =>
+      'Acest client nu și-a completat încă profilul.';
+
+  @override
+  String get profileNotCompletedOwn => 'Nu ți-ai completat încă profilul.';
+
+  @override
+  String get completeProfile => 'Completează profilul';
+
+  @override
+  String get editProfile => 'Editează';
+
+  @override
+  String get profileFormTitle => 'Profilul clientului';
+
+  @override
+  String get profileFormTitleOwn => 'Profilul meu';
+
+  @override
+  String get profileBirthDate => 'Data nașterii';
+
+  @override
+  String get profileSex => 'Sex';
+
+  @override
+  String get profileHeight => 'Înălțime (cm)';
+
+  @override
+  String get profileActivityLevel => 'Nivel de activitate';
+
+  @override
+  String get profileDiet => 'Preferință alimentară';
+
+  @override
+  String get profileDietNone => 'Niciuna';
+
+  @override
+  String get profileBmrFormula => 'Formula BMR';
+
+  @override
+  String get save => 'Salvează';
+
+  @override
+  String get edit => 'Editează';
+
+  @override
+  String get clearDate => 'Șterge data';
+
+  @override
+  String authorLine(String name, String role) {
+    return '$name · $role';
+  }
+
+  @override
+  String get authorFormerUser => 'Fost utilizator';
+
+  @override
+  String get addHealthNote => 'Adaugă notă';
+
+  @override
+  String get healthNotesEmpty => 'Nicio notă de sănătate încă.';
+
+  @override
+  String get healthNoteFormTitleAdd => 'Adaugă notă de sănătate';
+
+  @override
+  String get healthNoteFormTitleEdit => 'Editează nota de sănătate';
+
+  @override
+  String get healthNoteFieldType => 'Tip';
+
+  @override
+  String get healthNoteFieldDescription => 'Descriere';
+
+  @override
+  String get healthNoteFieldSince => 'Din';
+
+  @override
+  String healthNoteSince(String date) {
+    return 'Din $date';
+  }
+
+  @override
+  String get healthNoteInactive => 'Inactivă';
+
+  @override
+  String get healthNoteDeactivate => 'Marchează inactivă';
+
+  @override
+  String get healthNoteReactivate => 'Marchează activă';
+
+  @override
+  String get addGoal => 'Adaugă obiectiv';
+
+  @override
+  String get goalsEmpty => 'Niciun obiectiv încă.';
+
+  @override
+  String get goalFormTitleAdd => 'Adaugă obiectiv';
+
+  @override
+  String get goalFormTitleEdit => 'Editează obiectivul';
+
+  @override
+  String get goalFieldType => 'Tip';
+
+  @override
+  String get goalFieldDescription => 'Descriere';
+
+  @override
+  String get goalFieldStart => 'Valoare de start';
+
+  @override
+  String get goalFieldTarget => 'Valoare țintă';
+
+  @override
+  String get goalFieldUnit => 'Unitate';
+
+  @override
+  String get goalFieldTargetDate => 'Data țintă';
+
+  @override
+  String get goalUnitNone => 'Niciuna';
+
+  @override
+  String goalTargetDate(String date) {
+    return 'Data țintă: $date';
+  }
+
+  @override
+  String get goalMarkAchieved => 'Marchează atins';
+
+  @override
+  String get goalAbandon => 'Abandonează';
+
+  @override
+  String get goalAchieveConfirmTitle => 'Marchezi obiectivul ca atins?';
+
+  @override
+  String get goalAbandonConfirmTitle => 'Abandonezi acest obiectiv?';
+
+  @override
+  String get goalCloseConfirmBody =>
+      'Obiectivul va fi închis și nu va mai putea fi modificat.';
+
+  @override
+  String get homeCompleteProfileTitle => 'Completează-ți profilul';
+
+  @override
+  String get homeCompleteProfileBody =>
+      'Antrenorul tău are nevoie de câteva detalii pentru a-ți face planul.';
+
+  @override
+  String get homeMyProfile => 'Profilul meu';
+
+  @override
+  String get profileBackHome => 'Acasă';
 }

@@ -60,6 +60,10 @@ class FakeApi implements HttpClientAdapter {
     } catch (_) {
       // Constructed outside a test body; callers must verify manually.
     }
+    // A client landing on /home loads their own profile for the home card
+    // (the fixture user's id); tests that care register their own handler.
+    _handlers['GET /clients/11111111-1111-1111-1111-111111111111/profile'] =
+        (_) => FakeResponse.problem(404, 'CLIENT_PROFILE_NOT_FOUND');
   }
 
   /// Every request that had no handler, e.g. `GET /me`.

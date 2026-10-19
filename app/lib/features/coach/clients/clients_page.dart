@@ -13,11 +13,11 @@ import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import 'add_client_dialog.dart';
 import 'client_list_query.dart';
 import 'client_status_badge.dart';
 import 'clients_repository.dart';
-import 'confirm_dialog.dart';
 import 'invitation_link_view.dart';
 
 /// Below this width rows are shown as cards instead of a table.
@@ -589,6 +589,15 @@ class _StatusCell extends StatelessWidget {
   }
 }
 
+/// Tapping an ACTIVE or PAUSED row opens the client's page; INVITED and
+/// ENDED rows have none.
+VoidCallback? _opensClient(BuildContext context, ClientListItem item) =>
+    switch (item.status) {
+      ClientListStatus.active ||
+      ClientListStatus.paused => () => context.go(Routes.coachClient(item.id)),
+      _ => null,
+    };
+
 class _ClientTable extends StatelessWidget {
   const _ClientTable(this.items, {required this.actions});
 
@@ -603,7 +612,11 @@ class _ClientTable extends StatelessWidget {
       fontSize: 12,
       fontWeight: FontWeight.w600,
     );
-    Widget row(List<Widget> cells, {bool isHeader = false}) => Container(
+    Widget row(
+      List<Widget> cells, {
+      bool isHeader = false,
+      VoidCallback? onTap,
+    }) => Container(
       padding: EdgeInsets.symmetric(
         horizontal: 16,
         vertical: isHeader ? 12 : 10,
@@ -613,10 +626,19 @@ class _ClientTable extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(flex: 3, child: cells[0]),
-          Expanded(flex: 3, child: cells[1]),
-          Expanded(flex: 2, child: cells[2]),
-          Expanded(flex: 2, child: cells[3]),
+          Expanded(
+            child: InkWell(
+              onTap: onTap,
+              child: Row(
+                children: [
+                  Expanded(flex: 3, child: cells[0]),
+                  Expanded(flex: 3, child: cells[1]),
+                  Expanded(flex: 2, child: cells[2]),
+                  Expanded(flex: 2, child: cells[3]),
+                ],
+              ),
+            ),
+          ),
           SizedBox(width: 40, child: cells.length > 4 ? cells[4] : null),
         ],
       ),
@@ -658,7 +680,7 @@ class _ClientTable extends StatelessWidget {
                   style: const TextStyle(color: AppTokens.textMuted),
                 ),
                 actions.build(context, item),
-              ]),
+              ], onTap: _opensClient(context, item)),
           ],
         ),
       ),
@@ -728,27 +750,30 @@ class _ClientCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _NameCell(item),
-                const SizedBox(height: 6),
-                Text(
-                  item.email ?? '—',
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppTokens.textMuted),
-                ),
-                const SizedBox(height: 8),
-                _StatusCell(item),
-                const SizedBox(height: 6),
-                Text(
-                  '${l.clientsColumnInvited}: ${_formatDate(context, item.invitedAt)}',
-                  style: const TextStyle(
-                    color: AppTokens.textSubtle,
-                    fontSize: 12,
+            child: InkWell(
+              onTap: _opensClient(context, item),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _NameCell(item),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.email ?? '—',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppTokens.textMuted),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  _StatusCell(item),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${l.clientsColumnInvited}: ${_formatDate(context, item.invitedAt)}',
+                    style: const TextStyle(
+                      color: AppTokens.textSubtle,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           actions.build(context, item),

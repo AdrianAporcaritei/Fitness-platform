@@ -8,6 +8,8 @@ import '../../features/auth/password_reset/forgot_password_page.dart';
 import '../../features/auth/password_reset/reset_password_page.dart';
 import '../../features/auth/register_coach/register_coach_page.dart';
 import '../../features/auth/verify_email/verify_email_page.dart';
+import '../../features/client_profile/client_own_profile_page.dart';
+import '../../features/client_profile/client_profile_page.dart';
 import '../../features/coach/clients/clients_page.dart';
 import '../../features/coach/clients/client_list_query.dart';
 import '../../features/coach/shell/coach_shell.dart';
@@ -26,7 +28,10 @@ abstract final class Routes {
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
   static const home = '/home';
+  static const profile = '/profile';
   static const coachClients = '/coach/clients';
+
+  static String coachClient(String id) => '$coachClients/$id';
 
   /// `/login?from=<location>`, the target after sign-in.
   static String loginFrom(String from) =>
@@ -34,7 +39,7 @@ abstract final class Routes {
 }
 
 const _signedOutOnly = {Routes.login, Routes.register, Routes.forgotPassword};
-const _signedInOnly = {Routes.home, Routes.coachClients};
+const _signedInOnly = {Routes.home, Routes.profile, Routes.coachClients};
 const _known = {
   Routes.root,
   Routes.loading,
@@ -44,9 +49,11 @@ const _known = {
   Routes.forgotPassword,
   Routes.resetPassword,
   Routes.home,
+  Routes.profile,
   Routes.coachClients,
 };
 final _joinPath = RegExp(r'^/join/[^/]+$');
+final _coachClientPath = RegExp(r'^/coach/clients/[^/]+$');
 
 /// [from] when it is an in-app location (a single leading `/`, no scheme,
 /// no backslash); otherwise `null`. The only place a `from`/`to` target is
@@ -67,7 +74,10 @@ String? safeFrom(String? from) {
 @visibleForTesting
 String? authRedirect(AuthState auth, Uri uri) {
   final path = uri.path;
-  if (!_known.contains(path) && !_joinPath.hasMatch(path)) return Routes.root;
+  final isClientPage = _coachClientPath.hasMatch(path);
+  if (!_known.contains(path) && !_joinPath.hasMatch(path) && !isClientPage) {
+    return Routes.root;
+  }
 
   if (auth is AuthUnknown) {
     if (path == Routes.loading) return null;
@@ -91,13 +101,18 @@ String? authRedirect(AuthState auth, Uri uri) {
       return safeFrom(uri.queryParameters['from']) ?? Routes.home;
   }
   if (signedIn && _signedOutOnly.contains(path)) return Routes.home;
-  if (!signedIn && _signedInOnly.contains(path)) {
+  if (!signedIn && (_signedInOnly.contains(path) || isClientPage)) {
     return Routes.loginFrom(uri.toString());
   }
   if (auth is SignedIn) {
     // Coaches work in the coach area; everyone else stays out of it.
     final isCoach = auth.user.role == UserResponseRole.coach;
-    if (isCoach && path == Routes.home) return Routes.coachClients;
+    if (isCoach && (path == Routes.home || path == Routes.profile)) {
+      return Routes.coachClients;
+    }
+    if (auth.user.role == UserResponseRole.admin && path == Routes.profile) {
+      return Routes.home;
+    }
     if (!isCoach && path.startsWith('/coach/')) return Routes.home;
   }
   return null;
@@ -148,6 +163,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ResetPasswordPage(token: s.uri.queryParameters['token']),
       ),
       GoRoute(path: Routes.home, builder: (_, _) => const HomePage()),
+      GoRoute(
+        path: Routes.profile,
+        builder: (_, _) => const ClientOwnProfilePage(),
+      ),
       ShellRoute(
         builder: (_, s, child) =>
             CoachShell(location: s.uri.path, child: child),
@@ -156,6 +175,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.coachClients,
             builder: (_, s) =>
                 ClientsPage(query: ClientListQuery.fromUri(s.uri)),
+          ),
+          GoRoute(
+            path: '${Routes.coachClients}/:clientId',
+            builder: (_, s) =>
+                ClientProfilePage(clientId: s.pathParameters['clientId']!),
           ),
         ],
       ),

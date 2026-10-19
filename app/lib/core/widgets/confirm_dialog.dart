@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/tokens.dart';
+import '../theme/tokens.dart';
 
 /// Asks for confirmation; `true` only when [confirmLabel] was chosen.
 Future<bool> showConfirmDialog(

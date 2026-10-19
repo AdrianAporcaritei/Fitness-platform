@@ -6,14 +6,20 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../models/add_client_request.dart';
+import '../models/change_health_note_active_request.dart';
 import '../models/change_password_request.dart';
 import '../models/change_relationship_request.dart';
 import '../models/client_list_page.dart';
 import '../models/client_list_status.dart';
+import '../models/client_profile.dart';
+import '../models/client_summary.dart';
+import '../models/close_goal_request.dart';
 import '../models/coach_client_response.dart';
 import '../models/coach_link_request.dart';
 import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
+import '../models/goal.dart';
+import '../models/health_note.dart';
 import '../models/invitation_link_response.dart';
 import '../models/invite_preview_response.dart';
 import '../models/login_request.dart';
@@ -24,6 +30,9 @@ import '../models/password_reset_request.dart';
 import '../models/refresh_request.dart';
 import '../models/register_client_request.dart';
 import '../models/register_coach_request.dart';
+import '../models/save_client_profile_request.dart';
+import '../models/save_goal_request.dart';
+import '../models/save_health_note_request.dart';
 import '../models/token_response.dart';
 import '../models/update_coach_profile_request.dart';
 import '../models/update_me_request.dart';
@@ -206,5 +215,102 @@ abstract class OpenapiClient {
   @DELETE('/coach/invites/{id}')
   Future<void> cancelInvitation({
     @Path('id') required String id,
+  });
+
+  /// Name and access flags of a client.
+  ///
+  /// Callable by the client themselves or a coach with an ACTIVE or PAUSED relationship. `relationshipStatus` is null for the client. `canWrite` is false for a PAUSED coach.
+  @GET('/clients/{clientId}')
+  Future<ClientSummary> getClientSummary({
+    @Path('clientId') required String clientId,
+  });
+
+  /// The client's profile.
+  @GET('/clients/{clientId}/profile')
+  Future<ClientProfile> getClientProfile({
+    @Path('clientId') required String clientId,
+  });
+
+  /// Create or fully replace the client's profile.
+  ///
+  /// Callable by the client or a coach with an ACTIVE relationship. `bmrFormula`: a coach may set any value; omitted keeps the current one (MIFFLIN_ST_JEOR on create). A client may omit it or resend the current value.
+  @PUT('/clients/{clientId}/profile')
+  Future<ClientProfile> saveClientProfile({
+    @Path('clientId') required String clientId,
+    @Body() required SaveClientProfileRequest body,
+  });
+
+  /// The client's health notes.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. Active notes first, then inactive; each group by `updatedAt`, newest first. Notes written by a previous coach stay visible to the current one. `canEdit` and `canChangeStatus` are false for a PAUSED coach.
+  @GET('/clients/{clientId}/health-notes')
+  Future<List<HealthNote>> listHealthNotes({
+    @Path('clientId') required String clientId,
+  });
+
+  /// Add a health note.
+  ///
+  /// Callable by the client or a coach with an ACTIVE relationship. The caller becomes the author; the note starts active.
+  @POST('/clients/{clientId}/health-notes')
+  Future<HealthNote> createHealthNote({
+    @Path('clientId') required String clientId,
+    @Body() required SaveHealthNoteRequest body,
+  });
+
+  /// Replace a health note (author only).
+  ///
+  /// Full replacement of `type`, `description` and `sinceDate`; a null or omitted `sinceDate` clears it. Only the author may edit; `active` is unchanged.
+  @PUT('/clients/{clientId}/health-notes/{id}')
+  Future<HealthNote> updateHealthNote({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required SaveHealthNoteRequest body,
+  });
+
+  /// Mark a health note active or inactive.
+  ///
+  /// Either the client or a coach with an ACTIVE relationship, regardless of who wrote the note.
+  @PATCH('/clients/{clientId}/health-notes/{id}')
+  Future<HealthNote> changeHealthNoteActive({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required ChangeHealthNoteActiveRequest body,
+  });
+
+  /// The client's goals.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. ACTIVE goals first (newest `createdAt` first), then closed goals (newest `closedAt` first). Goals set by a previous coach stay visible to the current one. `canEdit` and `canChangeStatus` are false for a closed goal and for a PAUSED coach.
+  @GET('/clients/{clientId}/goals')
+  Future<List<Goal>> listGoals({
+    @Path('clientId') required String clientId,
+  });
+
+  /// Add a goal.
+  ///
+  /// Callable by the client or a coach with an ACTIVE relationship. The caller becomes the author; the goal starts ACTIVE.
+  @POST('/clients/{clientId}/goals')
+  Future<Goal> createGoal({
+    @Path('clientId') required String clientId,
+    @Body() required SaveGoalRequest body,
+  });
+
+  /// Replace a goal (author only).
+  ///
+  /// Full replacement of the create fields; omitted or null optional fields are cleared. Only the author may edit, and only while the goal is ACTIVE.
+  @PUT('/clients/{clientId}/goals/{id}')
+  Future<Goal> updateGoal({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required SaveGoalRequest body,
+  });
+
+  /// Mark a goal achieved or abandoned.
+  ///
+  /// Either the client or a coach with an ACTIVE relationship, regardless of who set the goal. Closing is final. `status: ACTIVE` is rejected with INVALID_STATUS_TRANSITION.
+  @PATCH('/clients/{clientId}/goals/{id}')
+  Future<Goal> closeGoal({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required CloseGoalRequest body,
   });
 }

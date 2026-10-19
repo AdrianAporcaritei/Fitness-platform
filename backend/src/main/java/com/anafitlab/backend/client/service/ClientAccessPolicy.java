@@ -1,10 +1,13 @@
 package com.anafitlab.backend.client.service;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
+import com.anafitlab.backend.auth.entity.Role;
+import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.common.error.ApiException;
@@ -60,13 +63,25 @@ public class ClientAccessPolicy {
 		};
 	}
 
-	private boolean canWrite(CurrentUser user, UUID clientId) {
+	/** True when {@link #requireWriteAccess} would pass; never throws. */
+	public boolean canWrite(CurrentUser user, UUID clientId) {
 		return switch (user.role()) {
 			case CLIENT -> user.id().equals(clientId);
 			case COACH -> relationships.findCurrentByCoachIdAndClientId(user.id(), clientId)
 					.filter(link -> link.getStatus() == RelationshipStatus.ACTIVE).isPresent();
 			case ADMIN -> false;
 		};
+	}
+
+	/**
+	 * The status of the coach's current (ACTIVE or PAUSED) relationship with the client; empty when the
+	 * caller is not a coach or has no current relationship.
+	 */
+	public Optional<RelationshipStatus> relationshipStatus(CurrentUser coach, UUID clientId) {
+		if (coach.role() != Role.COACH) {
+			return Optional.empty();
+		}
+		return relationships.findCurrentByCoachIdAndClientId(coach.id(), clientId).map(CoachClient::getStatus);
 	}
 
 	private static ApiException notFound() {

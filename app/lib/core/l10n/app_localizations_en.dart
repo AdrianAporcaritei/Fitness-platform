@@ -510,4 +510,312 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_CLIENT_NOT_FOUND =>
       'This client is no longer linked to you.';
+
+  @override
+  String get sex_MALE => 'Male';
+
+  @override
+  String get sex_FEMALE => 'Female';
+
+  @override
+  String get activityLevel_SEDENTARY => 'Sedentary';
+
+  @override
+  String get activityLevel_LIGHT => 'Lightly active';
+
+  @override
+  String get activityLevel_MODERATE => 'Moderately active';
+
+  @override
+  String get activityLevel_ACTIVE => 'Active';
+
+  @override
+  String get activityLevel_VERY_ACTIVE => 'Very active';
+
+  @override
+  String get bmrFormula_MIFFLIN_ST_JEOR => 'Mifflin-St Jeor';
+
+  @override
+  String get bmrFormula_HARRIS_BENEDICT_ORIGINAL =>
+      'Harris-Benedict (original)';
+
+  @override
+  String get bmrFormula_HARRIS_BENEDICT_REVISED => 'Harris-Benedict (revised)';
+
+  @override
+  String get bmrFormula_KATCH_MCARDLE => 'Katch-McArdle';
+
+  @override
+  String get bmrFormula_CUNNINGHAM => 'Cunningham';
+
+  @override
+  String get bmrFormula_SCHOFIELD => 'Schofield';
+
+  @override
+  String get bmrFormula_OXFORD => 'Oxford';
+
+  @override
+  String get diet_VEGETARIAN => 'Vegetarian';
+
+  @override
+  String get diet_VEGAN => 'Vegan';
+
+  @override
+  String get diet_PESCATARIAN => 'Pescatarian';
+
+  @override
+  String get healthNoteType_INJURY => 'Injury';
+
+  @override
+  String get healthNoteType_LIMITATION => 'Limitation';
+
+  @override
+  String get healthNoteType_OTHER => 'Other';
+
+  @override
+  String get goalType_WEIGHT_LOSS => 'Weight loss';
+
+  @override
+  String get goalType_MUSCLE_GAIN => 'Muscle gain';
+
+  @override
+  String get goalType_MAINTENANCE => 'Maintenance';
+
+  @override
+  String get goalType_PERFORMANCE => 'Performance';
+
+  @override
+  String get goalType_CUSTOM => 'Custom';
+
+  @override
+  String get goalUnit_KG => 'kg';
+
+  @override
+  String get goalUnit_CM => 'cm';
+
+  @override
+  String get goalUnit_PERCENT => '%';
+
+  @override
+  String get goalStatus_ACTIVE => 'Active';
+
+  @override
+  String get goalStatus_ACHIEVED => 'Achieved';
+
+  @override
+  String get goalStatus_ABANDONED => 'Abandoned';
+
+  @override
+  String get error_CLIENT_PROFILE_NOT_FOUND =>
+      'This client hasn\'t completed their profile yet.';
+
+  @override
+  String get error_BMR_FORMULA_COACH_ONLY =>
+      'Only the coach can change the BMR formula.';
+
+  @override
+  String get error_NOT_AUTHOR => 'Only the author can edit this entry.';
+
+  @override
+  String get error_HEALTH_NOTE_NOT_FOUND =>
+      'This health note no longer exists.';
+
+  @override
+  String get error_GOAL_NOT_FOUND => 'This goal no longer exists.';
+
+  @override
+  String get error_GOAL_CLOSED =>
+      'This goal is already closed and can\'t be changed.';
+
+  @override
+  String get error_OUT_OF_RANGE => 'This value is out of the allowed range.';
+
+  @override
+  String get error_IN_FUTURE => 'This date can\'t be in the future.';
+
+  @override
+  String get error_UNIT_INCOMPLETE =>
+      'Enter the target value together with its unit.';
+
+  @override
+  String get error_DESCRIPTION_REQUIRED => 'Add a description.';
+
+  @override
+  String get error_INVALID_STATUS_TRANSITION =>
+      'This status change isn\'t allowed.';
+
+  @override
+  String get clientBackToClients => 'Clients';
+
+  @override
+  String get clientReadOnlyBadge => 'Read-only';
+
+  @override
+  String get profileSectionTitle => 'Profile';
+
+  @override
+  String get healthNotesSectionTitle => 'Health notes';
+
+  @override
+  String get goalsSectionTitle => 'Goals';
+
+  @override
+  String get profileNotCompleted =>
+      'This client hasn\'t completed their profile yet.';
+
+  @override
+  String get profileNotCompletedOwn =>
+      'You haven\'t completed your profile yet.';
+
+  @override
+  String get completeProfile => 'Complete profile';
+
+  @override
+  String get editProfile => 'Edit';
+
+  @override
+  String get profileFormTitle => 'Client profile';
+
+  @override
+  String get profileFormTitleOwn => 'My profile';
+
+  @override
+  String get profileBirthDate => 'Date of birth';
+
+  @override
+  String get profileSex => 'Sex';
+
+  @override
+  String get profileHeight => 'Height (cm)';
+
+  @override
+  String get profileActivityLevel => 'Activity level';
+
+  @override
+  String get profileDiet => 'Dietary preference';
+
+  @override
+  String get profileDietNone => 'None';
+
+  @override
+  String get profileBmrFormula => 'BMR formula';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get clearDate => 'Clear date';
+
+  @override
+  String authorLine(String name, String role) {
+    return '$name · $role';
+  }
+
+  @override
+  String get authorFormerUser => 'Former user';
+
+  @override
+  String get addHealthNote => 'Add note';
+
+  @override
+  String get healthNotesEmpty => 'No health notes yet.';
+
+  @override
+  String get healthNoteFormTitleAdd => 'Add health note';
+
+  @override
+  String get healthNoteFormTitleEdit => 'Edit health note';
+
+  @override
+  String get healthNoteFieldType => 'Type';
+
+  @override
+  String get healthNoteFieldDescription => 'Description';
+
+  @override
+  String get healthNoteFieldSince => 'Since';
+
+  @override
+  String healthNoteSince(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String get healthNoteInactive => 'Inactive';
+
+  @override
+  String get healthNoteDeactivate => 'Mark inactive';
+
+  @override
+  String get healthNoteReactivate => 'Mark active';
+
+  @override
+  String get addGoal => 'Add goal';
+
+  @override
+  String get goalsEmpty => 'No goals yet.';
+
+  @override
+  String get goalFormTitleAdd => 'Add goal';
+
+  @override
+  String get goalFormTitleEdit => 'Edit goal';
+
+  @override
+  String get goalFieldType => 'Type';
+
+  @override
+  String get goalFieldDescription => 'Description';
+
+  @override
+  String get goalFieldStart => 'Start value';
+
+  @override
+  String get goalFieldTarget => 'Target value';
+
+  @override
+  String get goalFieldUnit => 'Unit';
+
+  @override
+  String get goalFieldTargetDate => 'Target date';
+
+  @override
+  String get goalUnitNone => 'None';
+
+  @override
+  String goalTargetDate(String date) {
+    return 'Target date: $date';
+  }
+
+  @override
+  String get goalMarkAchieved => 'Mark achieved';
+
+  @override
+  String get goalAbandon => 'Abandon';
+
+  @override
+  String get goalAchieveConfirmTitle => 'Mark this goal as achieved?';
+
+  @override
+  String get goalAbandonConfirmTitle => 'Abandon this goal?';
+
+  @override
+  String get goalCloseConfirmBody =>
+      'The goal will be closed and can\'t be changed afterwards.';
+
+  @override
+  String get homeCompleteProfileTitle => 'Complete your profile';
+
+  @override
+  String get homeCompleteProfileBody =>
+      'Your coach needs a few details to build your plan.';
+
+  @override
+  String get homeMyProfile => 'My profile';
+
+  @override
+  String get profileBackHome => 'Home';
 }

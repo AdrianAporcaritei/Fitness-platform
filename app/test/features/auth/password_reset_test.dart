@@ -149,7 +149,8 @@ void main() {
       final api = _confirmApi(_session);
       await pumpApp(t, api: api, initialLocation: _reset);
       await _fillReset(t);
-      final body = api.requests.last.data as Map;
+      final body =
+          api.requests.lastWhere((r) => r.method == 'POST').data as Map;
       expect(body['token'], 'tok');
       expect(body['newPassword'], _strong);
       expect(currentLocation(t), '/home');

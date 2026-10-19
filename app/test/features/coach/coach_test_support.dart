@@ -7,14 +7,17 @@ import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 
-/// Signs in as a coach and opens [location]. [clients] answers
-/// `GET /coach/clients` (default: an empty list).
+/// Signs in as a coach (UI in [locale]) and opens [location]. [clients] answers
+/// `GET /coach/clients` (default: an empty list). [setup] registers more
+/// routes before the app starts.
 Future<FakeApi> pumpCoach(
   WidgetTester t, {
   String location = '/coach/clients',
   String status = 'ACTIVE',
+  String locale = 'en',
   FakeHandler? clients,
   Size? size,
+  void Function(FakeApi api)? setup,
 }) async {
   final api = FakeApi();
   final store = MemoryTokenStore();
@@ -26,7 +29,7 @@ Future<FakeApi> pumpCoach(
       200,
       tokenJson(
         now: testNow,
-        user: userJson(role: 'COACH', status: status),
+        user: userJson(role: 'COACH', status: status, locale: locale),
       ),
     ),
   );
@@ -35,6 +38,7 @@ Future<FakeApi> pumpCoach(
     '/coach/clients',
     clients ?? (_) => FakeResponse.json(200, clientPageJson()),
   );
+  setup?.call(api);
   await pumpApp(t, api: api, store: store, initialLocation: location);
   if (size != null) {
     t.view.physicalSize = size;

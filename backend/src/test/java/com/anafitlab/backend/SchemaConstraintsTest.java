@@ -104,4 +104,90 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT used_by_client_id FROM coach_invite", UUID.class)).isNull();
 	}
 
+	private void insertProfile(UUID client, String sex, String height) {
+		jdbc.update("""
+				INSERT INTO client_profile (user_id, birth_date, sex, height_cm, activity_level)
+				VALUES (?, DATE '1990-01-01', ?, ?::numeric, 'MODERATE')
+				""", client, sex, height);
+	}
+
+	private void insertGoal(UUID client, UUID setBy, String type, String description, String start, String unit,
+			String status, String closedAt) {
+		jdbc.update("""
+				INSERT INTO goal (client_id, type, description, start_value, target_value, unit, status, set_by, closed_at)
+				VALUES (?, ?, ?, ?::numeric, ?::numeric, ?, ?, ?, ?::timestamptz)
+				""", client, type, description, start, start, unit, status, setBy, closedAt);
+	}
+
+	@Test
+	void rejectsCustomGoalWithoutDescription() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertGoal(client, client, "CUSTOM", null, null, null, "ACTIVE", null))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsGoalWithValuesButNoUnit() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertGoal(client, client, "WEIGHT_LOSS", null, "80", null, "ACTIVE", null))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsClosedGoalWithoutClosedAt() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertGoal(client, client, "MAINTENANCE", null, null, null, "ACHIEVED", null))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsActiveGoalWithClosedAt() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertGoal(client, client, "MAINTENANCE", null, null, null, "ACTIVE",
+				"2026-01-01T00:00:00Z")).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsHeightOutOfRange() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertProfile(client, "MALE", "99.9")).isInstanceOf(DataIntegrityViolationException.class);
+		assertThatThrownBy(() -> insertProfile(client, "MALE", "250.1")).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsUnknownSex() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertProfile(client, "OTHER", "170.0")).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void deletingClientDeletesProfileNotesAndGoals() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		insertProfile(client, "FEMALE", "170.0");
+		jdbc.update("INSERT INTO medical_info (client_id, type, description) VALUES (?, 'INJURY', 'knee')", client);
+		insertGoal(client, client, "WEIGHT_LOSS", null, "80", "KG", "ACTIVE", null);
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", client);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM client_profile", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM medical_info", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM goal", Integer.class)).isZero();
+	}
+
+	@Test
+	void deletingAuthorKeepsEntryWithNullAuthor() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		jdbc.update("INSERT INTO medical_info (client_id, type, description, created_by) VALUES (?, 'INJURY', 'knee', ?)",
+				client, coach);
+		insertGoal(client, coach, "WEIGHT_LOSS", null, "80", "KG", "ACTIVE", null);
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", coach);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM medical_info", Integer.class)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM goal", Integer.class)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT created_by FROM medical_info", UUID.class)).isNull();
+		assertThat(jdbc.queryForObject("SELECT set_by FROM goal", UUID.class)).isNull();
+	}
+
 }

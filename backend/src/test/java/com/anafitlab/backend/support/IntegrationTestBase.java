@@ -34,7 +34,7 @@ public abstract class IntegrationTestBase {
 		clock.set(TestSupportConfig.START);
 		rateLimiter.reset();
 		emailSender.clear();
-		jdbc.execute("TRUNCATE app_user, coach_profile, coach_client, coach_invite, refresh_token, user_action_token CASCADE");
+		jdbc.execute("TRUNCATE app_user, coach_profile, coach_client, coach_invite, refresh_token, user_action_token, client_profile, medical_info, goal CASCADE");
 	}
 
 }

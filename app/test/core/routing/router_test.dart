@@ -213,6 +213,39 @@ void main() {
     });
   });
 
+  group('coach client page', () {
+    for (final role in ['CLIENT', 'ADMIN']) {
+      testWidgets('$role at /coach/clients/c1 -> /home', (t) async {
+        await _pumpSignedIn(t, '/coach/clients/c1', role: role);
+        expect(currentLocation(t), '/home');
+      });
+    }
+
+    testWidgets('signed out at /coach/clients/c1 -> login with from', (
+      t,
+    ) async {
+      await pumpApp(t, initialLocation: '/coach/clients/c1');
+      expect(currentLocation(t), '/login?from=%2Fcoach%2Fclients%2Fc1');
+    });
+  });
+
+  group('own profile', () {
+    testWidgets('coach at /profile -> /coach/clients', (t) async {
+      await _pumpSignedIn(t, '/profile', role: 'COACH');
+      expect(currentLocation(t), '/coach/clients');
+    });
+
+    testWidgets('admin at /profile -> /home', (t) async {
+      await _pumpSignedIn(t, '/profile', role: 'ADMIN');
+      expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('signed out at /profile -> login with from', (t) async {
+      await pumpApp(t, initialLocation: '/profile');
+      expect(currentLocation(t), '/login?from=%2Fprofile');
+    });
+  });
+
   group('splash', () {
     testWidgets('pending start shows splash, then the requested page', (
       t,

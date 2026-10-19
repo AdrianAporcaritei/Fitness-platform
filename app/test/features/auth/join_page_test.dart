@@ -72,7 +72,7 @@ void main() {
       isTrue,
     );
     await _fillAndSubmit(t);
-    final body = api.requests.last.data as Map;
+    final body = api.requests.lastWhere((r) => r.method == 'POST').data as Map;
     expect(body['code'], 'abcde-fghij');
   });
 
@@ -185,7 +185,7 @@ void main() {
     await t.enterText(find.byType(TextFormField).at(3), 'secret-password');
     await t.tap(find.byType(FilledButton));
     await t.pumpAndSettle();
-    final body = api.requests.last.data as Map;
+    final body = api.requests.lastWhere((r) => r.method == 'POST').data as Map;
     expect(body['locale'], 'ro');
     expect(body['timezone'], browserTimeZone());
   });
