@@ -438,3 +438,12 @@ Expected: both green.
 git add docs/superpowers/plans/2026-10-15-exercise-library.md
 git commit -m "docs: exercise library verification notes"
 ```
+
+---
+
+## Verification
+
+- `cd backend && ./mvnw test`: 262 tests, 0 failures (2026-10-15).
+- `cd app && flutter analyze`: no issues. `flutter test`: 276 tests passed.
+- Local run: Flyway applied V4 and V5 to the local database ("now at version v5"), and `exercise` holds 100 global rows. The backend answers on :8080 and Flutter web on :5173.
+- Browser check (coach, by the user, 2026-10-19): passed. Covered Workouts → Exercises shows 100 globals; search "squat"; filters Glutes / Barbell / Mine; create, edit, duplicate a global, delete own; Back after delete shows the deleted note; reload on a detail URL keeps the page; RO labels with English names; 390 px width.
