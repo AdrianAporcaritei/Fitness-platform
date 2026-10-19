@@ -297,7 +297,7 @@ Order of checks on both: access → `404 …_NOT_FOUND` → `409 GOAL_CLOSED` (g
 
 - [ ] **Step 1:** `cd backend && ./mvnw test` → 0 failures; `cd app && flutter analyze && flutter test` → clean / green. Record counts.
 - [ ] **Step 2:** Start `docker compose up -d`, backend (`local` profile; Flyway reports "now at version v6") and Flutter web on :5173.
-- [ ] **Step 3: Browser check by Adrian:** coach opens an ACTIVE client → completes profile incl. BMR formula, adds a note and a goal; client logs in → home card → My profile → edits profile (no BMR field), closes the coach's goal, adds a note; coach pauses the client → page read-only; RO and EN; 390 px width.
+- [x] **Step 3: Browser check by Adrian:** coach opens an ACTIVE client → completes profile incl. BMR formula, adds a note and a goal; client logs in → home card → My profile → edits profile (no BMR field), closes the coach's goal, adds a note; coach pauses the client → page read-only; RO and EN; 390 px width.
 - [ ] **Step 4: Commit** `docs: client profile verification notes`.
 
 ## Progress
@@ -307,14 +307,14 @@ Order of checks on both: access → `404 …_NOT_FOUND` → `409 GOAL_CLOSED` (g
 | A1 | adopted (PUT author edit / PATCH status only) |
 | 1–9 | done, each reviewed (Task 4: one fix round) |
 | Final review | With fixes: 4 important + 8 minor fixed in one wave, re-review clean |
-| 10 | suites green; browser check by Adrian pending |
+| 10 | suites green; browser check by Adrian passed (2026-10-19) |
 
 ## Verification notes (2026-10-18)
 
 - Backend `./mvnw test`: 288 tests, 0 failures, 0 errors.
 - Flutter `flutter analyze`: no issues; `flutter test`: 318 passed.
 - Local run: separate database `anafitlab_profile` (the main checkout's `anafitlab` DB holds the exercise branch's V4/V5); Flyway "now at version v6"; backend :8080, Flutter web :5173.
-- Browser check: pending.
+- Browser check (2026-10-19): passed. Adrian checked invite and client signup, the client filling the profile, the coach seeing and editing it incl. the BMR formula, notes and goals for both roles, pausing (read-only), RO/EN and narrow width.
 
 ## Decisions taken during execution
 
