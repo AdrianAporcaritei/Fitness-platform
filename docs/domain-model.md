@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.9)
+# Domain Model – Fitness Platform (v0.10)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.9 – actualizat după deciziile din secțiunea 9 (ultimele: #33, biblioteca de exerciții; #34, profilul clientului, notele de sănătate și obiectivele). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.10 – actualizat după deciziile din secțiunea 9 (ultimele: #33, biblioteca de exerciții; #34, profilul clientului, notele de sănătate și obiectivele; #35, biblioteca de antrenamente). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -419,7 +419,7 @@ Ambele liste sunt fixe (varchar + CHECK); adăugarea unei valori = migrare care 
 
 Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor să rămână intact.
 
-`ON DELETE CASCADE` pe `owner_id` e sigur acum (niciun workout nu referă încă exerciții). Ștergerea contului de coach rămâne deschisă (§10 #2); după ce 3b face ca workout-urile să refere exerciții, poate deveni blocare la ștergere.
+`ON DELETE CASCADE` pe `owner_id`. Din 3b-1, `workout_exercise.exercise_id` referă exerciții (FK `NO ACTION`): ștergerea unui coach șterge în aceeași instrucțiune și exercițiile, și antrenamentele lui din bibliotecă. Când planurile clienților (3b-3) vor referi exercițiile coach-ului, ștergerea contului de coach (§10 #2) trebuie rezolvată.
 
 ### workout_plan
 | Câmp | Tip | Note |
@@ -439,14 +439,18 @@ Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor 
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| workout_plan_id | uuid FK | |
-| name | varchar | |
+| workout_plan_id | uuid, null FK | null = antrenament din biblioteca coach-ului |
+| coach_id | uuid, null FK → app_user | proprietarul unui antrenament din bibliotecă |
+| name | varchar(120) | |
+| description | text, null | |
 | day_index | int, null | |
 | scheduled_date | date, null | |
 | status | varchar | `PLANNED`, `IN_PROGRESS`, `COMPLETED`, `SKIPPED` |
 | started_at, completed_at | timestamptz, null | |
 | client_notes | text, null | |
 | perceived_exertion | smallint, null | RPE 1–10 |
+
+**Biblioteca de antrenamente (3b-1, decizia #35):** un antrenament este fie din **bibliotecă** (`coach_id` setat, fără plan), fie dintr-un **plan** (`workout_plan_id` setat, fără `coach_id`); regula se impune cu CHECK din 3b-2. Un plan conține **copii** ale antrenamentelor din bibliotecă, nu legături, deci antrenamentele din bibliotecă se șterg definitiv. Câmpurile de execuție (`day_index`, `scheduled_date`, `status`, `started_at`, `completed_at`, `client_notes`, `perceived_exertion`, valorile `actual_*`) se creează în migrările slice-urilor care le folosesc (3b-2, 3b-3, 3c).
 
 ### workout_exercise
 | Câmp | Tip | Note |
@@ -466,7 +470,8 @@ Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor 
 | workout_exercise_id | uuid FK | |
 | set_number | int | |
 | set_type | varchar | `WARMUP`, `WORKING`, `DROP`, `FAILURE` |
-| planned_reps, planned_weight_kg, planned_rpe | int, numeric, numeric, null | |
+| planned_reps | int | obligatoriu, 1–100 |
+| planned_weight_kg, planned_rpe | numeric, numeric, null | kg 0–1000; RPE 1–10 în pași de 0,5 |
 | actual_reps, actual_weight_kg, actual_rpe | int, numeric, numeric, null | completate de client |
 | completed_at | timestamptz, null | |
 
@@ -652,6 +657,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 32 | Lista de clienți a coach-ului | „Adaugă client" = invitație cu nume (`label`) + email (coloană nouă în `coach_invite`); `INVITED` nu revine în `coach_client`, ci se derivă din invitațiile `PENDING` (inclusiv expirate, marcate ca atare). Lista: paginată, căutare după nume/email (fără diferență de majuscule), filtru `INVITED` / `ACTIVE` / `PAUSED` / `ENDED`; implicit fără `ENDED`; `ENDED` doar la filtrare explicită, doar nume/email/date, un rând per client. Invitațiile se pot regenera (cod nou, același rând) sau anula. Fără email automat (§2) |
 | 33 | Biblioteca de exerciții (slice 3a) | Seed de 100 de exerciții globale în engleză, scrise pentru proiect (migrare Flyway). `exercise_translation` nu se creează acum (§8.1); traducerile vin ulterior. Grupele musculare și echipamentul sunt liste fixe (varchar + CHECK), etichetele sunt în `.arb`, API-ul poartă doar coduri. Coach-ul creează, editează, duplică și șterge (soft) doar exercițiile proprii; cele globale sunt doar pentru citire, „Duplică” copiază un exercițiu global sau propriu în cele proprii; clienții nu răsfoiesc biblioteca. `video_url` rămâne coloană neutilizată; încărcarea și playerul vin într-un slice ulterior de media |
 | 34 | Profil client, note de sănătate, obiective | Clientul completează profilul după înregistrare; coach-ul cu relație `ACTIVE` îl poate completa sau edita; `bmr_formula` o schimbă doar coach-ul. Notele de sănătate (`medical_info`) și obiectivele au autor (`created_by` / `set_by`); doar autorul editează, oricare parte închide un obiectiv sau schimbă `active` la o notă; fără ștergere. `client_id` → `app_user` (pot exista înaintea profilului). Coach-ul `PAUSED` doar citește. Schimbarea de coach: noul coach vede tot istoricul (§10 #1) (§3) |
+| 35 | Biblioteca de antrenamente (slice 3b-1) | Șabloane pe două niveluri: antrenamente reutilizabile ale coach-ului, apoi planuri care le aranjează (3b-2) și conțin copii ale lor. 3b se împarte în 3b-1 (antrenamente), 3b-2 (planuri), 3b-3 (atribuire la client și editarea copiei). Doar antrenamente cu exerciții (fără video, fără formate, fără etichete); un rând per set (tip, repetări obligatorii, kg, RPE); superseturi = exerciții consecutive cu același `superset_group`. Salvarea trimite tot antrenamentul și îi înlocuiește conținutul; doar coach-ul proprietar îl vede și îl modifică. Exercițiile proprii șterse (soft) rămân în antrenamentele care le folosesc |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
@@ -680,7 +686,9 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
 2. `client_profile`, `medical_info`, `goal`, `progress_measurement`, `progress_photo` (+ storage), `audit_log`
 3. Antrenamente ← **MVP**, în trei sub-slice-uri:
    - 3a: `exercise` (biblioteca de exerciții: globale + proprii ale coach-ului)
-   - 3b: `workout_plan`, `workout`, `workout_exercise`, `workout_set` (șabloane, atribuire la client, editarea copiei)
+   - 3b-1: `workout`, `workout_exercise`, `workout_set` (biblioteca de antrenamente a coach-ului)
+   - 3b-2: `workout_plan` (planuri care aranjează copii ale antrenamentelor pe săptămâni și zile)
+   - 3b-3: atribuirea planului la client (copie profundă) și editarea copiei
    - 3c: antrenamentele clientului (logare seturi, finalizare/omitere, `feedback`)
 4. `message` (WebSocket) + ștergerea contului (8.2)
 5. `food`, `food_product`, `barcode` (+ import extern), `recipe`, `recipe_ingredient`
