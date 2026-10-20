@@ -966,6 +966,281 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /coach/workouts:
+    get:
+      operationId: listWorkouts
+      summary: The coach's workout library, paginated, ordered by name.
+      description: Never includes other coaches' workouts. Available to coaches whose email is not yet verified.
+      tags: [workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive substring of the name.
+          schema:
+            type: string
+            maxLength: 100
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page index.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: One page of workouts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutListPage'
+        '400':
+          description: Validation failed (TOO_LONG for q, MIN or MAX for page and size) or MALFORMED_REQUEST (non-numeric page or size).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createWorkout
+      summary: Create a workout in the coach's library.
+      tags: [workouts]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkoutRequest'
+      responses:
+        '201':
+          description: The created workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          description: Validation failed (VALIDATION_FAILED with field errors by full path, e.g. `exercises[2].sets[0].reps`, with codes REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, EXERCISE_NOT_AVAILABLE, SUPERSET_INVALID) or MALFORMED_REQUEST (id is not a UUID, unknown set type).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /coach/workouts/{id}:
+    get:
+      operationId: getWorkout
+      summary: One of the coach's workouts.
+      tags: [workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or another coach's workout).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      operationId: updateWorkout
+      summary: Replace the whole workout (name, description, exercises and sets).
+      tags: [workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkoutRequest'
+      responses:
+        '200':
+          description: The updated workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          description: Validation failed (VALIDATION_FAILED with field errors by full path, e.g. `exercises[2].sets[0].reps`, with codes REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, EXERCISE_NOT_AVAILABLE, SUPERSET_INVALID) or MALFORMED_REQUEST (id is not a UUID, unknown set type).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or another coach's workout).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteWorkout
+      summary: Permanently delete one of the coach's workouts.
+      tags: [workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted.
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or another coach's workout).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /coach/workouts/{id}/duplicate:
+    post:
+      operationId: duplicateWorkout
+      summary: Copy one of the coach's workouts.
+      description: The copy is named "<name> (copy)", cut so the whole name is at most 120 characters. Copies name, description, exercises and sets, with new ids and timestamps.
+      tags: [workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: The new workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or another coach's workout).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /coach/clients/{clientId}/relationship:
     patch:
       operationId: changeRelationship
@@ -1943,6 +2218,172 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExerciseListItem'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    SetType:
+      type: string
+      enum: [WARMUP, WORKING, DROP, FAILURE]
+    WorkoutRequest:
+      type: object
+      required: [name, exercises]
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          description: Trimmed; 1 to 120 characters after trimming.
+        description:
+          type: [string, 'null']
+          maxLength: 2000
+          description: Trimmed; blank is stored as null.
+        exercises:
+          type: array
+          description: 1 to 30 entries, in order.
+          items:
+            $ref: '#/components/schemas/WorkoutExerciseRequest'
+    WorkoutExerciseRequest:
+      type: object
+      required: [exerciseId, sets]
+      properties:
+        exerciseId:
+          type: string
+          format: uuid
+          description: A global exercise or one of the coach's own, not deleted.
+        supersetGroup:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          description: Consecutive entries sharing a number form a superset; a group needs at least two entries.
+        restSeconds:
+          type: [integer, 'null']
+          format: int32
+          minimum: 0
+          maximum: 600
+        coachNotes:
+          type: [string, 'null']
+          maxLength: 1000
+          description: Trimmed; blank is stored as null.
+        sets:
+          type: array
+          description: 1 to 20 entries, in order.
+          items:
+            $ref: '#/components/schemas/WorkoutSetRequest'
+    WorkoutSetRequest:
+      type: object
+      required: [setType, reps]
+      properties:
+        setType:
+          $ref: '#/components/schemas/SetType'
+        reps:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+        weightKg:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1000
+          description: Rounded to 2 decimals.
+        rpe:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 10
+          multipleOf: 0.5
+    Workout:
+      type: object
+      required: [id, name, exercises, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: [string, 'null']
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutExercise'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    WorkoutExercise:
+      type: object
+      required: [exerciseId, name, primaryMuscleGroup, scope, deleted, sets]
+      properties:
+        exerciseId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        primaryMuscleGroup:
+          $ref: '#/components/schemas/MuscleGroup'
+        equipment:
+          oneOf:
+            - $ref: '#/components/schemas/Equipment'
+            - type: 'null'
+        scope:
+          $ref: '#/components/schemas/ExerciseScope'
+        deleted:
+          type: boolean
+          description: True when the coach's own exercise was soft-deleted after being added.
+        supersetGroup:
+          type: [integer, 'null']
+          format: int32
+        restSeconds:
+          type: [integer, 'null']
+          format: int32
+        coachNotes:
+          type: [string, 'null']
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutSet'
+    WorkoutSet:
+      type: object
+      required: [setType, reps]
+      properties:
+        setType:
+          $ref: '#/components/schemas/SetType'
+        reps:
+          type: integer
+          format: int32
+        weightKg:
+          type: [number, 'null']
+        rpe:
+          type: [number, 'null']
+    WorkoutListItem:
+      type: object
+      required: [id, name, exerciseCount, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        exerciseCount:
+          type: integer
+          format: int32
+        updatedAt:
+          type: string
+          format: date-time
+    WorkoutListPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutListItem'
         page:
           type: integer
         size:
