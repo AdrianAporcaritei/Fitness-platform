@@ -237,4 +237,100 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM exercise WHERE owner_id IS NULL", Integer.class)).isEqualTo(100);
 	}
 
+	private static final UUID BENCH_PRESS = UUID.fromString("e0000000-0000-4000-8000-000000000001");
+
+	private UUID insertWorkout(UUID coach) {
+		UUID id = UUID.randomUUID();
+		jdbc.update("INSERT INTO workout (id, coach_id, name) VALUES (?, ?, 'Push')", id, coach);
+		return id;
+	}
+
+	private UUID insertWorkoutExercise(UUID workout, UUID exercise, int position) {
+		UUID id = UUID.randomUUID();
+		jdbc.update("INSERT INTO workout_exercise (id, workout_id, exercise_id, position) VALUES (?, ?, ?, ?)",
+				id, workout, exercise, position);
+		return id;
+	}
+
+	private void insertSet(UUID workoutExercise, int number, String type, int reps, String rpe) {
+		jdbc.update("""
+				INSERT INTO workout_set (workout_exercise_id, set_number, set_type, planned_reps, planned_rpe)
+				VALUES (?, ?, ?, ?, ?::numeric)
+				""", workoutExercise, number, type, reps, rpe);
+	}
+
+	private UUID workoutExerciseOnBench() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		return insertWorkoutExercise(insertWorkout(coach), BENCH_PRESS, 1);
+	}
+
+	@Test
+	void rejectsUnknownSetType() {
+		UUID we = workoutExerciseOnBench();
+		assertThatThrownBy(() -> insertSet(we, 1, "BURNOUT", 10, null)).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsRepsOutOfRange() {
+		UUID we = workoutExerciseOnBench();
+		assertThatThrownBy(() -> insertSet(we, 1, "WORKING", 0, null)).isInstanceOf(DataIntegrityViolationException.class);
+		assertThatThrownBy(() -> insertSet(we, 1, "WORKING", 101, null)).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsRpeOffStep() {
+		UUID we = workoutExerciseOnBench();
+		assertThatThrownBy(() -> insertSet(we, 1, "WORKING", 10, "7.3")).isInstanceOf(DataIntegrityViolationException.class);
+		insertSet(we, 1, "WORKING", 10, "7.5");
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_set", Integer.class)).isEqualTo(1);
+	}
+
+	@Test
+	void rejectsDuplicatePosition() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID workout = insertWorkout(coach);
+		insertWorkoutExercise(workout, BENCH_PRESS, 1);
+		assertThatThrownBy(() -> insertWorkoutExercise(workout, BENCH_PRESS, 1))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsDuplicateSetNumber() {
+		UUID we = workoutExerciseOnBench();
+		insertSet(we, 1, "WORKING", 10, null);
+		assertThatThrownBy(() -> insertSet(we, 1, "WARMUP", 10, null)).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void deletingWorkoutDeletesExercisesAndSets() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID workout = insertWorkout(coach);
+		insertSet(insertWorkoutExercise(workout, BENCH_PRESS, 1), 1, "WORKING", 10, null);
+
+		jdbc.update("DELETE FROM workout WHERE id = ?", workout);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_exercise", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_set", Integer.class)).isZero();
+	}
+
+	@Test
+	void deletingCoachWithWorkoutsUsingOwnExercisesSucceeds() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		insertExercise("CHEST", "{}", "BARBELL", coach);
+		UUID own = jdbc.queryForObject("SELECT id FROM exercise WHERE owner_id = ?", UUID.class, coach);
+		insertWorkoutExercise(insertWorkout(coach), own, 1);
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", coach);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM exercise WHERE owner_id = ?", Integer.class, coach)).isZero();
+	}
+
+	@Test
+	void globalExerciseInUseCannotBeDeleted() {
+		workoutExerciseOnBench();
+		assertThatThrownBy(() -> jdbc.update("DELETE FROM exercise WHERE id = ?", BENCH_PRESS))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
 }
