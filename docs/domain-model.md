@@ -419,7 +419,7 @@ Ambele liste sunt fixe (varchar + CHECK); adăugarea unei valori = migrare care 
 
 Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor să rămână intact.
 
-`ON DELETE CASCADE` pe `owner_id`. Din 3b-1, `workout_exercise.exercise_id` referă exerciții (FK `NO ACTION`): ștergerea unui coach șterge în aceeași instrucțiune și exercițiile, și antrenamentele lui din bibliotecă. Când planurile clienților (3b-3) vor referi exercițiile coach-ului, ștergerea contului de coach (§10 #2) trebuie rezolvată.
+`ON DELETE CASCADE` pe `owner_id`. Din 3b-1, `workout_exercise.exercise_id` referă exerciții (FK `NO ACTION`, `DEFERRABLE INITIALLY DEFERRED`): ștergerea unui coach șterge în cascadă și exercițiile, și antrenamentele lui din bibliotecă, iar verificarea se face la commit, după toate cascadele. Când planurile clienților (3b-3) vor referi exercițiile coach-ului, ștergerea contului de coach (§10 #2) trebuie rezolvată.
 
 ### workout_plan
 | Câmp | Tip | Note |

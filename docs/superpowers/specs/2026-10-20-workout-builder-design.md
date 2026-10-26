@@ -67,7 +67,7 @@ Index: `ix_workout_coach (coach_id)`.
 |---|---|---|
 | id | uuid PK | |
 | workout_id | uuid not null FK → workout `ON DELETE CASCADE` | |
-| exercise_id | uuid not null FK → exercise (`NO ACTION`) | `NO ACTION`, not `RESTRICT`: deleting a coach cascades to both their exercises and their workouts in one statement, and the check runs at the end of it |
+| exercise_id | uuid not null FK → exercise (`NO ACTION`, `DEFERRABLE INITIALLY DEFERRED`) | deleting a coach cascades to both their exercises and their workouts, and the cascades run as separate trigger statements, so the check is deferred to commit; deleting an exercise still in use fails at commit |
 | position | int not null | CHECK `position >= 1`; unique `(workout_id, position)` |
 | superset_group | int null | CHECK `superset_group >= 1` |
 | rest_seconds | int null | CHECK `0..600` |
