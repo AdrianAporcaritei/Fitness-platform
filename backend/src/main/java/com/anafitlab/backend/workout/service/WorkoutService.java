@@ -1,6 +1,5 @@
 package com.anafitlab.backend.workout.service;
 
-import java.time.Clock;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -40,14 +39,10 @@ public class WorkoutService {
 
 	private final WorkoutContentValidator validator;
 
-	private final Clock clock;
-
-	WorkoutService(WorkoutRepository workouts, ExerciseRepository exercises, WorkoutContentValidator validator,
-			Clock clock) {
+	WorkoutService(WorkoutRepository workouts, ExerciseRepository exercises, WorkoutContentValidator validator) {
 		this.workouts = workouts;
 		this.exercises = exercises;
 		this.validator = validator;
-		this.clock = clock;
 	}
 
 	@Transactional(readOnly = true)
@@ -77,8 +72,9 @@ public class WorkoutService {
 		workout.getExercises().clear();
 		workouts.flush();
 		apply(workout, request);
-		workout.touch(clock.instant());
-		return toResponse(workouts.save(workout), visible);
+		workout.touch();
+		Workout saved = workouts.saveAndFlush(workout);
+		return toResponse(saved, visible);
 	}
 
 	@Transactional

@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -147,10 +148,29 @@ class WorkoutLibraryTest extends IntegrationTestBase {
 		AppUser coach = coach("c@x.test");
 		String id = create(coach, simple("W"));
 		Instant before = jdbc.queryForObject("SELECT updated_at FROM workout", java.sql.Timestamp.class).toInstant();
-		send(coach, HttpMethod.PUT, BASE + "/" + id, body("W", ex(BENCH, "null", set("WORKING", 11))))
-			.andExpect(status().isOk());
+		String put = send(coach, HttpMethod.PUT, BASE + "/" + id, body("W", ex(BENCH, "null", set("WORKING", 11))))
+			.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		String got = send(coach, HttpMethod.GET, BASE + "/" + id, null).andReturn().getResponse().getContentAsString();
 		Instant after = jdbc.queryForObject("SELECT updated_at FROM workout", java.sql.Timestamp.class).toInstant();
-		org.junit.jupiter.api.Assertions.assertTrue(after.isAfter(before));
+		assertTrue(after.isAfter(before));
+		Instant putUpdated = Instant.parse(JsonPath.read(put, "$.updatedAt"));
+		assertEquals(Instant.parse(JsonPath.read(got, "$.updatedAt")), putUpdated);
+		assertEquals(after, putUpdated);
+		Instant created = Instant.parse(JsonPath.read(put, "$.createdAt"));
+		assertEquals(Instant.parse(JsonPath.read(got, "$.createdAt")), created);
+		assertTrue(!putUpdated.isBefore(created));
+	}
+
+	@Test
+	void duplicateKeepsDeletedExercise() throws Exception {
+		AppUser coach = coach("c@x.test");
+		Exercise mine = own(coach, "Mine");
+		String id = create(coach, body("W", ex(mine.getId().toString(), "null", set("WORKING", 5))));
+		mine.setDeletedAt(Instant.now());
+		exercises.save(mine);
+		send(coach, HttpMethod.POST, BASE + "/" + id + "/duplicate", null).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.exercises[0].exerciseId").value(mine.getId().toString()))
+			.andExpect(jsonPath("$.exercises[0].deleted").value(true));
 	}
 
 	@Test
@@ -309,6 +329,11 @@ class WorkoutLibraryTest extends IntegrationTestBase {
 		send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(jsonPath("$.exercises", hasSize(2)))
 			.andExpect(jsonPath("$.exercises[0].sets[0].setType").value("WARMUP"))
 			.andExpect(jsonPath("$.exercises[1].sets[0].setType").value("WORKING"));
+		String other = create(coach, simple("Other"));
+		send(coach, HttpMethod.PUT, BASE + "/" + other, body("Other", ex(BENCH, "null", set("WORKING", 5)),
+				ex(BENCH, "null", set("WORKING", 6)))).andExpect(status().isOk());
+		send(coach, HttpMethod.GET, BASE + "/" + other, null).andExpect(jsonPath("$.exercises", hasSize(2)))
+			.andExpect(jsonPath("$.exercises[1].sets[0].reps").value(6));
 	}
 
 	@Test
