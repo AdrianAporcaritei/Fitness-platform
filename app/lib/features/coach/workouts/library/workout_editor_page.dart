@@ -49,6 +49,9 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   WorkoutDraft? _loaded;
   bool _saving = false;
 
+  /// Edits were left in [carriedEditProvider] for the saved workout's editor.
+  bool _handedOver = false;
+
   /// A delete or duplicate is running.
   bool _busy = false;
 
@@ -71,8 +74,11 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     // A provider cannot change while the tree is being finalized: drop the
     // browser warning now and clear the flag right after.
     setLeaveWarning(false);
-    final unsaved = _unsaved;
-    Future.microtask(() => unsaved.set(false));
+    // After handing edits over, the next editor owns the flag.
+    if (!_handedOver) {
+      final unsaved = _unsaved;
+      Future.microtask(() => unsaved.set(false));
+    }
     super.dispose();
   }
 
@@ -85,7 +91,13 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   }
 
   void _reset() {
-    _draft = _loaded = widget.id == null ? WorkoutDraft.empty() : null;
+    final carry = ref.read(carriedEditProvider).take(widget.id);
+    if (carry != null) {
+      _draft = carry.draft;
+      _loaded = carry.loaded;
+    } else {
+      _draft = _loaded = widget.id == null ? WorkoutDraft.empty() : null;
+    }
     _errors = const {};
     _keys.clear();
   }
@@ -239,8 +251,22 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       ref.invalidate(workoutListProvider);
       _snack(messenger, l.workoutSaved);
       if (id == null) {
-        // The reload of the new id starts clean too (loaded == draft).
-        _leaveClean();
+        if (_draft == draft) {
+          // The reload of the new id starts clean too (loaded == draft).
+          _leaveClean();
+        } else {
+          // Edits typed during the request stay, and count as unsaved on the
+          // workout's own page; this save itself must not ask on the way.
+          _unsaved.set(false);
+          _handedOver = true;
+          ref
+              .read(carriedEditProvider)
+              .put(
+                saved.id,
+                _draft!,
+                _keepCollapsed(WorkoutDraft.fromWorkout(saved), draft),
+              );
+        }
         context.go(Routes.coachWorkout(saved.id));
         return;
       }

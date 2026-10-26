@@ -582,4 +582,39 @@ void main() {
     expect(find.text(_discard), findsNothing);
     expect(currentLocation(t), _list);
   });
+
+  testWidgets('edits typed while a new workout saves are kept and guarded', (
+    t,
+  ) async {
+    final pending = Completer<FakeResponse>();
+    final api = await _pumpNew(t);
+    api.on('POST', '/coach/workouts', (_) => pending.future);
+    await t.tap(_plus('Squat'));
+    await t.pumpAndSettle();
+    await _type(t, 'name', 'Leg day');
+    await t.tap(find.widgetWithText(FilledButton, 'Save').first);
+    await t.pump();
+    await _type(t, 'name', 'Leg day 2');
+    pending.complete(
+      FakeResponse.json(
+        201,
+        workoutJson(
+          id: 'w7',
+          name: 'Leg day',
+          exercises: [
+            workoutExerciseJson(
+              name: 'Squat',
+              sets: [workoutSetJson(reps: 10)],
+            ),
+          ],
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/workouts/library/w7');
+    expect(_text(t, 'name'), 'Leg day 2');
+    await _back(t);
+    expect(find.text(_discard), findsOneWidget);
+    expect(currentLocation(t), '/coach/workouts/library/w7');
+  });
 }
