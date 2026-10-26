@@ -212,3 +212,74 @@ Map<String, dynamic> exercisePageJson({
   size: size,
   totalItems: totalItems,
 );
+
+Map<String, dynamic> workoutSetJson({
+  String setType = 'WORKING',
+  int reps = 8,
+  num? weightKg = 60,
+  num? rpe,
+}) => {'setType': setType, 'reps': reps, 'weightKg': weightKg, 'rpe': rpe};
+
+Map<String, dynamic> workoutExerciseJson({
+  String exerciseId = 'e1',
+  String name = 'Back Squat',
+  String primary = 'QUADRICEPS',
+  String? equipment = 'BARBELL',
+  String scope = 'GLOBAL',
+  bool deleted = false,
+  int? supersetGroup,
+  int? restSeconds = 90,
+  String? coachNotes,
+  List<Map<String, dynamic>>? sets,
+}) => {
+  'exerciseId': exerciseId,
+  'name': name,
+  'primaryMuscleGroup': primary,
+  'equipment': equipment,
+  'scope': scope,
+  'deleted': deleted,
+  'supersetGroup': supersetGroup,
+  'restSeconds': restSeconds,
+  'coachNotes': coachNotes,
+  'sets': sets ?? [workoutSetJson()],
+};
+
+Map<String, dynamic> workoutJson({
+  String id = 'w1',
+  String name = 'Push day',
+  String? description,
+  List<Map<String, dynamic>>? exercises,
+  String createdAt = '2026-10-20T09:00:00Z',
+  String updatedAt = '2026-10-20T09:00:00Z',
+}) => {
+  'id': id,
+  'name': name,
+  'description': description,
+  'exercises': exercises ?? [workoutExerciseJson()],
+  'createdAt': createdAt,
+  'updatedAt': updatedAt,
+};
+
+Map<String, dynamic> workoutItemJson({
+  String id = 'w1',
+  String name = 'Push day',
+  int exerciseCount = 5,
+  String updatedAt = '2026-10-20T09:00:00Z',
+}) => {
+  'id': id,
+  'name': name,
+  'exerciseCount': exerciseCount,
+  'updatedAt': updatedAt,
+};
+
+Map<String, dynamic> workoutPageJson({
+  List<Map<String, dynamic>> items = const [],
+  int page = 0,
+  int size = 20,
+  int? totalItems,
+}) => clientPageJson(
+  items: items,
+  page: page,
+  size: size,
+  totalItems: totalItems,
+);

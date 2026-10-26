@@ -17,6 +17,8 @@ import '../../features/coach/workouts/exercises/exercise_detail_page.dart';
 import '../../features/coach/workouts/exercises/exercise_form_page.dart';
 import '../../features/coach/workouts/exercises/exercise_list_query.dart';
 import '../../features/coach/workouts/exercises/exercises_page.dart';
+import '../../features/coach/workouts/library/workout_editor_page.dart';
+import '../../features/coach/workouts/library/workouts_page.dart';
 import '../../features/home/home_page.dart';
 import '../api/generated/export.dart';
 import '../auth/auth_controller.dart';
@@ -35,6 +37,9 @@ abstract final class Routes {
   static const profile = '/profile';
   static const coachClients = '/coach/clients';
   static const coachWorkouts = '/coach/workouts';
+  static const coachWorkoutLibrary = '/coach/workouts/library';
+  static const coachWorkoutNew = '/coach/workouts/library/new';
+  static String coachWorkout(String id) => '$coachWorkoutLibrary/$id';
   static const coachExercises = '/coach/workouts/exercises';
   static const coachExerciseNew = '/coach/workouts/exercises/new';
   static String coachExercise(String id) => '$coachExercises/$id';
@@ -69,6 +74,7 @@ const _known = {
 };
 final _joinPath = RegExp(r'^/join/[^/]+$');
 final _coachClientPath = RegExp(r'^/coach/clients/[^/]+$');
+final _workoutPath = RegExp(r'^/coach/workouts/library(/new|/[^/]+)?$');
 final _exercisePath = RegExp(
   r'^/coach/workouts/exercises(/new|/[^/]+(/edit)?)?$',
 );
@@ -93,7 +99,8 @@ String? safeFrom(String? from) {
 String? authRedirect(AuthState auth, Uri uri) {
   final path = uri.path;
   final isClientPage = _coachClientPath.hasMatch(path);
-  final isExercisePage = _exercisePath.hasMatch(path);
+  final isExercisePage =
+      _exercisePath.hasMatch(path) || _workoutPath.hasMatch(path);
   final known =
       _known.contains(path) ||
       _joinPath.hasMatch(path) ||
@@ -123,7 +130,9 @@ String? authRedirect(AuthState auth, Uri uri) {
       return safeFrom(uri.queryParameters['from']) ?? Routes.home;
   }
   if (signedIn && _signedOutOnly.contains(path)) return Routes.home;
-  if (path == Routes.coachWorkouts && signedIn) return Routes.coachExercises;
+  if (path == Routes.coachWorkouts && signedIn) {
+    return Routes.coachWorkoutLibrary;
+  }
   if (!signedIn &&
       (_signedInOnly.contains(path) || isClientPage || isExercisePage)) {
     return Routes.loginFrom(uri.toString());
@@ -205,10 +214,26 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, s) =>
                 ClientProfilePage(clientId: s.pathParameters['clientId']!),
           ),
-          // The guard sends this to the exercises tab; the route only has to exist.
+          // The guard sends this to the workouts tab; the route only has to exist.
           GoRoute(
             path: Routes.coachWorkouts,
             builder: (_, _) => const SizedBox.shrink(),
+          ),
+          GoRoute(
+            path: Routes.coachWorkoutLibrary,
+            builder: (_, _) => const WorkoutsPage(),
+            routes: [
+              // Declared before `:id` so "new" is not read as an id.
+              GoRoute(
+                path: 'new',
+                builder: (_, _) => const WorkoutEditorPage(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (_, s) =>
+                    WorkoutEditorPage(id: s.pathParameters['id']),
+              ),
+            ],
           ),
           GoRoute(
             path: Routes.coachExercises,

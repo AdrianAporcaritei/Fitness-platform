@@ -1981,6 +1981,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each value can be chosen only once.'**
   String get error_DUPLICATE_VALUES;
+
+  /// No description provided for @workoutsTabWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get workoutsTabWorkouts;
+
+  /// No description provided for @workoutsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search workouts'**
+  String get workoutsSearchHint;
+
+  /// No description provided for @workoutsCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create workout'**
+  String get workoutsCreate;
+
+  /// No description provided for @workoutsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t created a workout yet.'**
+  String get workoutsEmptyTitle;
+
+  /// No description provided for @workoutsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Build workouts from scratch; later you can use them as templates for your clients\' plans.'**
+  String get workoutsEmptyBody;
+
+  /// No description provided for @workoutsNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts match your search.'**
+  String get workoutsNoMatches;
+
+  /// No description provided for @workoutsClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get workoutsClearSearch;
+
+  /// No description provided for @workoutExerciseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 exercise} other{{count} exercises}}'**
+  String workoutExerciseCount(int count);
+
+  /// No description provided for @workoutUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {date}'**
+  String workoutUpdated(String date);
+
+  /// No description provided for @workoutDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get workoutDuplicate;
+
+  /// No description provided for @workoutDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get workoutDelete;
+
+  /// No description provided for @workoutDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete workout?'**
+  String get workoutDeleteConfirmTitle;
+
+  /// No description provided for @workoutDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be deleted permanently.'**
+  String workoutDeleteConfirmBody(String name);
+
+  /// No description provided for @workoutDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout deleted.'**
+  String get workoutDeleted;
+
+  /// No description provided for @workoutDuplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy created.'**
+  String get workoutDuplicated;
+
+  /// No description provided for @workoutNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New workout'**
+  String get workoutNewTitle;
+
+  /// No description provided for @workoutFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout name'**
+  String get workoutFieldName;
+
+  /// No description provided for @workoutFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get workoutFieldDescription;
+
+  /// No description provided for @workoutSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get workoutSave;
+
+  /// No description provided for @workoutSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout saved.'**
+  String get workoutSaved;
+
+  /// No description provided for @workoutCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get workoutCancel;
+
+  /// No description provided for @workoutExercisesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No exercises added} =1{1 exercise added} other{{count} exercises added}}'**
+  String workoutExercisesAdded(int count);
+
+  /// No description provided for @workoutEmptyEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercises from the library.'**
+  String get workoutEmptyEditor;
+
+  /// No description provided for @workoutAddExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercise'**
+  String get workoutAddExercise;
+
+  /// No description provided for @workoutPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise library'**
+  String get workoutPickerTitle;
+
+  /// No description provided for @workoutPickerLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get workoutPickerLoadMore;
+
+  /// No description provided for @workoutCollapseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse all'**
+  String get workoutCollapseAll;
+
+  /// No description provided for @workoutExpandAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand all'**
+  String get workoutExpandAll;
+
+  /// No description provided for @workoutRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest (s)'**
+  String get workoutRest;
+
+  /// No description provided for @workoutCoachNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes for the client'**
+  String get workoutCoachNotes;
+
+  /// No description provided for @workoutSetNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'#'**
+  String get workoutSetNumber;
+
+  /// No description provided for @workoutSetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get workoutSetType;
+
+  /// No description provided for @workoutReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get workoutReps;
+
+  /// No description provided for @workoutWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get workoutWeight;
+
+  /// No description provided for @workoutRpe.
+  ///
+  /// In en, this message translates to:
+  /// **'RPE'**
+  String get workoutRpe;
+
+  /// No description provided for @workoutAddSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add set'**
+  String get workoutAddSet;
+
+  /// No description provided for @workoutRemoveSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove set'**
+  String get workoutRemoveSet;
+
+  /// No description provided for @workoutRemoveExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove exercise'**
+  String get workoutRemoveExercise;
+
+  /// No description provided for @workoutGroupWithNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Group with next'**
+  String get workoutGroupWithNext;
+
+  /// No description provided for @workoutUngroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ungroup'**
+  String get workoutUngroup;
+
+  /// No description provided for @workoutSuperset.
+  ///
+  /// In en, this message translates to:
+  /// **'Superset'**
+  String get workoutSuperset;
+
+  /// No description provided for @workoutSetsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 set} other{{count} sets}}'**
+  String workoutSetsSummary(int count);
+
+  /// No description provided for @workoutExerciseDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get workoutExerciseDeleted;
+
+  /// No description provided for @workoutNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout not found.'**
+  String get workoutNotFound;
+
+  /// No description provided for @workoutBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to workouts'**
+  String get workoutBackToList;
+
+  /// No description provided for @workoutDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get workoutDiscardTitle;
+
+  /// No description provided for @workoutDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unsaved changes will be lost.'**
+  String get workoutDiscardBody;
+
+  /// No description provided for @workoutDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get workoutDiscard;
+
+  /// No description provided for @workoutKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get workoutKeepEditing;
+
+  /// No description provided for @setType_WARMUP.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get setType_WARMUP;
+
+  /// No description provided for @setType_WORKING.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get setType_WORKING;
+
+  /// No description provided for @setType_DROP.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get setType_DROP;
+
+  /// No description provided for @setType_FAILURE.
+  ///
+  /// In en, this message translates to:
+  /// **'To failure'**
+  String get setType_FAILURE;
+
+  /// No description provided for @error_WORKOUT_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout not found.'**
+  String get error_WORKOUT_NOT_FOUND;
+
+  /// No description provided for @error_EXERCISE_NOT_AVAILABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'This exercise can\'t be added.'**
+  String get error_EXERCISE_NOT_AVAILABLE;
+
+  /// No description provided for @error_SUPERSET_INVALID.
+  ///
+  /// In en, this message translates to:
+  /// **'A superset needs at least two exercises next to each other.'**
+  String get error_SUPERSET_INVALID;
+
+  /// No description provided for @error_TOO_MANY.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many items.'**
+  String get error_TOO_MANY;
 }
 
 class _AppLocalizationsDelegate

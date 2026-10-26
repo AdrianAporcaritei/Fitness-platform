@@ -47,6 +47,10 @@ const knownErrorCodes = <String>[
   'EXERCISE_READ_ONLY',
   'SECONDARY_INCLUDES_PRIMARY',
   'DUPLICATE_VALUES',
+  'WORKOUT_NOT_FOUND',
+  'EXERCISE_NOT_AVAILABLE',
+  'SUPERSET_INVALID',
+  'TOO_MANY',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -98,5 +102,9 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'EXERCISE_READ_ONLY' => l.error_EXERCISE_READ_ONLY,
   'SECONDARY_INCLUDES_PRIMARY' => l.error_SECONDARY_INCLUDES_PRIMARY,
   'DUPLICATE_VALUES' => l.error_DUPLICATE_VALUES,
+  'WORKOUT_NOT_FOUND' => l.error_WORKOUT_NOT_FOUND,
+  'EXERCISE_NOT_AVAILABLE' => l.error_EXERCISE_NOT_AVAILABLE,
+  'SUPERSET_INVALID' => l.error_SUPERSET_INVALID,
+  'TOO_MANY' => l.error_TOO_MANY,
   _ => l.error_UNKNOWN,
 };

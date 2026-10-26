@@ -26,18 +26,43 @@ void main() {
     },
   );
 
-  testWidgets('Workouts opens the exercise library', (t) async {
+  testWidgets('Workouts opens the workout library', (t) async {
     await pumpCoach(t);
     await t.tap(find.text('Workouts'));
     await t.pumpAndSettle();
-    expect(currentLocation(t), '/coach/workouts/exercises');
+    expect(currentLocation(t), '/coach/workouts/library');
     expect(find.byType(WorkoutsTabs), findsOneWidget);
     expect(find.text('Exercises'), findsOneWidget);
     // The selected sidebar item is drawn bold.
-    final label = t.widget<Text>(find.text('Workouts'));
+    final label = t.widget<Text>(find.text('Workouts').first);
     expect(label.style?.fontWeight, FontWeight.w600);
     final clients = t.widget<Text>(find.text('Clients'));
     expect(clients.style?.fontWeight, FontWeight.w500);
+  });
+
+  testWidgets('Workouts stays selected on a new workout', (t) async {
+    await pumpCoach(t, location: '/coach/workouts/library/new');
+    final label = t.widget<Text>(find.text('Workouts').first);
+    expect(label.style?.fontWeight, FontWeight.w600);
+  });
+
+  testWidgets('tabs: Workouts is selected, Exercises navigates', (t) async {
+    await pumpCoach(t, location: '/coach/workouts/library');
+    final bar = t.widget<TabBar>(find.byType(TabBar));
+    expect(
+      bar.controller ?? DefaultTabController.of(t.element(find.byType(TabBar))),
+      isNotNull,
+    );
+    expect(DefaultTabController.of(t.element(find.byType(TabBar))).index, 0);
+    await t.tap(
+      find.descendant(
+        of: find.byType(TabBar),
+        matching: find.text('Exercises'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/workouts/exercises');
+    expect(DefaultTabController.of(t.element(find.byType(TabBar))).index, 1);
   });
 
   testWidgets('shows the coach and signs out', (t) async {

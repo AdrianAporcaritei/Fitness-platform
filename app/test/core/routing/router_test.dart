@@ -221,9 +221,39 @@ void main() {
       });
     }
 
-    testWidgets('/coach/workouts goes to the exercises tab', (t) async {
+    testWidgets('/coach/workouts goes to the workout library', (t) async {
       await _pumpSignedIn(t, '/coach/workouts', role: 'COACH');
-      expect(currentLocation(t), '/coach/workouts/exercises');
+      expect(currentLocation(t), '/coach/workouts/library');
+    });
+
+    for (final path in [
+      '/coach/workouts/library',
+      '/coach/workouts/library/new',
+      '/coach/workouts/library/w1',
+      '/coach/workouts/library?q=push&page=2',
+    ]) {
+      testWidgets('coach can open $path directly', (t) async {
+        await _pumpSignedIn(t, path, role: 'COACH');
+        expect(currentLocation(t), path);
+      });
+    }
+
+    testWidgets('signed-out deep link to a workout asks for login', (t) async {
+      await pumpApp(t, initialLocation: '/coach/workouts/library/w1');
+      expect(
+        currentLocation(t),
+        '/login?from=%2Fcoach%2Fworkouts%2Flibrary%2Fw1',
+      );
+    });
+
+    testWidgets('clients are kept out of workout routes', (t) async {
+      await _pumpSignedIn(t, '/coach/workouts/library/w1');
+      expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('unknown paths under the library go to the start', (t) async {
+      await _pumpSignedIn(t, '/coach/workouts/library/a/b', role: 'COACH');
+      expect(currentLocation(t), '/coach/clients');
     });
 
     testWidgets('signed-out deep link to an exercise asks for login', (
