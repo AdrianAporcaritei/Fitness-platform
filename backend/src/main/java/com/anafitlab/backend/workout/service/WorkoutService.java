@@ -53,17 +53,19 @@ public class WorkoutService {
 
 	@Transactional
 	public WorkoutResponse create(CurrentUser coach, WorkoutRequest request) {
+		validator.checkExerciseCount(request);
 		Map<UUID, Exercise> visible = visibleById(coach, requestedIds(request));
 		validator.validate(request, allowed(visible, Set.of()));
 		Workout workout = new Workout();
 		workout.setCoachId(coach.id());
 		apply(workout, request);
-		return toResponse(workouts.save(workout), visible);
+		return toResponse(workouts.saveAndFlush(workout), visible);
 	}
 
 	@Transactional
 	public WorkoutResponse update(CurrentUser coach, UUID id, WorkoutRequest request) {
-		Workout workout = load(coach, id);
+		validator.checkExerciseCount(request);
+		Workout workout = loadForUpdate(coach, id);
 		Set<UUID> existing = exerciseIds(workout);
 		Set<UUID> lookup = requestedIds(request);
 		lookup.addAll(existing);
@@ -79,7 +81,7 @@ public class WorkoutService {
 
 	@Transactional
 	public void delete(CurrentUser coach, UUID id) {
-		workouts.delete(load(coach, id));
+		workouts.delete(loadForUpdate(coach, id));
 	}
 
 	@Transactional
@@ -109,11 +111,17 @@ public class WorkoutService {
 			}
 			copy.getExercises().add(exercise);
 		}
-		return toResponse(workouts.save(copy), visibleById(coach, exerciseIds(copy)));
+		return toResponse(workouts.saveAndFlush(copy), visibleById(coach, exerciseIds(copy)));
 	}
 
 	private Workout load(CurrentUser coach, UUID id) {
 		return workouts.findByIdAndCoachId(id, coach.id())
+			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WORKOUT_NOT_FOUND"));
+	}
+
+	/** Serializes concurrent saves of one workout; the last save wins. */
+	private Workout loadForUpdate(CurrentUser coach, UUID id) {
+		return workouts.findForUpdateByIdAndCoachId(id, coach.id())
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WORKOUT_NOT_FOUND"));
 	}
 

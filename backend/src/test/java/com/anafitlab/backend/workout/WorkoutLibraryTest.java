@@ -100,6 +100,59 @@ class WorkoutLibraryTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void createAndDuplicateReturnTimestamps() throws Exception {
+		AppUser coach = coach("c@x.test");
+		String created = send(coach, HttpMethod.POST, BASE, simple("W")).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.createdAt").isString())
+			.andExpect(jsonPath("$.updatedAt").isString())
+			.andReturn().getResponse().getContentAsString();
+		String id = JsonPath.read(created, "$.id");
+		send(coach, HttpMethod.POST, BASE + "/" + id + "/duplicate", null).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.createdAt").isString())
+			.andExpect(jsonPath("$.updatedAt").isString());
+	}
+
+	@Test
+	void tooManyExercisesIsRejectedBeforeTheLookup() throws Exception {
+		AppUser coach = coach("c@x.test");
+		List<String> many = new ArrayList<>();
+		for (int i = 0; i < 31; i++) {
+			many.add(ex(java.util.UUID.randomUUID().toString(), "null", set("WORKING", 5)));
+		}
+		String json = body("W", many.toArray(String[]::new));
+		send(coach, HttpMethod.POST, BASE, json).andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.errors", hasSize(1)))
+			.andExpect(jsonPath("$.errors[0].field").value("exercises"))
+			.andExpect(jsonPath("$.errors[0].code").value("TOO_MANY"));
+		String id = create(coach, simple("W"));
+		send(coach, HttpMethod.PUT, BASE + "/" + id, json).andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.errors", hasSize(1)))
+			.andExpect(jsonPath("$.errors[0].field").value("exercises"))
+			.andExpect(jsonPath("$.errors[0].code").value("TOO_MANY"));
+	}
+
+	@Test
+	void concurrentSavesOfTheSameWorkoutNeverFail() throws Exception {
+		AppUser coach = coach("c@x.test");
+		String id = create(coach, simple("W"));
+		java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(6);
+		try {
+			List<java.util.concurrent.Future<Integer>> results = new ArrayList<>();
+			for (int i = 0; i < 6; i++) {
+				String json = body("W" + i, ex(BENCH, "null", set("WORKING", 5 + i), set("WORKING", 6)));
+				results.add(pool.submit(() -> send(coach, HttpMethod.PUT, BASE + "/" + id, json).andReturn()
+					.getResponse().getStatus()));
+			}
+			for (java.util.concurrent.Future<Integer> r : results) {
+				assertEquals(200, r.get());
+			}
+		}
+		finally {
+			pool.shutdownNow();
+		}
+	}
+
+	@Test
 	void createReturns201AndGetReturnsSameContent() throws Exception {
 		AppUser coach = coach("c@x.test");
 		String json = body("Push A", ex(BENCH, "null", set("WORKING", 8)),

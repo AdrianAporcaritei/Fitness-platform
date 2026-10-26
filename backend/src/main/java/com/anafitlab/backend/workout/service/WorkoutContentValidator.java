@@ -26,14 +26,20 @@ public class WorkoutContentValidator {
 
 	private static final BigDecimal TWO = BigDecimal.valueOf(2);
 
-	public void validate(WorkoutRequest request, Set<UUID> allowedExerciseIds) {
-		List<WorkoutExerciseRequest> exercises = request.exercises();
-		if (exercises.isEmpty()) {
+	/** Cheap shape checks, run before any lookup so an oversized request never reaches the database. */
+	public void checkExerciseCount(WorkoutRequest request) {
+		int size = request.exercises().size();
+		if (size == 0) {
 			throw FieldValidationException.of("exercises", "REQUIRED");
 		}
-		if (exercises.size() > MAX_EXERCISES) {
+		if (size > MAX_EXERCISES) {
 			throw FieldValidationException.of("exercises", "TOO_MANY");
 		}
+	}
+
+	public void validate(WorkoutRequest request, Set<UUID> allowedExerciseIds) {
+		checkExerciseCount(request);
+		List<WorkoutExerciseRequest> exercises = request.exercises();
 		List<FieldViolation> errors = new ArrayList<>();
 		Set<Integer> badGroups = new HashSet<>(
 				SupersetGroups.invalidIndexes(exercises.stream().map(WorkoutExerciseRequest::supersetGroup).toList()));
