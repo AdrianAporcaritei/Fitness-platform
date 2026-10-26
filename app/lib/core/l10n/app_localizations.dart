@@ -2276,6 +2276,24 @@ abstract class AppLocalizations {
   /// **'Keep editing'**
   String get workoutKeepEditing;
 
+  /// No description provided for @workoutCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get workoutCollapse;
+
+  /// No description provided for @workoutExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get workoutExpand;
+
+  /// No description provided for @workoutReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get workoutReorder;
+
   /// No description provided for @setType_WARMUP.
   ///
   /// In en, this message translates to:

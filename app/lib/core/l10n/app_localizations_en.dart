@@ -1198,6 +1198,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutKeepEditing => 'Keep editing';
 
   @override
+  String get workoutCollapse => 'Collapse';
+
+  @override
+  String get workoutExpand => 'Expand';
+
+  @override
+  String get workoutReorder => 'Drag to reorder';
+
+  @override
   String get setType_WARMUP => 'Warm-up';
 
   @override

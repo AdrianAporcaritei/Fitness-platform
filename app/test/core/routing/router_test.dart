@@ -69,6 +69,11 @@ Future<FakeApi> _pumpSignedIn(
     '/coach/exercises/abc',
     (_) => FakeResponse.json(200, exerciseJson(id: 'abc')),
   );
+  api.on(
+    'GET',
+    '/coach/workouts/w1',
+    (_) => FakeResponse.json(200, workoutJson()),
+  );
   await pumpApp(
     t,
     api: api,

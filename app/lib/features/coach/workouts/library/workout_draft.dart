@@ -1,7 +1,10 @@
 import '../../../../core/api/generated/export.dart';
 
-const _maxExercises = 30;
-const _maxSets = 20;
+/// Most exercises in one workout (spec §3–4).
+const maxDraftExercises = 30;
+
+/// Most sets in one exercise.
+const maxDraftSets = 20;
 
 int _keyCounter = 0;
 
@@ -255,7 +258,7 @@ class WorkoutDraft {
   WorkoutDraft withDescription(String v) => _with(description: v);
 
   WorkoutDraft addExercise(ExerciseListItem item) {
-    if (exercises.length >= _maxExercises) return this;
+    if (exercises.length >= maxDraftExercises) return this;
     return _with(
       exercises: [
         ...exercises,
@@ -339,7 +342,7 @@ class WorkoutDraft {
   WorkoutDraft addSet(int i) {
     if (i < 0 || i >= exercises.length) return this;
     final e = exercises[i];
-    if (e.sets.length >= _maxSets) return this;
+    if (e.sets.length >= maxDraftSets) return this;
     final last = e.sets.isEmpty ? const DraftSet() : e.sets.last;
     return _mapExercise(i, (e) => e.copyWith(sets: [...e.sets, last]));
   }
@@ -417,7 +420,7 @@ class WorkoutDraft {
     if (description.trim().length > 2000) errors['description'] = 'TOO_LONG';
     if (exercises.isEmpty) {
       errors['exercises'] = 'REQUIRED';
-    } else if (exercises.length > _maxExercises) {
+    } else if (exercises.length > maxDraftExercises) {
       errors['exercises'] = 'TOO_MANY';
     }
     for (var i = 0; i < exercises.length; i++) {
@@ -430,7 +433,7 @@ class WorkoutDraft {
         }
       }
       if (e.notes.trim().length > 1000) errors['$p.coachNotes'] = 'TOO_LONG';
-      if (e.sets.length > _maxSets) errors['$p.sets'] = 'TOO_MANY';
+      if (e.sets.length > maxDraftSets) errors['$p.sets'] = 'TOO_MANY';
       for (var j = 0; j < e.sets.length; j++) {
         final s = e.sets[j];
         final sp = '$p.sets[$j]';

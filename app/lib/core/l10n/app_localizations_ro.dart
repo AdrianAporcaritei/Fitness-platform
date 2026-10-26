@@ -1206,6 +1206,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get workoutKeepEditing => 'Continuă editarea';
 
   @override
+  String get workoutCollapse => 'Restrânge';
+
+  @override
+  String get workoutExpand => 'Extinde';
+
+  @override
+  String get workoutReorder => 'Trage pentru a reordona';
+
+  @override
   String get setType_WARMUP => 'Încălzire';
 
   @override
