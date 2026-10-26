@@ -378,4 +378,77 @@ class WorkoutLibraryTest extends IntegrationTestBase {
 		send(coach, HttpMethod.GET, BASE + "/" + id2, null).andExpect(jsonPath("$.description").value(nullValue()));
 	}
 
+	private ResultActions list(AppUser actor, String... params) throws Exception {
+		MockHttpServletRequestBuilder request = MockMvcRequestBuilders.get(BASE).header(HttpHeaders.AUTHORIZATION,
+				fixtures.bearer(actor));
+		for (int i = 0; i < params.length; i += 2) {
+			request.param(params[i], params[i + 1]);
+		}
+		return mockMvc.perform(request);
+	}
+
+	@Test
+	void listShowsOnlyMineOrderedByName() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser other = coach("o@x.test");
+		create(coach, simple("b"));
+		create(coach, simple("A"));
+		create(coach, simple("c"));
+		create(other, simple("Theirs"));
+		list(coach).andExpect(status().isOk())
+			.andExpect(jsonPath("$.items[*].name").value(org.hamcrest.Matchers.contains("A", "b", "c")))
+			.andExpect(jsonPath("$.items[0].updatedAt").exists())
+			.andExpect(jsonPath("$.page").value(0))
+			.andExpect(jsonPath("$.size").value(20))
+			.andExpect(jsonPath("$.totalItems").value(3))
+			.andExpect(jsonPath("$.totalPages").value(1));
+	}
+
+	@Test
+	void listSearchIsCaseInsensitiveAndEscapesWildcards() throws Exception {
+		AppUser coach = coach("c@x.test");
+		create(coach, simple("Push A"));
+		create(coach, simple("Legs"));
+		create(coach, simple("100% effort"));
+		list(coach, "q", "PUSH").andExpect(jsonPath("$.items", hasSize(1)))
+			.andExpect(jsonPath("$.items[0].name").value("Push A"));
+		list(coach, "q", "%").andExpect(jsonPath("$.items", hasSize(1)))
+			.andExpect(jsonPath("$.items[0].name").value("100% effort"))
+			.andExpect(jsonPath("$.totalItems").value(1));
+	}
+
+	@Test
+	void listPaginates() throws Exception {
+		AppUser coach = coach("c@x.test");
+		for (String n : List.of("a", "b", "c", "d", "e")) {
+			create(coach, simple(n));
+		}
+		list(coach, "size", "2", "page", "1").andExpect(status().isOk())
+			.andExpect(jsonPath("$.items[*].name").value(org.hamcrest.Matchers.contains("c", "d")))
+			.andExpect(jsonPath("$.page").value(1))
+			.andExpect(jsonPath("$.size").value(2))
+			.andExpect(jsonPath("$.totalItems").value(5))
+			.andExpect(jsonPath("$.totalPages").value(3));
+	}
+
+	@Test
+	void listCountsExercises() throws Exception {
+		AppUser coach = coach("c@x.test");
+		create(coach, body("Three", ex(BENCH, "null", set("WORKING", 5)), ex(BENCH, "null", set("WORKING", 5)),
+				ex(BENCH, "null", set("WORKING", 5))));
+		create(coach, simple("One"));
+		list(coach).andExpect(jsonPath("$.items[0].name").value("One"))
+			.andExpect(jsonPath("$.items[0].exerciseCount").value(1))
+			.andExpect(jsonPath("$.items[1].exerciseCount").value(3));
+	}
+
+	@Test
+	void listQueryTooLongIs400() throws Exception {
+		AppUser coach = coach("c@x.test");
+		list(coach, "q", "x".repeat(101)).andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.errors[0].code").value("TOO_LONG"));
+		list(coach, "size", "0").andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.errors[0].code").value("MIN"));
+	}
+
 }
