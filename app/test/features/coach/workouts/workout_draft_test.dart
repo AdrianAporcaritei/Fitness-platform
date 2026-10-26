@@ -373,7 +373,9 @@ void main() {
       expect(r.exercises[0].sets[0].rpe, 7.5);
       expect(r.exercises[0].sets[1].weightKg, 60);
       expect(r.exercises[1].restSeconds, isNull);
+      expect(r.exercises[1].coachNotes, isNull);
       expect(r.exercises[1].sets[0].weightKg, isNull);
+      expect(r.exercises[0].sets[1].rpe, isNull);
     });
 
     test('sameContentAs ignores collapsed and key', () {
@@ -390,6 +392,96 @@ void main() {
       expect(const DraftSet().hashCode, const DraftSet().hashCode);
       final a = draftOf(1);
       expect(a, WorkoutDraft(name: a.name, exercises: a.exercises));
+    });
+  });
+
+  group('deep equality and relabelling', () {
+    DraftExercise fresh({
+      String key = 'k',
+      int? group,
+      String notes = '',
+      bool deleted = false,
+      String weight = '',
+    }) => DraftExercise(
+      key: key,
+      exerciseId: 'id',
+      name: 'N',
+      primaryMuscleGroup: MuscleGroup.chest,
+      deleted: deleted,
+      group: group,
+      notes: notes,
+      sets: [
+        DraftSet(reps: '8', weight: weight),
+        DraftSet(rpe: '8'),
+      ],
+    );
+
+    WorkoutDraft of(DraftExercise e) =>
+        WorkoutDraft(name: 'n', description: 'd', exercises: [e]);
+
+    test('equal drafts built from fresh lists', () {
+      final a = of(fresh());
+      final b = of(fresh());
+      expect(identical(a.exercises, b.exercises), isFalse);
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a.sameContentAs(b), isTrue);
+      expect(a == of(fresh(weight: '5')), isFalse);
+    });
+
+    test('sameContentAs detects each kind of change', () {
+      final a = of(fresh());
+      expect(a.sameContentAs(of(fresh(group: 1))), isFalse);
+      expect(a.sameContentAs(of(fresh(weight: '5'))), isFalse);
+      expect(a.sameContentAs(of(fresh(notes: 'x'))), isFalse);
+      expect(a.sameContentAs(of(fresh(deleted: true))), isFalse);
+    });
+
+    WorkoutDraft fromGroups(List<int?> labels) => WorkoutDraft.fromWorkout(
+      Workout(
+        id: 'w',
+        name: 'n',
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+        exercises: [
+          for (var i = 0; i < labels.length; i++)
+            WorkoutExercise(
+              exerciseId: 'e$i',
+              name: 'E',
+              primaryMuscleGroup: MuscleGroup.back,
+              scope: ExerciseScope.global,
+              deleted: false,
+              supersetGroup: labels[i],
+              sets: const [WorkoutSet(setType: SetType.working, reps: 5)],
+            ),
+        ],
+      ),
+    );
+
+    void expectTwoDistinctRuns(WorkoutDraft d, int first, int second) {
+      final g = groups(d);
+      expect(g[first], isNotNull);
+      expect(g[first], g[first + 1]);
+      expect(g[second], isNotNull);
+      expect(g[second], g[second + 1]);
+      expect(g[first], isNot(g[second]));
+    }
+
+    test('fromWorkout relabels two runs sharing one label', () {
+      final d = fromGroups([1, 1, null, 1, 1]);
+      expectTwoDistinctRuns(d, 0, 3);
+      expect(groups(d)[2], isNull);
+      final sent = [for (final e in d.toRequest().exercises) e.supersetGroup];
+      expect(sent[0], sent[1]);
+      expect(sent[3], sent[4]);
+      expect(sent[0], isNot(sent[3]));
+      expect(sent[2], isNull);
+    });
+
+    test('moveExercise splitting a group gives distinct labels', () {
+      final d = fromGroups([null, 2, 2, 2, 2]).moveExercise(0, 2);
+      expect(groups(d)[2], isNull);
+      expectTwoDistinctRuns(d, 0, 3);
     });
   });
 }
