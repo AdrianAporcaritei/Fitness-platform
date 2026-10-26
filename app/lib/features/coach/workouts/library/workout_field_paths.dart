@@ -91,3 +91,28 @@ List<int> _order(String path) {
     cells[m[4]] ?? -1,
   ];
 }
+
+/// Whether the editor shows an error at [path] on a field or card of [d].
+/// Other paths (e.g. `exercises[0].sets[1]`, or past the last card) have no
+/// place on screen.
+bool isShownPath(WorkoutDraft d, String path) {
+  if (const {'name', 'description', 'exercises'}.contains(path)) return true;
+  final m = _exercisePath.firstMatch(path);
+  if (m == null) return false;
+  final i = int.parse(m[1]!);
+  if (i >= d.exercises.length) return false;
+  final field = m[2];
+  if (field == null) return false;
+  if (m[3] == null) {
+    return const {
+      'exerciseId',
+      'supersetGroup',
+      'sets',
+      'restSeconds',
+      'coachNotes',
+    }.contains(field);
+  }
+  return field == 'sets' &&
+      int.parse(m[3]!) < d.exercises[i].sets.length &&
+      const {'setType', 'reps', 'weightKg', 'rpe'}.contains(m[4]);
+}

@@ -17,6 +17,7 @@ import '../../features/coach/workouts/exercises/exercise_detail_page.dart';
 import '../../features/coach/workouts/exercises/exercise_form_page.dart';
 import '../../features/coach/workouts/exercises/exercise_list_query.dart';
 import '../../features/coach/workouts/exercises/exercises_page.dart';
+import '../../features/coach/workouts/library/unsaved_changes.dart';
 import '../../features/coach/workouts/library/workout_editor_page.dart';
 import '../../features/coach/workouts/library/workout_list_query.dart';
 import '../../features/coach/workouts/library/workouts_page.dart';
@@ -226,12 +227,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 WorkoutsPage(query: WorkoutListQuery.fromUri(s.uri)),
             routes: [
               // Declared before `:id` so "new" is not read as an id.
+              // Leaving the editor with unsaved changes asks first.
               GoRoute(
                 path: 'new',
+                onExit: (context, _) => confirmLeave(context),
                 builder: (_, _) => const WorkoutEditorPage(),
               ),
               GoRoute(
                 path: ':id',
+                onExit: (context, _) => confirmLeave(context),
                 builder: (_, s) =>
                     WorkoutEditorPage(id: s.pathParameters['id']),
               ),

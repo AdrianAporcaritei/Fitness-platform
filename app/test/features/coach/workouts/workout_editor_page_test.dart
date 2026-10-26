@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +87,49 @@ Future<void> _save(WidgetTester t) async {
 Map<String, dynamic> _lastPut(FakeApi api) => jsonDecode(
   jsonEncode(api.requests.lastWhere((r) => r.method == 'PUT').data),
 ) as Map<String, dynamic>;
+
+const _discard = 'Discard changes?';
+const _new = '/coach/workouts/library/new';
+
+/// Library rows for the picker: `Squat` (e1) and `Lunge` (e3).
+FakeResponse _library(RequestOptions _) => FakeResponse.json(
+  200,
+  exercisePageJson(
+    items: [
+      exerciseItemJson(id: 'e1', name: 'Squat'),
+      exerciseItemJson(id: 'e3', name: 'Lunge', primary: 'GLUTES'),
+    ],
+  ),
+);
+
+/// The picker's + of the row showing [name].
+Finder _plus(String name) => find.descendant(
+  of: find.ancestor(of: find.text(name), matching: find.byType(Row)).first,
+  matching: find.byTooltip('Add exercise'),
+);
+
+/// Opens the new-workout editor; POST creates `w7`, which then loads.
+Future<FakeApi> _pumpNew(WidgetTester t) => pumpCoach(
+  t,
+  location: _new,
+  exercises: _library,
+  setup: (api) {
+    final saved = workoutJson(
+      id: 'w7',
+      name: 'Leg day',
+      exercises: [
+        workoutExerciseJson(name: 'Squat', sets: [workoutSetJson(reps: 10)]),
+      ],
+    );
+    api.on('POST', '/coach/workouts', (_) => FakeResponse.json(201, saved));
+    api.on('GET', '/coach/workouts/w7', (_) => FakeResponse.json(200, saved));
+  },
+);
+
+Future<void> _back(WidgetTester t) async {
+  await t.tap(find.byTooltip('Back to workouts'));
+  await t.pumpAndSettle();
+}
 
 Future<void> _menu(WidgetTester t, int card, String item) async {
   await t.tap(find.byTooltip('Show menu').at(card));
@@ -381,5 +425,161 @@ void main() {
       t.getTopLeft(_cell('exercises[0].sets[0].weightKg')).dx,
       greaterThan(t.getTopLeft(_cell('exercises[0].sets[0].reps')).dx),
     );
+  });
+
+  testWidgets('a field error without a cell shows a snackbar', (t) async {
+    await _pump(
+      t,
+      put: (_) => FakeResponse.problem(
+        400,
+        'VALIDATION_FAILED',
+        errors: [
+          {'field': 'exercises[0].sets[1]', 'code': 'OUT_OF_RANGE'},
+        ],
+      ),
+    );
+    await _save(t);
+    expect(find.text(_outOfRange), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(_hasError(t, 'exercises[0].sets[1].reps'), isFalse);
+  });
+
+  testWidgets('wide layout shows the panel, narrow shows Add exercise', (
+    t,
+  ) async {
+    await _pump(t);
+    expect(find.byKey(const ValueKey('exercise-picker')), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Add exercise'), findsNothing);
+
+    t.view.physicalSize = const Size(390, 844);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.byKey(const ValueKey('exercise-picker')), findsNothing);
+    expect(find.widgetWithText(OutlinedButton, 'Add exercise'), findsOneWidget);
+  });
+
+  testWidgets('the sheet stays open for several adds', (t) async {
+    final api = await _pump(
+      t,
+      size: const Size(390, 844),
+      more: (api) => api.on('GET', '/coach/exercises', _library),
+    );
+    await t.tap(find.widgetWithText(OutlinedButton, 'Add exercise'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.text('Exercise library'), findsOneWidget);
+
+    await t.tap(_plus('Squat'));
+    await t.pumpAndSettle();
+    await t.tap(_plus('Lunge'));
+    await t.pumpAndSettle();
+    expect(find.text('Exercise library'), findsOneWidget);
+    expect(find.text('4 exercises added'), findsWidgets);
+
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exercise-picker')), findsNothing);
+    await _save(t);
+    final exercises = _lastPut(api)['exercises'] as List;
+    expect(
+      [for (final e in exercises) e['exerciseId']],
+      ['e1', 'e2', 'e1', 'e3'],
+    );
+    expect((exercises[3]['sets'] as List).single, {
+      'setType': 'WORKING',
+      'reps': 10,
+      'weightKg': null,
+      'rpe': null,
+    });
+  });
+
+  testWidgets('back with changes asks; Keep editing stays; Discard leaves', (
+    t,
+  ) async {
+    await _pump(t);
+    await _type(t, 'name', 'Pull day');
+    await _back(t);
+    expect(find.text(_discard), findsOneWidget);
+    await t.tap(find.text('Keep editing'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), _editor);
+    expect(_text(t, 'name'), 'Pull day');
+
+    // Cancel goes the same way.
+    await t.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await t.pumpAndSettle();
+    expect(find.text(_discard), findsOneWidget);
+    await t.tap(find.text('Discard'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), _list);
+  });
+
+  testWidgets('sidebar link with changes asks', (t) async {
+    await _pump(t);
+    await _type(t, 'exercises[0].sets[0].reps', '6');
+    await t.tap(find.text('Clients'));
+    await t.pumpAndSettle();
+    expect(find.text(_discard), findsOneWidget);
+    await t.tap(find.text('Keep editing'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), _editor);
+
+    await t.tap(find.text('Clients'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Discard'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/clients');
+  });
+
+  testWidgets('no changes leaves without asking', (t) async {
+    await _pump(t);
+    // An edit that is undone is no change.
+    await _type(t, 'name', 'Pull day');
+    await _type(t, 'name', 'Push day');
+    await _back(t);
+    expect(find.text(_discard), findsNothing);
+    expect(currentLocation(t), _list);
+  });
+
+  testWidgets('after saving an existing workout leaving does not ask', (
+    t,
+  ) async {
+    await _pump(t);
+    await _type(t, 'exercises[0].sets[0].reps', '6');
+    await _save(t);
+    await _back(t);
+    expect(find.text(_discard), findsNothing);
+    expect(currentLocation(t), _list);
+  });
+
+  testWidgets('saving a new workout replaces the URL with its id', (t) async {
+    final api = await _pumpNew(t);
+    await t.tap(_plus('Squat'));
+    await t.pumpAndSettle();
+    await _type(t, 'name', 'Leg day');
+    await _save(t);
+    expect(api.count('POST', '/coach/workouts'), 1);
+    final body = jsonDecode(
+      jsonEncode(api.requests.lastWhere((r) => r.method == 'POST').data),
+    ) as Map<String, dynamic>;
+    expect(body['name'], 'Leg day');
+    expect((body['exercises'] as List).single['exerciseId'], 'e1');
+    expect(currentLocation(t), '/coach/workouts/library/w7');
+    expect(_text(t, 'name'), 'Leg day');
+  });
+
+  testWidgets('saving a new workout does not ask to discard', (t) async {
+    await _pumpNew(t);
+    await t.tap(_plus('Squat'));
+    await t.pumpAndSettle();
+    await _type(t, 'name', 'Leg day');
+    await _save(t);
+    expect(find.text(_discard), findsNothing);
+    expect(currentLocation(t), '/coach/workouts/library/w7');
+
+    // The reloaded workout is not "changed" either.
+    await _back(t);
+    expect(find.text(_discard), findsNothing);
+    expect(currentLocation(t), _list);
   });
 }

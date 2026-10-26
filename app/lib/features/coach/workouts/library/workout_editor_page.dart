@@ -9,10 +9,13 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/web/leave_warning.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../workouts_tabs.dart';
 import 'draft_text_field.dart';
 import 'exercise_card.dart';
+import 'exercise_picker.dart';
+import 'unsaved_changes.dart';
 import 'workout_draft.dart';
 import 'workout_editor_bars.dart';
 import 'workout_field_paths.dart';
@@ -53,10 +56,24 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   Map<String, String> _errors = const {};
   final _keys = <String, GlobalKey>{};
 
+  /// Kept from [initState]: `ref` cannot be used in [dispose].
+  late final UnsavedChanges _unsaved;
+
   @override
   void initState() {
     super.initState();
+    _unsaved = ref.read(unsavedChangesProvider.notifier);
     _reset();
+  }
+
+  @override
+  void dispose() {
+    // A provider cannot change while the tree is being finalized: drop the
+    // browser warning now and clear the flag right after.
+    setLeaveWarning(false);
+    final unsaved = _unsaved;
+    Future.microtask(() => unsaved.set(false));
+    super.dispose();
   }
 
   @override
@@ -75,6 +92,33 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
 
   bool get _locked => _saving || _busy;
 
+  // -------------------------------------------------------- unsaved changes
+
+  /// The draft differs from what was loaded or last saved.
+  bool get _changed {
+    final draft = _draft;
+    final loaded = _loaded;
+    return draft != null && loaded != null && !draft.sameContentAs(loaded);
+  }
+
+  /// Reports [_changed] to [unsavedChangesProvider] (and so to the leave
+  /// guards) after this frame; a provider cannot change during build.
+  void _reportChanges() {
+    if (_changed == ref.read(unsavedChangesProvider)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _changed != ref.read(unsavedChangesProvider)) {
+        _unsaved.set(_changed);
+      }
+    });
+  }
+
+  /// Before leaving on purpose (after save, delete or duplicate): nothing
+  /// counts as unsaved any more, so the route's `onExit` does not ask.
+  void _leaveClean() {
+    _loaded = _draft;
+    _unsaved.set(false);
+  }
+
   // ---------------------------------------------------------------- editing
 
   void _edit(WorkoutDraft Function(WorkoutDraft) op) {
@@ -86,6 +130,36 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       _draft = next;
       _errors = errorsAfterEdit(_errors, old, next);
     });
+  }
+
+  void _add(ExerciseListItem item) => _edit((d) => d.addExercise(item));
+
+  bool get _canAdd => (_draft?.exercises.length ?? 0) < maxDraftExercises;
+
+  /// Below the wide breakpoint: the picker in a full-screen sheet that stays
+  /// open for several adds.
+  Future<void> _openPicker() {
+    final l = AppLocalizations.of(context);
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+          child: ExercisePicker(
+            key: const ValueKey('exercise-picker'),
+            canAdd: _canAdd,
+            status: l.workoutExercisesAdded(_draft?.exercises.length ?? 0),
+            onClose: () => Navigator.of(sheetContext).pop(),
+            onAdd: (item) {
+              _add(item);
+              setSheetState(() {});
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   // ----------------------------------------------------------------- errors
@@ -165,6 +239,8 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       ref.invalidate(workoutListProvider);
       _snack(messenger, l.workoutSaved);
       if (id == null) {
+        // The reload of the new id starts clean too (loaded == draft).
+        _leaveClean();
         context.go(Routes.coachWorkout(saved.id));
         return;
       }
@@ -177,10 +253,21 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       });
     } on ApiError catch (e) {
       if (!mounted) return;
-      if (e.fieldErrors.isEmpty) {
+      final current = _draft!;
+      final shown = {
+        for (final f in e.fieldErrors)
+          if (isShownPath(current, f.field)) f.field: f.code,
+      };
+      final hidden = [
+        for (final f in e.fieldErrors)
+          if (!isShownPath(current, f.field)) f.code,
+      ];
+      if (shown.isNotEmpty) _showErrors(shown);
+      // An error with no field on screen must not be lost.
+      if (hidden.isNotEmpty) {
+        _snack(messenger, fieldErrorMessage(l, hidden.first));
+      } else if (e.fieldErrors.isEmpty) {
         _snack(messenger, errorMessage(l, e));
-      } else {
-        _showErrors({for (final f in e.fieldErrors) f.field: f.code});
       }
     } catch (_) {
       if (mounted) {
@@ -219,17 +306,22 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       if (!mounted) return;
       ref.invalidate(workoutListProvider);
       _snack(messenger, l.workoutDeleted);
+      _leaveClean();
       context.go(Routes.coachWorkoutLibrary);
     });
   }
 
-  Future<void> _duplicate(String id) {
+  /// Copies the saved workout; with unsaved changes asks to discard first.
+  Future<void> _duplicate(String id) async {
+    if (_locked) return;
     final l = AppLocalizations.of(context);
-    return _runAction((messenger) async {
+    if (!await confirmLeave(context) || !mounted) return;
+    await _runAction((messenger) async {
       final copy = await ref.read(workoutsRepositoryProvider).duplicate(id);
       if (!mounted) return;
       ref.invalidate(workoutListProvider);
       _snack(messenger, l.workoutDuplicated);
+      _leaveClean();
       context.go(Routes.coachWorkout(copy.id));
     });
   }
@@ -272,6 +364,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     if (_draft == null && workout != null) {
       _draft = _loaded = WorkoutDraft.fromWorkout(workout);
     }
+    _reportChanges();
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -318,6 +411,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                     child: _body(
                       context,
                       draft,
+                      wide: wide,
                       padding: EdgeInsets.fromLTRB(
                         gutter,
                         8,
@@ -326,11 +420,29 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                       ),
                     ),
                   ),
-                  // The exercise library panel (Task 10).
                   if (wide)
                     Padding(
                       padding: EdgeInsets.fromLTRB(0, 8, gutter, 16),
-                      child: const SizedBox(width: 320),
+                      child: SizedBox(
+                        width: 320,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppTokens.surface,
+                            border: Border.all(color: AppTokens.border),
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radius,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                            child: ExercisePicker(
+                              key: const ValueKey('exercise-picker'),
+                              canAdd: _canAdd,
+                              onAdd: _add,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -386,6 +498,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   Widget _body(
     BuildContext context,
     WorkoutDraft draft, {
+    required bool wide,
     required EdgeInsets padding,
   }) {
     final l = AppLocalizations.of(context);
@@ -430,6 +543,23 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           ),
         ),
         const SizedBox(height: 16),
+        if (!wide) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              onPressed: _canAdd ? _openPicker : null,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add, size: 18),
+                  const SizedBox(width: 6),
+                  Text(l.workoutAddExercise),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         KeyedSubtree(
           key: _fieldKey('exercises'),
           child: exercises.isEmpty
