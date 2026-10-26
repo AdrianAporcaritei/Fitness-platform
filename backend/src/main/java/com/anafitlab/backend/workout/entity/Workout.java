@@ -83,6 +83,11 @@ public class Workout {
 		return updatedAt;
 	}
 
+	/** Marks the workout as changed so the update timestamp moves even when only its children changed. */
+	public void touch(Instant now) {
+		this.updatedAt = now;
+	}
+
 	public List<WorkoutExercise> getExercises() {
 		return exercises;
 	}
