@@ -18,6 +18,7 @@ import '../../features/coach/workouts/exercises/exercise_form_page.dart';
 import '../../features/coach/workouts/exercises/exercise_list_query.dart';
 import '../../features/coach/workouts/exercises/exercises_page.dart';
 import '../../features/coach/workouts/library/workout_editor_page.dart';
+import '../../features/coach/workouts/library/workout_list_query.dart';
 import '../../features/coach/workouts/library/workouts_page.dart';
 import '../../features/home/home_page.dart';
 import '../api/generated/export.dart';
@@ -221,7 +222,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.coachWorkoutLibrary,
-            builder: (_, _) => const WorkoutsPage(),
+            builder: (_, s) =>
+                WorkoutsPage(query: WorkoutListQuery.fromUri(s.uri)),
             routes: [
               // Declared before `:id` so "new" is not read as an id.
               GoRoute(

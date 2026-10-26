@@ -53,6 +53,19 @@ Future<FakeApi> _pumpSignedIn(
   );
   api.on(
     'GET',
+    '/coach/workouts',
+    // One row on whatever page is asked for, so a deep link to page 2 stays.
+    (r) => FakeResponse.json(
+      200,
+      workoutPageJson(
+        items: [workoutItemJson()],
+        page: int.parse('${r.queryParameters['page'] ?? 0}'),
+        totalItems: 40,
+      ),
+    ),
+  );
+  api.on(
+    'GET',
     '/coach/exercises/abc',
     (_) => FakeResponse.json(200, exerciseJson(id: 'abc')),
   );

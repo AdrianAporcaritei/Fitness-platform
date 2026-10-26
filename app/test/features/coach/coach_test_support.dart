@@ -9,7 +9,7 @@ import '../../support/test_app.dart';
 
 /// Signs in as a coach (UI in [locale]) and opens [location]. [clients] answers
 /// `GET /coach/clients` and [exercises] `GET /coach/exercises` (default:
-/// empty lists). [setup] registers more routes before the app starts.
+/// empty lists; `GET /coach/workouts` is empty, override it in [setup]). [setup] registers more routes before the app starts.
 Future<FakeApi> pumpCoach(
   WidgetTester t, {
   String location = '/coach/clients',
@@ -43,6 +43,11 @@ Future<FakeApi> pumpCoach(
     'GET',
     '/coach/exercises',
     exercises ?? (_) => FakeResponse.json(200, exercisePageJson()),
+  );
+  api.on(
+    'GET',
+    '/coach/workouts',
+    (_) => FakeResponse.json(200, workoutPageJson()),
   );
   setup?.call(api);
   await pumpApp(t, api: api, store: store, initialLocation: location);
