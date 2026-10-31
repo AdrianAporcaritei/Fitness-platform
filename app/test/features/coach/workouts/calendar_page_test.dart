@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fake_api.dart';
 import '../../../support/fixtures.dart';
+import '../../../support/test_app.dart';
 import '../coach_test_support.dart';
 
 const _cal = '/coach/workouts/calendar';
@@ -46,7 +47,9 @@ void main() {
     final api = await _pump(t);
     await t.tap(find.byTooltip('Next'));
     await t.pumpAndSettle();
+    expect(currentLocation(t), '$_cal?date=2026-11-11');
     expect(_lastQuery(api), containsPair('from', '2026-11-09'));
+    expect(_lastQuery(api), containsPair('to', '2026-11-15'));
     expect(find.text('Nov 9 – Nov 15, 2026'), findsOneWidget);
   });
 
