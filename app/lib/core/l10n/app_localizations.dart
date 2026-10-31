@@ -2341,6 +2341,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many items.'**
   String get error_TOO_MANY;
+
+  /// No description provided for @workoutsTabCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get workoutsTabCalendar;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calendarToday;
+
+  /// No description provided for @calendarWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get calendarWeek;
+
+  /// No description provided for @calendarMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get calendarMonth;
+
+  /// No description provided for @calendarPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get calendarPrevious;
+
+  /// No description provided for @calendarNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get calendarNext;
+
+  /// No description provided for @calendarLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the calendar.'**
+  String get calendarLoadError;
+
+  /// No description provided for @error_WORKOUT_COMPLETED.
+  ///
+  /// In en, this message translates to:
+  /// **'This workout is completed and can\'t be changed.'**
+  String get error_WORKOUT_COMPLETED;
 }
 
 class _AppLocalizationsDelegate

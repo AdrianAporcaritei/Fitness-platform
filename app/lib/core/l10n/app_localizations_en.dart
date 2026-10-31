@@ -1230,4 +1230,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_TOO_MANY => 'Too many items.';
+
+  @override
+  String get workoutsTabCalendar => 'Calendar';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarWeek => 'Week';
+
+  @override
+  String get calendarMonth => 'Month';
+
+  @override
+  String get calendarPrevious => 'Previous';
+
+  @override
+  String get calendarNext => 'Next';
+
+  @override
+  String get calendarLoadError => 'Couldn\'t load the calendar.';
+
+  @override
+  String get error_WORKOUT_COMPLETED =>
+      'This workout is completed and can\'t be changed.';
 }

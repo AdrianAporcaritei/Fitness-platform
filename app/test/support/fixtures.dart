@@ -283,3 +283,53 @@ Map<String, dynamic> workoutPageJson({
   size: size,
   totalItems: totalItems,
 );
+
+Map<String, dynamic> calendarEntryJson({
+  String id = 's1',
+  String date = '2026-11-04',
+  String workoutName = 'Push day',
+  String clientId = 'c1',
+  String clientFirstName = 'Ana',
+  String clientLastName = 'Pop',
+  String status = 'PLANNED',
+  String relationshipStatus = 'ACTIVE',
+}) => {
+  'id': id,
+  'date': date,
+  'workoutName': workoutName,
+  'clientId': clientId,
+  'clientFirstName': clientFirstName,
+  'clientLastName': clientLastName,
+  'status': status,
+  'relationshipStatus': relationshipStatus,
+};
+
+Map<String, dynamic> scheduledWorkoutJson({
+  String id = 's1',
+  String name = 'Push day',
+  String? description,
+  List<Map<String, dynamic>>? exercises,
+  String createdAt = '2026-10-20T09:00:00Z',
+  String updatedAt = '2026-10-20T09:00:00Z',
+  String clientId = 'c1',
+  String clientFirstName = 'Ana',
+  String clientLastName = 'Pop',
+  String scheduledDate = '2026-11-04',
+  String status = 'PLANNED',
+  String relationshipStatus = 'ACTIVE',
+}) => {
+  ...workoutJson(
+    id: id,
+    name: name,
+    description: description,
+    exercises: exercises,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  ),
+  'clientId': clientId,
+  'clientFirstName': clientFirstName,
+  'clientLastName': clientLastName,
+  'scheduledDate': scheduledDate,
+  'status': status,
+  'relationshipStatus': relationshipStatus,
+};

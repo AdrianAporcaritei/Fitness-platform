@@ -492,5 +492,13 @@
   "error_WORKOUT_NOT_FOUND": "Workout not found.",
   "error_EXERCISE_NOT_AVAILABLE": "This exercise can't be added.",
   "error_SUPERSET_INVALID": "A superset needs at least two exercises next to each other.",
-  "error_TOO_MANY": "Too many items."
+  "error_TOO_MANY": "Too many items.",
+  "workoutsTabCalendar": "Calendar",
+  "calendarToday": "Today",
+  "calendarWeek": "Week",
+  "calendarMonth": "Month",
+  "calendarPrevious": "Previous",
+  "calendarNext": "Next",
+  "calendarLoadError": "Couldn't load the calendar.",
+  "error_WORKOUT_COMPLETED": "This workout is completed and can't be changed."
 }

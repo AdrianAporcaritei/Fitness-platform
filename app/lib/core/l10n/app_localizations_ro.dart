@@ -1239,4 +1239,29 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get error_TOO_MANY => 'Prea multe elemente.';
+
+  @override
+  String get workoutsTabCalendar => 'Calendar';
+
+  @override
+  String get calendarToday => 'Azi';
+
+  @override
+  String get calendarWeek => 'Săptămână';
+
+  @override
+  String get calendarMonth => 'Lună';
+
+  @override
+  String get calendarPrevious => 'Înapoi';
+
+  @override
+  String get calendarNext => 'Înainte';
+
+  @override
+  String get calendarLoadError => 'Calendarul nu s-a putut încărca.';
+
+  @override
+  String get error_WORKOUT_COMPLETED =>
+      'Antrenamentul este finalizat și nu mai poate fi modificat.';
 }

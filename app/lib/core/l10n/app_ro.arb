@@ -416,5 +416,13 @@
   "error_WORKOUT_NOT_FOUND": "Antrenamentul nu a fost găsit.",
   "error_EXERCISE_NOT_AVAILABLE": "Acest exercițiu nu poate fi adăugat.",
   "error_SUPERSET_INVALID": "Un superset are nevoie de cel puțin două exerciții consecutive.",
-  "error_TOO_MANY": "Prea multe elemente."
+  "error_TOO_MANY": "Prea multe elemente.",
+  "workoutsTabCalendar": "Calendar",
+  "calendarToday": "Azi",
+  "calendarWeek": "Săptămână",
+  "calendarMonth": "Lună",
+  "calendarPrevious": "Înapoi",
+  "calendarNext": "Înainte",
+  "calendarLoadError": "Calendarul nu s-a putut încărca.",
+  "error_WORKOUT_COMPLETED": "Antrenamentul este finalizat și nu mai poate fi modificat."
 }

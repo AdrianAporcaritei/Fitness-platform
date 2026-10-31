@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/fake_api.dart';
+import '../../../support/fixtures.dart';
+import '../coach_test_support.dart';
+
+const _cal = '/coach/workouts/calendar';
+
+Map<String, dynamic> _lastQuery(FakeApi api) => api.requests
+    .lastWhere((r) => r.method == 'GET' && r.path.endsWith('/coach/calendar'))
+    .queryParameters;
+
+Future<FakeApi> _pump(
+  WidgetTester t, {
+  String location = '$_cal?date=2026-11-04',
+  FakeHandler? calendar,
+  String locale = 'en',
+}) => pumpCoach(
+  t,
+  location: location,
+  locale: locale,
+  setup: (api) => api.on(
+    'GET',
+    '/coach/calendar',
+    calendar ?? (_) => FakeResponse.json(200, [calendarEntryJson()]),
+  ),
+);
+
+void main() {
+  testWidgets('shows the week, the Calendar tab and the entries', (t) async {
+    final api = await _pump(t);
+    expect(find.text('Nov 2 – Nov 8, 2026'), findsOneWidget);
+    expect(_lastQuery(api), containsPair('from', '2026-11-02'));
+    expect(_lastQuery(api), containsPair('to', '2026-11-08'));
+    final tabs = t.widget<TabBar>(find.byType(TabBar));
+    expect(
+      tabs.controller?.index ??
+          DefaultTabController.of(t.element(find.byType(TabBar))).index,
+      2,
+    );
+    expect(find.textContaining('Push day'), findsOneWidget);
+  });
+
+  testWidgets('next moves a week and updates the URL', (t) async {
+    final api = await _pump(t);
+    await t.tap(find.byTooltip('Next'));
+    await t.pumpAndSettle();
+    expect(_lastQuery(api), containsPair('from', '2026-11-09'));
+    expect(find.text('Nov 9 – Nov 15, 2026'), findsOneWidget);
+  });
+
+  testWidgets('switching to month requests the whole grid', (t) async {
+    final api = await _pump(t);
+    await t.tap(find.text('Month'));
+    await t.pumpAndSettle();
+    expect(_lastQuery(api), containsPair('from', '2026-10-26'));
+    expect(_lastQuery(api), containsPair('to', '2026-12-06'));
+    expect(find.text('November 2026'), findsOneWidget);
+  });
+
+  testWidgets('a failure shows the error and Retry requests again', (t) async {
+    final api = await _pump(
+      t,
+      calendar: (_) => FakeResponse.problem(500, 'INTERNAL_ERROR'),
+    );
+    expect(find.text('Couldn\'t load the calendar.'), findsOneWidget);
+    final before = api.count('GET', '/coach/calendar');
+    await t.tap(find.text('Retry'));
+    await t.pumpAndSettle();
+    expect(api.count('GET', '/coach/calendar'), before + 1);
+  });
+
+  testWidgets('Romanian labels', (t) async {
+    await _pump(t, locale: 'ro');
+    expect(find.text('Azi'), findsOneWidget);
+  });
+}

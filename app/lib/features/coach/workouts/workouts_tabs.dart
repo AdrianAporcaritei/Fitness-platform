@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 
-/// The tab bar at the top of the Workouts section: the workout library and
-/// the exercise library.
+/// The tab bar at the top of the Workouts section: the workout library, the
+/// exercise library and the calendar.
 class WorkoutsTabs extends StatelessWidget {
   const WorkoutsTabs({super.key, required this.location});
 
@@ -19,21 +19,26 @@ class WorkoutsTabs extends StatelessWidget {
         ? 0
         : location.startsWith(Routes.coachExercises)
         ? 1
+        : location.startsWith(Routes.coachCalendar)
+        ? 2
         : -1;
     return DefaultTabController(
       key: ValueKey(selected),
-      length: 2,
+      length: 3,
       initialIndex: selected < 0 ? 0 : selected,
       child: TabBar(
         isScrollable: true,
         tabAlignment: TabAlignment.start,
         indicatorColor: selected < 0 ? Colors.transparent : null,
-        onTap: (i) => context.go(
-          i == 0 ? Routes.coachWorkoutLibrary : Routes.coachExercises,
-        ),
+        onTap: (i) => context.go(switch (i) {
+          0 => Routes.coachWorkoutLibrary,
+          1 => Routes.coachExercises,
+          _ => Routes.coachCalendar,
+        }),
         tabs: [
           Tab(text: l.workoutsTabWorkouts),
           Tab(text: l.workoutsTabExercises),
+          Tab(text: l.workoutsTabCalendar),
         ],
       ),
     );
