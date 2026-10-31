@@ -1,0 +1,344 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/api/generated/export.dart';
+import '../../../../core/errors/api_error.dart';
+import '../../../../core/errors/error_messages.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/routing/router.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../core/time.dart';
+import '../../clients/clients_repository.dart';
+import '../library/workout_list_query.dart';
+import '../library/workouts_repository.dart';
+import 'calendar_dates.dart';
+import 'calendar_repository.dart';
+import 'client_picker_field.dart';
+
+/// Below this width the dialog fills the screen.
+const _fullScreenBelow = 700.0;
+
+/// Books a library workout for a client on a day. [clientId] presets the client
+/// when that client is ACTIVE; [date] presets the day (default today). On
+/// success the calendar is refreshed and a snackbar offers to open the booking;
+/// returns the booking, or null when closed without booking.
+Future<ScheduledWorkout?> showBookWorkoutDialog(
+  BuildContext context, {
+  String? clientId,
+  DateTime? date,
+}) {
+  final fullScreen = MediaQuery.sizeOf(context).width < _fullScreenBelow;
+  final body = BookWorkoutDialog(clientId: clientId, date: date);
+  return showDialog<ScheduledWorkout>(
+    context: context,
+    builder: (_) => fullScreen
+        ? Dialog.fullscreen(child: body)
+        : Dialog(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: body,
+            ),
+          ),
+  );
+}
+
+class BookWorkoutDialog extends ConsumerStatefulWidget {
+  const BookWorkoutDialog({super.key, this.clientId, this.date});
+
+  final String? clientId;
+  final DateTime? date;
+
+  @override
+  ConsumerState<BookWorkoutDialog> createState() => _BookWorkoutDialogState();
+}
+
+class _BookWorkoutDialogState extends ConsumerState<BookWorkoutDialog> {
+  static const _searchDelay = Duration(milliseconds: 300);
+
+  final _search = TextEditingController();
+  Timer? _debounce;
+  late DateTime _date;
+  ClientChoice? _client;
+  WorkoutListItem? _workout;
+  var _searchText = '';
+  var _submitting = false;
+  var _clientGone = false;
+  ApiError? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _date = dateOnly(widget.date ?? ref.read(nowProvider)());
+    final id = widget.clientId;
+    if (id != null) unawaited(_presetClient(id));
+  }
+
+  /// The preset client must be ACTIVE; look it up among the active ones.
+  Future<void> _presetClient(String id) async {
+    try {
+      final page = await ref
+          .read(clientsRepositoryProvider)
+          .search('', status: ClientListStatus.active, size: 100);
+      if (!mounted || _client != null) return;
+      for (final c in page.items) {
+        if (c.id == id && c.status == ClientListStatus.active) {
+          setState(
+            () => _client = (id: c.id, name: c.name ?? '', status: c.status),
+          );
+          return;
+        }
+      }
+    } on ApiError {
+      // No preset; the coach picks a client.
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(_searchDelay, () {
+      if (mounted) setState(() => _searchText = value);
+    });
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) setState(() => _date = dateOnly(picked));
+  }
+
+  Future<void> _submit() async {
+    final client = _client;
+    final workout = _workout;
+    if (_submitting || client == null || workout == null) return;
+    setState(() {
+      _submitting = true;
+      _error = null;
+      _clientGone = false;
+    });
+    // Taken now: the dialog's context is gone once it is closed.
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    try {
+      final booked = await ref
+          .read(calendarRepositoryProvider)
+          .book(clientId: client.id, workoutId: workout.id, date: _date);
+      ref.invalidate(calendarEntriesProvider);
+      navigator.pop(booked);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l.bookDone(
+              workout.name,
+              client.name,
+              DateFormat.yMMMEd(locale).format(_date),
+            ),
+          ),
+          action: SnackBarAction(
+            label: l.bookOpen,
+            onPressed: () => router.go(
+              Routes.coachBooking(
+                booked.id,
+                back: router.routeInformationProvider.value.uri,
+              ),
+            ),
+          ),
+        ),
+      );
+    } on ApiError catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        if (e.code == 'CLIENT_NOT_FOUND') {
+          _clientGone = true;
+          _client = null;
+        } else {
+          _error = e;
+        }
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _error = const ApiError(code: 'UNKNOWN');
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final theme = Theme.of(context);
+    final library = ref.watch(workoutListProvider(const WorkoutListQuery()));
+    final emptyLibrary = library.value?.totalItems == 0;
+    final canBook = _client != null && _workout != null && !_submitting;
+
+    return Padding(
+      key: const Key('book-dialog'),
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.calendarBook,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(l.bookClient, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          ClientPickerField(
+            fieldKey: const Key('book-client'),
+            selectedId: _client?.id,
+            selectedName: _client?.name,
+            activeOnly: true,
+            onChanged: (c) => setState(() {
+              _client = c;
+              _clientGone = false;
+            }),
+          ),
+          if (_clientGone) _Problem(l.bookClientGone),
+          const SizedBox(height: 16),
+          Text(l.bookDate, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(
+            onPressed: _pickDate,
+            icon: const Icon(Icons.event_outlined, size: 18),
+            label: Text(DateFormat.yMMMEd(locale).format(_date)),
+          ),
+          const SizedBox(height: 16),
+          Text(l.bookWorkout, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          if (emptyLibrary) ...[
+            Text(
+              l.bookEmptyLibrary,
+              style: const TextStyle(color: AppTokens.textMuted),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton(
+                onPressed: () {
+                  final router = GoRouter.of(context);
+                  Navigator.of(context).pop();
+                  router.go(Routes.coachWorkoutNew);
+                },
+                child: Text(l.bookCreateWorkout),
+              ),
+            ),
+          ] else ...[
+            TextField(
+              controller: _search,
+              onChanged: _onSearchChanged,
+              decoration: InputDecoration(
+                hintText: l.workoutsSearchHint,
+                prefixIcon: const Icon(Icons.search, size: 20),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(height: 200, child: _workoutList(context)),
+          ],
+          if (_error != null) _Problem(errorMessage(l, _error!)),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  MaterialLocalizations.of(context).cancelButtonLabel,
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                onPressed: canBook ? _submit : null,
+                child: Text(l.bookSubmit),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _workoutList(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final result = ref.watch(
+      workoutListProvider(WorkoutListQuery(search: _searchText)),
+    );
+    final page = result.value;
+    if (result.hasError && !result.isLoading) {
+      final error = result.error;
+      return Center(
+        child: Text(
+          errorMessage(
+            l,
+            error is ApiError ? error : const ApiError(code: 'UNKNOWN'),
+          ),
+        ),
+      );
+    }
+    if (page == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return ListView(
+      children: [
+        for (final w in page.items)
+          ListTile(
+            dense: true,
+            selected: _workout?.id == w.id,
+            title: Text(w.name),
+            subtitle: Text(l.workoutExerciseCount(w.exerciseCount)),
+            onTap: () => setState(() => _workout = w),
+          ),
+      ],
+    );
+  }
+}
+
+class _Problem extends StatelessWidget {
+  const _Problem(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Text(
+      text,
+      style: TextStyle(color: Theme.of(context).colorScheme.error),
+    ),
+  );
+}

@@ -43,6 +43,10 @@ class CalendarQuery {
     },
   );
 
+  /// The same view and date for [clientId]; null shows every client.
+  CalendarQuery withClient(String? clientId) =>
+      CalendarQuery(view: view, date: date, clientId: clientId);
+
   CalendarQuery _moved(DateTime to) =>
       CalendarQuery(view: view, date: to, clientId: clientId);
 

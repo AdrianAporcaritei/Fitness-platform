@@ -431,5 +431,29 @@
   "workoutStatusInProgress": "În desfășurare",
   "workoutStatusCompleted": "Finalizat",
   "workoutStatusSkipped": "Omis",
-  "error_WORKOUT_COMPLETED": "Antrenamentul este finalizat și nu mai poate fi modificat."
+  "error_WORKOUT_COMPLETED": "Antrenamentul este finalizat și nu mai poate fi modificat.",
+  "calendarBook": "Programează antrenament",
+  "calendarAllClients": "Toți clienții",
+  "bookClient": "Client",
+  "bookDate": "Data",
+  "bookWorkout": "Antrenament",
+  "bookSubmit": "Programează",
+  "bookEmptyLibrary": "Biblioteca de antrenamente este goală.",
+  "bookCreateWorkout": "Creează antrenament",
+  "bookDone": "{workout} programat pentru {client} pe {date}",
+  "@bookDone": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookOpen": "Deschide",
+  "bookClientGone": "Acest client nu mai poate fi programat."
 }

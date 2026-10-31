@@ -78,4 +78,49 @@ void main() {
     await _pump(t, locale: 'ro');
     expect(find.text('Azi'), findsOneWidget);
   });
+
+  testWidgets('clientPickerSearchesServer', (t) async {
+    final api = await pumpCoach(
+      t,
+      location: '$_cal?date=2026-11-04',
+      clients: (_) => FakeResponse.json(
+        200,
+        clientPageJson(
+          items: [
+            clientItemJson(id: 'c1', name: 'Maria Popescu'),
+            clientItemJson(id: 'c3', name: 'Invited Pop', status: 'INVITED'),
+            clientItemJson(id: 'c4', name: 'Ended Pop', status: 'ENDED'),
+          ],
+        ),
+      ),
+      setup: (api) => api.on(
+        'GET',
+        '/coach/calendar',
+        (_) => FakeResponse.json(200, [calendarEntryJson()]),
+      ),
+    );
+    await t.enterText(find.byKey(const Key('calendar-client-filter')), 'pop');
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pumpAndSettle();
+    final q = api.requests
+        .lastWhere((r) => r.path.endsWith('/coach/clients'))
+        .queryParameters;
+    expect(q['q'], 'pop');
+    expect(q['size'], 20);
+    expect(find.text('Invited Pop'), findsNothing);
+    expect(find.text('Ended Pop'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'All clients'), findsOneWidget);
+
+    await t.tap(find.text('Maria Popescu'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '$_cal?date=2026-11-04&client=c1');
+    expect(_lastQuery(api), containsPair('clientId', 'c1'));
+
+    await t.tap(find.byKey(const Key('calendar-client-filter')));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(ListTile, 'All clients'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '$_cal?date=2026-11-04');
+  });
 }

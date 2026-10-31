@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,7 +15,9 @@ import 'calendar_dates.dart';
 import 'calendar_month_view.dart';
 import 'calendar_week_view.dart';
 import 'calendar_query.dart';
+import 'book_workout_dialog.dart';
 import 'calendar_repository.dart';
+import 'client_picker_field.dart';
 
 /// Below this width the page uses phone gutters.
 const _narrowBreakpoint = 600.0;
@@ -34,13 +38,24 @@ class CalendarPage extends ConsumerWidget {
         '${DateFormat.yMMMd(locale).format(days.last)}';
   }
 
+  /// The filtered client's name, known once an entry of theirs is loaded.
+  String? _clientName(List<CalendarEntry>? entries) {
+    for (final e in entries ?? const <CalendarEntry>[]) {
+      if (e.clientId == query.clientId) {
+        return '${e.clientFirstName} ${e.clientLastName}';
+      }
+    }
+    return null;
+  }
+
   Widget _view(BuildContext context, WidgetRef ref, List<CalendarEntry> all) {
     final today = dateOnly(ref.read(nowProvider)());
     final byDay = groupByDay(all);
     void open(CalendarEntry e) =>
         context.go(Routes.coachBooking(e.id, back: query.toUri()));
-    // Booking from an empty day is wired in the Book dialog.
-    void dayTap(DateTime _) {}
+    void dayTap(DateTime day) => unawaited(
+      showBookWorkoutDialog(context, clientId: query.clientId, date: day),
+    );
     return switch (query.view) {
       CalendarView.week => CalendarWeekView(
         days: weekDays(query.date),
@@ -131,6 +146,24 @@ class CalendarPage extends ConsumerWidget {
                       clientId: query.clientId,
                     ),
                   ),
+                ),
+                SizedBox(
+                  width: 220,
+                  child: ClientPickerField(
+                    fieldKey: const Key('calendar-client-filter'),
+                    selectedId: query.clientId,
+                    selectedName: _clientName(entries),
+                    activeOnly: false,
+                    allLabel: l.calendarAllClients,
+                    onChanged: (c) => go(query.withClient(c?.id)),
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: () => unawaited(
+                    showBookWorkoutDialog(context, clientId: query.clientId),
+                  ),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: Text(l.calendarBook),
                 ),
               ],
             ),

@@ -1289,4 +1289,39 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_WORKOUT_COMPLETED =>
       'Antrenamentul este finalizat și nu mai poate fi modificat.';
+
+  @override
+  String get calendarBook => 'Programează antrenament';
+
+  @override
+  String get calendarAllClients => 'Toți clienții';
+
+  @override
+  String get bookClient => 'Client';
+
+  @override
+  String get bookDate => 'Data';
+
+  @override
+  String get bookWorkout => 'Antrenament';
+
+  @override
+  String get bookSubmit => 'Programează';
+
+  @override
+  String get bookEmptyLibrary => 'Biblioteca de antrenamente este goală.';
+
+  @override
+  String get bookCreateWorkout => 'Creează antrenament';
+
+  @override
+  String bookDone(String workout, String client, String date) {
+    return '$workout programat pentru $client pe $date';
+  }
+
+  @override
+  String get bookOpen => 'Deschide';
+
+  @override
+  String get bookClientGone => 'Acest client nu mai poate fi programat.';
 }

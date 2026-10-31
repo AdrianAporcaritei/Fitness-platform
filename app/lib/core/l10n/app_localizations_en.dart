@@ -1278,4 +1278,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_WORKOUT_COMPLETED =>
       'This workout is completed and can\'t be changed.';
+
+  @override
+  String get calendarBook => 'Book workout';
+
+  @override
+  String get calendarAllClients => 'All clients';
+
+  @override
+  String get bookClient => 'Client';
+
+  @override
+  String get bookDate => 'Date';
+
+  @override
+  String get bookWorkout => 'Workout';
+
+  @override
+  String get bookSubmit => 'Book';
+
+  @override
+  String get bookEmptyLibrary => 'Your workout library is empty.';
+
+  @override
+  String get bookCreateWorkout => 'Create workout';
+
+  @override
+  String bookDone(String workout, String client, String date) {
+    return 'Booked $workout for $client on $date';
+  }
+
+  @override
+  String get bookOpen => 'Open';
+
+  @override
+  String get bookClientGone => 'This client can no longer be booked.';
 }

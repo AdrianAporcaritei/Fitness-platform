@@ -2431,6 +2431,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This workout is completed and can\'t be changed.'**
   String get error_WORKOUT_COMPLETED;
+
+  /// No description provided for @calendarBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book workout'**
+  String get calendarBook;
+
+  /// No description provided for @calendarAllClients.
+  ///
+  /// In en, this message translates to:
+  /// **'All clients'**
+  String get calendarAllClients;
+
+  /// No description provided for @bookClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get bookClient;
+
+  /// No description provided for @bookDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get bookDate;
+
+  /// No description provided for @bookWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get bookWorkout;
+
+  /// No description provided for @bookSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get bookSubmit;
+
+  /// No description provided for @bookEmptyLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workout library is empty.'**
+  String get bookEmptyLibrary;
+
+  /// No description provided for @bookCreateWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Create workout'**
+  String get bookCreateWorkout;
+
+  /// No description provided for @bookDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked {workout} for {client} on {date}'**
+  String bookDone(String workout, String client, String date);
+
+  /// No description provided for @bookOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get bookOpen;
+
+  /// No description provided for @bookClientGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This client can no longer be booked.'**
+  String get bookClientGone;
 }
 
 class _AppLocalizationsDelegate

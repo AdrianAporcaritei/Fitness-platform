@@ -71,4 +71,17 @@ void main() {
     final grid = monthGrid(DateTime(2026, 11, 4));
     expect(m.range, (from: grid.first, to: grid.last));
   });
+
+  test('withClient keeps the view and date, null removes the client', () {
+    final q = CalendarQuery(
+      view: CalendarView.month,
+      date: DateTime(2026, 11, 4),
+      clientId: 'a',
+    );
+    final b = q.withClient('b');
+    expect(b.view, CalendarView.month);
+    expect(b.date, DateTime(2026, 11, 4));
+    expect(b.clientId, 'b');
+    expect(q.withClient(null).clientId, isNull);
+  });
 }

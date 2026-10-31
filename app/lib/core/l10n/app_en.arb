@@ -514,5 +514,29 @@
   "workoutStatusInProgress": "In progress",
   "workoutStatusCompleted": "Completed",
   "workoutStatusSkipped": "Skipped",
-  "error_WORKOUT_COMPLETED": "This workout is completed and can't be changed."
+  "error_WORKOUT_COMPLETED": "This workout is completed and can't be changed.",
+  "calendarBook": "Book workout",
+  "calendarAllClients": "All clients",
+  "bookClient": "Client",
+  "bookDate": "Date",
+  "bookWorkout": "Workout",
+  "bookSubmit": "Book",
+  "bookEmptyLibrary": "Your workout library is empty.",
+  "bookCreateWorkout": "Create workout",
+  "bookDone": "Booked {workout} for {client} on {date}",
+  "@bookDone": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookOpen": "Open",
+  "bookClientGone": "This client can no longer be booked."
 }
