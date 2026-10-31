@@ -265,7 +265,15 @@
 
 ### Task 11: Verification and browser check
 
-- [ ] **Step 1: Full suites:** `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test` → all green; record the counts.
-- [ ] **Step 2: Run the app** (`docker compose up -d`; backend with `-Dspring-boot.run.profiles=local`, Flyway "now at version v7"; `cd app && flutter run -d web-server --web-port 5173`).
-- [ ] **Step 3: Browser check by Adrian:** Workouts opens the empty list; create a workout with a superset and a pyramid (12/10/8, 60 → 70 kg, RPE 7,5); save; reload keeps it; edit and save; duplicate; delete; search; RO labels; 390 px with the picker sheet; leave with unsaved changes (Back, sidebar, browser reload).
-- [ ] **Step 4: Record** results in a "Verification" section here and commit `docs: workout builder verification notes`.
+- [x] **Step 1: Full suites:** `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test` → all green; record the counts.
+- [x] **Step 2: Run the app** (`docker compose up -d`; backend with `-Dspring-boot.run.profiles=local`, Flyway "now at version v7"; `cd app && flutter run -d web-server --web-port 5173`).
+- [x] **Step 3: Browser check by Adrian:** Workouts opens the empty list; create a workout with a superset and a pyramid (12/10/8, 60 → 70 kg, RPE 7,5); save; reload keeps it; edit and save; duplicate; delete; search; RO labels; 390 px with the picker sheet; leave with unsaved changes (Back, sidebar, browser reload).
+- [x] **Step 4: Record** results in a "Verification" section here and commit `docs: workout builder verification notes`.
+
+## Verification
+
+- `cd backend && ./mvnw test`: 378 tests, 0 failures (2026-10-31).
+- `cd app && flutter analyze`: no issues. `flutter test`: 448 tests passed.
+- Local run: Flyway at version v7; the backend answers on :8080 and Flutter web on :5173.
+- Final whole-branch review found one critical bug (create/duplicate returned null timestamps) and three minor issues; all fixed in f4f5586 and 752532f and re-reviewed.
+- Browser check (coach, by the user, 2026-10-31): passed. Covered the empty state; create with library panel filters; sets (add set copies the row, field error on reps 0); superset group/ungroup; drag reorder; save and reload; unsaved-changes prompt (tab switch, browser reload); duplicate, delete, search; RO labels; 390 px with the picker sheet.
