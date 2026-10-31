@@ -538,5 +538,26 @@
     }
   },
   "bookOpen": "Open",
-  "bookClientGone": "This client can no longer be booked."
+  "bookClientGone": "This client can no longer be booked.",
+  "bookingDelete": "Delete booking",
+  "bookingDeleteConfirm": "Remove {workout} from {client}'s calendar on {date}?",
+  "@bookingDeleteConfirm": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingDeleted": "Booking deleted.",
+  "bookingCompletedBanner": "Completed workouts can't be changed.",
+  "bookingPausedBanner": "This client is paused: the booking is read-only.",
+  "bookingGone": "This booking can no longer be edited.",
+  "bookingChangeDate": "Change date",
+  "bookingBackToCalendar": "Back to calendar"
 }

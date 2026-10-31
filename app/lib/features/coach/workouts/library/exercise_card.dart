@@ -12,7 +12,8 @@ import 'workout_draft.dart';
 
 /// One exercise of the workout editor: drag handle, name, muscle, deleted
 /// mark, rest, notes, sets table, menu, superset bar and collapse. Every action
-/// calls [onEdit] with the matching [WorkoutDraft] operation.
+/// calls [onEdit] with the matching [WorkoutDraft] operation. When [readOnly]
+/// only folding works: no drag handle, menu or inputs.
 class ExerciseCard extends StatelessWidget {
   const ExerciseCard({
     super.key,
@@ -24,6 +25,7 @@ class ExerciseCard extends StatelessWidget {
     required this.errors,
     required this.onEdit,
     this.fieldKey,
+    this.readOnly = false,
   });
 
   final DraftExercise exercise;
@@ -44,6 +46,9 @@ class ExerciseCard extends StatelessWidget {
   /// Key for the widget showing a field path (or `exercises[i]` for the card),
   /// so the page can scroll an error into view.
   final GlobalKey Function(String path)? fieldKey;
+
+  /// Shows the exercise without letting it change.
+  final bool readOnly;
 
   String get _prefix => 'exercises[$index]';
 
@@ -132,19 +137,25 @@ class ExerciseCard extends StatelessWidget {
     final deletedMark = e.deleted ? const _DeletedMark() : null;
     return Row(
       children: [
-        ReorderableDragStartListener(
-          index: index,
-          child: Tooltip(
-            message: l.workoutReorder,
-            child: const MouseRegion(
-              cursor: SystemMouseCursors.grab,
-              child: Padding(
-                padding: EdgeInsets.all(8),
-                child: Icon(Icons.drag_indicator, color: AppTokens.textSubtle),
+        if (readOnly)
+          const SizedBox(width: 8)
+        else
+          ReorderableDragStartListener(
+            index: index,
+            child: Tooltip(
+              message: l.workoutReorder,
+              child: const MouseRegion(
+                cursor: SystemMouseCursors.grab,
+                child: Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Icon(
+                    Icons.drag_indicator,
+                    color: AppTokens.textSubtle,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
         Expanded(
           child: e.collapsed
               ? Row(
@@ -191,28 +202,29 @@ class ExerciseCard extends StatelessWidget {
           onPressed: () => onEdit((d) => d.toggleCollapsed(index)),
           icon: Icon(e.collapsed ? Icons.expand_more : Icons.expand_less),
         ),
-        PopupMenuButton<void>(
-          icon: const Icon(Icons.more_vert, color: AppTokens.textMuted),
-          itemBuilder: (_) => [
-            if (!isLast && !groupedWithNext)
+        if (!readOnly)
+          PopupMenuButton<void>(
+            icon: const Icon(Icons.more_vert, color: AppTokens.textMuted),
+            itemBuilder: (_) => [
+              if (!isLast && !groupedWithNext)
+                PopupMenuItem(
+                  onTap: () => onEdit((d) => d.groupWithNext(index)),
+                  child: Text(l.workoutGroupWithNext),
+                ),
+              if (groupedWithPrevious || groupedWithNext)
+                PopupMenuItem(
+                  onTap: () => onEdit((d) => d.ungroup(index)),
+                  child: Text(l.workoutUngroup),
+                ),
               PopupMenuItem(
-                onTap: () => onEdit((d) => d.groupWithNext(index)),
-                child: Text(l.workoutGroupWithNext),
+                onTap: () => onEdit((d) => d.removeExercise(index)),
+                child: Text(
+                  l.workoutRemoveExercise,
+                  style: const TextStyle(color: AppTokens.errorText),
+                ),
               ),
-            if (groupedWithPrevious || groupedWithNext)
-              PopupMenuItem(
-                onTap: () => onEdit((d) => d.ungroup(index)),
-                child: Text(l.workoutUngroup),
-              ),
-            PopupMenuItem(
-              onTap: () => onEdit((d) => d.removeExercise(index)),
-              child: Text(
-                l.workoutRemoveExercise,
-                style: const TextStyle(color: AppTokens.errorText),
-              ),
-            ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }
@@ -236,6 +248,7 @@ class ExerciseCard extends StatelessWidget {
                   value: e.rest,
                   onChanged: (v) =>
                       onEdit((d) => d.updateExercise(index, rest: v)),
+                  enabled: !readOnly,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: InputDecoration(
@@ -256,6 +269,7 @@ class ExerciseCard extends StatelessWidget {
                   value: e.notes,
                   onChanged: (v) =>
                       onEdit((d) => d.updateExercise(index, notes: v)),
+                  enabled: !readOnly,
                   keyboardType: TextInputType.multiline,
                   minLines: 1,
                   maxLines: 4,
@@ -277,6 +291,7 @@ class ExerciseCard extends StatelessWidget {
           errors: errors,
           onEdit: onEdit,
           fieldKey: fieldKey,
+          readOnly: readOnly,
         ),
       ],
     );

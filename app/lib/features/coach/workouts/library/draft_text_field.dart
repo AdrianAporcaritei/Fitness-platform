@@ -16,6 +16,7 @@ class DraftTextField extends StatefulWidget {
     this.maxLines = 1,
     this.textAlign = TextAlign.start,
     this.style,
+    this.enabled = true,
   });
 
   final String value;
@@ -27,6 +28,9 @@ class DraftTextField extends StatefulWidget {
   final int? maxLines;
   final TextAlign textAlign;
   final TextStyle? style;
+
+  /// False shows the value without letting it change.
+  final bool enabled;
 
   @override
   State<DraftTextField> createState() => _DraftTextFieldState();
@@ -63,5 +67,6 @@ class _DraftTextFieldState extends State<DraftTextField> {
     maxLines: widget.maxLines,
     textAlign: widget.textAlign,
     style: widget.style,
+    enabled: widget.enabled,
   );
 }

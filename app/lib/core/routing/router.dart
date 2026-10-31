@@ -20,6 +20,7 @@ import '../../features/coach/workouts/exercises/exercise_detail_page.dart';
 import '../../features/coach/workouts/exercises/exercise_form_page.dart';
 import '../../features/coach/workouts/exercises/exercise_list_query.dart';
 import '../../features/coach/workouts/exercises/exercises_page.dart';
+import '../../features/coach/workouts/library/editor_target.dart';
 import '../../features/coach/workouts/library/unsaved_changes.dart';
 import '../../features/coach/workouts/library/workout_editor_page.dart';
 import '../../features/coach/workouts/library/workout_list_query.dart';
@@ -247,13 +248,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 onExit: (context, _) => confirmLeave(context),
-                builder: (_, _) => const WorkoutEditorPage(),
+                builder: (_, _) =>
+                    const WorkoutEditorPage(target: LibraryTarget(null)),
               ),
               GoRoute(
                 path: ':id',
                 onExit: (context, _) => confirmLeave(context),
-                builder: (_, s) =>
-                    WorkoutEditorPage(id: s.pathParameters['id']),
+                builder: (_, s) => WorkoutEditorPage(
+                  target: LibraryTarget(s.pathParameters['id']),
+                ),
               ),
             ],
           ),
@@ -267,9 +270,19 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            // Placeholder until the booking editor exists.
+            // A booking in the workout editor; leaving with unsaved changes
+            // asks first. The query is the calendar view to return to.
             path: '${Routes.coachCalendar}/:id',
-            builder: (_, _) => const SizedBox.shrink(),
+            onExit: (context, _) => confirmLeave(context),
+            builder: (_, s) => WorkoutEditorPage(
+              target: BookingTarget(
+                s.pathParameters['id']!,
+                CalendarQuery.fromUri(
+                  s.uri,
+                  dateOnly(ref.read(nowProvider)()),
+                ).toUri(),
+              ),
+            ),
           ),
           GoRoute(
             path: Routes.coachExercises,

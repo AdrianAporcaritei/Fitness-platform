@@ -150,10 +150,16 @@ void main() {
   testWidgets('tapping a tile opens the booking and keeps the query', (
     t,
   ) async {
-    await _pump(t);
+    final api = await _pump(t);
+    api.on(
+      'GET',
+      '/coach/scheduled-workouts/s1',
+      (_) => FakeResponse.json(200, scheduledWorkoutJson(id: 's1')),
+    );
     await t.tap(find.text('Legs'));
     await t.pumpAndSettle();
     expect(currentLocation(t), '$_cal/s1?date=2026-11-04');
+    expect(find.text('Delete booking'), findsOneWidget);
   });
 
   testWidgets('empty range: the hint shows and the grid stays', (t) async {

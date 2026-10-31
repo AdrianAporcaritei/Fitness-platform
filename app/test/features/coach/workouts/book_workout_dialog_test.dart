@@ -136,7 +136,15 @@ void main() {
   });
 
   testWidgets('Open in the snackbar goes to the booking', (t) async {
-    await _pump(t, location: '$_cal?date=2026-11-04&client=c1');
+    await _pump(
+      t,
+      location: '$_cal?date=2026-11-04&client=c1',
+      more: (api) => api.on(
+        'GET',
+        '/coach/scheduled-workouts/s9',
+        (_) => FakeResponse.json(200, scheduledWorkoutJson(id: 's9')),
+      ),
+    );
     await _openFromDay(t, '2026-11-04');
     await t.tap(find.text('Legs'));
     await t.pumpAndSettle();

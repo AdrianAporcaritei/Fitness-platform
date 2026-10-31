@@ -25,7 +25,8 @@ InputDecoration _cellDecoration({required bool error}) => InputDecoration(
 );
 
 /// The sets of one exercise card: one compact row per set (type, reps, kg,
-/// RPE), messages under a row with errors, and **Add set**.
+/// RPE), messages under a row with errors, and **Add set** (not when
+/// [readOnly]).
 class SetsTable extends StatelessWidget {
   const SetsTable({
     super.key,
@@ -34,6 +35,7 @@ class SetsTable extends StatelessWidget {
     required this.errors,
     required this.onEdit,
     this.fieldKey,
+    this.readOnly = false,
   });
 
   final DraftExercise exercise;
@@ -41,6 +43,9 @@ class SetsTable extends StatelessWidget {
   final Map<String, String> errors;
   final DraftEdit onEdit;
   final GlobalKey Function(String path)? fieldKey;
+
+  /// Shows the sets without letting them change.
+  final bool readOnly;
 
   String get _prefix => 'exercises[$index]';
 
@@ -63,16 +68,17 @@ class SetsTable extends StatelessWidget {
       children: [
         const _SetsHeader(),
         for (var j = 0; j < sets.length; j++) _setRow(l, j),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: sets.length >= maxDraftSets
-                ? null
-                : () => onEdit((d) => d.addSet(index)),
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(l.workoutAddSet),
+        if (!readOnly)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: sets.length >= maxDraftSets
+                  ? null
+                  : () => onEdit((d) => d.addSet(index)),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(l.workoutAddSet),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -97,6 +103,7 @@ class SetsTable extends StatelessWidget {
             key: ValueKey(p),
             value: value,
             onChanged: (v) => update(change(v)),
+            enabled: !readOnly,
             keyboardType: formatters == _digits
                 ? TextInputType.number
                 : const TextInputType.numberWithOptions(decimal: true),
@@ -142,7 +149,9 @@ class SetsTable extends StatelessWidget {
                   _SetTypeCell(
                     value: s.setType,
                     error: errors.containsKey(typePath),
-                    onChanged: (t) => update(s.copyWith(setType: t)),
+                    onChanged: readOnly
+                        ? null
+                        : (t) => update(s.copyWith(setType: t)),
                   ),
                 ),
               ),
@@ -159,16 +168,18 @@ class SetsTable extends StatelessWidget {
               cell('rpe', s.rpe, _decimal, (v) => s.copyWith(rpe: v)),
               SizedBox(
                 width: _SetsHeader.removeWidth,
-                child: IconButton(
-                  tooltip: l.workoutRemoveSet,
-                  visualDensity: VisualDensity.compact,
-                  iconSize: 18,
-                  color: AppTokens.textSubtle,
-                  onPressed: exercise.sets.length <= 1
-                      ? null
-                      : () => onEdit((d) => d.removeSet(index, j)),
-                  icon: const Icon(Icons.close),
-                ),
+                child: readOnly
+                    ? null
+                    : IconButton(
+                        tooltip: l.workoutRemoveSet,
+                        visualDensity: VisualDensity.compact,
+                        iconSize: 18,
+                        color: AppTokens.textSubtle,
+                        onPressed: exercise.sets.length <= 1
+                            ? null
+                            : () => onEdit((d) => d.removeSet(index, j)),
+                        icon: const Icon(Icons.close),
+                      ),
               ),
             ],
           ),
@@ -245,7 +256,9 @@ class _SetTypeCell extends StatelessWidget {
 
   final SetType value;
   final bool error;
-  final ValueChanged<SetType> onChanged;
+
+  /// Null disables the dropdown.
+  final ValueChanged<SetType>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -275,8 +288,11 @@ class _SetTypeCell extends StatelessWidget {
                 ),
               ),
           ],
-          onChanged: (t) {
-            if (t != null && t != value) onChanged(t);
+          onChanged: switch (onChanged) {
+            final onChanged? => (t) {
+              if (t != null && t != value) onChanged(t);
+            },
+            null => null,
           },
         ),
       ),

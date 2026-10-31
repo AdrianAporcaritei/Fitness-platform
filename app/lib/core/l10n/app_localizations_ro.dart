@@ -1324,4 +1324,32 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get bookClientGone => 'Acest client nu mai poate fi programat.';
+
+  @override
+  String get bookingDelete => 'Șterge programarea';
+
+  @override
+  String bookingDeleteConfirm(String workout, String client, String date) {
+    return 'Elimini $workout din calendarul lui $client pe $date?';
+  }
+
+  @override
+  String get bookingDeleted => 'Programare ștearsă.';
+
+  @override
+  String get bookingCompletedBanner =>
+      'Antrenamentele finalizate nu mai pot fi modificate.';
+
+  @override
+  String get bookingPausedBanner =>
+      'Clientul este în pauză: programarea poate fi doar vizualizată.';
+
+  @override
+  String get bookingGone => 'Această programare nu mai poate fi editată.';
+
+  @override
+  String get bookingChangeDate => 'Schimbă data';
+
+  @override
+  String get bookingBackToCalendar => 'Înapoi la calendar';
 }

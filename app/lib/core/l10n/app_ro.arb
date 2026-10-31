@@ -455,5 +455,26 @@
     }
   },
   "bookOpen": "Deschide",
-  "bookClientGone": "Acest client nu mai poate fi programat."
+  "bookClientGone": "Acest client nu mai poate fi programat.",
+  "bookingDelete": "Șterge programarea",
+  "bookingDeleteConfirm": "Elimini {workout} din calendarul lui {client} pe {date}?",
+  "@bookingDeleteConfirm": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingDeleted": "Programare ștearsă.",
+  "bookingCompletedBanner": "Antrenamentele finalizate nu mai pot fi modificate.",
+  "bookingPausedBanner": "Clientul este în pauză: programarea poate fi doar vizualizată.",
+  "bookingGone": "Această programare nu mai poate fi editată.",
+  "bookingChangeDate": "Schimbă data",
+  "bookingBackToCalendar": "Înapoi la calendar"
 }

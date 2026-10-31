@@ -11,8 +11,12 @@ import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/web/leave_warning.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
+import '../calendar/booking_header.dart';
+import '../calendar/calendar_dates.dart';
+import '../calendar/calendar_repository.dart';
 import '../workouts_tabs.dart';
 import 'draft_text_field.dart';
+import 'editor_target.dart';
 import 'exercise_card.dart';
 import 'exercise_picker.dart';
 import 'unsaved_changes.dart';
@@ -31,11 +35,14 @@ const _wideBreakpoint = 1000.0;
 /// be scrolled into view.
 const _cacheExtent = ScrollCacheExtent.pixels(100000);
 
-/// Full-page workout editor: create ([id] null) or edit a library workout.
+/// Full-page workout editor for a [LibraryTarget] (create when its id is
+/// null, or edit a library workout) or a [BookingTarget] (edit, move or delete
+/// a client's booking; read-only once completed or while the client is
+/// paused).
 class WorkoutEditorPage extends ConsumerStatefulWidget {
-  const WorkoutEditorPage({super.key, this.id});
+  const WorkoutEditorPage({super.key, required this.target});
 
-  final String? id;
+  final EditorTarget target;
 
   @override
   ConsumerState<WorkoutEditorPage> createState() => _WorkoutEditorPageState();
@@ -47,6 +54,21 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
 
   /// The draft as last loaded or saved (for "changed since load").
   WorkoutDraft? _loaded;
+
+  /// Booking mode: the booking's client, status and relationship, as last
+  /// loaded or saved.
+  ScheduledWorkout? _booking;
+
+  /// Booking mode: the last [scheduledWorkoutProvider] value taken in.
+  ScheduledWorkout? _seen;
+
+  /// Booking mode: the date being edited and as last loaded or saved.
+  DateTime? _date;
+  DateTime? _loadedDate;
+
+  /// Booking mode: replace the draft with the next load (after a 409).
+  bool _resync = false;
+
   bool _saving = false;
 
   /// Edits were left in [carriedEditProvider] for the saved workout's editor.
@@ -87,16 +109,26 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     super.didUpdateWidget(old);
     // The router keeps this state when only the id changes (e.g. after
     // Duplicate): start over with the other workout.
-    if (old.id != widget.id) _reset();
+    final changed =
+        old.target.id != widget.target.id ||
+        old.target.runtimeType != widget.target.runtimeType;
+    if (changed) _reset();
   }
 
   void _reset() {
-    final carry = ref.read(carriedEditProvider).take(widget.id);
-    if (carry != null) {
-      _draft = carry.draft;
-      _loaded = carry.loaded;
-    } else {
-      _draft = _loaded = widget.id == null ? WorkoutDraft.empty() : null;
+    _booking = _seen = _date = _loadedDate = null;
+    _resync = false;
+    switch (widget.target) {
+      case LibraryTarget(:final id):
+        final carry = ref.read(carriedEditProvider).take(id);
+        if (carry != null) {
+          _draft = carry.draft;
+          _loaded = carry.loaded;
+        } else {
+          _draft = _loaded = id == null ? WorkoutDraft.empty() : null;
+        }
+      case BookingTarget():
+        _draft = _loaded = null;
     }
     _errors = const {};
     _keys.clear();
@@ -104,13 +136,22 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
 
   bool get _locked => _saving || _busy;
 
+  /// A booking that cannot change (completed, or the client is paused).
+  bool get _readOnly {
+    final booking = _booking;
+    return booking != null && bookingReadOnly(booking);
+  }
+
   // -------------------------------------------------------- unsaved changes
 
-  /// The draft differs from what was loaded or last saved.
+  /// The draft (or a booking's date) differs from what was loaded or last
+  /// saved. Never true for a read-only booking.
   bool get _changed {
+    if (_readOnly) return false;
     final draft = _draft;
     final loaded = _loaded;
-    return draft != null && loaded != null && !draft.sameContentAs(loaded);
+    return (draft != null && loaded != null && !draft.sameContentAs(loaded)) ||
+        _date != _loadedDate;
   }
 
   /// Reports [_changed] to [unsavedChangesProvider] (and so to the leave
@@ -128,6 +169,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   /// counts as unsaved any more, so the route's `onExit` does not ask.
   void _leaveClean() {
     _loaded = _draft;
+    _loadedDate = _date;
     _unsaved.set(false);
   }
 
@@ -228,7 +270,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
 
   Future<void> _save() async {
     final draft = _draft;
-    if (draft == null || _locked) return;
+    if (draft == null || _locked || _readOnly) return;
     final local = draft.localErrors();
     if (local.isNotEmpty) {
       _showErrors(local);
@@ -240,45 +282,19 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       _saving = true;
       _errors = const {};
     });
-    final id = widget.id;
+    final target = widget.target;
     try {
-      final repo = ref.read(workoutsRepositoryProvider);
-      final body = draft.toRequest();
-      final saved = id == null
-          ? await repo.create(body)
-          : await repo.update(id, body);
-      if (!mounted) return;
-      ref.invalidate(workoutListProvider);
-      _snack(messenger, l.workoutSaved);
-      if (id == null) {
-        if (_draft == draft) {
-          // The reload of the new id starts clean too (loaded == draft).
-          _leaveClean();
-        } else {
-          // Edits typed during the request stay, and count as unsaved on the
-          // workout's own page; this save itself must not ask on the way.
-          _unsaved.set(false);
-          _handedOver = true;
-          ref
-              .read(carriedEditProvider)
-              .put(
-                saved.id,
-                _draft!,
-                _keepCollapsed(WorkoutDraft.fromWorkout(saved), draft),
-              );
-        }
-        context.go(Routes.coachWorkout(saved.id));
-        return;
+      switch (target) {
+        case LibraryTarget(:final id):
+          await _saveWorkout(id, draft, l, messenger);
+        case BookingTarget():
+          await _saveBooking(target, draft, l, messenger);
       }
-      ref.invalidate(workoutProvider(id));
-      final reloaded = _keepCollapsed(WorkoutDraft.fromWorkout(saved), draft);
-      setState(() {
-        _loaded = reloaded;
-        // Edits typed while saving stay; otherwise show what was stored.
-        if (_draft == draft) _draft = reloaded;
-      });
     } on ApiError catch (e) {
       if (!mounted) return;
+      if (target is BookingTarget && _bookingFailed(target, e, l, messenger)) {
+        return;
+      }
       final current = _draft!;
       final shown = {
         for (final f in e.fieldErrors)
@@ -302,6 +318,50 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Creates ([id] null) or updates a library workout.
+  Future<void> _saveWorkout(
+    String? id,
+    WorkoutDraft draft,
+    AppLocalizations l,
+    ScaffoldMessengerState messenger,
+  ) async {
+    final repo = ref.read(workoutsRepositoryProvider);
+    final body = draft.toRequest();
+    final saved = id == null
+        ? await repo.create(body)
+        : await repo.update(id, body);
+    if (!mounted) return;
+    ref.invalidate(workoutListProvider);
+    _snack(messenger, l.workoutSaved);
+    if (id == null) {
+      if (_draft == draft) {
+        // The reload of the new id starts clean too (loaded == draft).
+        _leaveClean();
+      } else {
+        // Edits typed during the request stay, and count as unsaved on the
+        // workout's own page; this save itself must not ask on the way.
+        _unsaved.set(false);
+        _handedOver = true;
+        ref
+            .read(carriedEditProvider)
+            .put(
+              saved.id,
+              _draft!,
+              _keepCollapsed(WorkoutDraft.fromWorkout(saved), draft),
+            );
+      }
+      context.go(Routes.coachWorkout(saved.id));
+      return;
+    }
+    ref.invalidate(workoutProvider(id));
+    final reloaded = _keepCollapsed(WorkoutDraft.fromWorkout(saved), draft);
+    setState(() {
+      _loaded = reloaded;
+      // Edits typed while saving stay; otherwise show what was stored.
+      if (_draft == draft) _draft = reloaded;
+    });
   }
 
   /// [next] with the folded cards of [previous] (same positions).
@@ -377,19 +437,192 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _back() => context.go(Routes.coachWorkoutLibrary);
+  void _back() => context.go(switch (widget.target) {
+    LibraryTarget() => Routes.coachWorkoutLibrary,
+    BookingTarget(:final back) => back.toString(),
+  });
+
+  // ---------------------------------------------------------------- booking
+
+  /// Takes in a newly loaded booking: its client and status always, its
+  /// content and date on the first load and after a 409 (later reloads, e.g.
+  /// after a save, keep the draft).
+  void _takeBooking(ScheduledWorkout? value) {
+    if (value == null || identical(value, _seen)) return;
+    _seen = _booking = value;
+    if (_draft != null && !_resync) return;
+    _resync = false;
+    _draft = _loaded = WorkoutDraft.fromWorkout(bookingWorkout(value));
+    _date = _loadedDate = dateOnly(value.scheduledDate);
+    _errors = const {};
+  }
+
+  void _setDate(DateTime date) => setState(() => _date = date);
+
+  /// Saves the booking: content and date.
+  Future<void> _saveBooking(
+    BookingTarget target,
+    WorkoutDraft draft,
+    AppLocalizations l,
+    ScaffoldMessengerState messenger,
+  ) async {
+    final date = _date!;
+    final body = draft.toRequest();
+    final saved = await ref
+        .read(calendarRepositoryProvider)
+        .update(
+          target.id,
+          ScheduledWorkoutRequest(
+            name: body.name,
+            description: body.description,
+            exercises: body.exercises,
+            scheduledDate: date,
+          ),
+        );
+    if (!mounted) return;
+    ref
+      ..invalidate(scheduledWorkoutProvider(target.id))
+      ..invalidate(calendarEntriesProvider);
+    _snack(messenger, l.workoutSaved);
+    final reloaded = _keepCollapsed(
+      WorkoutDraft.fromWorkout(bookingWorkout(saved)),
+      draft,
+    );
+    final savedDate = dateOnly(saved.scheduledDate);
+    setState(() {
+      _booking = saved;
+      _loaded = reloaded;
+      _loadedDate = savedDate;
+      // Edits made while saving stay; otherwise show what was stored.
+      if (_draft == draft) _draft = reloaded;
+      if (_date == date) _date = savedDate;
+    });
+  }
+
+  /// Handles the booking-only failures of a save or delete: completed
+  /// meanwhile (reload, now read-only) or gone (back to the calendar).
+  bool _bookingFailed(
+    BookingTarget target,
+    ApiError e,
+    AppLocalizations l,
+    ScaffoldMessengerState messenger,
+  ) {
+    if (e.code == 'WORKOUT_COMPLETED') {
+      _snack(messenger, errorMessage(l, e));
+      _resync = true;
+      ref.invalidate(scheduledWorkoutProvider(target.id));
+      return true;
+    }
+    if (e.status == 404) {
+      _snack(messenger, l.bookingGone);
+      _leaveClean();
+      context.go(target.back.toString());
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> _deleteBooking(BookingTarget target) async {
+    final booking = _booking;
+    final date = _loadedDate;
+    if (booking == null || date == null || _locked) return;
+    final l = AppLocalizations.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l.bookingDelete,
+      body: l.bookingDeleteConfirm(
+        _loaded?.name ?? booking.name,
+        '${booking.clientFirstName} ${booking.clientLastName}',
+        bookingDateLabel(context, date),
+      ),
+      confirmLabel: l.bookingDelete,
+      cancelLabel: l.cancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await _runAction((messenger) async {
+      try {
+        await ref.read(calendarRepositoryProvider).delete(target.id);
+      } on ApiError catch (e) {
+        if (mounted && _bookingFailed(target, e, l, messenger)) return;
+        rethrow;
+      }
+      if (!mounted) return;
+      ref.invalidate(calendarEntriesProvider);
+      _snack(messenger, l.bookingDeleted);
+      _leaveClean();
+      context.go(target.back.toString());
+    });
+  }
+
+  /// The booking's back bar, client and date, and why it is read-only.
+  List<Widget> _bookingHeader(
+    BookingTarget target,
+    WorkoutDraft draft, {
+    required bool narrow,
+    required double gutter,
+  }) {
+    final booking = _booking!;
+    final reason = bookingReadOnlyReason(AppLocalizations.of(context), booking);
+    final editable = reason == null;
+    final name = draft.name.trim();
+    return [
+      Padding(
+        padding: EdgeInsets.fromLTRB(gutter - 8, 8, gutter, 0),
+        child: BookingEditorBar(
+          title: name.isEmpty ? booking.name : name,
+          narrow: narrow,
+          editable: editable,
+          onBack: _back,
+          onDelete: _locked ? null : () => _deleteBooking(target),
+          onSave: _locked ? null : _save,
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 8),
+        child: BookingHeader(
+          clientName: '${booking.clientFirstName} ${booking.clientLastName}',
+          date: _date!,
+          editable: editable && !_locked,
+          onDateChanged: _setDate,
+        ),
+      ),
+      if (reason != null)
+        Padding(
+          padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 8),
+          child: BookingReadOnlyBanner(message: reason),
+        ),
+    ];
+  }
 
   // ------------------------------------------------------------------ build
 
   @override
   Widget build(BuildContext context) {
-    final id = widget.id;
-    final result = id == null ? null : ref.watch(workoutProvider(id));
-    final workout = result?.value;
-    // First load only; later refreshes (after a save) keep the draft.
-    if (_draft == null && workout != null) {
-      _draft = _loaded = WorkoutDraft.fromWorkout(workout);
+    final target = widget.target;
+    final AsyncValue<Object>? result;
+    switch (target) {
+      case LibraryTarget(:final id?):
+        final r = ref.watch(workoutProvider(id));
+        final workout = r.value;
+        // First load only; later refreshes (after a save) keep the draft.
+        if (_draft == null && workout != null) {
+          _draft = _loaded = WorkoutDraft.fromWorkout(workout);
+        }
+        result = r;
+      case LibraryTarget():
+        result = null;
+      case BookingTarget(:final id):
+        final r = ref.watch(scheduledWorkoutProvider(id));
+        _takeBooking(r.value);
+        result = r;
     }
+    final tabs = WorkoutsTabs(
+      location: target is BookingTarget
+          ? Routes.coachCalendar
+          : Routes.coachWorkoutLibrary,
+    );
+    final readOnly = _readOnly;
     _reportChanges();
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -402,9 +635,9 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           return ListView(
             padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 32),
             children: [
-              WorkoutsTabs(location: Routes.coachWorkoutLibrary),
+              tabs,
               const SizedBox(height: 16),
-              _loadState(context, id!, result!),
+              _loadState(context, result!),
             ],
           );
         }
@@ -413,22 +646,32 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           children: [
             Padding(
               padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 0),
-              child: WorkoutsTabs(location: Routes.coachWorkoutLibrary),
+              child: tabs,
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(gutter - 8, 8, gutter, 8),
-              child: EditorHeader(
-                title: draft.name.trim(),
+            ...switch (target) {
+              LibraryTarget(:final id) => [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(gutter - 8, 8, gutter, 8),
+                  child: EditorHeader(
+                    title: draft.name.trim(),
+                    narrow: narrow,
+                    existing: id != null,
+                    onBack: _back,
+                    onDuplicate: _locked || id == null
+                        ? null
+                        : () => _duplicate(id),
+                    onDelete: _locked || id == null ? null : () => _delete(id),
+                    onSave: _locked ? null : _save,
+                  ),
+                ),
+              ],
+              BookingTarget() => _bookingHeader(
+                target,
+                draft,
                 narrow: narrow,
-                existing: widget.id != null,
-                onBack: _back,
-                onDuplicate: _locked || id == null
-                    ? null
-                    : () => _duplicate(id),
-                onDelete: _locked || id == null ? null : () => _delete(id),
-                onSave: _locked ? null : _save,
+                gutter: gutter,
               ),
-            ),
+            },
             Expanded(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -438,6 +681,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                       context,
                       draft,
                       wide: wide,
+                      readOnly: readOnly,
                       padding: EdgeInsets.fromLTRB(
                         gutter,
                         8,
@@ -446,7 +690,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                       ),
                     ),
                   ),
-                  if (wide)
+                  if (wide && !readOnly)
                     Padding(
                       padding: EdgeInsets.fromLTRB(0, 8, gutter, 16),
                       child: SizedBox(
@@ -473,20 +717,22 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                 ],
               ),
             ),
-            EditorBottomBar(
-              exerciseCount: draft.exercises.length,
-              gutter: gutter,
-              onCancel: _back,
-              onSave: _locked ? null : _save,
-            ),
+            if (!readOnly)
+              EditorBottomBar(
+                exerciseCount: draft.exercises.length,
+                gutter: gutter,
+                onCancel: _back,
+                onSave: _locked ? null : _save,
+              ),
           ],
         );
       },
     );
   }
 
-  Widget _loadState(BuildContext context, String id, AsyncValue<Workout> r) {
+  Widget _loadState(BuildContext context, AsyncValue<Object> r) {
     final l = AppLocalizations.of(context);
+    final booking = widget.target is BookingTarget;
     if (!r.hasError || r.isLoading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 48),
@@ -502,7 +748,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
         const SizedBox(height: 12),
         Text(
           notFound
-              ? l.workoutNotFound
+              ? (booking ? l.bookingGone : l.workoutNotFound)
               : errorMessage(
                   l,
                   error is ApiError ? error : const ApiError(code: 'UNKNOWN'),
@@ -511,10 +757,21 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
         ),
         const SizedBox(height: 16),
         if (notFound)
-          OutlinedButton(onPressed: _back, child: Text(l.workoutBackToList))
+          OutlinedButton(
+            onPressed: _back,
+            child: Text(
+              booking ? l.bookingBackToCalendar : l.workoutBackToList,
+            ),
+          )
         else
           OutlinedButton(
-            onPressed: () => ref.invalidate(workoutProvider(id)),
+            onPressed: () => switch (widget.target) {
+              LibraryTarget(:final id?) => ref.invalidate(workoutProvider(id)),
+              LibraryTarget() => null,
+              BookingTarget(:final id) => ref.invalidate(
+                scheduledWorkoutProvider(id),
+              ),
+            },
             child: Text(l.retry),
           ),
       ],
@@ -525,6 +782,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     BuildContext context,
     WorkoutDraft draft, {
     required bool wide,
+    required bool readOnly,
     required EdgeInsets padding,
   }) {
     final l = AppLocalizations.of(context);
@@ -544,6 +802,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
             key: const ValueKey('name'),
             value: draft.name,
             onChanged: (v) => _edit((d) => d.withName(v)),
+            enabled: !readOnly,
             decoration: InputDecoration(
               labelText: l.workoutFieldName,
               errorText: message('name'),
@@ -557,6 +816,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
             key: const ValueKey('description'),
             value: draft.description,
             onChanged: (v) => _edit((d) => d.withDescription(v)),
+            enabled: !readOnly,
             keyboardType: TextInputType.multiline,
             minLines: 2,
             maxLines: 6,
@@ -569,7 +829,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           ),
         ),
         const SizedBox(height: 16),
-        if (!wide) ...[
+        if (!wide && !readOnly) ...[
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton(
@@ -628,7 +888,9 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       itemCount: exercises.length,
       // `to` is already the index in the resulting list, as moveExercise
       // expects (unlike the deprecated onReorder).
-      onReorderItem: (from, to) => _edit((d) => d.moveExercise(from, to)),
+      onReorderItem: (from, to) {
+        if (!readOnly) _edit((d) => d.moveExercise(from, to));
+      },
       itemBuilder: (context, i) {
         final e = exercises[i];
         final groupedWithPrevious =
@@ -649,6 +911,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
             errors: _errors,
             onEdit: _edit,
             fieldKey: _fieldKey,
+            readOnly: readOnly,
           ),
         );
       },

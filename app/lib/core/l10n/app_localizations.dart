@@ -2497,6 +2497,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This client can no longer be booked.'**
   String get bookClientGone;
+
+  /// No description provided for @bookingDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete booking'**
+  String get bookingDelete;
+
+  /// No description provided for @bookingDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {workout} from {client}\'s calendar on {date}?'**
+  String bookingDeleteConfirm(String workout, String client, String date);
+
+  /// No description provided for @bookingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking deleted.'**
+  String get bookingDeleted;
+
+  /// No description provided for @bookingCompletedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed workouts can\'t be changed.'**
+  String get bookingCompletedBanner;
+
+  /// No description provided for @bookingPausedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This client is paused: the booking is read-only.'**
+  String get bookingPausedBanner;
+
+  /// No description provided for @bookingGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking can no longer be edited.'**
+  String get bookingGone;
+
+  /// No description provided for @bookingChangeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date'**
+  String get bookingChangeDate;
+
+  /// No description provided for @bookingBackToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to calendar'**
+  String get bookingBackToCalendar;
 }
 
 class _AppLocalizationsDelegate

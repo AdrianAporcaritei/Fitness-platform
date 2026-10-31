@@ -1313,4 +1313,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookClientGone => 'This client can no longer be booked.';
+
+  @override
+  String get bookingDelete => 'Delete booking';
+
+  @override
+  String bookingDeleteConfirm(String workout, String client, String date) {
+    return 'Remove $workout from $client\'s calendar on $date?';
+  }
+
+  @override
+  String get bookingDeleted => 'Booking deleted.';
+
+  @override
+  String get bookingCompletedBanner => 'Completed workouts can\'t be changed.';
+
+  @override
+  String get bookingPausedBanner =>
+      'This client is paused: the booking is read-only.';
+
+  @override
+  String get bookingGone => 'This booking can no longer be edited.';
+
+  @override
+  String get bookingChangeDate => 'Change date';
+
+  @override
+  String get bookingBackToCalendar => 'Back to calendar';
 }
