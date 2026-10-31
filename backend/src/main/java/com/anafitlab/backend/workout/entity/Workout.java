@@ -1,6 +1,7 @@
 package com.anafitlab.backend.workout.entity;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -11,6 +12,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -34,6 +37,17 @@ public class Workout {
 
 	@Column(name = "description")
 	private String description;
+
+	/** Set only on a booking: the client the workout is scheduled for. Null for library workouts. */
+	@Column(name = "client_id")
+	private UUID clientId;
+
+	@Column(name = "scheduled_date")
+	private LocalDate scheduledDate;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "status", nullable = false)
+	private WorkoutStatus status = WorkoutStatus.PLANNED;
 
 	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)
@@ -73,6 +87,30 @@ public class Workout {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public UUID getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(UUID clientId) {
+		this.clientId = clientId;
+	}
+
+	public LocalDate getScheduledDate() {
+		return scheduledDate;
+	}
+
+	public void setScheduledDate(LocalDate scheduledDate) {
+		this.scheduledDate = scheduledDate;
+	}
+
+	public WorkoutStatus getStatus() {
+		return status;
+	}
+
+	public void setStatus(WorkoutStatus status) {
+		this.status = status;
 	}
 
 	public Instant getCreatedAt() {

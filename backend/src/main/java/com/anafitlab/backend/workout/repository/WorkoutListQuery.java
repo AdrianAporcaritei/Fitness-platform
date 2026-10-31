@@ -29,7 +29,7 @@ public class WorkoutListQuery {
 	/** @param search null or blank for no search; otherwise a case-insensitive substring of the name */
 	public Result find(UUID coachId, String search, int page, int size) {
 		MapSqlParameterSource params = new MapSqlParameterSource("coachId", coachId);
-		StringBuilder where = new StringBuilder(" WHERE w.coach_id = :coachId");
+		StringBuilder where = new StringBuilder(" WHERE w.coach_id = :coachId AND w.client_id IS NULL");
 		if (search != null && !search.isBlank()) {
 			where.append(" AND lower(w.name) LIKE :pattern ESCAPE '\\'");
 			params.addValue("pattern", LikePatterns.contains(search));

@@ -492,5 +492,72 @@
   "error_WORKOUT_NOT_FOUND": "Workout not found.",
   "error_EXERCISE_NOT_AVAILABLE": "This exercise can't be added.",
   "error_SUPERSET_INVALID": "A superset needs at least two exercises next to each other.",
-  "error_TOO_MANY": "Too many items."
+  "error_TOO_MANY": "Too many items.",
+  "workoutsTabCalendar": "Calendar",
+  "calendarToday": "Today",
+  "calendarWeek": "Week",
+  "calendarMonth": "Month",
+  "calendarPrevious": "Previous",
+  "calendarNext": "Next",
+  "calendarLoadError": "Couldn't load the calendar.",
+  "calendarMore": "+{count} more",
+  "@calendarMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarPaused": "Paused",
+  "calendarEmptyHint": "No workouts booked in this period.",
+  "calendarNoClients": "Add a client to start booking workouts.",
+  "workoutStatusInProgress": "In progress",
+  "workoutStatusCompleted": "Completed",
+  "workoutStatusSkipped": "Skipped",
+  "error_WORKOUT_COMPLETED": "This workout is completed and can't be changed.",
+  "calendarBook": "Book workout",
+  "calendarAllClients": "All clients",
+  "bookClient": "Client",
+  "bookDate": "Date",
+  "bookWorkout": "Workout",
+  "bookSubmit": "Book",
+  "bookEmptyLibrary": "Your workout library is empty.",
+  "bookCreateWorkout": "Create workout",
+  "bookDone": "Booked {workout} for {client} on {date}",
+  "@bookDone": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookOpen": "Open",
+  "bookClientGone": "This client can no longer be booked.",
+  "bookingDelete": "Delete booking",
+  "bookingDeleteConfirm": "Remove {workout} from {client}'s calendar on {date}?",
+  "@bookingDeleteConfirm": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingDeleted": "Booking deleted.",
+  "bookingCompletedBanner": "Completed workouts can't be changed.",
+  "bookingPausedBanner": "This client is paused: the booking is read-only.",
+  "bookingGone": "This booking can no longer be edited.",
+  "bookingChangeDate": "Change date",
+  "bookingBackToCalendar": "Back to calendar"
 }

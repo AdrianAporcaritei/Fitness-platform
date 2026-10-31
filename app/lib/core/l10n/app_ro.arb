@@ -416,5 +416,65 @@
   "error_WORKOUT_NOT_FOUND": "Antrenamentul nu a fost găsit.",
   "error_EXERCISE_NOT_AVAILABLE": "Acest exercițiu nu poate fi adăugat.",
   "error_SUPERSET_INVALID": "Un superset are nevoie de cel puțin două exerciții consecutive.",
-  "error_TOO_MANY": "Prea multe elemente."
+  "error_TOO_MANY": "Prea multe elemente.",
+  "workoutsTabCalendar": "Calendar",
+  "calendarToday": "Azi",
+  "calendarWeek": "Săptămână",
+  "calendarMonth": "Lună",
+  "calendarPrevious": "Înapoi",
+  "calendarNext": "Înainte",
+  "calendarLoadError": "Calendarul nu s-a putut încărca.",
+  "calendarMore": "+{count} în plus",
+  "calendarPaused": "În pauză",
+  "calendarEmptyHint": "Niciun antrenament programat în această perioadă.",
+  "calendarNoClients": "Adaugă un client ca să poți programa antrenamente.",
+  "workoutStatusInProgress": "În desfășurare",
+  "workoutStatusCompleted": "Finalizat",
+  "workoutStatusSkipped": "Omis",
+  "error_WORKOUT_COMPLETED": "Antrenamentul este finalizat și nu mai poate fi modificat.",
+  "calendarBook": "Programează antrenament",
+  "calendarAllClients": "Toți clienții",
+  "bookClient": "Client",
+  "bookDate": "Data",
+  "bookWorkout": "Antrenament",
+  "bookSubmit": "Programează",
+  "bookEmptyLibrary": "Biblioteca de antrenamente este goală.",
+  "bookCreateWorkout": "Creează antrenament",
+  "bookDone": "{workout} programat pentru {client} pe {date}",
+  "@bookDone": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookOpen": "Deschide",
+  "bookClientGone": "Acest client nu mai poate fi programat.",
+  "bookingDelete": "Șterge programarea",
+  "bookingDeleteConfirm": "Elimini {workout} din calendarul lui {client} pe {date}?",
+  "@bookingDeleteConfirm": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingDeleted": "Programare ștearsă.",
+  "bookingCompletedBanner": "Antrenamentele finalizate nu mai pot fi modificate.",
+  "bookingPausedBanner": "Clientul este în pauză: programarea poate fi doar vizualizată.",
+  "bookingGone": "Această programare nu mai poate fi editată.",
+  "bookingChangeDate": "Schimbă data",
+  "bookingBackToCalendar": "Înapoi la calendar"
 }

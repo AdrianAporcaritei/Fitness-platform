@@ -1239,4 +1239,117 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get error_TOO_MANY => 'Prea multe elemente.';
+
+  @override
+  String get workoutsTabCalendar => 'Calendar';
+
+  @override
+  String get calendarToday => 'Azi';
+
+  @override
+  String get calendarWeek => 'Săptămână';
+
+  @override
+  String get calendarMonth => 'Lună';
+
+  @override
+  String get calendarPrevious => 'Înapoi';
+
+  @override
+  String get calendarNext => 'Înainte';
+
+  @override
+  String get calendarLoadError => 'Calendarul nu s-a putut încărca.';
+
+  @override
+  String calendarMore(int count) {
+    return '+$count în plus';
+  }
+
+  @override
+  String get calendarPaused => 'În pauză';
+
+  @override
+  String get calendarEmptyHint =>
+      'Niciun antrenament programat în această perioadă.';
+
+  @override
+  String get calendarNoClients =>
+      'Adaugă un client ca să poți programa antrenamente.';
+
+  @override
+  String get workoutStatusInProgress => 'În desfășurare';
+
+  @override
+  String get workoutStatusCompleted => 'Finalizat';
+
+  @override
+  String get workoutStatusSkipped => 'Omis';
+
+  @override
+  String get error_WORKOUT_COMPLETED =>
+      'Antrenamentul este finalizat și nu mai poate fi modificat.';
+
+  @override
+  String get calendarBook => 'Programează antrenament';
+
+  @override
+  String get calendarAllClients => 'Toți clienții';
+
+  @override
+  String get bookClient => 'Client';
+
+  @override
+  String get bookDate => 'Data';
+
+  @override
+  String get bookWorkout => 'Antrenament';
+
+  @override
+  String get bookSubmit => 'Programează';
+
+  @override
+  String get bookEmptyLibrary => 'Biblioteca de antrenamente este goală.';
+
+  @override
+  String get bookCreateWorkout => 'Creează antrenament';
+
+  @override
+  String bookDone(String workout, String client, String date) {
+    return '$workout programat pentru $client pe $date';
+  }
+
+  @override
+  String get bookOpen => 'Deschide';
+
+  @override
+  String get bookClientGone => 'Acest client nu mai poate fi programat.';
+
+  @override
+  String get bookingDelete => 'Șterge programarea';
+
+  @override
+  String bookingDeleteConfirm(String workout, String client, String date) {
+    return 'Elimini $workout din calendarul lui $client pe $date?';
+  }
+
+  @override
+  String get bookingDeleted => 'Programare ștearsă.';
+
+  @override
+  String get bookingCompletedBanner =>
+      'Antrenamentele finalizate nu mai pot fi modificate.';
+
+  @override
+  String get bookingPausedBanner =>
+      'Clientul este în pauză: programarea poate fi doar vizualizată.';
+
+  @override
+  String get bookingGone => 'Această programare nu mai poate fi editată.';
+
+  @override
+  String get bookingChangeDate => 'Schimbă data';
+
+  @override
+  String get bookingBackToCalendar => 'Înapoi la calendar';
 }

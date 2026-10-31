@@ -2341,6 +2341,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many items.'**
   String get error_TOO_MANY;
+
+  /// No description provided for @workoutsTabCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get workoutsTabCalendar;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calendarToday;
+
+  /// No description provided for @calendarWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get calendarWeek;
+
+  /// No description provided for @calendarMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get calendarMonth;
+
+  /// No description provided for @calendarPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get calendarPrevious;
+
+  /// No description provided for @calendarNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get calendarNext;
+
+  /// No description provided for @calendarLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the calendar.'**
+  String get calendarLoadError;
+
+  /// No description provided for @calendarMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String calendarMore(int count);
+
+  /// No description provided for @calendarPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get calendarPaused;
+
+  /// No description provided for @calendarEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts booked in this period.'**
+  String get calendarEmptyHint;
+
+  /// No description provided for @calendarNoClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a client to start booking workouts.'**
+  String get calendarNoClients;
+
+  /// No description provided for @workoutStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get workoutStatusInProgress;
+
+  /// No description provided for @workoutStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get workoutStatusCompleted;
+
+  /// No description provided for @workoutStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get workoutStatusSkipped;
+
+  /// No description provided for @error_WORKOUT_COMPLETED.
+  ///
+  /// In en, this message translates to:
+  /// **'This workout is completed and can\'t be changed.'**
+  String get error_WORKOUT_COMPLETED;
+
+  /// No description provided for @calendarBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book workout'**
+  String get calendarBook;
+
+  /// No description provided for @calendarAllClients.
+  ///
+  /// In en, this message translates to:
+  /// **'All clients'**
+  String get calendarAllClients;
+
+  /// No description provided for @bookClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get bookClient;
+
+  /// No description provided for @bookDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get bookDate;
+
+  /// No description provided for @bookWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get bookWorkout;
+
+  /// No description provided for @bookSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get bookSubmit;
+
+  /// No description provided for @bookEmptyLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workout library is empty.'**
+  String get bookEmptyLibrary;
+
+  /// No description provided for @bookCreateWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Create workout'**
+  String get bookCreateWorkout;
+
+  /// No description provided for @bookDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked {workout} for {client} on {date}'**
+  String bookDone(String workout, String client, String date);
+
+  /// No description provided for @bookOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get bookOpen;
+
+  /// No description provided for @bookClientGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This client can no longer be booked.'**
+  String get bookClientGone;
+
+  /// No description provided for @bookingDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete booking'**
+  String get bookingDelete;
+
+  /// No description provided for @bookingDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {workout} from {client}\'s calendar on {date}?'**
+  String bookingDeleteConfirm(String workout, String client, String date);
+
+  /// No description provided for @bookingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking deleted.'**
+  String get bookingDeleted;
+
+  /// No description provided for @bookingCompletedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed workouts can\'t be changed.'**
+  String get bookingCompletedBanner;
+
+  /// No description provided for @bookingPausedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This client is paused: the booking is read-only.'**
+  String get bookingPausedBanner;
+
+  /// No description provided for @bookingGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking can no longer be edited.'**
+  String get bookingGone;
+
+  /// No description provided for @bookingChangeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date'**
+  String get bookingChangeDate;
+
+  /// No description provided for @bookingBackToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to calendar'**
+  String get bookingBackToCalendar;
 }
 
 class _AppLocalizationsDelegate

@@ -12,9 +12,14 @@ import com.anafitlab.backend.workout.entity.Workout;
 
 public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 
-	Optional<Workout> findByIdAndCoachId(UUID id, UUID coachId);
+	Optional<Workout> findByIdAndCoachIdAndClientIdIsNull(UUID id, UUID coachId);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	Optional<Workout> findForUpdateByIdAndCoachId(UUID id, UUID coachId);
+	Optional<Workout> findForUpdateByIdAndCoachIdAndClientIdIsNull(UUID id, UUID coachId);
+
+	Optional<Workout> findByIdAndCoachIdAndClientIdIsNotNull(UUID id, UUID coachId);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<Workout> findForUpdateByIdAndCoachIdAndClientIdIsNotNull(UUID id, UUID coachId);
 
 }

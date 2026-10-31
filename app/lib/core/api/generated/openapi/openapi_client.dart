@@ -6,6 +6,8 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../models/add_client_request.dart';
+import '../models/book_workout_request.dart';
+import '../models/calendar_entry.dart';
 import '../models/change_health_note_active_request.dart';
 import '../models/change_password_request.dart';
 import '../models/change_relationship_request.dart';
@@ -39,6 +41,8 @@ import '../models/register_coach_request.dart';
 import '../models/save_client_profile_request.dart';
 import '../models/save_goal_request.dart';
 import '../models/save_health_note_request.dart';
+import '../models/scheduled_workout.dart';
+import '../models/scheduled_workout_request.dart';
 import '../models/token_response.dart';
 import '../models/update_coach_profile_request.dart';
 import '../models/update_me_request.dart';
@@ -289,6 +293,53 @@ abstract class OpenapiClient {
   /// The copy is named "<name> (copy)", cut so the whole name is at most 120 characters. Copies name, description, exercises and sets, with new ids and timestamps.
   @POST('/coach/workouts/{id}/duplicate')
   Future<Workout> duplicateWorkout({
+    @Path('id') required String id,
+  });
+
+  /// Scheduled workouts of the coach's clients in a date range.
+  ///
+  /// Both ends are inclusive and the range is at most 42 days (from to to, counting both days). Includes clients with an ACTIVE or PAUSED relationship; ended relationships are excluded. Ordered by date, then client last name, first name, then workout name. Available to coaches whose email is not yet verified.
+  ///
+  /// [from] - First day, inclusive, as yyyy-MM-dd.
+  ///
+  /// [to] - Last day, inclusive, as yyyy-MM-dd. At most 42 days after from.
+  ///
+  /// [clientId] - Only this client's entries. A client who is not one of the coach's current clients yields an empty list.
+  @GET('/coach/calendar')
+  Future<List<CalendarEntry>> listCalendar({
+    @Query('from') required String from,
+    @Query('to') required String to,
+    @Query('clientId') String? clientId,
+  });
+
+  /// Book a library workout for a client on a date.
+  ///
+  /// Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only.
+  @POST('/coach/scheduled-workouts')
+  Future<ScheduledWorkout> bookWorkout({
+    @Body() required BookWorkoutRequest body,
+  });
+
+  /// One scheduled workout of the coach's clients.
+  @GET('/coach/scheduled-workouts/{id}')
+  Future<ScheduledWorkout> getScheduledWorkout({
+    @Path('id') required String id,
+  });
+
+  /// Replace the whole scheduled workout (date, name, description, exercises and sets).
+  ///
+  /// Only the client's copy changes, never the library workout. A COMPLETED workout can never be modified.
+  @PUT('/coach/scheduled-workouts/{id}')
+  Future<ScheduledWorkout> updateScheduledWorkout({
+    @Path('id') required String id,
+    @Body() required ScheduledWorkoutRequest body,
+  });
+
+  /// Permanently delete a scheduled workout.
+  ///
+  /// A COMPLETED workout can never be deleted.
+  @DELETE('/coach/scheduled-workouts/{id}')
+  Future<void> deleteScheduledWorkout({
     @Path('id') required String id,
   });
 

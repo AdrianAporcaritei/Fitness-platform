@@ -333,4 +333,41 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 				.isInstanceOf(DataIntegrityViolationException.class);
 	}
 
+	private void insertBooking(UUID id, UUID coach, UUID client, String date, String status) {
+		jdbc.update("""
+				INSERT INTO workout (id, coach_id, name, client_id, scheduled_date, status)
+				VALUES (?, ?, 'Booked', ?, ?::date, ?)
+				""", id, coach, client, date, status);
+	}
+
+	@Test
+	void workoutBookingNeedsClientAndDate() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID client = insertUser("client@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertBooking(UUID.randomUUID(), coach, client, null, "PLANNED"))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_booking");
+		assertThatThrownBy(() -> insertBooking(UUID.randomUUID(), coach, null, "2026-11-02", "PLANNED"))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_booking");
+		insertBooking(UUID.randomUUID(), coach, client, "2026-11-02", "PLANNED");
+		assertThatThrownBy(() -> insertBooking(UUID.randomUUID(), coach, client, "2026-11-02", "DONE"))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_status");
+	}
+
+	@Test
+	void deletingClientDeletesBookings() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID client = insertUser("client@x.ro", "CLIENT");
+		UUID library = insertWorkout(coach);
+		UUID booking = UUID.randomUUID();
+		insertBooking(booking, coach, client, "2026-11-02", "PLANNED");
+		insertSet(insertWorkoutExercise(booking, BENCH_PRESS, 1), 1, "WORKING", 10, null);
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", client);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout WHERE id = ?", Integer.class, booking)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_exercise WHERE workout_id = ?", Integer.class, booking)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_set", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout WHERE id = ?", Integer.class, library)).isEqualTo(1);
+	}
+
 }

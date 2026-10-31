@@ -1230,4 +1230,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_TOO_MANY => 'Too many items.';
+
+  @override
+  String get workoutsTabCalendar => 'Calendar';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarWeek => 'Week';
+
+  @override
+  String get calendarMonth => 'Month';
+
+  @override
+  String get calendarPrevious => 'Previous';
+
+  @override
+  String get calendarNext => 'Next';
+
+  @override
+  String get calendarLoadError => 'Couldn\'t load the calendar.';
+
+  @override
+  String calendarMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get calendarPaused => 'Paused';
+
+  @override
+  String get calendarEmptyHint => 'No workouts booked in this period.';
+
+  @override
+  String get calendarNoClients => 'Add a client to start booking workouts.';
+
+  @override
+  String get workoutStatusInProgress => 'In progress';
+
+  @override
+  String get workoutStatusCompleted => 'Completed';
+
+  @override
+  String get workoutStatusSkipped => 'Skipped';
+
+  @override
+  String get error_WORKOUT_COMPLETED =>
+      'This workout is completed and can\'t be changed.';
+
+  @override
+  String get calendarBook => 'Book workout';
+
+  @override
+  String get calendarAllClients => 'All clients';
+
+  @override
+  String get bookClient => 'Client';
+
+  @override
+  String get bookDate => 'Date';
+
+  @override
+  String get bookWorkout => 'Workout';
+
+  @override
+  String get bookSubmit => 'Book';
+
+  @override
+  String get bookEmptyLibrary => 'Your workout library is empty.';
+
+  @override
+  String get bookCreateWorkout => 'Create workout';
+
+  @override
+  String bookDone(String workout, String client, String date) {
+    return 'Booked $workout for $client on $date';
+  }
+
+  @override
+  String get bookOpen => 'Open';
+
+  @override
+  String get bookClientGone => 'This client can no longer be booked.';
+
+  @override
+  String get bookingDelete => 'Delete booking';
+
+  @override
+  String bookingDeleteConfirm(String workout, String client, String date) {
+    return 'Remove $workout from $client\'s calendar on $date?';
+  }
+
+  @override
+  String get bookingDeleted => 'Booking deleted.';
+
+  @override
+  String get bookingCompletedBanner => 'Completed workouts can\'t be changed.';
+
+  @override
+  String get bookingPausedBanner =>
+      'This client is paused: the booking is read-only.';
+
+  @override
+  String get bookingGone => 'This booking can no longer be edited.';
+
+  @override
+  String get bookingChangeDate => 'Change date';
+
+  @override
+  String get bookingBackToCalendar => 'Back to calendar';
 }

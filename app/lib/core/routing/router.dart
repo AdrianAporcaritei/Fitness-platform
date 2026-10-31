@@ -13,10 +13,14 @@ import '../../features/client_profile/client_profile_page.dart';
 import '../../features/coach/clients/clients_page.dart';
 import '../../features/coach/clients/client_list_query.dart';
 import '../../features/coach/shell/coach_shell.dart';
+import '../../features/coach/workouts/calendar/calendar_dates.dart';
+import '../../features/coach/workouts/calendar/calendar_page.dart';
+import '../../features/coach/workouts/calendar/calendar_query.dart';
 import '../../features/coach/workouts/exercises/exercise_detail_page.dart';
 import '../../features/coach/workouts/exercises/exercise_form_page.dart';
 import '../../features/coach/workouts/exercises/exercise_list_query.dart';
 import '../../features/coach/workouts/exercises/exercises_page.dart';
+import '../../features/coach/workouts/library/editor_target.dart';
 import '../../features/coach/workouts/library/unsaved_changes.dart';
 import '../../features/coach/workouts/library/workout_editor_page.dart';
 import '../../features/coach/workouts/library/workout_list_query.dart';
@@ -24,6 +28,7 @@ import '../../features/coach/workouts/library/workouts_page.dart';
 import '../../features/home/home_page.dart';
 import '../api/generated/export.dart';
 import '../auth/auth_controller.dart';
+import '../time.dart';
 import 'splash_page.dart';
 
 abstract final class Routes {
@@ -42,6 +47,15 @@ abstract final class Routes {
   static const coachWorkoutLibrary = '/coach/workouts/library';
   static const coachWorkoutNew = '/coach/workouts/library/new';
   static String coachWorkout(String id) => '$coachWorkoutLibrary/$id';
+  static const coachCalendar = '/coach/workouts/calendar';
+
+  /// A booked workout; [back] is the calendar view to return to.
+  static String coachBooking(String id, {Uri? back}) {
+    final base = '$coachCalendar/$id';
+    final query = back?.query ?? '';
+    return query.isEmpty ? base : '$base?$query';
+  }
+
   static const coachExercises = '/coach/workouts/exercises';
   static const coachExerciseNew = '/coach/workouts/exercises/new';
   static String coachExercise(String id) => '$coachExercises/$id';
@@ -77,6 +91,7 @@ const _known = {
 final _joinPath = RegExp(r'^/join/[^/]+$');
 final _coachClientPath = RegExp(r'^/coach/clients/[^/]+$');
 final _workoutPath = RegExp(r'^/coach/workouts/library(/new|/[^/]+)?$');
+final _calendarPath = RegExp(r'^/coach/workouts/calendar(/[^/]+)?$');
 final _exercisePath = RegExp(
   r'^/coach/workouts/exercises(/new|/[^/]+(/edit)?)?$',
 );
@@ -102,7 +117,9 @@ String? authRedirect(AuthState auth, Uri uri) {
   final path = uri.path;
   final isClientPage = _coachClientPath.hasMatch(path);
   final isExercisePage =
-      _exercisePath.hasMatch(path) || _workoutPath.hasMatch(path);
+      _exercisePath.hasMatch(path) ||
+      _workoutPath.hasMatch(path) ||
+      _calendarPath.hasMatch(path);
   final known =
       _known.contains(path) ||
       _joinPath.hasMatch(path) ||
@@ -231,15 +248,41 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 onExit: (context, _) => confirmLeave(context),
-                builder: (_, _) => const WorkoutEditorPage(),
+                builder: (_, _) =>
+                    const WorkoutEditorPage(target: LibraryTarget(null)),
               ),
               GoRoute(
                 path: ':id',
                 onExit: (context, _) => confirmLeave(context),
-                builder: (_, s) =>
-                    WorkoutEditorPage(id: s.pathParameters['id']),
+                builder: (_, s) => WorkoutEditorPage(
+                  target: LibraryTarget(s.pathParameters['id']),
+                ),
               ),
             ],
+          ),
+          GoRoute(
+            path: Routes.coachCalendar,
+            builder: (_, s) => CalendarPage(
+              query: CalendarQuery.fromUri(
+                s.uri,
+                dateOnly(ref.read(nowProvider)()),
+              ),
+            ),
+          ),
+          GoRoute(
+            // A booking in the workout editor; leaving with unsaved changes
+            // asks first. The query is the calendar view to return to.
+            path: '${Routes.coachCalendar}/:id',
+            onExit: (context, _) => confirmLeave(context),
+            builder: (_, s) => WorkoutEditorPage(
+              target: BookingTarget(
+                s.pathParameters['id']!,
+                CalendarQuery.fromUri(
+                  s.uri,
+                  dateOnly(ref.read(nowProvider)()),
+                ).toUri(),
+              ),
+            ),
           ),
           GoRoute(
             path: Routes.coachExercises,

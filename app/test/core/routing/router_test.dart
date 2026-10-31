@@ -74,6 +74,11 @@ Future<FakeApi> _pumpSignedIn(
     '/coach/workouts/w1',
     (_) => FakeResponse.json(200, workoutJson()),
   );
+  api.on(
+    'GET',
+    '/coach/calendar',
+    (_) => FakeResponse.json(200, [calendarEntryJson()]),
+  );
   await pumpApp(
     t,
     api: api,
@@ -321,6 +326,25 @@ void main() {
     ) async {
       await pumpApp(t, initialLocation: '/coach/clients/c1');
       expect(currentLocation(t), '/login?from=%2Fcoach%2Fclients%2Fc1');
+    });
+  });
+
+  group('calendar page', () {
+    const path = '/coach/workouts/calendar?date=2026-11-04';
+
+    testWidgets('CLIENT at the calendar -> /home', (t) async {
+      await _pumpSignedIn(t, path, role: 'CLIENT');
+      expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('COACH stays on the calendar', (t) async {
+      await _pumpSignedIn(t, path, role: 'COACH');
+      expect(currentLocation(t), path);
+    });
+
+    testWidgets('signed out -> login with from', (t) async {
+      await pumpApp(t, initialLocation: path);
+      expect(currentLocation(t), '/login?from=${Uri.encodeComponent(path)}');
     });
   });
 
