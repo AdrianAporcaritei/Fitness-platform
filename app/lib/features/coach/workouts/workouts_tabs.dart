@@ -7,10 +7,14 @@ import '../../../core/routing/router.dart';
 /// The tab bar at the top of the Workouts section: the workout library, the
 /// exercise library and the calendar.
 class WorkoutsTabs extends StatelessWidget {
-  const WorkoutsTabs({super.key, required this.location});
+  const WorkoutsTabs({super.key, required this.location, this.calendarTarget});
 
   /// The current path, used to select the tab.
   final String location;
+
+  /// Where the Calendar tab goes when not the plain calendar (the booking
+  /// editor passes the calendar view it came from).
+  final Uri? calendarTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,7 @@ class WorkoutsTabs extends StatelessWidget {
         onTap: (i) => context.go(switch (i) {
           0 => Routes.coachWorkoutLibrary,
           1 => Routes.coachExercises,
-          _ => Routes.coachCalendar,
+          _ => calendarTarget?.toString() ?? Routes.coachCalendar,
         }),
         tabs: [
           Tab(text: l.workoutsTabWorkouts),

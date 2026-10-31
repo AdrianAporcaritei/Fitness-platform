@@ -193,4 +193,31 @@ void main() {
     await t.pumpAndSettle();
     expect(currentLocation(t), '/coach/clients');
   });
+
+  testWidgets('month wide at large text: cell fits, +N more visible', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      location: '$_cal?view=month&date=2026-11-04',
+      size: const Size(1200, 2400),
+    );
+    // The shell sidebar overflows at this scale (not part of the calendar);
+    // only errors raised by the month view count here.
+    final errors = <String>[];
+    final previous = FlutterError.onError;
+    FlutterError.onError = (d) => errors.add(d.toString());
+    addTearDown(() => FlutterError.onError = previous);
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpAndSettle();
+    expect(errors.where((e) => e.contains('calendar_month_view')), isEmpty);
+    expect(
+      find.descendant(
+        of: _day('2026-11-04'),
+        matching: find.textContaining('more'),
+      ),
+      findsOneWidget,
+    );
+  });
 }

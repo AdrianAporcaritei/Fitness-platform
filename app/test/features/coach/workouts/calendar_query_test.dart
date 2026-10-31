@@ -18,13 +18,13 @@ void main() {
   test('round-trips through the URI', () {
     final q = CalendarQuery.fromUri(
       Uri.parse(
-        '/coach/workouts/calendar?view=month&date=2026-11-04&client=c1',
+        '/coach/workouts/calendar?view=month&date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
       ),
       _today,
     );
     expect(q.view, CalendarView.month);
     expect(q.date, DateTime(2026, 11, 4));
-    expect(q.clientId, 'c1');
+    expect(q.clientId, '11111111-1111-4111-8111-111111111111');
     expect(CalendarQuery.fromUri(q.toUri(), _today), q);
   });
 
@@ -83,5 +83,21 @@ void main() {
     expect(b.date, DateTime(2026, 11, 4));
     expect(b.clientId, 'b');
     expect(q.withClient(null).clientId, isNull);
+  });
+
+  test('a client that is not UUID-shaped falls back to all clients', () {
+    for (final bad in ['abc', 'c1', '1234', "' or 1=1"]) {
+      final q = CalendarQuery.fromUri(
+        Uri(path: '/coach/workouts/calendar', queryParameters: {'client': bad}),
+        _today,
+      );
+      expect(q.clientId, isNull, reason: bad);
+    }
+    const id = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+    final ok = CalendarQuery.fromUri(
+      Uri.parse('/coach/workouts/calendar?client=$id'),
+      _today,
+    );
+    expect(ok.clientId, id);
   });
 }

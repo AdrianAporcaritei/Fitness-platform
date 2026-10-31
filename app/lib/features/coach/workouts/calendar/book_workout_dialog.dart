@@ -112,9 +112,9 @@ class _BookWorkoutDialogState extends ConsumerState<BookWorkoutDialog> {
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      initialDate: clampPickerDate(_date),
+      firstDate: pickerFirstDate,
+      lastDate: pickerLastDate,
     );
     if (picked != null && mounted) setState(() => _date = dateOnly(picked));
   }
@@ -221,60 +221,71 @@ class _BookWorkoutDialogState extends ConsumerState<BookWorkoutDialog> {
               ],
             ),
             const SizedBox(height: 16),
-            Text(l.bookClient, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            ClientPickerField(
-              fieldKey: const Key('book-client'),
-              selectedId: _client?.id,
-              selectedName: _client?.name,
-              activeOnly: true,
-              onChanged: (c) => setState(() {
-                _client = c;
-                _clientGone = false;
-              }),
-            ),
-            if (_clientGone) _Problem(l.bookClientGone),
-            const SizedBox(height: 16),
-            Text(l.bookDate, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            OutlinedButton.icon(
-              onPressed: _pickDate,
-              icon: const Icon(Icons.event_outlined, size: 18),
-              label: Text(DateFormat.yMMMEd(locale).format(_date)),
-            ),
-            const SizedBox(height: 16),
-            Text(l.bookWorkout, style: theme.textTheme.labelLarge),
-            const SizedBox(height: 6),
-            if (emptyLibrary) ...[
-              Text(
-                l.bookEmptyLibrary,
-                style: const TextStyle(color: AppTokens.textMuted),
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton(
-                  onPressed: () {
-                    final router = GoRouter.of(context);
-                    Navigator.of(context).pop();
-                    router.go(Routes.coachWorkoutNew);
-                  },
-                  child: Text(l.bookCreateWorkout),
+            // The form scrolls so the buttons stay reachable on short screens.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l.bookClient, style: theme.textTheme.labelLarge),
+                    const SizedBox(height: 6),
+                    ClientPickerField(
+                      fieldKey: const Key('book-client'),
+                      selectedId: _client?.id,
+                      selectedName: _client?.name,
+                      activeOnly: true,
+                      onChanged: (c) => setState(() {
+                        _client = c;
+                        _clientGone = false;
+                      }),
+                    ),
+                    if (_clientGone) _Problem(l.bookClientGone),
+                    const SizedBox(height: 16),
+                    Text(l.bookDate, style: theme.textTheme.labelLarge),
+                    const SizedBox(height: 6),
+                    OutlinedButton.icon(
+                      onPressed: _pickDate,
+                      icon: const Icon(Icons.event_outlined, size: 18),
+                      label: Text(DateFormat.yMMMEd(locale).format(_date)),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(l.bookWorkout, style: theme.textTheme.labelLarge),
+                    const SizedBox(height: 6),
+                    if (emptyLibrary) ...[
+                      Text(
+                        l.bookEmptyLibrary,
+                        style: const TextStyle(color: AppTokens.textMuted),
+                      ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            final router = GoRouter.of(context);
+                            Navigator.of(context).pop();
+                            router.go(Routes.coachWorkoutNew);
+                          },
+                          child: Text(l.bookCreateWorkout),
+                        ),
+                      ),
+                    ] else ...[
+                      TextField(
+                        controller: _search,
+                        onChanged: _onSearchChanged,
+                        decoration: InputDecoration(
+                          hintText: l.workoutsSearchHint,
+                          prefixIcon: const Icon(Icons.search, size: 20),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(height: 200, child: _workoutList(context)),
+                    ],
+                    if (_error != null) _Problem(errorMessage(l, _error!)),
+                  ],
                 ),
               ),
-            ] else ...[
-              TextField(
-                controller: _search,
-                onChanged: _onSearchChanged,
-                decoration: InputDecoration(
-                  hintText: l.workoutsSearchHint,
-                  prefixIcon: const Icon(Icons.search, size: 20),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(height: 200, child: _workoutList(context)),
-            ],
-            if (_error != null) _Problem(errorMessage(l, _error!)),
+            ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,

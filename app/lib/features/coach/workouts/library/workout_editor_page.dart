@@ -621,6 +621,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       location: target is BookingTarget
           ? Routes.coachCalendar
           : Routes.coachWorkoutLibrary,
+      calendarTarget: target is BookingTarget ? target.back : null,
     );
     final readOnly = _readOnly;
     _reportChanges();

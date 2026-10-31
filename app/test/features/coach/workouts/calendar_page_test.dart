@@ -87,7 +87,10 @@ void main() {
         200,
         clientPageJson(
           items: [
-            clientItemJson(id: 'c1', name: 'Maria Popescu'),
+            clientItemJson(
+              id: '11111111-1111-4111-8111-111111111111',
+              name: 'Maria Popescu',
+            ),
             clientItemJson(id: 'c3', name: 'Invited Pop', status: 'INVITED'),
             clientItemJson(id: 'c4', name: 'Ended Pop', status: 'ENDED'),
           ],
@@ -96,7 +99,7 @@ void main() {
       setup: (api) {
         api.on(
           'GET',
-          '/clients/c1',
+          '/clients/11111111-1111-4111-8111-111111111111',
           (_) => FakeResponse.json(
             200,
             clientSummaryJson(firstName: 'Maria', lastName: 'Popescu'),
@@ -123,8 +126,14 @@ void main() {
 
     await t.tap(find.text('Maria Popescu'));
     await t.pumpAndSettle();
-    expect(currentLocation(t), '$_cal?date=2026-11-04&client=c1');
-    expect(_lastQuery(api), containsPair('clientId', 'c1'));
+    expect(
+      currentLocation(t),
+      '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
+    );
+    expect(
+      _lastQuery(api),
+      containsPair('clientId', '11111111-1111-4111-8111-111111111111'),
+    );
 
     await t.tap(find.byKey(const Key('calendar-client-filter')));
     await t.pump(const Duration(milliseconds: 300));
@@ -139,11 +148,12 @@ void main() {
   ) async {
     await pumpCoach(
       t,
-      location: '$_cal?date=2026-11-04&client=c1',
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
       setup: (api) {
         api.on(
           'GET',
-          '/clients/c1',
+          '/clients/11111111-1111-4111-8111-111111111111',
           (_) => FakeResponse.json(
             200,
             clientSummaryJson(
@@ -167,11 +177,12 @@ void main() {
   testWidgets('a filtered client that is gone drops the filter', (t) async {
     await pumpCoach(
       t,
-      location: '$_cal?date=2026-11-04&client=c1',
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
       setup: (api) {
         api.on(
           'GET',
-          '/clients/c1',
+          '/clients/11111111-1111-4111-8111-111111111111',
           (_) => FakeResponse.problem(404, 'CLIENT_NOT_FOUND'),
         );
         api.on('GET', '/coach/calendar', (_) => FakeResponse.json(200, []));

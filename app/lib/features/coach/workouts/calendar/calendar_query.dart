@@ -3,6 +3,10 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/routing/router.dart';
 import 'calendar_dates.dart';
 
+final _uuid = RegExp(
+  r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+);
+
 enum CalendarView { week, month }
 
 /// The date range shown, both ends inclusive.
@@ -25,7 +29,7 @@ class CalendarQuery {
     return CalendarQuery(
       view: params['view'] == 'month' ? CalendarView.month : CalendarView.week,
       date: parseIsoDate(params['date'] ?? '') ?? today,
-      clientId: client == null || client.isEmpty ? null : client,
+      clientId: client != null && _uuid.hasMatch(client) ? client : null,
     );
   }
 

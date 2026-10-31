@@ -48,3 +48,14 @@ Map<DateTime, List<CalendarEntry>> groupByDay(List<CalendarEntry> entries) {
   }
   return byDay;
 }
+
+/// Bounds of the booking date pickers.
+final pickerFirstDate = DateTime(2000);
+final pickerLastDate = DateTime(2100);
+
+/// [d] limited to the picker bounds (showDatePicker asserts on a date outside).
+DateTime clampPickerDate(DateTime d) => d.isBefore(pickerFirstDate)
+    ? pickerFirstDate
+    : d.isAfter(pickerLastDate)
+    ? pickerLastDate
+    : d;

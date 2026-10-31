@@ -17,8 +17,15 @@ FakeResponse _clients(RequestOptions r) => FakeResponse.json(
   200,
   clientPageJson(
     items: [
-      clientItemJson(id: 'c1', name: 'Maria Popescu'),
-      clientItemJson(id: 'c2', name: 'Dan Ion', status: 'PAUSED'),
+      clientItemJson(
+        id: '11111111-1111-4111-8111-111111111111',
+        name: 'Maria Popescu',
+      ),
+      clientItemJson(
+        id: '22222222-2222-4222-8222-222222222222',
+        name: 'Dan Ion',
+        status: 'PAUSED',
+      ),
     ],
   ),
 );
@@ -39,11 +46,15 @@ Future<FakeApi> _pump(
   setup: (api) {
     api.on(
       'GET',
-      '/clients/c1',
+      '/clients/11111111-1111-4111-8111-111111111111',
       summary ??
           (_) => FakeResponse.json(
             200,
-            clientSummaryJson(firstName: 'Maria', lastName: 'Popescu'),
+            clientSummaryJson(
+              id: '11111111-1111-4111-8111-111111111111',
+              firstName: 'Maria',
+              lastName: 'Popescu',
+            ),
           ),
     );
     more?.call(api);
@@ -71,7 +82,7 @@ Future<FakeApi> _pump(
             scheduledWorkoutJson(
               id: 's9',
               name: 'Legs',
-              clientId: 'c1',
+              clientId: '11111111-1111-4111-8111-111111111111',
               clientFirstName: 'Maria',
               clientLastName: 'Popescu',
             ),
@@ -91,7 +102,11 @@ void main() {
   testWidgets('opened from a day: date preset, client from the filter', (
     t,
   ) async {
-    await _pump(t, location: '$_cal?date=2026-11-04&client=c1');
+    await _pump(
+      t,
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
+    );
     await _openFromDay(t, '2026-11-04');
     expect(find.text('Wed, Nov 4, 2026'), findsOneWidget);
     expect(find.text('Maria Popescu'), findsWidgets);
@@ -100,7 +115,11 @@ void main() {
   });
 
   testWidgets('Book stays disabled until a workout is chosen', (t) async {
-    await _pump(t, location: '$_cal?date=2026-11-04&client=c1');
+    await _pump(
+      t,
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
+    );
     await _openFromDay(t, '2026-11-04');
     expect(t.widget<FilledButton>(_bookButton).onPressed, isNull);
     await t.tap(find.text('Legs'));
@@ -111,7 +130,11 @@ void main() {
   testWidgets('Book posts, closes, refreshes and shows the snackbar', (
     t,
   ) async {
-    final api = await _pump(t, location: '$_cal?date=2026-11-04&client=c1');
+    final api = await _pump(
+      t,
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
+    );
     await _openFromDay(t, '2026-11-04');
     await t.tap(find.text('Legs'));
     await t.pumpAndSettle();
@@ -123,7 +146,7 @@ void main() {
     final body = post.data is String
         ? jsonDecode(post.data as String)
         : post.data;
-    expect(body['clientId'], 'c1');
+    expect(body['clientId'], '11111111-1111-4111-8111-111111111111');
     expect(body['workoutId'], 'w1');
     expect(body['date'], startsWith('2026-11-04'));
     expect(find.byType(Dialog), findsNothing);
@@ -138,7 +161,8 @@ void main() {
   testWidgets('Open in the snackbar goes to the booking', (t) async {
     await _pump(
       t,
-      location: '$_cal?date=2026-11-04&client=c1',
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
       more: (api) => api.on(
         'GET',
         '/coach/scheduled-workouts/s9',
@@ -160,7 +184,8 @@ void main() {
   ) async {
     await _pump(
       t,
-      location: '$_cal?date=2026-11-04&client=c1',
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
       book: (_) => FakeResponse.problem(404, 'CLIENT_NOT_FOUND'),
     );
     await _openFromDay(t, '2026-11-04');
@@ -176,7 +201,8 @@ void main() {
   testWidgets('other errors are shown inline', (t) async {
     await _pump(
       t,
-      location: '$_cal?date=2026-11-04&client=c1',
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
       book: (_) => FakeResponse.problem(500, 'INTERNAL_ERROR'),
     );
     await _openFromDay(t, '2026-11-04');
@@ -233,28 +259,38 @@ void main() {
   testWidgets('preset client is found by id, beyond any list page', (t) async {
     final api = await _pump(
       t,
-      location: '$_cal?date=2026-11-04&client=c150',
+      location:
+          '$_cal?date=2026-11-04&client=15015015-0150-4150-8150-150150150150',
       more: (api) => api.on(
         'GET',
-        '/clients/c150',
+        '/clients/15015015-0150-4150-8150-150150150150',
         (_) => FakeResponse.json(
           200,
-          clientSummaryJson(id: 'c150', firstName: 'Zed', lastName: 'Last'),
+          clientSummaryJson(
+            id: '15015015-0150-4150-8150-150150150150',
+            firstName: 'Zed',
+            lastName: 'Last',
+          ),
         ),
       ),
     );
     await _openFromDay(t, '2026-11-04');
     expect(find.text('Zed Last'), findsWidgets);
-    expect(api.count('GET', '/clients/c150'), greaterThan(0));
+    expect(
+      api.count('GET', '/clients/15015015-0150-4150-8150-150150150150'),
+      greaterThan(0),
+    );
   });
 
   testWidgets('a paused client is not preset', (t) async {
     await _pump(
       t,
-      location: '$_cal?date=2026-11-04&client=c1',
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
       summary: (_) => FakeResponse.json(
         200,
         clientSummaryJson(
+          id: '11111111-1111-4111-8111-111111111111',
           firstName: 'Maria',
           lastName: 'Popescu',
           relationshipStatus: 'PAUSED',
@@ -271,7 +307,8 @@ void main() {
     final gate = Completer<void>();
     await _pump(
       t,
-      location: '$_cal?date=2026-11-04&client=c1',
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
       book: (_) async {
         await gate.future;
         return FakeResponse.json(
@@ -314,5 +351,51 @@ void main() {
     await t.pumpAndSettle();
     expect(find.widgetWithText(ListTile, 'Maria Popescu'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Dan Ion'), findsNothing);
+  });
+
+  testWidgets('fits a short laptop viewport and Book stays reachable', (
+    t,
+  ) async {
+    final api = await _pump(
+      t,
+      location:
+          '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
+      size: const Size(1366, 620),
+    );
+    await _openFromDay(t, '2026-11-04');
+    await t.tap(find.text('Legs'));
+    await t.pumpAndSettle();
+    await t.tap(_bookButton);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(api.count('POST', '/coach/scheduled-workouts'), 1);
+  });
+
+  testWidgets('full-screen variant does not overflow in a short viewport', (
+    t,
+  ) async {
+    await _pump(t, size: const Size(390, 500));
+    await t.tap(find.text('Book workout'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(_bookButton.hitTestable(), findsOneWidget);
+    await t.dragUntilVisible(
+      find.text('Legs'),
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -80),
+    );
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a date before the picker range still opens the picker', (
+    t,
+  ) async {
+    await _pump(t, location: '$_cal?date=1999-12-31');
+    await _openFromDay(t, '1999-12-31');
+    await t.tap(find.byIcon(Icons.event_outlined));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.byType(DatePickerDialog), findsOneWidget);
   });
 }

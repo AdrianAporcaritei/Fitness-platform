@@ -289,4 +289,42 @@ void main() {
     await t.pumpAndSettle();
     expect(currentLocation(t), _calendar);
   });
+
+  testWidgets('Calendar tab returns to the calendar view it came from', (
+    t,
+  ) async {
+    await pumpCoach(
+      t,
+      location: '/coach/workouts/calendar/b1?view=month&date=2026-11-04&client=11111111-1111-4111-8111-111111111111',
+      setup: (api) {
+        api.on('GET', _api, (_) => FakeResponse.json(200, _json()));
+        api.on(
+          'GET',
+          '/clients/11111111-1111-4111-8111-111111111111',
+          (_) => FakeResponse.json(200, clientSummaryJson()),
+        );
+        _emptyCalendar(api);
+      },
+    );
+    await t.tap(find.widgetWithText(Tab, 'Calendar'));
+    await t.pumpAndSettle();
+    final uri = Uri.parse(currentLocation(t));
+    expect(uri.path, '/coach/workouts/calendar');
+    expect(uri.queryParameters['view'], 'month');
+    expect(uri.queryParameters['date'], '2026-11-04');
+    expect(
+      uri.queryParameters['client'],
+      '11111111-1111-4111-8111-111111111111',
+    );
+  });
+
+  testWidgets('a booking dated before the picker range opens the picker', (
+    t,
+  ) async {
+    await _pump(t, booking: _json(scheduledDate: '1999-12-31'));
+    await t.tap(find.byTooltip('Change date'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+  });
 }

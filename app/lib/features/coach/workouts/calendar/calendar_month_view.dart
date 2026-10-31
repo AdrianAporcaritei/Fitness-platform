@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -217,7 +219,11 @@ class _Cell extends StatelessWidget {
         borderRadius: radius,
         onTap: wide ? () => onDayTap(day) : onSelect,
         child: Container(
-          height: wide ? 132 : 52,
+          // The wide cell's text (day, 3 chips, "+N more") scales with the text
+          // size, so its height does too.
+          height: wide
+              ? 132 * math.max(1, MediaQuery.textScalerOf(context).scale(1))
+              : 52,
           padding: const EdgeInsets.all(4),
           child: content,
         ),

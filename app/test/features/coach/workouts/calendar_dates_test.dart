@@ -26,16 +26,27 @@ void main() {
   });
 
   test('grids stay on calendar days across DST changes', () {
-    for (final d in [DateTime(2026, 3, 29), DateTime(2026, 10, 25)]) {
-      final grid = monthGrid(d);
-      for (var i = 1; i < grid.length; i++) {
-        expect(
-          grid[i],
-          DateTime(grid[i - 1].year, grid[i - 1].month, grid[i - 1].day + 1),
-        );
-        expect(grid[i].hour, 0);
+    // Hard-coded dates: independent of the timezone the tests run in.
+    void expectRun(DateTime anchor, List<DateTime> run) {
+      final grid = monthGrid(anchor);
+      final at = grid.indexOf(run.first);
+      expect(at, isNonNegative);
+      expect(grid.sublist(at, at + run.length), run);
+      for (final d in grid) {
+        expect(d.hour, 0);
       }
     }
+
+    expectRun(DateTime(2026, 3, 29), [
+      DateTime(2026, 3, 28),
+      DateTime(2026, 3, 29),
+      DateTime(2026, 3, 30),
+    ]);
+    expectRun(DateTime(2026, 10, 25), [
+      DateTime(2026, 10, 24),
+      DateTime(2026, 10, 25),
+      DateTime(2026, 10, 26),
+    ]);
   });
 
   test('isoDate and parseIsoDate', () {

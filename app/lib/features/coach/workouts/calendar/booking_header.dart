@@ -120,9 +120,9 @@ class BookingHeader extends StatelessWidget {
   Future<void> _pick(BuildContext context) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: date,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      initialDate: clampPickerDate(date),
+      firstDate: pickerFirstDate,
+      lastDate: pickerLastDate,
     );
     if (picked != null) onDateChanged(dateOnly(picked));
   }
