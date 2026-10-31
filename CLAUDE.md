@@ -39,7 +39,7 @@ Inside each backend feature package, classes are grouped by layer:
 - `app/lib/core/api/generated/` and `app/lib/core/l10n/app_localizations*.dart` are generated and committed: never hand-edit or reformat them.
 - Schema changes ONLY through Flyway migrations (`backend/src/main/resources/db/migration`, `V<n>__description.sql`). `spring.jpa.hibernate.ddl-auto=validate`. Never edit an already-applied migration; add a new one.
 - Layers: Controller -> Service -> Repository. No business logic in controllers. Controllers use DTOs, never JPA entities.
-- IDs are UUIDs. Timestamps are `timestamptz` in UTC. Units in the DB are metric (kg, cm, g, kcal).
+- IDs are UUIDs. Timestamps (moments something happened, e.g. `created_at`, `completed_at`) are `timestamptz` in UTC. Planned calendar values are stored without a timezone: `date` for a day, `time` for the client's wall-clock time (decision #37). Units in the DB are metric (kg, cm, g, kcal).
 - The `user` table is named `app_user` (reserved word in PostgreSQL).
 - Enums are `varchar` + CHECK constraints, not native Postgres enums.
 - Every new endpoint ships with integration tests (Testcontainers). Formula/calculation code also needs unit tests.
@@ -48,8 +48,10 @@ Inside each backend feature package, classes are grouped by layer:
 ## Business rules (do not break)
 - Roles: `COACH`, `CLIENT`, `ADMIN`. One role per user.
 - A client has exactly ONE current coach (partial unique index on `coach_client`).
-- Authorization: a coach can access only the data of clients linked to them through an active `coach_client`. A client can access only their own data. ADMIN does NOT see client data (photos, measurements, messages).
+- Authorization: a coach can access only the data of clients linked to them through an active `coach_client`. A `PAUSED` relationship is read-only for the coach (decision #31); `ENDED` gives no access. Use `ClientAccessPolicy` (read vs write checks), and answer 404 when access fails. A client can access only their own data. ADMIN does NOT see client data (photos, measurements, messages).
 - Plans: a template (`is_template = true`) is deep-copied per client and then edited. Editing the copy never changes the template.
+- Workouts come in three kinds in the same `workout` table: library (coach's reusable workout, no client), booking (a client's deep copy of a library workout on a `scheduled_date`, decision #36) and plan workout (`workout_plan_id`, slice 3b-2). Library endpoints never see bookings and vice versa. Booking and editing a booking need an ACTIVE relationship; PAUSED clients' bookings are read-only.
+- Calendar: the coach's calendar reads workouts from `workout.scheduled_date` (+ optional `start_time` / `duration_minutes`); workouts are never `calendar_event` rows. A booking time is the client's wall-clock time, optional (both fields or neither), duration 5–600 min, must end by 24:00; overlapping bookings are allowed (decision #37). `calendar_event` is for appointments, blocked time and reminders (slice 8).
 - Immutability: a `workout` with status `COMPLETED` (and its exercises and sets) can never be modified. Plan edits affect only PLANNED/future workouts. Enforce in the service layer and test it.
 - Recipes in meal plans: when a recipe is placed in a meal, its ingredients are COPIED into `meal_recipe_ingredient`. The client may remove, change grams, or add ingredients. The original recipe stays unchanged. The coach can see the changes (no approval needed) and gets a `RECIPE_CUSTOMIZED` notification.
 - Nutrition: macros only (kcal, protein, carbs, fat). Food diary entries store a nutrient SNAPSHOT at logging time.

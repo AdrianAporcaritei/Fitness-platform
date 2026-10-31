@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.11)
+# Domain Model – Fitness Platform (v0.12)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.11 – actualizat după deciziile din secțiunea 9 (ultimele: #34, profilul clientului, notele de sănătate și obiectivele; #35, biblioteca de antrenamente; #36, calendarul de antrenamente). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.12 – actualizat după deciziile din secțiunea 9 (ultimele: #35, biblioteca de antrenamente; #36, calendarul de antrenamente; #37, ora antrenamentelor programate). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -446,6 +446,8 @@ Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor 
 | description | text, null | |
 | day_index | int, null | |
 | scheduled_date | date, null | ziua programată; setat dacă și numai dacă `client_id` e setat (CHECK) |
+| start_time | time, null | ora de început, ora locală a clientului (fără fus orar); doar la programări (3b-cal-2, decizia #37) |
+| duration_minutes | smallint, null | 5–600; setat dacă și numai dacă `start_time` e setat (CHECK); antrenamentul se termină până la 24:00 |
 | status | varchar | `PLANNED`, `IN_PROGRESS`, `COMPLETED`, `SKIPPED` |
 | started_at, completed_at | timestamptz, null | |
 | client_notes | text, null | |
@@ -660,6 +662,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 34 | Profil client, note de sănătate, obiective | Clientul completează profilul după înregistrare; coach-ul cu relație `ACTIVE` îl poate completa sau edita; `bmr_formula` o schimbă doar coach-ul. Notele de sănătate (`medical_info`) și obiectivele au autor (`created_by` / `set_by`); doar autorul editează, oricare parte închide un obiectiv sau schimbă `active` la o notă; fără ștergere. `client_id` → `app_user` (pot exista înaintea profilului). Coach-ul `PAUSED` doar citește. Schimbarea de coach: noul coach vede tot istoricul (§10 #1) (§3) |
 | 35 | Biblioteca de antrenamente (slice 3b-1) | Șabloane pe două niveluri: antrenamente reutilizabile ale coach-ului, apoi planuri care le aranjează (3b-2) și conțin copii ale lor. 3b se împarte în 3b-1 (antrenamente), 3b-2 (planuri), 3b-3 (atribuire la client și editarea copiei). Doar antrenamente cu exerciții (fără video, fără formate, fără etichete); un rând per set (tip, repetări obligatorii, kg, RPE); superseturi = exerciții consecutive cu același `superset_group`. Salvarea trimite tot antrenamentul și îi înlocuiește conținutul; doar coach-ul proprietar îl vede și îl modifică. Exercițiile proprii șterse (soft) rămân în antrenamentele care le folosesc |
 | 36 | Calendarul de antrenamente (slice 3b-cal) | Fila „Calendar” în secțiunea Antrenamente. Coach-ul programează un antrenament din bibliotecă pentru un client într-o zi (fără oră); programarea este o copie profundă (`workout` cu `client_id` + `scheduled_date`, `status = PLANNED`), editabilă, mutabilă pe altă zi și ștearsă de coach; `COMPLETED` nu se mai modifică (7.1). Vizualizare săptămână (implicit) și lună, toți clienții cu filtru per client; săptămâna începe luni. Acces după #31: `ACTIVE` citește și scrie, `PAUSED` doar citește, `ENDED` nu vede. Calendarul citește `workout.scheduled_date`; `calendar_event` pierde tipul `WORKOUT`. Clientul își vede antrenamentele în 3c |
+| 37 | Ora antrenamentelor programate (slice 3b-cal-2) | O programare poate avea opțional ora de început și durata (ambele sau niciuna; implicit „oricând în ziua respectivă”). Ora este ora locală a clientului (wall-clock), stocată ca `time` fără fus orar, ca și `scheduled_date`; regula „timestamp-uri `timestamptz` în UTC” se aplică momentelor în care se întâmplă ceva (`created_at`, `completed_at`). Durata 5–600 min, fără trecere peste miezul nopții; suprapunerile sunt permise. Săptămâna devine grilă pe ore (06–22 vizibil, derulare 00–24), luna afișează ora pe etichete; ora se setează din dialogul de programare și din antet, fără drag & drop. Ședințele cu coach-ul rămân programări (`appointment`, slice 8) și vor folosi aceeași grilă. Înlocuiește regula „doar ziua” din #36 |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
@@ -690,6 +693,7 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
    - 3a: `exercise` (biblioteca de exerciții: globale + proprii ale coach-ului)
    - 3b-1: `workout`, `workout_exercise`, `workout_set` (biblioteca de antrenamente a coach-ului)
    - 3b-cal: calendarul de antrenamente (coach-ul programează pentru un client o copie a unui antrenament din bibliotecă într-o zi; vizualizare săptămână/lună)
+   - 3b-cal-2: ora și durata opționale ale programărilor; săptămâna ca grilă pe ore
    - 3b-2: `workout_plan` (planuri care aranjează copii ale antrenamentelor pe săptămâni și zile)
    - 3b-3: atribuirea planului la client (copie profundă) și editarea copiei; antrenamentele datate apar în același calendar
    - 3c: antrenamentele clientului (logare seturi, finalizare/omitere, `feedback`)
