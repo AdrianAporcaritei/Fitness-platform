@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/api/generated/export.dart';
+import '../../../../core/errors/api_error.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../client_profile/client_profile_repository.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/time.dart';
@@ -36,16 +38,6 @@ class CalendarPage extends ConsumerWidget {
     final days = weekDays(query.date);
     return '${DateFormat.MMMd(locale).format(days.first)} – '
         '${DateFormat.yMMMd(locale).format(days.last)}';
-  }
-
-  /// The filtered client's name, known once an entry of theirs is loaded.
-  String? _clientName(List<CalendarEntry>? entries) {
-    for (final e in entries ?? const <CalendarEntry>[]) {
-      if (e.clientId == query.clientId) {
-        return '${e.clientFirstName} ${e.clientLastName}';
-      }
-    }
-    return null;
   }
 
   Widget _view(BuildContext context, WidgetRef ref, List<CalendarEntry> all) {
@@ -87,6 +79,19 @@ class CalendarPage extends ConsumerWidget {
     final entries = result.value;
 
     void go(CalendarQuery q) => context.go(q.toUri().toString());
+
+    // The filtered client's name; a client that no longer exists is dropped
+    // from the URL.
+    final filterId = query.clientId;
+    String? clientName;
+    if (filterId != null) {
+      ref.listen(clientSummaryProvider(filterId), (_, next) {
+        final e = next.error;
+        if (e is ApiError && e.status == 404) go(query.withClient(null));
+      });
+      final c = ref.watch(clientSummaryProvider(filterId)).value;
+      if (c != null) clientName = '${c.firstName} ${c.lastName}';
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -152,7 +157,7 @@ class CalendarPage extends ConsumerWidget {
                   child: ClientPickerField(
                     fieldKey: const Key('calendar-client-filter'),
                     selectedId: query.clientId,
-                    selectedName: _clientName(entries),
+                    selectedName: clientName,
                     activeOnly: false,
                     allLabel: l.calendarAllClients,
                     onChanged: (c) => go(query.withClient(c?.id)),

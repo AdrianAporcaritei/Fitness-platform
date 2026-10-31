@@ -93,11 +93,21 @@ void main() {
           ],
         ),
       ),
-      setup: (api) => api.on(
-        'GET',
-        '/coach/calendar',
-        (_) => FakeResponse.json(200, [calendarEntryJson()]),
-      ),
+      setup: (api) {
+        api.on(
+          'GET',
+          '/clients/c1',
+          (_) => FakeResponse.json(
+            200,
+            clientSummaryJson(firstName: 'Maria', lastName: 'Popescu'),
+          ),
+        );
+        api.on(
+          'GET',
+          '/coach/calendar',
+          (_) => FakeResponse.json(200, [calendarEntryJson()]),
+        );
+      },
     );
     await t.enterText(find.byKey(const Key('calendar-client-filter')), 'pop');
     await t.pump(const Duration(milliseconds: 300));
@@ -120,6 +130,53 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(ListTile, 'All clients'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '$_cal?date=2026-11-04');
+  });
+
+  testWidgets('a filtered calendar with no entries shows the client name', (
+    t,
+  ) async {
+    await pumpCoach(
+      t,
+      location: '$_cal?date=2026-11-04&client=c1',
+      setup: (api) {
+        api.on(
+          'GET',
+          '/clients/c1',
+          (_) => FakeResponse.json(
+            200,
+            clientSummaryJson(
+              firstName: 'Maria',
+              lastName: 'Popescu',
+              relationshipStatus: 'PAUSED',
+              canWrite: false,
+            ),
+          ),
+        );
+        api.on('GET', '/coach/calendar', (_) => FakeResponse.json(200, []));
+      },
+    );
+    final field = t.widget<TextField>(
+      find.byKey(const Key('calendar-client-filter')),
+    );
+    expect(field.controller!.text, 'Maria Popescu');
+    expect(find.text('All clients'), findsNothing);
+  });
+
+  testWidgets('a filtered client that is gone drops the filter', (t) async {
+    await pumpCoach(
+      t,
+      location: '$_cal?date=2026-11-04&client=c1',
+      setup: (api) {
+        api.on(
+          'GET',
+          '/clients/c1',
+          (_) => FakeResponse.problem(404, 'CLIENT_NOT_FOUND'),
+        );
+        api.on('GET', '/coach/calendar', (_) => FakeResponse.json(200, []));
+      },
+    );
     await t.pumpAndSettle();
     expect(currentLocation(t), '$_cal?date=2026-11-04');
   });

@@ -113,7 +113,7 @@ class _ClientPickerFieldState extends ConsumerState<ClientPickerField> {
           if (widget.allLabel != null) _all,
           for (final c in page.items)
             if (c.status == ClientListStatus.active ||
-                c.status == ClientListStatus.paused)
+                (!widget.activeOnly && c.status == ClientListStatus.paused))
               (id: c.id, name: c.name ?? '', status: c.status),
         ]);
       } on ApiError {
@@ -157,7 +157,7 @@ class _ClientPickerFieldState extends ConsumerState<ClientPickerField> {
         focusNode: focusNode,
         decoration: InputDecoration(
           labelText: widget.label,
-          hintText: widget.allLabel ?? l.bookClient,
+          hintText: selected ? null : widget.allLabel ?? l.bookClient,
           prefixIcon: const Icon(Icons.search, size: 20),
           suffixIcon: selected && widget.allLabel == null
               ? IconButton(
