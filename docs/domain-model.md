@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.10)
+# Domain Model – Fitness Platform (v0.11)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.10 – actualizat după deciziile din secțiunea 9 (ultimele: #33, biblioteca de exerciții; #34, profilul clientului, notele de sănătate și obiectivele; #35, biblioteca de antrenamente). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.11 – actualizat după deciziile din secțiunea 9 (ultimele: #34, profilul clientului, notele de sănătate și obiectivele; #35, biblioteca de antrenamente; #36, calendarul de antrenamente). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -440,17 +440,18 @@ Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor 
 |---|---|---|
 | id | uuid PK | |
 | workout_plan_id | uuid, null FK | null = antrenament din biblioteca coach-ului |
-| coach_id | uuid, null FK → app_user | proprietarul unui antrenament din bibliotecă |
+| coach_id | uuid, null FK → app_user | proprietarul unui antrenament din bibliotecă; la o programare, coach-ul care a programat-o |
+| client_id | uuid, null FK → app_user | setat = programare pentru acel client (3b-cal); `ON DELETE CASCADE` |
 | name | varchar(120) | |
 | description | text, null | |
 | day_index | int, null | |
-| scheduled_date | date, null | |
+| scheduled_date | date, null | ziua programată; setat dacă și numai dacă `client_id` e setat (CHECK) |
 | status | varchar | `PLANNED`, `IN_PROGRESS`, `COMPLETED`, `SKIPPED` |
 | started_at, completed_at | timestamptz, null | |
 | client_notes | text, null | |
 | perceived_exertion | smallint, null | RPE 1–10 |
 
-**Biblioteca de antrenamente (3b-1, decizia #35):** un antrenament este fie din **bibliotecă** (`coach_id` setat, fără plan), fie dintr-un **plan** (`workout_plan_id` setat, fără `coach_id`); regula se impune cu CHECK din 3b-2. Un plan conține **copii** ale antrenamentelor din bibliotecă, nu legături, deci antrenamentele din bibliotecă se șterg definitiv. Câmpurile de execuție (`day_index`, `scheduled_date`, `status`, `started_at`, `completed_at`, `client_notes`, `perceived_exertion`, valorile `actual_*`) se creează în migrările slice-urilor care le folosesc (3b-2, 3b-3, 3c).
+**Trei tipuri de antrenament (decizia #35, extinsă de #36):** **bibliotecă** (`coach_id` setat, fără client, fără plan), **programare** (`coach_id` + `client_id` + `scheduled_date`, fără plan; 3b-cal) și **antrenament din plan** (`workout_plan_id` setat; 3b-2). Regula bibliotecă/plan se impune cu CHECK din 3b-2. Programările și planurile conțin **copii** ale antrenamentelor din bibliotecă, nu legături, deci antrenamentele din bibliotecă se șterg definitiv. `client_id`, `scheduled_date` și `status` se creează în 3b-cal; celelalte câmpuri de execuție (`day_index`, `started_at`, `completed_at`, `client_notes`, `perceived_exertion`, valorile `actual_*`) în migrările slice-urilor care le folosesc (3b-2, 3c). Calendarul coach-ului citește datele direct din `workout.scheduled_date`.
 
 ### workout_exercise
 | Câmp | Tip | Note |
@@ -526,7 +527,7 @@ Mesajele aparțin relației `coach_client`; dacă relația se încheie și clien
 | id | uuid PK | |
 | coach_id | uuid FK → app_user | |
 | client_id | uuid, null FK → app_user | null = eveniment personal / blocare program |
-| type | varchar | `APPOINTMENT`, `WORKOUT`, `BLOCKED`, `REMINDER` |
+| type | varchar | `APPOINTMENT`, `BLOCKED`, `REMINDER` (antrenamentele nu sunt evenimente: calendarul le citește din `workout.scheduled_date`, decizia #36) |
 | title | varchar | |
 | start_at, end_at | timestamptz | |
 | all_day | boolean | |
@@ -658,6 +659,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 33 | Biblioteca de exerciții (slice 3a) | Seed de 100 de exerciții globale în engleză, scrise pentru proiect (migrare Flyway). `exercise_translation` nu se creează acum (§8.1); traducerile vin ulterior. Grupele musculare și echipamentul sunt liste fixe (varchar + CHECK), etichetele sunt în `.arb`, API-ul poartă doar coduri. Coach-ul creează, editează, duplică și șterge (soft) doar exercițiile proprii; cele globale sunt doar pentru citire, „Duplică” copiază un exercițiu global sau propriu în cele proprii; clienții nu răsfoiesc biblioteca. `video_url` rămâne coloană neutilizată; încărcarea și playerul vin într-un slice ulterior de media |
 | 34 | Profil client, note de sănătate, obiective | Clientul completează profilul după înregistrare; coach-ul cu relație `ACTIVE` îl poate completa sau edita; `bmr_formula` o schimbă doar coach-ul. Notele de sănătate (`medical_info`) și obiectivele au autor (`created_by` / `set_by`); doar autorul editează, oricare parte închide un obiectiv sau schimbă `active` la o notă; fără ștergere. `client_id` → `app_user` (pot exista înaintea profilului). Coach-ul `PAUSED` doar citește. Schimbarea de coach: noul coach vede tot istoricul (§10 #1) (§3) |
 | 35 | Biblioteca de antrenamente (slice 3b-1) | Șabloane pe două niveluri: antrenamente reutilizabile ale coach-ului, apoi planuri care le aranjează (3b-2) și conțin copii ale lor. 3b se împarte în 3b-1 (antrenamente), 3b-2 (planuri), 3b-3 (atribuire la client și editarea copiei). Doar antrenamente cu exerciții (fără video, fără formate, fără etichete); un rând per set (tip, repetări obligatorii, kg, RPE); superseturi = exerciții consecutive cu același `superset_group`. Salvarea trimite tot antrenamentul și îi înlocuiește conținutul; doar coach-ul proprietar îl vede și îl modifică. Exercițiile proprii șterse (soft) rămân în antrenamentele care le folosesc |
+| 36 | Calendarul de antrenamente (slice 3b-cal) | Fila „Calendar” în secțiunea Antrenamente. Coach-ul programează un antrenament din bibliotecă pentru un client într-o zi (fără oră); programarea este o copie profundă (`workout` cu `client_id` + `scheduled_date`, `status = PLANNED`), editabilă, mutabilă pe altă zi și ștearsă de coach; `COMPLETED` nu se mai modifică (7.1). Vizualizare săptămână (implicit) și lună, toți clienții cu filtru per client; săptămâna începe luni. Acces după #31: `ACTIVE` citește și scrie, `PAUSED` doar citește, `ENDED` nu vede. Calendarul citește `workout.scheduled_date`; `calendar_event` pierde tipul `WORKOUT`. Clientul își vede antrenamentele în 3c |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
@@ -684,11 +686,12 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
 
 1. `app_user` (roluri COACH/CLIENT/ADMIN), `coach_profile`, `coach_client`, autentificare JWT, localizare ro/en
 2. `client_profile`, `medical_info`, `goal`, `progress_measurement`, `progress_photo` (+ storage), `audit_log`
-3. Antrenamente ← **MVP**, în trei sub-slice-uri:
+3. Antrenamente ← **MVP**, în sub-slice-uri:
    - 3a: `exercise` (biblioteca de exerciții: globale + proprii ale coach-ului)
    - 3b-1: `workout`, `workout_exercise`, `workout_set` (biblioteca de antrenamente a coach-ului)
+   - 3b-cal: calendarul de antrenamente (coach-ul programează pentru un client o copie a unui antrenament din bibliotecă într-o zi; vizualizare săptămână/lună)
    - 3b-2: `workout_plan` (planuri care aranjează copii ale antrenamentelor pe săptămâni și zile)
-   - 3b-3: atribuirea planului la client (copie profundă) și editarea copiei
+   - 3b-3: atribuirea planului la client (copie profundă) și editarea copiei; antrenamentele datate apar în același calendar
    - 3c: antrenamentele clientului (logare seturi, finalizare/omitere, `feedback`)
 4. `message` (WebSocket) + ștergerea contului (8.2)
 5. `food`, `food_product`, `barcode` (+ import extern), `recipe`, `recipe_ingredient`
