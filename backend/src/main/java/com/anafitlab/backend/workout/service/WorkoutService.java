@@ -115,13 +115,13 @@ public class WorkoutService {
 	}
 
 	private Workout load(CurrentUser coach, UUID id) {
-		return workouts.findByIdAndCoachId(id, coach.id())
+		return workouts.findByIdAndCoachIdAndClientIdIsNull(id, coach.id())
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WORKOUT_NOT_FOUND"));
 	}
 
 	/** Serializes concurrent saves of one workout; the last save wins. */
 	private Workout loadForUpdate(CurrentUser coach, UUID id) {
-		return workouts.findForUpdateByIdAndCoachId(id, coach.id())
+		return workouts.findForUpdateByIdAndCoachIdAndClientIdIsNull(id, coach.id())
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WORKOUT_NOT_FOUND"));
 	}
 

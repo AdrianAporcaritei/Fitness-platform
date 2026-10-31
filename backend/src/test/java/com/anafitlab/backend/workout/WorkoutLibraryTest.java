@@ -504,4 +504,28 @@ class WorkoutLibraryTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.errors[0].code").value("MIN"));
 	}
 
+	@Test
+	void bookingsAreNotInTheLibrary() throws Exception {
+		AppUser coach = coach("coach@x.ro");
+		AppUser client = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "client@x.ro");
+		fixtures.link(coach, client, com.anafitlab.backend.client.entity.RelationshipStatus.ACTIVE);
+		send(coach, HttpMethod.POST, BASE, body("Library", ex(BENCH, "null", set("WORKING", 10)))).andExpect(status().isCreated());
+		java.util.UUID booking = java.util.UUID.randomUUID();
+		jdbc.update("""
+				INSERT INTO workout (id, coach_id, name, client_id, scheduled_date)
+				VALUES (?, ?, 'Booked', ?, DATE '2026-11-02')
+				""", booking, coach.getId(), client.getId());
+
+		send(coach, HttpMethod.GET, BASE, null).andExpect(status().isOk())
+			.andExpect(jsonPath("$.totalItems").value(1))
+			.andExpect(jsonPath("$.items[0].name").value("Library"));
+		String url = BASE + "/" + booking;
+		for (ResultActions r : List.of(send(coach, HttpMethod.GET, url, null),
+				send(coach, HttpMethod.PUT, url, body("X", ex(BENCH, "null", set("WORKING", 10)))),
+				send(coach, HttpMethod.DELETE, url, null),
+				send(coach, HttpMethod.POST, url + "/duplicate", null))) {
+			r.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("WORKOUT_NOT_FOUND"));
+		}
+	}
+
 }
