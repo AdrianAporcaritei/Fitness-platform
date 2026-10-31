@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Branch `feature/workout-calendar`. 3b-1 (`feature/workout-builder`) must be merged to `master` and this branch rebased on `master` **before Task 1**.
+- Branch `feature/workout-calendar`, based on `master` after the 3b-1 merge (3610da4).
 - `docs/api/openapi.yaml` changes before the code that implements them; regenerate with `cd app && dart run swagger_parser && dart run build_runner build -d`. Never hand-edit `app/lib/core/api/generated/` or `app/lib/core/l10n/app_localizations*.dart`.
 - Schema only through Flyway; the next migration is `V8__scheduled_workout.sql`. Enums are `varchar` + CHECK.
 - Controllers use DTOs only; no business logic in controllers.
@@ -325,9 +325,9 @@ Behaviour:
 ### Task 9: Verification
 
 **Files:**
-- Create: `docs/superpowers/specs/2026-10-31-workout-calendar-verification.md`
+- Modify: `docs/superpowers/plans/2026-10-31-workout-calendar.md` (a `## Verification` section at the end, as in earlier slices)
 
 - [ ] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter test && flutter analyze` → all green; record the counts.
 - [ ] **Step 2:** Start the stack (`docker compose up -d`, backend with `local` profile, `flutter run -d web-server --web-port 5173`). With a coach that has two ACTIVE clients and one PAUSED client, and two library workouts, check: book from the toolbar and from an empty day; week and month views; "+N more"; client filter; reload keeps view/date/filter; open a booking, change sets and date, save, back lands on the same view; delete; paused client's booking is read-only and not offered in the dialog; RO language; 390 px width for week, month and dialog. Ask the user to repeat the check in their browser.
-- [ ] **Step 3:** Write the verification notes (what was checked, counts, any issue and its fix).
+- [ ] **Step 3:** Write the `## Verification` section (counts, local run, review fixes, browser check) and tick this task's steps.
 - [ ] **Step 4: Commit** `docs: workout calendar verification notes`; merge to `master` only after the user approves.
