@@ -1,0 +1,33 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'calendar_entry.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_CalendarEntry _$CalendarEntryFromJson(Map<String, dynamic> json) =>
+    _CalendarEntry(
+      id: json['id'] as String,
+      date: DateTime.parse(json['date'] as String),
+      workoutName: json['workoutName'] as String,
+      clientId: json['clientId'] as String,
+      clientFirstName: json['clientFirstName'] as String,
+      clientLastName: json['clientLastName'] as String,
+      status: WorkoutStatus.fromJson(json['status'] as String),
+      relationshipStatus: CurrentRelationshipStatus.fromJson(
+        json['relationshipStatus'] as String,
+      ),
+    );
+
+Map<String, dynamic> _$CalendarEntryToJson(_CalendarEntry instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'date': instance.date.toIso8601String(),
+      'workoutName': instance.workoutName,
+      'clientId': instance.clientId,
+      'clientFirstName': instance.clientFirstName,
+      'clientLastName': instance.clientLastName,
+      'status': instance.status.toJson(),
+      'relationshipStatus': instance.relationshipStatus.toJson(),
+    };

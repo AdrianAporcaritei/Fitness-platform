@@ -1,0 +1,306 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'calendar_entry.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$CalendarEntry {
+
+ String get id; DateTime get date; String get workoutName; String get clientId; String get clientFirstName; String get clientLastName; WorkoutStatus get status; CurrentRelationshipStatus get relationshipStatus;
+/// Create a copy of CalendarEntry
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CalendarEntryCopyWith<CalendarEntry> get copyWith => _$CalendarEntryCopyWithImpl<CalendarEntry>(this as CalendarEntry, _$identity);
+
+  /// Serializes this CalendarEntry to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CalendarEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CalendarEntry&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.workoutName, _this.workoutName) || other.workoutName == _this.workoutName)&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.clientFirstName, _this.clientFirstName) || other.clientFirstName == _this.clientFirstName)&&(identical(other.clientLastName, _this.clientLastName) || other.clientLastName == _this.clientLastName)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.relationshipStatus, _this.relationshipStatus) || other.relationshipStatus == _this.relationshipStatus));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CalendarEntry;
+  return Object.hash(runtimeType,_this.id,_this.date,_this.workoutName,_this.clientId,_this.clientFirstName,_this.clientLastName,_this.status,_this.relationshipStatus);
+}
+
+@override
+String toString() {
+  final _this = this as CalendarEntry;
+  return 'CalendarEntry(id: ${_this.id}, date: ${_this.date}, workoutName: ${_this.workoutName}, clientId: ${_this.clientId}, clientFirstName: ${_this.clientFirstName}, clientLastName: ${_this.clientLastName}, status: ${_this.status}, relationshipStatus: ${_this.relationshipStatus})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CalendarEntryCopyWith<$Res>  {
+  factory $CalendarEntryCopyWith(CalendarEntry value, $Res Function(CalendarEntry) _then) = _$CalendarEntryCopyWithImpl;
+@useResult
+$Res call({
+ String id, DateTime date, String workoutName, String clientId, String clientFirstName, String clientLastName, WorkoutStatus status, CurrentRelationshipStatus relationshipStatus
+});
+
+
+
+
+}
+/// @nodoc
+class _$CalendarEntryCopyWithImpl<$Res>
+    implements $CalendarEntryCopyWith<$Res> {
+  _$CalendarEntryCopyWithImpl(this._self, this._then);
+
+  final CalendarEntry _self;
+  final $Res Function(CalendarEntry) _then;
+
+/// Create a copy of CalendarEntry
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? date = null,Object? workoutName = null,Object? clientId = null,Object? clientFirstName = null,Object? clientLastName = null,Object? status = null,Object? relationshipStatus = null,}) {
+  return _then(CalendarEntry(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as DateTime,workoutName: null == workoutName ? _self.workoutName : workoutName // ignore: cast_nullable_to_non_nullable
+as String,clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String,clientFirstName: null == clientFirstName ? _self.clientFirstName : clientFirstName // ignore: cast_nullable_to_non_nullable
+as String,clientLastName: null == clientLastName ? _self.clientLastName : clientLastName // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as WorkoutStatus,relationshipStatus: null == relationshipStatus ? _self.relationshipStatus : relationshipStatus // ignore: cast_nullable_to_non_nullable
+as CurrentRelationshipStatus,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CalendarEntry].
+extension CalendarEntryPatterns on CalendarEntry {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CalendarEntry value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CalendarEntry() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CalendarEntry value)  $default,){
+final _that = this;
+switch (_that) {
+case _CalendarEntry():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CalendarEntry value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CalendarEntry() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  DateTime date,  String workoutName,  String clientId,  String clientFirstName,  String clientLastName,  WorkoutStatus status,  CurrentRelationshipStatus relationshipStatus)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CalendarEntry() when $default != null:
+return $default(_that.id,_that.date,_that.workoutName,_that.clientId,_that.clientFirstName,_that.clientLastName,_that.status,_that.relationshipStatus);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  DateTime date,  String workoutName,  String clientId,  String clientFirstName,  String clientLastName,  WorkoutStatus status,  CurrentRelationshipStatus relationshipStatus)  $default,) {final _that = this;
+switch (_that) {
+case _CalendarEntry():
+return $default(_that.id,_that.date,_that.workoutName,_that.clientId,_that.clientFirstName,_that.clientLastName,_that.status,_that.relationshipStatus);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  DateTime date,  String workoutName,  String clientId,  String clientFirstName,  String clientLastName,  WorkoutStatus status,  CurrentRelationshipStatus relationshipStatus)?  $default,) {final _that = this;
+switch (_that) {
+case _CalendarEntry() when $default != null:
+return $default(_that.id,_that.date,_that.workoutName,_that.clientId,_that.clientFirstName,_that.clientLastName,_that.status,_that.relationshipStatus);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CalendarEntry implements CalendarEntry {
+  const _CalendarEntry({required this.id, required this.date, required this.workoutName, required this.clientId, required this.clientFirstName, required this.clientLastName, required this.status, required this.relationshipStatus});
+  factory _CalendarEntry.fromJson(Map<String, dynamic> json) => _$CalendarEntryFromJson(json);
+
+@override final  String id;
+@override final  DateTime date;
+@override final  String workoutName;
+@override final  String clientId;
+@override final  String clientFirstName;
+@override final  String clientLastName;
+@override final  WorkoutStatus status;
+@override final  CurrentRelationshipStatus relationshipStatus;
+
+/// Create a copy of CalendarEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CalendarEntryCopyWith<_CalendarEntry> get copyWith => __$CalendarEntryCopyWithImpl<_CalendarEntry>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CalendarEntryToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CalendarEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.date, date) || other.date == date)&&(identical(other.workoutName, workoutName) || other.workoutName == workoutName)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientFirstName, clientFirstName) || other.clientFirstName == clientFirstName)&&(identical(other.clientLastName, clientLastName) || other.clientLastName == clientLastName)&&(identical(other.status, status) || other.status == status)&&(identical(other.relationshipStatus, relationshipStatus) || other.relationshipStatus == relationshipStatus));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,date,workoutName,clientId,clientFirstName,clientLastName,status,relationshipStatus);
+}
+
+@override
+String toString() {
+    return 'CalendarEntry(id: $id, date: $date, workoutName: $workoutName, clientId: $clientId, clientFirstName: $clientFirstName, clientLastName: $clientLastName, status: $status, relationshipStatus: $relationshipStatus)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CalendarEntryCopyWith<$Res> implements $CalendarEntryCopyWith<$Res> {
+  factory _$CalendarEntryCopyWith(_CalendarEntry value, $Res Function(_CalendarEntry) _then) = __$CalendarEntryCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, DateTime date, String workoutName, String clientId, String clientFirstName, String clientLastName, WorkoutStatus status, CurrentRelationshipStatus relationshipStatus
+});
+
+
+
+
+}
+/// @nodoc
+class __$CalendarEntryCopyWithImpl<$Res>
+    implements _$CalendarEntryCopyWith<$Res> {
+  __$CalendarEntryCopyWithImpl(this._self, this._then);
+
+  final _CalendarEntry _self;
+  final $Res Function(_CalendarEntry) _then;
+
+/// Create a copy of CalendarEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? date = null,Object? workoutName = null,Object? clientId = null,Object? clientFirstName = null,Object? clientLastName = null,Object? status = null,Object? relationshipStatus = null,}) {
+  return _then(_CalendarEntry(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as DateTime,workoutName: null == workoutName ? _self.workoutName : workoutName // ignore: cast_nullable_to_non_nullable
+as String,clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String,clientFirstName: null == clientFirstName ? _self.clientFirstName : clientFirstName // ignore: cast_nullable_to_non_nullable
+as String,clientLastName: null == clientLastName ? _self.clientLastName : clientLastName // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as WorkoutStatus,relationshipStatus: null == relationshipStatus ? _self.relationshipStatus : relationshipStatus // ignore: cast_nullable_to_non_nullable
+as CurrentRelationshipStatus,
+  ));
+}
+
+
+}
+
+// dart format on

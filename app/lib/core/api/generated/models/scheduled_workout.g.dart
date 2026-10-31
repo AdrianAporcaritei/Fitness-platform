@@ -1,0 +1,43 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'scheduled_workout.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_ScheduledWorkout _$ScheduledWorkoutFromJson(Map<String, dynamic> json) =>
+    _ScheduledWorkout(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      exercises: (json['exercises'] as List<dynamic>)
+          .map((e) => WorkoutExercise.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      updatedAt: DateTime.parse(json['updatedAt'] as String),
+      clientId: json['clientId'] as String,
+      clientFirstName: json['clientFirstName'] as String,
+      clientLastName: json['clientLastName'] as String,
+      scheduledDate: DateTime.parse(json['scheduledDate'] as String),
+      status: WorkoutStatus.fromJson(json['status'] as String),
+      relationshipStatus: CurrentRelationshipStatus.fromJson(
+        json['relationshipStatus'] as String,
+      ),
+      description: json['description'] as String?,
+    );
+
+Map<String, dynamic> _$ScheduledWorkoutToJson(_ScheduledWorkout instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'exercises': instance.exercises.map((e) => e.toJson()).toList(),
+      'createdAt': instance.createdAt.toIso8601String(),
+      'updatedAt': instance.updatedAt.toIso8601String(),
+      'clientId': instance.clientId,
+      'clientFirstName': instance.clientFirstName,
+      'clientLastName': instance.clientLastName,
+      'scheduledDate': instance.scheduledDate.toIso8601String(),
+      'status': instance.status.toJson(),
+      'relationshipStatus': instance.relationshipStatus.toJson(),
+      'description': instance.description,
+    };
