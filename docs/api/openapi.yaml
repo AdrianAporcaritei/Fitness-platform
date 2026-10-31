@@ -1285,7 +1285,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/CalendarEntry'
         '400':
-          description: VALIDATION_FAILED (from or to missing, or a range longer than 42 days or with to before from) or MALFORMED_REQUEST (a date that is not yyyy-MM-dd, clientId is not a UUID).
+          description: VALIDATION_FAILED with field `to` and code OUT_OF_RANGE (to before from, or a range longer than 42 days), or MALFORMED_REQUEST (from or to missing, a date that is not yyyy-MM-dd, clientId is not a UUID).
           content:
             application/problem+json:
               schema:
