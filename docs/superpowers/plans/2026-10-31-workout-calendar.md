@@ -327,7 +327,15 @@ Behaviour:
 **Files:**
 - Modify: `docs/superpowers/plans/2026-10-31-workout-calendar.md` (a `## Verification` section at the end, as in earlier slices)
 
-- [ ] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter test && flutter analyze` → all green; record the counts.
-- [ ] **Step 2:** Start the stack (`docker compose up -d`, backend with `local` profile, `flutter run -d web-server --web-port 5173`). With a coach that has two ACTIVE clients and one PAUSED client, and two library workouts, check: book from the toolbar and from an empty day; week and month views; "+N more"; client filter; reload keeps view/date/filter; open a booking, change sets and date, save, back lands on the same view; delete; paused client's booking is read-only and not offered in the dialog; RO language; 390 px width for week, month and dialog. Ask the user to repeat the check in their browser.
-- [ ] **Step 3:** Write the `## Verification` section (counts, local run, review fixes, browser check) and tick this task's steps.
-- [ ] **Step 4: Commit** `docs: workout calendar verification notes`; merge to `master` only after the user approves.
+- [x] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter test && flutter analyze` → all green; record the counts.
+- [x] **Step 2:** Start the stack (`docker compose up -d`, backend with `local` profile, `flutter run -d web-server --web-port 5173`). With a coach that has two ACTIVE clients and one PAUSED client, and two library workouts, check: book from the toolbar and from an empty day; week and month views; "+N more"; client filter; reload keeps view/date/filter; open a booking, change sets and date, save, back lands on the same view; delete; paused client's booking is read-only and not offered in the dialog; RO language; 390 px width for week, month and dialog. Ask the user to repeat the check in their browser.
+- [x] **Step 3:** Write the `## Verification` section (counts, local run, review fixes, browser check) and tick this task's steps.
+- [x] **Step 4: Commit** `docs: workout calendar verification notes`; merge to `master` only after the user approves.
+
+## Verification
+
+- `cd backend && ./mvnw test`: 402 tests, 0 failures (2026-10-31).
+- `cd app && flutter analyze`: no issues. `flutter test`: 509 tests passed.
+- Local run: Flyway at version v8; the backend answers on :8080 and Flutter web on :5173.
+- Task reviews: fix rounds on Tasks 3 (contract text for paused clients and date formats), 5 (navigation and route-guard tests) and 7 (client lookup by id for any number of clients, no dismiss during booking, paused clients never offered). Final whole-branch review: Book dialog overflow on short laptop viewports (Important) plus five minor edge cases, fixed in 9397c7e and re-reviewed.
+- Browser check (coach, by the user, 2026-10-31): passed.
