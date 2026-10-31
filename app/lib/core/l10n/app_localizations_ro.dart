@@ -1024,4 +1024,219 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_DUPLICATE_VALUES =>
       'Fiecare valoare poate fi aleasă o singură dată.';
+
+  @override
+  String get workoutsTabWorkouts => 'Antrenamente';
+
+  @override
+  String get workoutsSearchHint => 'Caută antrenamente';
+
+  @override
+  String get workoutsCreate => 'Creează antrenament';
+
+  @override
+  String get workoutsEmptyTitle => 'Nu ai creat încă niciun antrenament.';
+
+  @override
+  String get workoutsEmptyBody =>
+      'Construiește antrenamente de la zero; le vei putea folosi apoi ca șabloane pentru planurile clienților.';
+
+  @override
+  String get workoutsNoMatches => 'Niciun antrenament nu corespunde căutării.';
+
+  @override
+  String get workoutsClearSearch => 'Șterge căutarea';
+
+  @override
+  String workoutExerciseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de exerciții',
+      few: '$count exerciții',
+      one: '1 exercițiu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String workoutUpdated(String date) {
+    return 'Actualizat $date';
+  }
+
+  @override
+  String get workoutDuplicate => 'Duplică';
+
+  @override
+  String get workoutDelete => 'Șterge';
+
+  @override
+  String get workoutDeleteConfirmTitle => 'Ștergi antrenamentul?';
+
+  @override
+  String workoutDeleteConfirmBody(String name) {
+    return '„$name” va fi șters definitiv.';
+  }
+
+  @override
+  String get workoutDeleted => 'Antrenament șters.';
+
+  @override
+  String get workoutDuplicated => 'Copie creată.';
+
+  @override
+  String get workoutNewTitle => 'Antrenament nou';
+
+  @override
+  String get workoutFieldName => 'Numele antrenamentului';
+
+  @override
+  String get workoutFieldDescription => 'Descriere';
+
+  @override
+  String get workoutSave => 'Salvează';
+
+  @override
+  String get workoutSaved => 'Antrenament salvat.';
+
+  @override
+  String get workoutCancel => 'Anulează';
+
+  @override
+  String workoutExercisesAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de exerciții adăugate',
+      few: '$count exerciții adăugate',
+      one: '1 exercițiu adăugat',
+      zero: 'Niciun exercițiu adăugat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workoutEmptyEditor => 'Adaugă exerciții din bibliotecă.';
+
+  @override
+  String get workoutAddExercise => 'Adaugă exercițiu';
+
+  @override
+  String get workoutPickerTitle => 'Biblioteca de exerciții';
+
+  @override
+  String get workoutPickerLoadMore => 'Încarcă mai multe';
+
+  @override
+  String get workoutCollapseAll => 'Restrânge tot';
+
+  @override
+  String get workoutExpandAll => 'Extinde tot';
+
+  @override
+  String get workoutRest => 'Pauză (s)';
+
+  @override
+  String get workoutCoachNotes => 'Note pentru client';
+
+  @override
+  String get workoutSetNumber => '#';
+
+  @override
+  String get workoutSetType => 'Tip';
+
+  @override
+  String get workoutReps => 'Rep.';
+
+  @override
+  String get workoutWeight => 'kg';
+
+  @override
+  String get workoutRpe => 'RPE';
+
+  @override
+  String get workoutAddSet => 'Adaugă set';
+
+  @override
+  String get workoutRemoveSet => 'Elimină setul';
+
+  @override
+  String get workoutRemoveExercise => 'Elimină exercițiul';
+
+  @override
+  String get workoutGroupWithNext => 'Grupează cu următorul';
+
+  @override
+  String get workoutUngroup => 'Degrupează';
+
+  @override
+  String get workoutSuperset => 'Superset';
+
+  @override
+  String workoutSetsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de seturi',
+      few: '$count seturi',
+      one: '1 set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workoutExerciseDeleted => 'Șters';
+
+  @override
+  String get workoutNotFound => 'Antrenamentul nu a fost găsit.';
+
+  @override
+  String get workoutBackToList => 'Înapoi la antrenamente';
+
+  @override
+  String get workoutDiscardTitle => 'Renunți la modificări?';
+
+  @override
+  String get workoutDiscardBody => 'Modificările nesalvate se vor pierde.';
+
+  @override
+  String get workoutDiscard => 'Renunță';
+
+  @override
+  String get workoutKeepEditing => 'Continuă editarea';
+
+  @override
+  String get workoutCollapse => 'Restrânge';
+
+  @override
+  String get workoutExpand => 'Extinde';
+
+  @override
+  String get workoutReorder => 'Trage pentru a reordona';
+
+  @override
+  String get setType_WARMUP => 'Încălzire';
+
+  @override
+  String get setType_WORKING => 'De lucru';
+
+  @override
+  String get setType_DROP => 'Drop';
+
+  @override
+  String get setType_FAILURE => 'Până la epuizare';
+
+  @override
+  String get error_WORKOUT_NOT_FOUND => 'Antrenamentul nu a fost găsit.';
+
+  @override
+  String get error_EXERCISE_NOT_AVAILABLE =>
+      'Acest exercițiu nu poate fi adăugat.';
+
+  @override
+  String get error_SUPERSET_INVALID =>
+      'Un superset are nevoie de cel puțin două exerciții consecutive.';
+
+  @override
+  String get error_TOO_MANY => 'Prea multe elemente.';
 }

@@ -44,6 +44,9 @@ import '../models/update_coach_profile_request.dart';
 import '../models/update_me_request.dart';
 import '../models/user_response.dart';
 import '../models/verify_email_request.dart';
+import '../models/workout.dart';
+import '../models/workout_list_page.dart';
+import '../models/workout_request.dart';
 
 part 'openapi_client.g.dart';
 
@@ -239,6 +242,53 @@ abstract class OpenapiClient {
   /// The copy is named "<name> (copy)", cut so the whole name is at most 120 characters.
   @POST('/coach/exercises/{id}/duplicate')
   Future<Exercise> duplicateExercise({
+    @Path('id') required String id,
+  });
+
+  /// The coach's workout library, paginated, ordered by name.
+  ///
+  /// Never includes other coaches' workouts. Available to coaches whose email is not yet verified.
+  ///
+  /// [q] - Case-insensitive substring of the name.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/coach/workouts')
+  Future<WorkoutListPage> listWorkouts({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+    @Query('q') String? q,
+  });
+
+  /// Create a workout in the coach's library.
+  @POST('/coach/workouts')
+  Future<Workout> createWorkout({
+    @Body() required WorkoutRequest body,
+  });
+
+  /// One of the coach's workouts.
+  @GET('/coach/workouts/{id}')
+  Future<Workout> getWorkout({
+    @Path('id') required String id,
+  });
+
+  /// Replace the whole workout (name, description, exercises and sets).
+  @PUT('/coach/workouts/{id}')
+  Future<Workout> updateWorkout({
+    @Path('id') required String id,
+    @Body() required WorkoutRequest body,
+  });
+
+  /// Permanently delete one of the coach's workouts.
+  @DELETE('/coach/workouts/{id}')
+  Future<void> deleteWorkout({
+    @Path('id') required String id,
+  });
+
+  /// Copy one of the coach's workouts.
+  ///
+  /// The copy is named "<name> (copy)", cut so the whole name is at most 120 characters. Copies name, description, exercises and sets, with new ids and timestamps.
+  @POST('/coach/workouts/{id}/duplicate')
+  Future<Workout> duplicateWorkout({
     @Path('id') required String id,
   });
 

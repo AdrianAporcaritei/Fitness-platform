@@ -1,0 +1,657 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/api/generated/export.dart';
+import '../../../../core/errors/api_error.dart';
+import '../../../../core/errors/error_messages.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/routing/router.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../core/web/leave_warning.dart';
+import '../../../../core/widgets/confirm_dialog.dart';
+import '../workouts_tabs.dart';
+import 'draft_text_field.dart';
+import 'exercise_card.dart';
+import 'exercise_picker.dart';
+import 'unsaved_changes.dart';
+import 'workout_draft.dart';
+import 'workout_editor_bars.dart';
+import 'workout_field_paths.dart';
+import 'workouts_repository.dart';
+
+/// Below this width the page uses phone gutters and icon-only header actions.
+const _narrowBreakpoint = 600.0;
+
+/// From this width the exercise library panel sits on the right.
+const _wideBreakpoint = 1000.0;
+
+/// Builds every card (a workout has at most 30), so an error on any field can
+/// be scrolled into view.
+const _cacheExtent = ScrollCacheExtent.pixels(100000);
+
+/// Full-page workout editor: create ([id] null) or edit a library workout.
+class WorkoutEditorPage extends ConsumerStatefulWidget {
+  const WorkoutEditorPage({super.key, this.id});
+
+  final String? id;
+
+  @override
+  ConsumerState<WorkoutEditorPage> createState() => _WorkoutEditorPageState();
+}
+
+class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
+  /// The edited workout; null until an existing workout has loaded.
+  WorkoutDraft? _draft;
+
+  /// The draft as last loaded or saved (for "changed since load").
+  WorkoutDraft? _loaded;
+  bool _saving = false;
+
+  /// Edits were left in [carriedEditProvider] for the saved workout's editor.
+  bool _handedOver = false;
+
+  /// A delete or duplicate is running.
+  bool _busy = false;
+
+  /// Field path (server paths) to error code, from the last save attempt.
+  Map<String, String> _errors = const {};
+  final _keys = <String, GlobalKey>{};
+
+  /// Kept from [initState]: `ref` cannot be used in [dispose].
+  late final UnsavedChanges _unsaved;
+
+  @override
+  void initState() {
+    super.initState();
+    _unsaved = ref.read(unsavedChangesProvider.notifier);
+    _reset();
+  }
+
+  @override
+  void dispose() {
+    // A provider cannot change while the tree is being finalized: drop the
+    // browser warning now and clear the flag right after.
+    setLeaveWarning(false);
+    // After handing edits over, the next editor owns the flag.
+    if (!_handedOver) {
+      final unsaved = _unsaved;
+      Future.microtask(() => unsaved.set(false));
+    }
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(WorkoutEditorPage old) {
+    super.didUpdateWidget(old);
+    // The router keeps this state when only the id changes (e.g. after
+    // Duplicate): start over with the other workout.
+    if (old.id != widget.id) _reset();
+  }
+
+  void _reset() {
+    final carry = ref.read(carriedEditProvider).take(widget.id);
+    if (carry != null) {
+      _draft = carry.draft;
+      _loaded = carry.loaded;
+    } else {
+      _draft = _loaded = widget.id == null ? WorkoutDraft.empty() : null;
+    }
+    _errors = const {};
+    _keys.clear();
+  }
+
+  bool get _locked => _saving || _busy;
+
+  // -------------------------------------------------------- unsaved changes
+
+  /// The draft differs from what was loaded or last saved.
+  bool get _changed {
+    final draft = _draft;
+    final loaded = _loaded;
+    return draft != null && loaded != null && !draft.sameContentAs(loaded);
+  }
+
+  /// Reports [_changed] to [unsavedChangesProvider] (and so to the leave
+  /// guards) after this frame; a provider cannot change during build.
+  void _reportChanges() {
+    if (_changed == ref.read(unsavedChangesProvider)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _changed != ref.read(unsavedChangesProvider)) {
+        _unsaved.set(_changed);
+      }
+    });
+  }
+
+  /// Before leaving on purpose (after save, delete or duplicate): nothing
+  /// counts as unsaved any more, so the route's `onExit` does not ask.
+  void _leaveClean() {
+    _loaded = _draft;
+    _unsaved.set(false);
+  }
+
+  // ---------------------------------------------------------------- editing
+
+  void _edit(WorkoutDraft Function(WorkoutDraft) op) {
+    final old = _draft;
+    if (old == null) return;
+    final next = op(old);
+    if (next == old) return;
+    setState(() {
+      _draft = next;
+      _errors = errorsAfterEdit(_errors, old, next);
+    });
+  }
+
+  void _add(ExerciseListItem item) => _edit((d) => d.addExercise(item));
+
+  bool get _canAdd => (_draft?.exercises.length ?? 0) < maxDraftExercises;
+
+  /// Below the wide breakpoint: the picker in a full-screen sheet that stays
+  /// open for several adds.
+  Future<void> _openPicker() {
+    final l = AppLocalizations.of(context);
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+          child: ExercisePicker(
+            key: const ValueKey('exercise-picker'),
+            canAdd: _canAdd,
+            status: l.workoutExercisesAdded(_draft?.exercises.length ?? 0),
+            onClose: () => Navigator.of(sheetContext).pop(),
+            onAdd: (item) {
+              _add(item);
+              setSheetState(() {});
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------------- errors
+
+  /// Key of the widget showing [path]. Exercise paths are keyed by the
+  /// exercise's local key so a key stays with its card when cards move.
+  GlobalKey _fieldKey(String path) {
+    final draft = _draft;
+    final i = exerciseIndexOf(path);
+    var id = path;
+    if (draft != null && i != null) {
+      if (i < draft.exercises.length) {
+        id = path.replaceFirst('exercises[$i]', draft.exercises[i].key);
+      }
+    }
+    return _keys.putIfAbsent(id, GlobalKey.new);
+  }
+
+  /// Shows [errors] on their fields (expanding folded cards that hold one)
+  /// and scrolls the first into view.
+  void _showErrors(Map<String, String> errors) {
+    final draft = _draft!;
+    final folded = <int>{
+      for (final path in errors.keys)
+        if (exerciseIndexOf(path) case final i?
+            when i < draft.exercises.length && draft.exercises[i].collapsed)
+          i,
+    };
+    setState(() {
+      _errors = errors;
+      _draft = folded.fold<WorkoutDraft>(draft, (d, i) => d.toggleCollapsed(i));
+    });
+    final paths = errors.keys.toList()..sort(compareFieldPaths);
+    if (paths.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final first = paths.first;
+      final i = exerciseIndexOf(first);
+      // Paths without a field of their own (e.g. `exerciseId`) use the card.
+      final target =
+          _fieldKey(first).currentContext ??
+          (i == null ? null : _fieldKey('exercises[$i]').currentContext);
+      if (target != null) {
+        Scrollable.ensureVisible(
+          target,
+          alignment: 0.2,
+          duration: const Duration(milliseconds: 250),
+        );
+      }
+    });
+  }
+
+  // ----------------------------------------------------------------- actions
+
+  Future<void> _save() async {
+    final draft = _draft;
+    if (draft == null || _locked) return;
+    final local = draft.localErrors();
+    if (local.isNotEmpty) {
+      _showErrors(local);
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() {
+      _saving = true;
+      _errors = const {};
+    });
+    final id = widget.id;
+    try {
+      final repo = ref.read(workoutsRepositoryProvider);
+      final body = draft.toRequest();
+      final saved = id == null
+          ? await repo.create(body)
+          : await repo.update(id, body);
+      if (!mounted) return;
+      ref.invalidate(workoutListProvider);
+      _snack(messenger, l.workoutSaved);
+      if (id == null) {
+        if (_draft == draft) {
+          // The reload of the new id starts clean too (loaded == draft).
+          _leaveClean();
+        } else {
+          // Edits typed during the request stay, and count as unsaved on the
+          // workout's own page; this save itself must not ask on the way.
+          _unsaved.set(false);
+          _handedOver = true;
+          ref
+              .read(carriedEditProvider)
+              .put(
+                saved.id,
+                _draft!,
+                _keepCollapsed(WorkoutDraft.fromWorkout(saved), draft),
+              );
+        }
+        context.go(Routes.coachWorkout(saved.id));
+        return;
+      }
+      ref.invalidate(workoutProvider(id));
+      final reloaded = _keepCollapsed(WorkoutDraft.fromWorkout(saved), draft);
+      setState(() {
+        _loaded = reloaded;
+        // Edits typed while saving stay; otherwise show what was stored.
+        if (_draft == draft) _draft = reloaded;
+      });
+    } on ApiError catch (e) {
+      if (!mounted) return;
+      final current = _draft!;
+      final shown = {
+        for (final f in e.fieldErrors)
+          if (isShownPath(current, f.field)) f.field: f.code,
+      };
+      final hidden = [
+        for (final f in e.fieldErrors)
+          if (!isShownPath(current, f.field)) f.code,
+      ];
+      if (shown.isNotEmpty) _showErrors(shown);
+      // An error with no field on screen must not be lost.
+      if (hidden.isNotEmpty) {
+        _snack(messenger, fieldErrorMessage(l, hidden.first));
+      } else if (e.fieldErrors.isEmpty) {
+        _snack(messenger, errorMessage(l, e));
+      }
+    } catch (_) {
+      if (mounted) {
+        _snack(messenger, errorMessage(l, const ApiError(code: 'UNKNOWN')));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  /// [next] with the folded cards of [previous] (same positions).
+  static WorkoutDraft _keepCollapsed(WorkoutDraft next, WorkoutDraft previous) {
+    var d = next;
+    final n = d.exercises.length;
+    if (n != previous.exercises.length) return d;
+    for (var i = 0; i < n; i++) {
+      if (previous.exercises[i].collapsed) d = d.toggleCollapsed(i);
+    }
+    return d;
+  }
+
+  Future<void> _delete(String id) async {
+    final l = AppLocalizations.of(context);
+    final name = _loaded?.name ?? '';
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l.workoutDeleteConfirmTitle,
+      body: l.workoutDeleteConfirmBody(name),
+      confirmLabel: l.workoutDelete,
+      cancelLabel: l.cancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await _runAction((messenger) async {
+      await ref.read(workoutsRepositoryProvider).delete(id);
+      if (!mounted) return;
+      ref.invalidate(workoutListProvider);
+      _snack(messenger, l.workoutDeleted);
+      _leaveClean();
+      context.go(Routes.coachWorkoutLibrary);
+    });
+  }
+
+  /// Copies the saved workout; with unsaved changes asks to discard first.
+  Future<void> _duplicate(String id) async {
+    if (_locked) return;
+    final l = AppLocalizations.of(context);
+    if (!await confirmLeave(context) || !mounted) return;
+    await _runAction((messenger) async {
+      final copy = await ref.read(workoutsRepositoryProvider).duplicate(id);
+      if (!mounted) return;
+      ref.invalidate(workoutListProvider);
+      _snack(messenger, l.workoutDuplicated);
+      _leaveClean();
+      context.go(Routes.coachWorkout(copy.id));
+    });
+  }
+
+  /// Runs Delete or Duplicate (one at a time) and reports a failure.
+  Future<void> _runAction(
+    Future<void> Function(ScaffoldMessengerState messenger) action,
+  ) async {
+    if (_locked) return;
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await action(messenger);
+    } on ApiError catch (e) {
+      _snack(messenger, errorMessage(l, e));
+    } catch (_) {
+      _snack(messenger, errorMessage(l, const ApiError(code: 'UNKNOWN')));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _snack(ScaffoldMessengerState messenger, String message) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _back() => context.go(Routes.coachWorkoutLibrary);
+
+  // ------------------------------------------------------------------ build
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.id;
+    final result = id == null ? null : ref.watch(workoutProvider(id));
+    final workout = result?.value;
+    // First load only; later refreshes (after a save) keep the draft.
+    if (_draft == null && workout != null) {
+      _draft = _loaded = WorkoutDraft.fromWorkout(workout);
+    }
+    _reportChanges();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final narrow = width < _narrowBreakpoint;
+        final wide = width >= _wideBreakpoint;
+        final gutter = narrow ? 16.0 : 32.0;
+        final draft = _draft;
+        if (draft == null) {
+          return ListView(
+            padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 32),
+            children: [
+              WorkoutsTabs(location: Routes.coachWorkoutLibrary),
+              const SizedBox(height: 16),
+              _loadState(context, id!, result!),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 0),
+              child: WorkoutsTabs(location: Routes.coachWorkoutLibrary),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(gutter - 8, 8, gutter, 8),
+              child: EditorHeader(
+                title: draft.name.trim(),
+                narrow: narrow,
+                existing: widget.id != null,
+                onBack: _back,
+                onDuplicate: _locked || id == null
+                    ? null
+                    : () => _duplicate(id),
+                onDelete: _locked || id == null ? null : () => _delete(id),
+                onSave: _locked ? null : _save,
+              ),
+            ),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _body(
+                      context,
+                      draft,
+                      wide: wide,
+                      padding: EdgeInsets.fromLTRB(
+                        gutter,
+                        8,
+                        wide ? 16 : gutter,
+                        24,
+                      ),
+                    ),
+                  ),
+                  if (wide)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(0, 8, gutter, 16),
+                      child: SizedBox(
+                        width: 320,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppTokens.surface,
+                            border: Border.all(color: AppTokens.border),
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radius,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                            child: ExercisePicker(
+                              key: const ValueKey('exercise-picker'),
+                              canAdd: _canAdd,
+                              onAdd: _add,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            EditorBottomBar(
+              exerciseCount: draft.exercises.length,
+              gutter: gutter,
+              onCancel: _back,
+              onSave: _locked ? null : _save,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _loadState(BuildContext context, String id, AsyncValue<Workout> r) {
+    final l = AppLocalizations.of(context);
+    if (!r.hasError || r.isLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final error = r.error;
+    final notFound = error is ApiError && error.code == 'WORKOUT_NOT_FOUND';
+    return Column(
+      children: [
+        const SizedBox(height: 32),
+        const Icon(Icons.search_off, size: 40, color: AppTokens.textSubtle),
+        const SizedBox(height: 12),
+        Text(
+          notFound
+              ? l.workoutNotFound
+              : errorMessage(
+                  l,
+                  error is ApiError ? error : const ApiError(code: 'UNKNOWN'),
+                ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 16),
+        if (notFound)
+          OutlinedButton(onPressed: _back, child: Text(l.workoutBackToList))
+        else
+          OutlinedButton(
+            onPressed: () => ref.invalidate(workoutProvider(id)),
+            child: Text(l.retry),
+          ),
+      ],
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    WorkoutDraft draft, {
+    required bool wide,
+    required EdgeInsets padding,
+  }) {
+    final l = AppLocalizations.of(context);
+    final exercises = draft.exercises;
+    String? message(String path) {
+      final code = _errors[path];
+      return code == null ? null : fieldErrorMessage(l, code);
+    }
+
+    final allCollapsed = exercises.every((e) => e.collapsed);
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KeyedSubtree(
+          key: _fieldKey('name'),
+          child: DraftTextField(
+            key: const ValueKey('name'),
+            value: draft.name,
+            onChanged: (v) => _edit((d) => d.withName(v)),
+            decoration: InputDecoration(
+              labelText: l.workoutFieldName,
+              errorText: message('name'),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        KeyedSubtree(
+          key: _fieldKey('description'),
+          child: DraftTextField(
+            key: const ValueKey('description'),
+            value: draft.description,
+            onChanged: (v) => _edit((d) => d.withDescription(v)),
+            keyboardType: TextInputType.multiline,
+            minLines: 2,
+            maxLines: 6,
+            decoration: InputDecoration(
+              labelText: l.workoutFieldDescription,
+              alignLabelWithHint: true,
+              errorText: message('description'),
+              errorMaxLines: 3,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (!wide) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              onPressed: _canAdd ? _openPicker : null,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add, size: 18),
+                  const SizedBox(width: 6),
+                  Text(l.workoutAddExercise),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        KeyedSubtree(
+          key: _fieldKey('exercises'),
+          child: exercises.isEmpty
+              ? EmptyExercises(error: message('exercises'))
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () =>
+                            _edit((d) => d.setAllCollapsed(!allCollapsed)),
+                        icon: Icon(
+                          allCollapsed ? Icons.unfold_more : Icons.unfold_less,
+                          size: 18,
+                        ),
+                        label: Text(
+                          allCollapsed
+                              ? l.workoutExpandAll
+                              : l.workoutCollapseAll,
+                        ),
+                      ),
+                    ),
+                    if (message('exercises') case final m?)
+                      Text(
+                        m,
+                        style: const TextStyle(color: AppTokens.errorText),
+                      ),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+        ),
+      ],
+    );
+    return ReorderableListView.builder(
+      padding: padding,
+      buildDefaultDragHandles: false,
+      scrollCacheExtent: _cacheExtent,
+      header: header,
+      itemCount: exercises.length,
+      // `to` is already the index in the resulting list, as moveExercise
+      // expects (unlike the deprecated onReorder).
+      onReorderItem: (from, to) => _edit((d) => d.moveExercise(from, to)),
+      itemBuilder: (context, i) {
+        final e = exercises[i];
+        final groupedWithPrevious =
+            e.group != null && i > 0 && exercises[i - 1].group == e.group;
+        final groupedWithNext =
+            e.group != null &&
+            i + 1 < exercises.length &&
+            exercises[i + 1].group == e.group;
+        return Padding(
+          key: ValueKey(e.key),
+          padding: EdgeInsets.only(bottom: groupedWithNext ? 6 : 16),
+          child: ExerciseCard(
+            exercise: e,
+            index: i,
+            groupedWithPrevious: groupedWithPrevious,
+            groupedWithNext: groupedWithNext,
+            isLast: i == exercises.length - 1,
+            errors: _errors,
+            onEdit: _edit,
+            fieldKey: _fieldKey,
+          ),
+        );
+      },
+    );
+  }
+}

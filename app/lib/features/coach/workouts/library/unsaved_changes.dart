@@ -1,0 +1,63 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/web/leave_warning.dart';
+import '../../../../core/widgets/confirm_dialog.dart';
+import 'workout_draft.dart';
+
+/// Whether the workout editor holds changes that are not saved. The editor
+/// keeps it up to date; the editor routes ask before leaving while it is true.
+class UnsavedChanges extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Sets the flag and the browser's leave warning to [value].
+  void set(bool value) {
+    if (!ref.mounted) return;
+    state = value;
+    setLeaveWarning(value);
+  }
+}
+
+final unsavedChangesProvider = NotifierProvider<UnsavedChanges, bool>(
+  UnsavedChanges.new,
+);
+
+/// Edits typed while a new workout was being created. The new and the saved
+/// workout are different routes, so their editors cannot share state: the
+/// first leaves the edits here and the second picks them up.
+class CarriedEdit {
+  ({String id, WorkoutDraft draft, WorkoutDraft loaded})? _edit;
+
+  void put(String id, WorkoutDraft draft, WorkoutDraft loaded) =>
+      _edit = (id: id, draft: draft, loaded: loaded);
+
+  /// The edit left for workout [id], once; anything else is dropped.
+  ({WorkoutDraft draft, WorkoutDraft loaded})? take(String? id) {
+    final edit = _edit;
+    _edit = null;
+    if (edit == null || edit.id != id) return null;
+    return (draft: edit.draft, loaded: edit.loaded);
+  }
+}
+
+final carriedEditProvider = Provider<CarriedEdit>((ref) => CarriedEdit());
+
+/// The editor routes' `onExit`: with unsaved changes asks "Discard changes?"
+/// and returns the answer; otherwise `true` (leave).
+Future<bool> confirmLeave(BuildContext context) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  if (!container.read(unsavedChangesProvider)) return true;
+  final l = AppLocalizations.of(context);
+  final discard = await showConfirmDialog(
+    context,
+    title: l.workoutDiscardTitle,
+    body: l.workoutDiscardBody,
+    confirmLabel: l.workoutDiscard,
+    cancelLabel: l.workoutKeepEditing,
+    destructive: true,
+  );
+  if (discard) container.read(unsavedChangesProvider.notifier).set(false);
+  return discard;
+}

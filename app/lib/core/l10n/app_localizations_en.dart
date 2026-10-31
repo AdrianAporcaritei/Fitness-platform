@@ -1019,4 +1019,215 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_DUPLICATE_VALUES => 'Each value can be chosen only once.';
+
+  @override
+  String get workoutsTabWorkouts => 'Workouts';
+
+  @override
+  String get workoutsSearchHint => 'Search workouts';
+
+  @override
+  String get workoutsCreate => 'Create workout';
+
+  @override
+  String get workoutsEmptyTitle => 'You haven\'t created a workout yet.';
+
+  @override
+  String get workoutsEmptyBody =>
+      'Build workouts from scratch; later you can use them as templates for your clients\' plans.';
+
+  @override
+  String get workoutsNoMatches => 'No workouts match your search.';
+
+  @override
+  String get workoutsClearSearch => 'Clear search';
+
+  @override
+  String workoutExerciseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercises',
+      one: '1 exercise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String workoutUpdated(String date) {
+    return 'Updated $date';
+  }
+
+  @override
+  String get workoutDuplicate => 'Duplicate';
+
+  @override
+  String get workoutDelete => 'Delete';
+
+  @override
+  String get workoutDeleteConfirmTitle => 'Delete workout?';
+
+  @override
+  String workoutDeleteConfirmBody(String name) {
+    return '\"$name\" will be deleted permanently.';
+  }
+
+  @override
+  String get workoutDeleted => 'Workout deleted.';
+
+  @override
+  String get workoutDuplicated => 'Copy created.';
+
+  @override
+  String get workoutNewTitle => 'New workout';
+
+  @override
+  String get workoutFieldName => 'Workout name';
+
+  @override
+  String get workoutFieldDescription => 'Description';
+
+  @override
+  String get workoutSave => 'Save';
+
+  @override
+  String get workoutSaved => 'Workout saved.';
+
+  @override
+  String get workoutCancel => 'Cancel';
+
+  @override
+  String workoutExercisesAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercises added',
+      one: '1 exercise added',
+      zero: 'No exercises added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workoutEmptyEditor => 'Add exercises from the library.';
+
+  @override
+  String get workoutAddExercise => 'Add exercise';
+
+  @override
+  String get workoutPickerTitle => 'Exercise library';
+
+  @override
+  String get workoutPickerLoadMore => 'Load more';
+
+  @override
+  String get workoutCollapseAll => 'Collapse all';
+
+  @override
+  String get workoutExpandAll => 'Expand all';
+
+  @override
+  String get workoutRest => 'Rest (s)';
+
+  @override
+  String get workoutCoachNotes => 'Notes for the client';
+
+  @override
+  String get workoutSetNumber => '#';
+
+  @override
+  String get workoutSetType => 'Type';
+
+  @override
+  String get workoutReps => 'Reps';
+
+  @override
+  String get workoutWeight => 'kg';
+
+  @override
+  String get workoutRpe => 'RPE';
+
+  @override
+  String get workoutAddSet => 'Add set';
+
+  @override
+  String get workoutRemoveSet => 'Remove set';
+
+  @override
+  String get workoutRemoveExercise => 'Remove exercise';
+
+  @override
+  String get workoutGroupWithNext => 'Group with next';
+
+  @override
+  String get workoutUngroup => 'Ungroup';
+
+  @override
+  String get workoutSuperset => 'Superset';
+
+  @override
+  String workoutSetsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sets',
+      one: '1 set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workoutExerciseDeleted => 'Deleted';
+
+  @override
+  String get workoutNotFound => 'Workout not found.';
+
+  @override
+  String get workoutBackToList => 'Back to workouts';
+
+  @override
+  String get workoutDiscardTitle => 'Discard changes?';
+
+  @override
+  String get workoutDiscardBody => 'Your unsaved changes will be lost.';
+
+  @override
+  String get workoutDiscard => 'Discard';
+
+  @override
+  String get workoutKeepEditing => 'Keep editing';
+
+  @override
+  String get workoutCollapse => 'Collapse';
+
+  @override
+  String get workoutExpand => 'Expand';
+
+  @override
+  String get workoutReorder => 'Drag to reorder';
+
+  @override
+  String get setType_WARMUP => 'Warm-up';
+
+  @override
+  String get setType_WORKING => 'Working';
+
+  @override
+  String get setType_DROP => 'Drop';
+
+  @override
+  String get setType_FAILURE => 'To failure';
+
+  @override
+  String get error_WORKOUT_NOT_FOUND => 'Workout not found.';
+
+  @override
+  String get error_EXERCISE_NOT_AVAILABLE => 'This exercise can\'t be added.';
+
+  @override
+  String get error_SUPERSET_INVALID =>
+      'A superset needs at least two exercises next to each other.';
+
+  @override
+  String get error_TOO_MANY => 'Too many items.';
 }

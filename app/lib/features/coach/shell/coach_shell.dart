@@ -134,7 +134,7 @@ class _Sidebar extends ConsumerWidget {
                 icon: Icons.fitness_center,
                 label: l.navWorkouts,
                 selected: location.startsWith(Routes.coachWorkouts),
-                onTap: () => go(Routes.coachExercises),
+                onTap: () => go(Routes.coachWorkoutLibrary),
               ),
               _NavItem(icon: Icons.restaurant_menu, label: l.navMealPlans),
               _NavItem(icon: Icons.chat_bubble_outline, label: l.navChat),

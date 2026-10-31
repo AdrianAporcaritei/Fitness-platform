@@ -1,0 +1,303 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'workout_list_page.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$WorkoutListPage {
+
+ List<WorkoutListItem> get items; int get page; int get size; int get totalItems; int get totalPages;
+/// Create a copy of WorkoutListPage
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$WorkoutListPageCopyWith<WorkoutListPage> get copyWith => _$WorkoutListPageCopyWithImpl<WorkoutListPage>(this as WorkoutListPage, _$identity);
+
+  /// Serializes this WorkoutListPage to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as WorkoutListPage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutListPage&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.totalItems, _this.totalItems) || other.totalItems == _this.totalItems)&&(identical(other.totalPages, _this.totalPages) || other.totalPages == _this.totalPages));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as WorkoutListPage;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.page,_this.size,_this.totalItems,_this.totalPages);
+}
+
+@override
+String toString() {
+  final _this = this as WorkoutListPage;
+  return 'WorkoutListPage(items: ${_this.items}, page: ${_this.page}, size: ${_this.size}, totalItems: ${_this.totalItems}, totalPages: ${_this.totalPages})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $WorkoutListPageCopyWith<$Res>  {
+  factory $WorkoutListPageCopyWith(WorkoutListPage value, $Res Function(WorkoutListPage) _then) = _$WorkoutListPageCopyWithImpl;
+@useResult
+$Res call({
+ List<WorkoutListItem> items, int page, int size, int totalItems, int totalPages
+});
+
+
+
+
+}
+/// @nodoc
+class _$WorkoutListPageCopyWithImpl<$Res>
+    implements $WorkoutListPageCopyWith<$Res> {
+  _$WorkoutListPageCopyWithImpl(this._self, this._then);
+
+  final WorkoutListPage _self;
+  final $Res Function(WorkoutListPage) _then;
+
+/// Create a copy of WorkoutListPage
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? page = null,Object? size = null,Object? totalItems = null,Object? totalPages = null,}) {
+  return _then(WorkoutListPage(
+items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as List<WorkoutListItem>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
+as int,totalItems: null == totalItems ? _self.totalItems : totalItems // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [WorkoutListPage].
+extension WorkoutListPagePatterns on WorkoutListPage {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _WorkoutListPage value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _WorkoutListPage() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _WorkoutListPage value)  $default,){
+final _that = this;
+switch (_that) {
+case _WorkoutListPage():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _WorkoutListPage value)?  $default,){
+final _that = this;
+switch (_that) {
+case _WorkoutListPage() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<WorkoutListItem> items,  int page,  int size,  int totalItems,  int totalPages)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _WorkoutListPage() when $default != null:
+return $default(_that.items,_that.page,_that.size,_that.totalItems,_that.totalPages);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<WorkoutListItem> items,  int page,  int size,  int totalItems,  int totalPages)  $default,) {final _that = this;
+switch (_that) {
+case _WorkoutListPage():
+return $default(_that.items,_that.page,_that.size,_that.totalItems,_that.totalPages);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<WorkoutListItem> items,  int page,  int size,  int totalItems,  int totalPages)?  $default,) {final _that = this;
+switch (_that) {
+case _WorkoutListPage() when $default != null:
+return $default(_that.items,_that.page,_that.size,_that.totalItems,_that.totalPages);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _WorkoutListPage implements WorkoutListPage {
+  const _WorkoutListPage({required  List<WorkoutListItem> items, required this.page, required this.size, required this.totalItems, required this.totalPages}): _items = items;
+  factory _WorkoutListPage.fromJson(Map<String, dynamic> json) => _$WorkoutListPageFromJson(json);
+
+ final  List<WorkoutListItem> _items;
+@override List<WorkoutListItem> get items {
+  if (_items is EqualUnmodifiableListView) return _items;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_items);
+}
+
+@override final  int page;
+@override final  int size;
+@override final  int totalItems;
+@override final  int totalPages;
+
+/// Create a copy of WorkoutListPage
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WorkoutListPageCopyWith<_WorkoutListPage> get copyWith => __$WorkoutListPageCopyWithImpl<_WorkoutListPage>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$WorkoutListPageToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkoutListPage&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.size, size) || other.size == size)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),page,size,totalItems,totalPages);
+}
+
+@override
+String toString() {
+    return 'WorkoutListPage(items: $items, page: $page, size: $size, totalItems: $totalItems, totalPages: $totalPages)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WorkoutListPageCopyWith<$Res> implements $WorkoutListPageCopyWith<$Res> {
+  factory _$WorkoutListPageCopyWith(_WorkoutListPage value, $Res Function(_WorkoutListPage) _then) = __$WorkoutListPageCopyWithImpl;
+@override @useResult
+$Res call({
+ List<WorkoutListItem> items, int page, int size, int totalItems, int totalPages
+});
+
+
+
+
+}
+/// @nodoc
+class __$WorkoutListPageCopyWithImpl<$Res>
+    implements _$WorkoutListPageCopyWith<$Res> {
+  __$WorkoutListPageCopyWithImpl(this._self, this._then);
+
+  final _WorkoutListPage _self;
+  final $Res Function(_WorkoutListPage) _then;
+
+/// Create a copy of WorkoutListPage
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? page = null,Object? size = null,Object? totalItems = null,Object? totalPages = null,}) {
+  return _then(_WorkoutListPage(
+items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as List<WorkoutListItem>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
+as int,totalItems: null == totalItems ? _self.totalItems : totalItems // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+// dart format on

@@ -37,7 +37,12 @@ import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.TestFixtures;
 import com.anafitlab.backend.workout.entity.Exercise;
 import com.anafitlab.backend.workout.entity.MuscleGroup;
+import com.anafitlab.backend.workout.entity.SetType;
+import com.anafitlab.backend.workout.entity.Workout;
+import com.anafitlab.backend.workout.entity.WorkoutExercise;
+import com.anafitlab.backend.workout.entity.WorkoutSet;
 import com.anafitlab.backend.workout.repository.ExerciseRepository;
+import com.anafitlab.backend.workout.repository.WorkoutRepository;
 
 class RepositoriesTest extends IntegrationTestBase {
 
@@ -47,6 +52,7 @@ class RepositoriesTest extends IntegrationTestBase {
 	@Autowired CoachProfileRepository profiles;
 	@Autowired RefreshTokenRepository tokens;
 	@Autowired ExerciseRepository exercises;
+	@Autowired WorkoutRepository workouts;
 	@Autowired TransactionTemplate tx;
 	@Autowired ClientProfileRepository clientProfiles;
 	@Autowired HealthNoteRepository notes;
@@ -170,6 +176,45 @@ class RepositoriesTest extends IntegrationTestBase {
 
 		assertThat(loaded.getSecondaryMuscleGroups()).containsExactly("GLUTES", "HAMSTRINGS");
 		assertThat(loaded.isGlobal()).isTrue();
+	}
+
+	private WorkoutExercise workoutExercise(Workout w, int position, int... setNumbers) {
+		WorkoutExercise we = new WorkoutExercise();
+		we.setWorkout(w);
+		we.setExerciseId(UUID.fromString("e0000000-0000-4000-8000-000000000001"));
+		we.setPosition(position);
+		for (int n : setNumbers) {
+			WorkoutSet set = new WorkoutSet();
+			set.setWorkoutExercise(we);
+			set.setSetNumber(n);
+			set.setSetType(SetType.WORKING);
+			set.setPlannedReps(8);
+			set.setPlannedRpe(new java.math.BigDecimal("7.5"));
+			we.getSets().add(set);
+		}
+		return we;
+	}
+
+	@Test
+	void workoutRoundTripsOrderedExercisesAndSets() {
+		AppUser coach = fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach@x.ro");
+		Workout w = new Workout();
+		w.setCoachId(coach.getId());
+		w.setName("Push");
+		w.getExercises().add(workoutExercise(w, 2, 1));
+		w.getExercises().add(workoutExercise(w, 1, 2, 1));
+		UUID id = workouts.saveAndFlush(w).getId();
+
+		tx.executeWithoutResult(s -> {
+			Workout loaded = workouts.findByIdAndCoachId(id, coach.getId()).orElseThrow();
+			assertThat(workouts.findByIdAndCoachId(id, UUID.randomUUID())).isEmpty();
+			assertThat(loaded.getCreatedAt()).isNotNull();
+			assertThat(loaded.getExercises()).extracting(WorkoutExercise::getPosition).containsExactly(1, 2);
+			WorkoutExercise first = loaded.getExercises().get(0);
+			assertThat(first.getSets()).extracting(WorkoutSet::getSetNumber).containsExactly(1, 2);
+			assertThat(first.getSets().get(0).getPlannedRpe()).isEqualByComparingTo("7.5");
+			assertThat(first.getSets().get(0).getPlannedWeightKg()).isNull();
+		});
 	}
 
 }

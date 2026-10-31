@@ -12,6 +12,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
 import '../workouts_tabs.dart';
+import 'exercise_filters.dart';
 import 'exercise_labels.dart';
 import 'exercise_list_query.dart';
 import 'exercises_repository.dart';
@@ -113,7 +114,7 @@ class _ExercisesPageState extends ConsumerState<ExercisesPage> {
               ),
             ),
             const SizedBox(height: 16),
-            _Toolbar(
+            ExerciseFilters(
               search: _search,
               query: query,
               onSearchChanged: _onSearchChanged,
@@ -203,103 +204,6 @@ class _ExercisesPageState extends ConsumerState<ExercisesPage> {
               icon: const Icon(Icons.chevron_right),
             ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-class _Toolbar extends StatelessWidget {
-  const _Toolbar({
-    required this.search,
-    required this.query,
-    required this.onSearchChanged,
-    required this.onChanged,
-  });
-
-  final TextEditingController search;
-  final ExerciseListQuery query;
-  final ValueChanged<String> onSearchChanged;
-  final ValueChanged<ExerciseListQuery> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
-          child: TextField(
-            controller: search,
-            onChanged: onSearchChanged,
-            maxLength: 100,
-            decoration: InputDecoration(
-              hintText: l.exercisesSearchHint,
-              prefixIcon: const Icon(Icons.search, size: 20),
-              isDense: true,
-              counterText: '',
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 200,
-          child: DropdownButtonFormField<MuscleGroup?>(
-            key: ValueKey(query.muscle),
-            initialValue: query.muscle,
-            isDense: true,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: l.exercisesFilterMuscle,
-              isDense: true,
-            ),
-            items: [
-              DropdownMenuItem(value: null, child: Text(l.exercisesFilterAny)),
-              for (final m in MuscleGroup.$valuesDefined)
-                DropdownMenuItem(value: m, child: Text(muscleGroupLabel(l, m))),
-            ],
-            onChanged: (m) => onChanged(query.withMuscle(m)),
-          ),
-        ),
-        SizedBox(
-          width: 200,
-          child: DropdownButtonFormField<Equipment?>(
-            key: ValueKey(query.equipment),
-            initialValue: query.equipment,
-            isDense: true,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: l.exercisesFilterEquipment,
-              isDense: true,
-            ),
-            items: [
-              DropdownMenuItem(value: null, child: Text(l.exercisesFilterAny)),
-              for (final e in Equipment.$valuesDefined)
-                DropdownMenuItem(value: e, child: Text(equipmentLabel(l, e))),
-            ],
-            onChanged: (e) => onChanged(query.withEquipment(e)),
-          ),
-        ),
-        SegmentedButton<ExerciseListScope>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: ExerciseListScope.all,
-              label: Text(l.exercisesScopeAll),
-            ),
-            ButtonSegment(
-              value: ExerciseListScope.global,
-              label: Text(l.exercisesScopeGlobal),
-            ),
-            ButtonSegment(
-              value: ExerciseListScope.mine,
-              label: Text(l.exercisesScopeMine),
-            ),
-          ],
-          selected: {query.scope},
-          onSelectionChanged: (s) => onChanged(query.withScope(s.first)),
         ),
       ],
     );
