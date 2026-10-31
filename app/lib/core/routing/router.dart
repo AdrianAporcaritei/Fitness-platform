@@ -267,6 +267,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
+            // Placeholder until the booking editor exists.
+            path: '${Routes.coachCalendar}/:id',
+            builder: (_, _) => const SizedBox.shrink(),
+          ),
+          GoRoute(
             path: Routes.coachExercises,
             builder: (_, s) =>
                 ExercisesPage(query: ExerciseListQuery.fromUri(s.uri)),

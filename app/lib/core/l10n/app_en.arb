@@ -500,5 +500,19 @@
   "calendarPrevious": "Previous",
   "calendarNext": "Next",
   "calendarLoadError": "Couldn't load the calendar.",
+  "calendarMore": "+{count} more",
+  "@calendarMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarPaused": "Paused",
+  "calendarEmptyHint": "No workouts booked in this period.",
+  "calendarNoClients": "Add a client to start booking workouts.",
+  "workoutStatusInProgress": "In progress",
+  "workoutStatusCompleted": "Completed",
+  "workoutStatusSkipped": "Skipped",
   "error_WORKOUT_COMPLETED": "This workout is completed and can't be changed."
 }

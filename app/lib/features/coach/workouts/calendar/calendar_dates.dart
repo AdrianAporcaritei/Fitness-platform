@@ -1,3 +1,5 @@
+import '../../../../core/api/generated/export.dart';
+
 // Date helpers for the calendar. All dates are local calendar days at
 // midnight, built from year/month/day so daylight-saving changes never shift
 // them (never add a `Duration`).
@@ -35,4 +37,14 @@ DateTime? parseIsoDate(String s) {
   final y = int.parse(m[1]!), mo = int.parse(m[2]!), d = int.parse(m[3]!);
   final date = DateTime(y, mo, d);
   return date.year == y && date.month == mo && date.day == d ? date : null;
+}
+
+/// Entries by calendar day (keys are [dateOnly]); the order within a day is
+/// the server's.
+Map<DateTime, List<CalendarEntry>> groupByDay(List<CalendarEntry> entries) {
+  final byDay = <DateTime, List<CalendarEntry>>{};
+  for (final e in entries) {
+    byDay.putIfAbsent(dateOnly(e.date), () => []).add(e);
+  }
+  return byDay;
 }

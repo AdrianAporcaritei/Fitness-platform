@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/time.dart';
 import '../workouts_tabs.dart';
 import 'calendar_dates.dart';
+import 'calendar_month_view.dart';
+import 'calendar_week_view.dart';
 import 'calendar_query.dart';
 import 'calendar_repository.dart';
 
@@ -29,6 +32,35 @@ class CalendarPage extends ConsumerWidget {
     final days = weekDays(query.date);
     return '${DateFormat.MMMd(locale).format(days.first)} – '
         '${DateFormat.yMMMd(locale).format(days.last)}';
+  }
+
+  Widget _view(BuildContext context, WidgetRef ref, List<CalendarEntry> all) {
+    final today = dateOnly(ref.read(nowProvider)());
+    final byDay = groupByDay(all);
+    void open(CalendarEntry e) =>
+        context.go(Routes.coachBooking(e.id, back: query.toUri()));
+    // Booking from an empty day is wired in the Book dialog.
+    void dayTap(DateTime _) {}
+    return switch (query.view) {
+      CalendarView.week => CalendarWeekView(
+        days: weekDays(query.date),
+        byDay: byDay,
+        today: today,
+        onOpen: open,
+        onDayTap: dayTap,
+      ),
+      CalendarView.month => CalendarMonthView(
+        month: query.date,
+        grid: monthGrid(query.date),
+        byDay: byDay,
+        today: today,
+        onOpen: open,
+        onShowDay: (day) => context.go(
+          CalendarQuery(date: day, clientId: query.clientId).toUri().toString(),
+        ),
+        onDayTap: dayTap,
+      ),
+    };
   }
 
   @override
@@ -105,14 +137,13 @@ class CalendarPage extends ConsumerWidget {
             const SizedBox(height: 16),
             if (result.hasError && !result.isLoading)
               _LoadError(onRetry: () => ref.invalidate(calendarEntriesProvider))
-            else if (entries != null)
-              // Placeholder body, replaced by the week and month views.
-              for (final e in entries)
-                ListTile(
-                  title: Text(e.workoutName),
-                  subtitle: Text('${e.clientFirstName} ${e.clientLastName}'),
-                )
-            else
+            else if (entries != null) ...[
+              if (entries.isEmpty)
+                _EmptyHint(
+                  noClients: ref.watch(hasActiveClientsProvider).value == false,
+                ),
+              _view(context, ref, entries),
+            ] else
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 48),
                 child: Center(child: CircularProgressIndicator()),
@@ -120,6 +151,38 @@ class CalendarPage extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Shown above the grid when the range has no bookings.
+class _EmptyHint extends StatelessWidget {
+  const _EmptyHint({required this.noClients});
+
+  final bool noClients;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            noClients ? l.calendarNoClients : l.calendarEmptyHint,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppTokens.textMuted),
+          ),
+          if (noClients)
+            OutlinedButton(
+              onPressed: () => context.go(Routes.coachClients),
+              child: Text(l.navClients),
+            ),
+        ],
+      ),
     );
   }
 }

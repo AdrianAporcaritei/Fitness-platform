@@ -23,6 +23,22 @@ class ClientsRepository {
     );
   }
 
+  /// One page of clients matching [q] (all clients when blank).
+  Future<ClientListPage> search(
+    String q, {
+    ClientListStatus? status,
+    int size = 20,
+  }) {
+    final text = q.trim();
+    return apiCall(
+      () => _api.openapi.listClients(
+        q: text.isEmpty ? null : text,
+        status: status,
+        size: size,
+      ),
+    );
+  }
+
   Future<InvitationLinkResponse> add({
     required String name,
     required String email,

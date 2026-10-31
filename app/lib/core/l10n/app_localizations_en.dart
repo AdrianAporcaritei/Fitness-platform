@@ -1253,6 +1253,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarLoadError => 'Couldn\'t load the calendar.';
 
   @override
+  String calendarMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get calendarPaused => 'Paused';
+
+  @override
+  String get calendarEmptyHint => 'No workouts booked in this period.';
+
+  @override
+  String get calendarNoClients => 'Add a client to start booking workouts.';
+
+  @override
+  String get workoutStatusInProgress => 'In progress';
+
+  @override
+  String get workoutStatusCompleted => 'Completed';
+
+  @override
+  String get workoutStatusSkipped => 'Skipped';
+
+  @override
   String get error_WORKOUT_COMPLETED =>
       'This workout is completed and can\'t be changed.';
 }

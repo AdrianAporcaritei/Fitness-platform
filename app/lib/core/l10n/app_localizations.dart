@@ -2384,6 +2384,48 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load the calendar.'**
   String get calendarLoadError;
 
+  /// No description provided for @calendarMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String calendarMore(int count);
+
+  /// No description provided for @calendarPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get calendarPaused;
+
+  /// No description provided for @calendarEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts booked in this period.'**
+  String get calendarEmptyHint;
+
+  /// No description provided for @calendarNoClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a client to start booking workouts.'**
+  String get calendarNoClients;
+
+  /// No description provided for @workoutStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get workoutStatusInProgress;
+
+  /// No description provided for @workoutStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get workoutStatusCompleted;
+
+  /// No description provided for @workoutStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get workoutStatusSkipped;
+
   /// No description provided for @error_WORKOUT_COMPLETED.
   ///
   /// In en, this message translates to:

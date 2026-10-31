@@ -1262,6 +1262,31 @@ class AppLocalizationsRo extends AppLocalizations {
   String get calendarLoadError => 'Calendarul nu s-a putut încărca.';
 
   @override
+  String calendarMore(int count) {
+    return '+$count în plus';
+  }
+
+  @override
+  String get calendarPaused => 'În pauză';
+
+  @override
+  String get calendarEmptyHint =>
+      'Niciun antrenament programat în această perioadă.';
+
+  @override
+  String get calendarNoClients =>
+      'Adaugă un client ca să poți programa antrenamente.';
+
+  @override
+  String get workoutStatusInProgress => 'În desfășurare';
+
+  @override
+  String get workoutStatusCompleted => 'Finalizat';
+
+  @override
+  String get workoutStatusSkipped => 'Omis';
+
+  @override
   String get error_WORKOUT_COMPLETED =>
       'Antrenamentul este finalizat și nu mai poate fi modificat.';
 }

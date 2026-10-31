@@ -424,5 +424,12 @@
   "calendarPrevious": "Înapoi",
   "calendarNext": "Înainte",
   "calendarLoadError": "Calendarul nu s-a putut încărca.",
+  "calendarMore": "+{count} în plus",
+  "calendarPaused": "În pauză",
+  "calendarEmptyHint": "Niciun antrenament programat în această perioadă.",
+  "calendarNoClients": "Adaugă un client ca să poți programa antrenamente.",
+  "workoutStatusInProgress": "În desfășurare",
+  "workoutStatusCompleted": "Finalizat",
+  "workoutStatusSkipped": "Omis",
   "error_WORKOUT_COMPLETED": "Antrenamentul este finalizat și nu mai poate fi modificat."
 }

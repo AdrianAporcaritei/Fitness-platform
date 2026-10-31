@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/api/api_client.dart';
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
+import '../../clients/clients_repository.dart';
 import 'calendar_dates.dart';
 import 'calendar_query.dart';
 
@@ -65,3 +66,12 @@ final scheduledWorkoutProvider = FutureProvider.autoDispose
       (ref, id) => ref.watch(calendarRepositoryProvider).get(id),
       retry: (_, _) => null,
     );
+
+/// Whether the coach has at least one ACTIVE client (nobody to book for
+/// otherwise). No automatic retry.
+final hasActiveClientsProvider = FutureProvider.autoDispose<bool>((ref) async {
+  final page = await ref
+      .watch(clientsRepositoryProvider)
+      .search('', status: ClientListStatus.active, size: 1);
+  return page.totalItems > 0;
+}, retry: (_, _) => null);
