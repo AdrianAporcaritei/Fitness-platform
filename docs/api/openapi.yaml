@@ -1306,7 +1306,7 @@ paths:
     post:
       operationId: bookWorkout
       summary: Book a library workout for a client on a date.
-      description: Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE or PAUSED relationship with the coach.
+      description: Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only.
       tags: [calendar]
       security:
         - bearerAuth: []
@@ -1324,7 +1324,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ScheduledWorkout'
         '400':
-          description: Validation failed (VALIDATION_FAILED, REQUIRED for a missing field) or MALFORMED_REQUEST (an id is not a UUID, a date is not yyyy-MM-dd).
+          description: Validation failed (VALIDATION_FAILED, REQUIRED for a missing field) or MALFORMED_REQUEST (an id is not a UUID, a date is neither yyyy-MM-dd nor an ISO date-time such as 2026-11-04T00:00:00.000, whose date part is used).
           content:
             application/problem+json:
               schema:
@@ -1342,7 +1342,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: CLIENT_NOT_FOUND (not a current ACTIVE or PAUSED client of the coach) or WORKOUT_NOT_FOUND (unknown id, or a workout of another coach).
+          description: CLIENT_NOT_FOUND (not an ACTIVE client of the coach; a PAUSED client is read-only) or WORKOUT_NOT_FOUND (unknown id, or a workout of another coach).
           content:
             application/problem+json:
               schema:
@@ -1420,7 +1420,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ScheduledWorkout'
         '400':
-          description: Validation failed (VALIDATION_FAILED with field errors by full path, e.g. `exercises[2].sets[0].reps`, with codes REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, EXERCISE_NOT_AVAILABLE, SUPERSET_INVALID) or MALFORMED_REQUEST (id is not a UUID, a date is not yyyy-MM-dd, unknown set type).
+          description: Validation failed (VALIDATION_FAILED with field errors by full path, e.g. `exercises[2].sets[0].reps`, with codes REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, EXERCISE_NOT_AVAILABLE, SUPERSET_INVALID) or MALFORMED_REQUEST (id is not a UUID, a date is neither yyyy-MM-dd nor an ISO date-time such as 2026-11-04T00:00:00.000, whose date part is used, unknown set type).
           content:
             application/problem+json:
               schema:
@@ -1438,7 +1438,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of one of the coach's ACTIVE or PAUSED clients).
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of one of the coach's ACTIVE clients; a PAUSED client is read-only).
           content:
             application/problem+json:
               schema:
@@ -1485,7 +1485,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of one of the coach's ACTIVE or PAUSED clients).
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of one of the coach's ACTIVE clients; a PAUSED client is read-only).
           content:
             application/problem+json:
               schema:

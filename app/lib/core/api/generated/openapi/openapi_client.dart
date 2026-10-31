@@ -314,7 +314,7 @@ abstract class OpenapiClient {
 
   /// Book a library workout for a client on a date.
   ///
-  /// Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE or PAUSED relationship with the coach.
+  /// Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only.
   @POST('/coach/scheduled-workouts')
   Future<ScheduledWorkout> bookWorkout({
     @Body() required BookWorkoutRequest body,
