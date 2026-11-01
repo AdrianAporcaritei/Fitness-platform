@@ -45,8 +45,13 @@ class CalendarPage extends ConsumerWidget {
     final byDay = groupByDay(all);
     void open(CalendarEntry e) =>
         context.go(Routes.coachBooking(e.id, back: query.toUri()));
-    void dayTap(DateTime day) => unawaited(
-      showBookWorkoutDialog(context, clientId: query.clientId, date: day),
+    void dayTap(DateTime day, [int? startMinute]) => unawaited(
+      showBookWorkoutDialog(
+        context,
+        clientId: query.clientId,
+        date: day,
+        startMinute: startMinute,
+      ),
     );
     return switch (query.view) {
       CalendarView.week => LayoutBuilder(
@@ -58,8 +63,7 @@ class CalendarPage extends ConsumerWidget {
             today: today,
             now: ref.read(nowProvider)(),
             onOpen: open,
-            // Task 5 presets the time from the tapped slot.
-            onSlotTap: (day, startMinute) => dayTap(day),
+            onSlotTap: dayTap,
           );
           if (wide) return grid;
           return Column(

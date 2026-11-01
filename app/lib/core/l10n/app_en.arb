@@ -526,6 +526,35 @@
   "bookSubmit": "Book",
   "bookEmptyLibrary": "Your workout library is empty.",
   "bookCreateWorkout": "Create workout",
+  "bookSetTime": "Set a time",
+  "bookStartTime": "Start time",
+  "bookDuration": "Duration",
+  "bookDurationMinutes": "{minutes} min",
+  "@bookDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "bookEndsAfterMidnight": "Ends after midnight.",
+  "bookDoneAt": "Booked {workout} for {client} on {date} at {time}",
+  "@bookDoneAt": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "bookDone": "Booked {workout} for {client} on {date}",
   "@bookDone": {
     "placeholders": {

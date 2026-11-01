@@ -2498,6 +2498,42 @@ abstract class AppLocalizations {
   /// **'Create workout'**
   String get bookCreateWorkout;
 
+  /// No description provided for @bookSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a time'**
+  String get bookSetTime;
+
+  /// No description provided for @bookStartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get bookStartTime;
+
+  /// No description provided for @bookDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get bookDuration;
+
+  /// No description provided for @bookDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String bookDurationMinutes(int minutes);
+
+  /// No description provided for @bookEndsAfterMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends after midnight.'**
+  String get bookEndsAfterMidnight;
+
+  /// No description provided for @bookDoneAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked {workout} for {client} on {date} at {time}'**
+  String bookDoneAt(String workout, String client, String date, String time);
+
   /// No description provided for @bookDone.
   ///
   /// In en, this message translates to:

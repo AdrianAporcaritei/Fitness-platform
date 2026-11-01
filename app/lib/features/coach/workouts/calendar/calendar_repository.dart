@@ -1,3 +1,4 @@
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_client.dart';
@@ -5,6 +6,7 @@ import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
 import '../../clients/clients_repository.dart';
 import 'calendar_dates.dart';
+import 'calendar_layout.dart';
 import 'calendar_query.dart';
 
 /// The coach's calendar and scheduled workouts. Failures are thrown as
@@ -27,15 +29,22 @@ class CalendarRepository {
     required String clientId,
     required String workoutId,
     required DateTime date,
-  }) => apiCall(
-    () => _api.openapi.bookWorkout(
-      body: BookWorkoutRequest(
-        clientId: clientId,
-        workoutId: workoutId,
-        date: date,
+    int? startMinute,
+    int? durationMinutes,
+  }) {
+    final timed = startMinute != null && durationMinutes != null;
+    return apiCall(
+      () => _api.openapi.bookWorkout(
+        body: BookWorkoutRequest(
+          clientId: clientId,
+          workoutId: workoutId,
+          date: date,
+          startTime: timed ? formatHhMm(startMinute) : null,
+          durationMinutes: timed ? durationMinutes : null,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Future<ScheduledWorkout> get(String id) =>
       apiCall(() => _api.openapi.getScheduledWorkout(id: id));

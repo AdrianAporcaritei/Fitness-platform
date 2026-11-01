@@ -6,6 +6,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ana_fit_lab/core/errors/error_messages.dart';
+import 'package:ana_fit_lab/core/l10n/app_localizations.dart';
+
 import '../../../support/fake_api.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/test_app.dart';
@@ -89,6 +92,11 @@ Future<FakeApi> _pump(
           ),
     );
   },
+);
+
+Finder _inDialog(String text) => find.descendant(
+  of: find.byKey(const Key('book-dialog')),
+  matching: find.text(text),
 );
 
 Finder get _bookButton => find.widgetWithText(FilledButton, 'Book');
@@ -401,5 +409,151 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     expect(find.byType(DatePickerDialog), findsOneWidget);
+  });
+
+  group('time', () {
+    const loc =
+        '$_cal?date=2026-11-04&client=11111111-1111-4111-8111-111111111111';
+
+    Future<void> openFromSlot(WidgetTester t, int hour) async {
+      final col = find.byKey(const Key('day-2026-11-04'));
+      await t.tapAt(t.getTopLeft(col) + Offset(10, hour * 48.0 + 10));
+      await t.pumpAndSettle();
+    }
+
+    Map<String, dynamic> postBody(FakeApi api) {
+      final post = api.requests.lastWhere((r) => r.method == 'POST');
+      final d = post.data;
+      return (d is String ? jsonDecode(d) : d) as Map<String, dynamic>;
+    }
+
+    Future<void> chooseWorkout(WidgetTester t) async {
+      await t.tap(find.text('Legs'));
+      await t.pumpAndSettle();
+    }
+
+    Future<void> pickTime(WidgetTester t, String hh, String mm) async {
+      await t.tap(find.byKey(const Key('book-start-time')));
+      await t.pumpAndSettle();
+      await t.tap(find.byIcon(Icons.keyboard_outlined));
+      await t.pumpAndSettle();
+      final fields = find.byType(TextField);
+      await t.enterText(fields.at(fields.evaluate().length - 2), hh);
+      await t.enterText(fields.at(fields.evaluate().length - 1), mm);
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('from the 18:00 slot: switch on, 18:00 and 60 min, posted', (
+      t,
+    ) async {
+      final api = await _pump(t, location: loc, size: const Size(1366, 1100));
+      await openFromSlot(t, 18);
+      expect(t.widget<SwitchListTile>(find.byType(SwitchListTile)).value, true);
+      expect(_inDialog('18:00'), findsOneWidget);
+      expect(_inDialog('60 min'), findsOneWidget);
+      await chooseWorkout(t);
+      await t.tap(_bookButton);
+      await t.pumpAndSettle();
+      final body = postBody(api);
+      expect(body['startTime'], '18:00');
+      expect(body['durationMinutes'], 60);
+      expect(find.textContaining('at 18:00'), findsOneWidget);
+    });
+
+    testWidgets('from the toolbar: switch off and no time keys', (t) async {
+      final api = await _pump(t, location: loc);
+      await t.tap(find.text('Book workout'));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        false,
+      );
+      await chooseWorkout(t);
+      await t.tap(_bookButton);
+      await t.pumpAndSettle();
+      final body = postBody(api);
+      // The generated model serializes absent optionals as null.
+      expect(body['startTime'], isNull);
+      expect(body['durationMinutes'], isNull);
+      expect(find.textContaining('Booked Legs for Maria Popescu on'), findsOne);
+      expect(find.textContaining(' at '), findsNothing);
+    });
+
+    testWidgets('turning the switch on presets 18:00', (t) async {
+      await _pump(t, location: loc);
+      await t.tap(find.text('Book workout'));
+      await t.pumpAndSettle();
+      await t.tap(find.byType(SwitchListTile));
+      await t.pumpAndSettle();
+      expect(_inDialog('18:00'), findsOneWidget);
+    });
+
+    testWidgets('23:30 + 60 min ends after midnight: error, Book disabled', (
+      t,
+    ) async {
+      await _pump(t, location: loc, size: const Size(1366, 1100));
+      await openFromSlot(t, 18);
+      await chooseWorkout(t);
+      await pickTime(t, '23', '30');
+      expect(find.text('Ends after midnight.'), findsOneWidget);
+      expect(t.widget<FilledButton>(_bookButton).onPressed, isNull);
+    });
+
+    testWidgets('23:00 + 60 min is allowed', (t) async {
+      final api = await _pump(t, location: loc, size: const Size(1366, 1100));
+      await openFromSlot(t, 18);
+      await chooseWorkout(t);
+      await pickTime(t, '23', '00');
+      expect(find.text('Ends after midnight.'), findsNothing);
+      await t.tap(_bookButton);
+      await t.pumpAndSettle();
+      expect(postBody(api)['startTime'], '23:00');
+    });
+
+    testWidgets('a chosen duration is sent', (t) async {
+      final api = await _pump(t, location: loc, size: const Size(1366, 1100));
+      await openFromSlot(t, 18);
+      await chooseWorkout(t);
+      await t.tap(find.text('60 min'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('90 min').last);
+      await t.pumpAndSettle();
+      await t.tap(_bookButton);
+      await t.pumpAndSettle();
+      expect(postBody(api)['durationMinutes'], 90);
+    });
+
+    testWidgets('a startTime field error shows under the time row', (t) async {
+      await _pump(
+        t,
+        location: loc,
+        size: const Size(1366, 1100),
+        book: (_) => FakeResponse.problem(
+          400,
+          'VALIDATION_FAILED',
+          errors: [
+            {'field': 'startTime', 'code': 'REQUIRED'},
+          ],
+        ),
+      );
+      await openFromSlot(t, 18);
+      await chooseWorkout(t);
+      await t.tap(_bookButton);
+      await t.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('book-time-row')),
+          matching: find.text(
+            fieldErrorMessage(
+              AppLocalizations.of(t.element(find.byType(Dialog))),
+              'REQUIRED',
+            ),
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }

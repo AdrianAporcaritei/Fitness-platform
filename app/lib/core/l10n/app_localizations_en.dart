@@ -1313,6 +1313,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookCreateWorkout => 'Create workout';
 
   @override
+  String get bookSetTime => 'Set a time';
+
+  @override
+  String get bookStartTime => 'Start time';
+
+  @override
+  String get bookDuration => 'Duration';
+
+  @override
+  String bookDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get bookEndsAfterMidnight => 'Ends after midnight.';
+
+  @override
+  String bookDoneAt(String workout, String client, String date, String time) {
+    return 'Booked $workout for $client on $date at $time';
+  }
+
+  @override
   String bookDone(String workout, String client, String date) {
     return 'Booked $workout for $client on $date';
   }

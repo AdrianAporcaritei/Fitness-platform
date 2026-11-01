@@ -443,6 +443,35 @@
   "bookSubmit": "Programează",
   "bookEmptyLibrary": "Biblioteca de antrenamente este goală.",
   "bookCreateWorkout": "Creează antrenament",
+  "bookSetTime": "Setează ora",
+  "bookStartTime": "Ora de început",
+  "bookDuration": "Durată",
+  "bookDurationMinutes": "{minutes} min",
+  "@bookDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "bookEndsAfterMidnight": "Se termină după miezul nopții.",
+  "bookDoneAt": "{workout} programat pentru {client} pe {date} la {time}",
+  "@bookDoneAt": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "bookDone": "{workout} programat pentru {client} pe {date}",
   "@bookDone": {
     "placeholders": {

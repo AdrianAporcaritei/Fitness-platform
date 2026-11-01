@@ -1324,6 +1324,28 @@ class AppLocalizationsRo extends AppLocalizations {
   String get bookCreateWorkout => 'Creează antrenament';
 
   @override
+  String get bookSetTime => 'Setează ora';
+
+  @override
+  String get bookStartTime => 'Ora de început';
+
+  @override
+  String get bookDuration => 'Durată';
+
+  @override
+  String bookDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get bookEndsAfterMidnight => 'Se termină după miezul nopții.';
+
+  @override
+  String bookDoneAt(String workout, String client, String date, String time) {
+    return '$workout programat pentru $client pe $date la $time';
+  }
+
+  @override
   String bookDone(String workout, String client, String date) {
     return '$workout programat pentru $client pe $date';
   }

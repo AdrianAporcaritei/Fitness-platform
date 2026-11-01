@@ -275,6 +275,14 @@ void main() {
     await t.tapAt(t.getTopLeft(col) + const Offset(10, 10 * 48 + 10));
     await t.pumpAndSettle();
     expect(find.text('Thu, Nov 5, 2026'), findsWidgets);
+    expect(t.widget<SwitchListTile>(find.byType(SwitchListTile)).value, true);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('book-time-row')),
+        matching: find.text('10:00'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tapping an empty any-time cell opens Book with that day', (
