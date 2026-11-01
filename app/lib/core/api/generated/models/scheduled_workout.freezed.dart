@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$ScheduledWorkout {
 
  String get id; String get name; List<WorkoutExercise> get exercises; DateTime get createdAt; DateTime get updatedAt; String get clientId; String get clientFirstName; String get clientLastName; DateTime get scheduledDate;/// The start time as HH:mm (24-hour, the client's wall-clock time), or null when untimed. Set together with durationMinutes.
- String? get startTime;/// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00.
+ String? get startTime;/// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
  int? get durationMinutes;/// IANA time zone id from the client's account (for example Europe/Bucharest); startTime is wall-clock time in this zone.
  String get clientTimezone; WorkoutStatus get status; CurrentRelationshipStatus get relationshipStatus; String? get description;
 /// Create a copy of ScheduledWorkout
@@ -252,7 +252,7 @@ class _ScheduledWorkout implements ScheduledWorkout {
 @override final  DateTime scheduledDate;
 /// The start time as HH:mm (24-hour, the client's wall-clock time), or null when untimed. Set together with durationMinutes.
 @override final  String? startTime;
-/// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00.
+/// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
 @override final  int? durationMinutes;
 /// IANA time zone id from the client's account (for example Europe/Bucharest); startTime is wall-clock time in this zone.
 @override final  String clientTimezone;

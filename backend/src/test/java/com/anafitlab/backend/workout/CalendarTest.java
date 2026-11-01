@@ -96,6 +96,30 @@ class CalendarTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void timesAndOrder() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser zed = client(coach, "z@x.test", "Zed", "Adams", RelationshipStatus.ACTIVE);
+		AppUser bob = client(coach, "b@x.test", "Bob", "Young", RelationshipStatus.ACTIVE);
+		AppUser abe = client(coach, "a@x.test", "Abe", "Zorn", RelationshipStatus.ACTIVE);
+		book(coach, zed, "2026-11-03", "Nine");
+		book(coach, bob, "2026-11-03", "Half seven");
+		book(coach, abe, "2026-11-03", "Untimed");
+		jdbc.update("UPDATE workout SET start_time = '09:00', duration_minutes = 60 WHERE name = 'Nine'");
+		jdbc.update("UPDATE workout SET start_time = '07:30', duration_minutes = 45 WHERE name = 'Half seven'");
+		get(coach, "?from=2026-11-03&to=2026-11-03").andExpect(status().isOk())
+			.andExpect(jsonPath("$", hasSize(3)))
+			.andExpect(jsonPath("$[0].workoutName").value("Untimed"))
+			.andExpect(jsonPath("$[0].startTime").doesNotExist())
+			.andExpect(jsonPath("$[0].durationMinutes").doesNotExist())
+			.andExpect(jsonPath("$[1].workoutName").value("Half seven"))
+			.andExpect(jsonPath("$[1].startTime").value("07:30"))
+			.andExpect(jsonPath("$[1].durationMinutes").value(45))
+			.andExpect(jsonPath("$[2].workoutName").value("Nine"))
+			.andExpect(jsonPath("$[2].startTime").value("09:00"))
+			.andExpect(jsonPath("$[2].durationMinutes").value(60));
+	}
+
+	@Test
 	void clientFilter() throws Exception {
 		AppUser coach = coach("c@x.test");
 		AppUser other = coach("o@x.test");

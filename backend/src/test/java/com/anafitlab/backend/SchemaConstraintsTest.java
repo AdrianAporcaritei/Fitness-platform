@@ -370,4 +370,20 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout WHERE id = ?", Integer.class, library)).isEqualTo(1);
 	}
 
+	@Test
+	void workoutTimeRules() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID client = insertUser("client@x.ro", "CLIENT");
+		String sql = "INSERT INTO workout (id, coach_id, name, client_id, scheduled_date, start_time, duration_minutes)"
+				+ " VALUES (?, ?, 'T', ?, ?::date, ?::time, ?)";
+		assertThatThrownBy(() -> jdbc.update(sql, UUID.randomUUID(), coach, client, "2026-11-02", "10:00", null))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_time");
+		assertThatThrownBy(() -> jdbc.update("INSERT INTO workout (id, coach_id, name, start_time, duration_minutes)"
+				+ " VALUES (?, ?, 'T', '10:00'::time, 60)", UUID.randomUUID(), coach))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_time_booking");
+		assertThatThrownBy(() -> jdbc.update(sql, UUID.randomUUID(), coach, client, "2026-11-02", "10:00", 601))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_duration");
+		jdbc.update(sql, UUID.randomUUID(), coach, client, "2026-11-02", "10:00", 60);
+	}
+
 }

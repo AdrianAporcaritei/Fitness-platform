@@ -19,7 +19,7 @@ abstract class CalendarEntry with _$CalendarEntry {
     /// The start time as HH:mm (24-hour, the client's wall-clock time), or null when untimed. Set together with durationMinutes.
     required String? startTime,
 
-    /// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00.
+    /// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
     required int? durationMinutes,
     required String workoutName,
     required String clientId,

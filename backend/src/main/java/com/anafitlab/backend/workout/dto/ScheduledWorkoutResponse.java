@@ -11,6 +11,7 @@ import com.anafitlab.backend.workout.entity.WorkoutStatus;
 public record ScheduledWorkoutResponse(UUID id, String name, String description,
 		List<WorkoutExerciseResponse> exercises, Instant createdAt, Instant updatedAt, UUID clientId,
 		String clientFirstName, String clientLastName, LocalDate scheduledDate, WorkoutStatus status,
-		RelationshipStatus relationshipStatus) {
+		RelationshipStatus relationshipStatus, String startTime, Integer durationMinutes,
+		String clientTimezone) {
 
 }

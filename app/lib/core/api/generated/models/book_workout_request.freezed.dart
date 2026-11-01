@@ -18,7 +18,7 @@ mixin _$BookWorkoutRequest {
 
  String get clientId;/// A workout of the coach's library.
  String get workoutId; DateTime get date;/// Start time as HH:mm (24-hour, the client's wall-clock time). Optional, but only together with durationMinutes.
- String? get startTime;/// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+ String? get startTime;/// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
  int? get durationMinutes;
 /// Create a copy of BookWorkoutRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -231,7 +231,7 @@ class _BookWorkoutRequest implements BookWorkoutRequest {
 @override final  DateTime date;
 /// Start time as HH:mm (24-hour, the client's wall-clock time). Optional, but only together with durationMinutes.
 @override final  String? startTime;
-/// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+/// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
 @override final  int? durationMinutes;
 
 /// Create a copy of BookWorkoutRequest

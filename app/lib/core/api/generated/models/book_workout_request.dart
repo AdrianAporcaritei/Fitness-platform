@@ -19,7 +19,7 @@ abstract class BookWorkoutRequest with _$BookWorkoutRequest {
     /// Start time as HH:mm (24-hour, the client's wall-clock time). Optional, but only together with durationMinutes.
     String? startTime,
 
-    /// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+    /// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
     int? durationMinutes,
   }) = _BookWorkoutRequest;
   

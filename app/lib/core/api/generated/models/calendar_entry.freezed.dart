@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$CalendarEntry {
 
  String get id; DateTime get date;/// The start time as HH:mm (24-hour, the client's wall-clock time), or null when untimed. Set together with durationMinutes.
- String? get startTime;/// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00.
+ String? get startTime;/// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
  int? get durationMinutes; String get workoutName; String get clientId; String get clientFirstName; String get clientLastName; WorkoutStatus get status; CurrentRelationshipStatus get relationshipStatus;
 /// Create a copy of CalendarEntry
 /// with the given fields replaced by the non-null parameter values.
@@ -233,7 +233,7 @@ class _CalendarEntry implements CalendarEntry {
 @override final  DateTime date;
 /// The start time as HH:mm (24-hour, the client's wall-clock time), or null when untimed. Set together with durationMinutes.
 @override final  String? startTime;
-/// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00.
+/// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
 @override final  int? durationMinutes;
 @override final  String workoutName;
 @override final  String clientId;

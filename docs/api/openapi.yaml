@@ -1306,7 +1306,7 @@ paths:
     post:
       operationId: bookWorkout
       summary: Book a library workout for a client on a date.
-      description: Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only. Optionally sets startTime and durationMinutes (both or neither; the booking must end by 24:00).
+      description: Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only. Optionally sets startTime and durationMinutes (both or neither; the booking must end by 24:00, ending exactly at 24:00 is allowed).
       tags: [calendar]
       security:
         - bearerAuth: []
@@ -1395,7 +1395,7 @@ paths:
     put:
       operationId: updateScheduledWorkout
       summary: Replace the whole scheduled workout (date, name, description, exercises and sets).
-      description: Only the client's copy changes, never the library workout. A COMPLETED workout can never be modified. startTime and durationMinutes are replaced too (both or neither), the booking must end by 24:00, and omitting both makes the workout untimed. Validation errors are VALIDATION_FAILED with REQUIRED (missing partner field), startTime INVALID (bad format), durationMinutes OUT_OF_RANGE (outside 5-600 or ends after 24:00).
+      description: Only the client's copy changes, never the library workout. A COMPLETED workout can never be modified. startTime and durationMinutes are replaced too (both or neither), the booking must end by 24:00 (ending exactly at 24:00 is allowed), and omitting both makes the workout untimed. Validation errors are VALIDATION_FAILED with REQUIRED (missing partner field), startTime INVALID (bad format), durationMinutes OUT_OF_RANGE (outside 5-600 or ends after 24:00).
       tags: [calendar]
       security:
         - bearerAuth: []
@@ -1420,7 +1420,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ScheduledWorkout'
         '400':
-          description: Validation failed (VALIDATION_FAILED with field errors by full path, e.g. `exercises[2].sets[0].reps`, with codes REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, EXERCISE_NOT_AVAILABLE, SUPERSET_INVALID) or MALFORMED_REQUEST (id is not a UUID, a date is neither yyyy-MM-dd nor an ISO date-time such as 2026-11-04T00:00:00.000, whose date part is used, unknown set type).
+          description: Validation failed (VALIDATION_FAILED with field errors by full path, e.g. `exercises[2].sets[0].reps`, with codes REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, EXERCISE_NOT_AVAILABLE, SUPERSET_INVALID, plus, for startTime and durationMinutes, REQUIRED for a field without its partner, startTime INVALID for a bad format, durationMinutes OUT_OF_RANGE for a value outside 5-600 or a booking that ends after 24:00) or MALFORMED_REQUEST (id is not a UUID, a date is neither yyyy-MM-dd nor an ISO date-time such as 2026-11-04T00:00:00.000, whose date part is used, unknown set type).
           content:
             application/problem+json:
               schema:
@@ -2656,7 +2656,7 @@ components:
           type: [integer, 'null']
           minimum: 5
           maximum: 600
-          description: Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00.
+          description: Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
         workoutName:
           type: string
         clientId:
@@ -2692,7 +2692,7 @@ components:
           type: integer
           minimum: 5
           maximum: 600
-          description: Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+          description: Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
     ScheduledWorkoutRequest:
       type: object
       required: [name, exercises, scheduledDate]
@@ -2721,7 +2721,7 @@ components:
           type: integer
           minimum: 5
           maximum: 600
-          description: Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+          description: Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
     ScheduledWorkout:
       type: object
       required: [id, name, exercises, createdAt, updatedAt, clientId, clientFirstName, clientLastName, scheduledDate, startTime, durationMinutes, clientTimezone, status, relationshipStatus]
@@ -2761,7 +2761,7 @@ components:
           type: [integer, 'null']
           minimum: 5
           maximum: 600
-          description: Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00.
+          description: Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
         clientTimezone:
           type: string
           description: IANA time zone id from the client's account (for example Europe/Bucharest); startTime is wall-clock time in this zone.

@@ -314,7 +314,7 @@ abstract class OpenapiClient {
 
   /// Book a library workout for a client on a date.
   ///
-  /// Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only. Optionally sets startTime and durationMinutes (both or neither; the booking must end by 24:00).
+  /// Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only. Optionally sets startTime and durationMinutes (both or neither; the booking must end by 24:00, ending exactly at 24:00 is allowed).
   @POST('/coach/scheduled-workouts')
   Future<ScheduledWorkout> bookWorkout({
     @Body() required BookWorkoutRequest body,
@@ -328,7 +328,7 @@ abstract class OpenapiClient {
 
   /// Replace the whole scheduled workout (date, name, description, exercises and sets).
   ///
-  /// Only the client's copy changes, never the library workout. A COMPLETED workout can never be modified. startTime and durationMinutes are replaced too (both or neither), the booking must end by 24:00, and omitting both makes the workout untimed. Validation errors are VALIDATION_FAILED with REQUIRED (missing partner field), startTime INVALID (bad format), durationMinutes OUT_OF_RANGE (outside 5-600 or ends after 24:00).
+  /// Only the client's copy changes, never the library workout. A COMPLETED workout can never be modified. startTime and durationMinutes are replaced too (both or neither), the booking must end by 24:00 (ending exactly at 24:00 is allowed), and omitting both makes the workout untimed. Validation errors are VALIDATION_FAILED with REQUIRED (missing partner field), startTime INVALID (bad format), durationMinutes OUT_OF_RANGE (outside 5-600 or ends after 24:00).
   @PUT('/coach/scheduled-workouts/{id}')
   Future<ScheduledWorkout> updateScheduledWorkout({
     @Path('id') required String id,

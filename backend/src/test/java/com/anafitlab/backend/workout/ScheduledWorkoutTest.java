@@ -303,6 +303,109 @@ class ScheduledWorkoutTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.exercises[0].sets", hasSize(2)));
 	}
 
+	private static String withTime(String json, String time, Integer duration) {
+		String extra = (time == null ? "" : ",\"startTime\":\"" + time + "\"")
+				+ (duration == null ? "" : ",\"durationMinutes\":" + duration);
+		return json.substring(0, json.length() - 1) + extra + "}";
+	}
+
+	private ResultActions bookTimed(AppUser coach, String clientId, String workoutId, String time, Integer duration)
+			throws Exception {
+		String json = withTime("{\"clientId\":\"" + clientId + "\",\"workoutId\":\"" + workoutId
+				+ "\",\"date\":\"2026-11-04\"}", time, duration);
+		return send(coach, HttpMethod.POST, BASE, json);
+	}
+
+	private ResultActions putTimed(AppUser coach, String id, String time, Integer duration) throws Exception {
+		return send(coach, HttpMethod.PUT, BASE + "/" + id, withTime(
+				scheduled("2026-11-04", "W", ex(BENCH, "null", set("WORKING", 3))), time, duration));
+	}
+
+	@Test
+	void bookWithTime() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		String timezone = jdbc.queryForObject("SELECT timezone FROM app_user WHERE id = ?", String.class,
+				client.getId());
+		bookTimed(coach, client.getId().toString(), library(coach, "W"), "18:00", 60).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.startTime").value("18:00"))
+			.andExpect(jsonPath("$.durationMinutes").value(60))
+			.andExpect(jsonPath("$.clientTimezone").value(timezone));
+	}
+
+	@Test
+	void bookWithHalfATime() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		bookTimed(coach, client.getId().toString(), library(coach, "W"), "18:00", null)
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.errors[0].field").value("durationMinutes"))
+			.andExpect(jsonPath("$.errors[0].code").value("REQUIRED"));
+	}
+
+	@Test
+	void putChangesTime() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		String id = book(coach, client.getId().toString(), library(coach, "W"), "2026-11-04");
+		putTimed(coach, id, "07:05", 90).andExpect(status().isOk())
+			.andExpect(jsonPath("$.startTime").value("07:05"))
+			.andExpect(jsonPath("$.durationMinutes").value(90));
+		send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(jsonPath("$.startTime").value("07:05"));
+	}
+
+	@Test
+	void putWithoutTimeClearsIt() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		String id = bookTimedId(coach, client, "18:00", 60);
+		putTimed(coach, id, null, null).andExpect(status().isOk())
+			.andExpect(jsonPath("$.startTime").doesNotExist())
+			.andExpect(jsonPath("$.durationMinutes").doesNotExist());
+		send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(jsonPath("$.startTime").doesNotExist())
+			.andExpect(jsonPath("$.durationMinutes").doesNotExist());
+	}
+
+	private String bookTimedId(AppUser coach, AppUser client, String time, Integer duration) throws Exception {
+		String response = bookTimed(coach, client.getId().toString(), library(coach, "W"), time, duration)
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+		return JsonPath.read(response, "$.id");
+	}
+
+	@Test
+	void untimedBookingStaysUntimed() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		String id = book(coach, client.getId().toString(), library(coach, "W"), "2026-11-04");
+		send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(jsonPath("$.startTime").doesNotExist())
+			.andExpect(jsonPath("$.durationMinutes").doesNotExist());
+		putTimed(coach, id, null, null).andExpect(status().isOk()).andExpect(jsonPath("$.startTime").doesNotExist());
+	}
+
+	@Test
+	void completedTimeIsImmutable() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		String id = bookTimedId(coach, client, "18:00", 60);
+		jdbc.update("UPDATE workout SET status = 'COMPLETED' WHERE id = ?", UUID.fromString(id));
+		putTimed(coach, id, "09:00", 30).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("WORKOUT_COMPLETED"));
+		send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(jsonPath("$.startTime").value("18:00"))
+			.andExpect(jsonPath("$.durationMinutes").value(60));
+	}
+
+	@Test
+	void putPastMidnight() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		String id = book(coach, client.getId().toString(), library(coach, "W"), "2026-11-04");
+		putTimed(coach, id, "23:30", 60).andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.errors[0].field").value("durationMinutes"))
+			.andExpect(jsonPath("$.errors[0].code").value("OUT_OF_RANGE"));
+	}
+
 	@Test
 	void deleteRemovesBooking() throws Exception {
 		AppUser coach = coach("c@x.test");

@@ -2,12 +2,15 @@ package com.anafitlab.backend.workout.entity;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -44,6 +47,14 @@ public class Workout {
 
 	@Column(name = "scheduled_date")
 	private LocalDate scheduledDate;
+
+	/** Client wall-clock start time of a booking; null means "any time". Set together with durationMinutes. */
+	@Column(name = "start_time")
+	private LocalTime startTime;
+
+	@JdbcTypeCode(SqlTypes.SMALLINT)
+	@Column(name = "duration_minutes")
+	private Integer durationMinutes;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "status", nullable = false)
@@ -103,6 +114,22 @@ public class Workout {
 
 	public void setScheduledDate(LocalDate scheduledDate) {
 		this.scheduledDate = scheduledDate;
+	}
+
+	public LocalTime getStartTime() {
+		return startTime;
+	}
+
+	public void setStartTime(LocalTime startTime) {
+		this.startTime = startTime;
+	}
+
+	public Integer getDurationMinutes() {
+		return durationMinutes;
+	}
+
+	public void setDurationMinutes(Integer durationMinutes) {
+		this.durationMinutes = durationMinutes;
 	}
 
 	public WorkoutStatus getStatus() {

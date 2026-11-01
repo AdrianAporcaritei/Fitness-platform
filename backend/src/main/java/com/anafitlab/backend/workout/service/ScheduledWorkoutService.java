@@ -1,6 +1,7 @@
 package com.anafitlab.backend.workout.service;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,6 +24,8 @@ import com.anafitlab.backend.workout.entity.Exercise;
 import com.anafitlab.backend.workout.entity.Workout;
 import com.anafitlab.backend.workout.entity.WorkoutStatus;
 import com.anafitlab.backend.workout.repository.WorkoutRepository;
+import com.anafitlab.backend.workout.util.BookingTimes;
+import com.anafitlab.backend.workout.util.BookingTimes.BookingTime;
 
 /** Workouts booked for a client on a day: a deep copy of a library workout that the coach can edit, move and delete. */
 @Service
@@ -49,6 +52,7 @@ public class ScheduledWorkoutService {
 
 	@Transactional
 	public ScheduledWorkoutResponse book(CurrentUser coach, BookWorkoutRequest request) {
+		Optional<BookingTime> time = BookingTimes.parse(request.startTime(), request.durationMinutes());
 		policy.requireWriteAccess(coach, request.clientId());
 		Workout source = workouts.findByIdAndCoachIdAndClientIdIsNull(request.workoutId(), coach.id())
 			.orElseThrow(ScheduledWorkoutService::notFound);
@@ -56,6 +60,7 @@ public class ScheduledWorkoutService {
 		copy.setCoachId(coach.id());
 		copy.setClientId(request.clientId());
 		copy.setScheduledDate(request.date());
+		applyTime(copy, time);
 		copy.setName(source.getName());
 		copy.setDescription(source.getDescription());
 		WorkoutContent.copyContent(source, copy);
@@ -75,6 +80,7 @@ public class ScheduledWorkoutService {
 
 	@Transactional
 	public ScheduledWorkoutResponse update(CurrentUser coach, UUID id, ScheduledWorkoutRequest request) {
+		Optional<BookingTime> time = BookingTimes.parse(request.startTime(), request.durationMinutes());
 		WorkoutRequest contentRequest = request.content();
 		validator.checkExerciseCount(contentRequest);
 		Workout workout = loadEditable(coach, id);
@@ -87,6 +93,7 @@ public class ScheduledWorkoutService {
 		workouts.flush();
 		WorkoutContent.apply(workout, contentRequest);
 		workout.setScheduledDate(request.scheduledDate());
+		applyTime(workout, time);
 		workout.touch();
 		return toResponse(workouts.saveAndFlush(workout), RelationshipStatus.ACTIVE, visible);
 	}
@@ -115,7 +122,13 @@ public class ScheduledWorkoutService {
 		AppUser client = users.findById(workout.getClientId()).orElseThrow(ScheduledWorkoutService::notFound);
 		return new ScheduledWorkoutResponse(base.id(), base.name(), base.description(), base.exercises(),
 				base.createdAt(), base.updatedAt(), workout.getClientId(), client.getFirstName(),
-				client.getLastName(), workout.getScheduledDate(), workout.getStatus(), relationship);
+				client.getLastName(), workout.getScheduledDate(), workout.getStatus(), relationship,
+				BookingTimes.format(workout.getStartTime()), workout.getDurationMinutes(), client.getTimezone());
+	}
+
+	private static void applyTime(Workout workout, Optional<BookingTime> time) {
+		workout.setStartTime(time.map(BookingTime::start).orElse(null));
+		workout.setDurationMinutes(time.map(BookingTime::durationMinutes).orElse(null));
 	}
 
 	private static ApiException notFound() {
