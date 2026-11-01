@@ -114,6 +114,7 @@ class BookingTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
+                  '${timed ? '${timeRange(start, minutes)} · ' : ''}'
                   '${entry.clientFirstName} ${entry.clientLastName}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

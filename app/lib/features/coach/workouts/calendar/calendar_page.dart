@@ -68,7 +68,7 @@ class CalendarPage extends ConsumerWidget {
           if (wide) return grid;
           return Column(
             children: [
-              _DayStepper(query: query),
+              _DayStepper(query: query, today: today),
               const SizedBox(height: 8),
               grid,
             ],
@@ -214,9 +214,10 @@ class CalendarPage extends ConsumerWidget {
 
 /// Narrow week view: the shown day with arrows to its neighbours.
 class _DayStepper extends StatelessWidget {
-  const _DayStepper({required this.query});
+  const _DayStepper({required this.query, required this.today});
 
   final CalendarQuery query;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
@@ -239,8 +240,10 @@ class _DayStepper extends StatelessWidget {
         ),
         Text(
           DateFormat.MMMEd(locale).format(query.date),
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: query.date == today ? AppTokens.accent : null,
+          ),
         ),
         IconButton(
           tooltip: l.calendarNextDay,

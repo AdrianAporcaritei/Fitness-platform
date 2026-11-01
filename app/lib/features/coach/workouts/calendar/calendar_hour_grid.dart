@@ -10,6 +10,12 @@ import 'calendar_layout.dart';
 
 const _timeColumnWidth = 52.0;
 
+// Height taken by the app bar, filters, header and strip above the scrolling
+// body; the body gets the rest of the window, kept between these bounds.
+const _reservedChrome = 320.0;
+const _minGridHeight = 320.0;
+const _maxGridHeight = 720.0;
+
 /// Week as an hour grid: a header and an "Any time" strip for untimed
 /// bookings above a scrollable 24-hour body where timed bookings are blocks.
 /// [days] is seven days when wide, one when narrow.
@@ -81,10 +87,8 @@ class _CalendarHourGridState extends State<CalendarHourGrid> {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final days = widget.days;
-    final viewport = (MediaQuery.sizeOf(context).height - 320).clamp(
-      320.0,
-      720.0,
-    );
+    final viewport = (MediaQuery.sizeOf(context).height - _reservedChrome)
+        .clamp(_minGridHeight, _maxGridHeight);
     return Container(
       decoration: BoxDecoration(
         color: AppTokens.surface,

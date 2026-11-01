@@ -39,6 +39,36 @@ void main() {
       expect(assignLanes([(start: 60, end: 120)]), [(lane: 0, laneCount: 1)]);
     });
 
+    test('identical blocks keep input order in lanes', () {
+      expect(
+        assignLanes([
+          (start: 60, end: 120),
+          (start: 60, end: 120),
+          (start: 60, end: 120),
+        ]),
+        [
+          (lane: 0, laneCount: 3),
+          (lane: 1, laneCount: 3),
+          (lane: 2, laneCount: 3),
+        ],
+      );
+    });
+
+    test('a long block keeps the cluster open for a later one', () {
+      expect(
+        assignLanes([
+          (start: 0, end: 300),
+          (start: 60, end: 120),
+          (start: 200, end: 250),
+        ]),
+        [
+          (lane: 0, laneCount: 2),
+          (lane: 1, laneCount: 2),
+          (lane: 1, laneCount: 2),
+        ],
+      );
+    });
+
     test('two overlapping', () {
       expect(assignLanes([(start: 60, end: 120), (start: 90, end: 150)]), [
         (lane: 0, laneCount: 2),

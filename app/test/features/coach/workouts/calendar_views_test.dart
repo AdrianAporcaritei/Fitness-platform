@@ -104,7 +104,7 @@ void main() {
     expect(find.descendant(of: col, matching: block), findsOneWidget);
     expect(t.getTopLeft(block).dy - t.getTopLeft(col).dy, 18 * 48);
     expect(t.getSize(block).height, 48);
-    expect(find.text('18:00–19:00'), findsOneWidget);
+    expect(find.textContaining('18:00–19:00'), findsOneWidget);
     final strip = find.byKey(const Key('anytime-2026-11-04'));
     expect(
       find.descendant(of: strip, matching: find.textContaining('Any one')),
@@ -414,6 +414,38 @@ void main() {
     expect(find.byType(BookingTile), findsNWidgets(5));
     expect(find.text('Push A'), findsOneWidget);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('month narrow: a timed booking card shows its time range', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      location: '$_cal?view=month&date=2026-11-04',
+      size: _narrow,
+      entries: [
+        calendarEntryJson(
+          id: 'm1',
+          date: '2026-11-04',
+          startTime: '18:00',
+          durationMinutes: 60,
+        ),
+        calendarEntryJson(id: 'm2', workoutName: 'Push A'),
+      ],
+    );
+    await t.tap(_day('2026-11-04'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('18:00–19:00'), findsOneWidget);
+    expect(find.byType(BookingTile), findsNWidgets(2));
+  });
+
+  testWidgets('week narrow: the day label is accented on today', (t) async {
+    await _pump(t, location: '$_cal?date=2026-10-11', size: _narrow);
+    Color? colorOf(String text) => t.widget<Text>(find.text(text)).style?.color;
+    expect(colorOf('Sun, Oct 11'), AppTokens.accent);
+    await t.tap(find.byTooltip('Next day'));
+    await t.pumpAndSettle();
+    expect(colorOf('Mon, Oct 12'), isNot(AppTokens.accent));
   });
 
   testWidgets('tapping a block opens the booking and keeps the query', (

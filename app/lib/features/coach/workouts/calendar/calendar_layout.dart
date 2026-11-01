@@ -46,7 +46,9 @@ List<LaneSlot> assignLanes(List<({int start, int end})> blocks) {
   final order = List<int>.generate(blocks.length, (i) => i)
     ..sort((a, b) {
       final c = blocks[a].start.compareTo(blocks[b].start);
-      return c != 0 ? c : blocks[a].end.compareTo(blocks[b].end);
+      if (c != 0) return c;
+      final e = blocks[a].end.compareTo(blocks[b].end);
+      return e != 0 ? e : a.compareTo(b); // keep server order for identical
     });
   final lanes = List<int>.filled(blocks.length, 0);
   final counts = List<int>.filled(blocks.length, 1);
