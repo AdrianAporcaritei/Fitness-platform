@@ -485,6 +485,13 @@ void main() {
       expect(find.text('client time (Europe/London)'), findsOneWidget);
     });
 
+    testWidgets('an untimed booking has no client time note', (t) async {
+      // The signed-in coach (userJson) is in Europe/Bucharest.
+      await _pump(t, booking: _json(clientTimezone: 'Europe/London'));
+      expect(find.text('Any time'), findsOneWidget);
+      expect(find.textContaining('client time'), findsNothing);
+    });
+
     testWidgets('the coach\'s own timezone is not noted', (t) async {
       await _pump(t, booking: timed);
       expect(find.textContaining('client time'), findsNothing);

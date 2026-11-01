@@ -586,7 +586,11 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     final editable = reason == null;
     final name = draft.name.trim();
     final auth = ref.watch(authControllerProvider);
-    final coachZone = auth is SignedIn ? auth.user.timezone : null;
+    final clientZone = booking.clientTimezone;
+    final clientTimezoneNote =
+        auth is SignedIn && auth.user.timezone != clientZone
+        ? clientZone
+        : null;
     return [
       Padding(
         padding: EdgeInsets.fromLTRB(gutter - 8, 8, gutter, 0),
@@ -608,9 +612,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           editable: editable && !_locked,
           onDateChanged: _setDate,
           onTimeChanged: _setTime,
-          clientTimezoneNote: booking.clientTimezone == coachZone
-              ? null
-              : booking.clientTimezone,
+          clientTimezoneNote: clientTimezoneNote,
         ),
       ),
       if (reason != null)

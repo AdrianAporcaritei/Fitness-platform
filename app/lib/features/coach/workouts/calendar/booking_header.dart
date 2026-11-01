@@ -137,7 +137,8 @@ class BookingHeader extends StatelessWidget {
   final ValueChanged<DateTime> onDateChanged;
   final ValueChanged<BookingTimeValue?> onTimeChanged;
 
-  /// The client's timezone, when it differs from the coach's.
+  /// The client's timezone, when it differs from the coach's. Shown only
+  /// when the booking has a time.
   final String? clientTimezoneNote;
 
   Future<void> _pick(BuildContext context) async {
@@ -195,7 +196,7 @@ class BookingHeader extends StatelessWidget {
           )
         else
           Text(timeLabel, style: muted),
-        if (note != null) ...[
+        if (note != null && time != null) ...[
           const SizedBox(width: 6),
           Text(l.bookingClientTime(note), style: muted),
         ],
