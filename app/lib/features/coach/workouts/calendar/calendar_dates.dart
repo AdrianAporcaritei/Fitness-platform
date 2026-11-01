@@ -4,6 +4,9 @@ import '../../../../core/api/generated/export.dart';
 // midnight, built from year/month/day so daylight-saving changes never shift
 // them (never add a `Duration`).
 
+/// Width from which the week is seven columns instead of one day.
+const calendarWideBreakpoint = 700.0;
+
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 DateTime addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);

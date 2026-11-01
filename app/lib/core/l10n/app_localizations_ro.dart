@@ -1267,6 +1267,15 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get calendarAnyTime => 'Oricând';
+
+  @override
+  String get calendarPreviousDay => 'Ziua anterioară';
+
+  @override
+  String get calendarNextDay => 'Ziua următoare';
+
+  @override
   String get calendarPaused => 'În pauză';
 
   @override

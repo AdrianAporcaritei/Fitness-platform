@@ -1258,6 +1258,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get calendarAnyTime => 'Any time';
+
+  @override
+  String get calendarPreviousDay => 'Previous day';
+
+  @override
+  String get calendarNextDay => 'Next day';
+
+  @override
   String get calendarPaused => 'Paused';
 
   @override

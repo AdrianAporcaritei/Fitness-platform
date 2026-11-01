@@ -508,6 +508,9 @@
       }
     }
   },
+  "calendarAnyTime": "Any time",
+  "calendarPreviousDay": "Previous day",
+  "calendarNextDay": "Next day",
   "calendarPaused": "Paused",
   "calendarEmptyHint": "No workouts booked in this period.",
   "calendarNoClients": "Add a client to start booking workouts.",

@@ -15,7 +15,7 @@ import '../../../../core/time.dart';
 import '../workouts_tabs.dart';
 import 'calendar_dates.dart';
 import 'calendar_month_view.dart';
-import 'calendar_week_view.dart';
+import 'calendar_hour_grid.dart';
 import 'calendar_query.dart';
 import 'book_workout_dialog.dart';
 import 'calendar_repository.dart';
@@ -49,12 +49,27 @@ class CalendarPage extends ConsumerWidget {
       showBookWorkoutDialog(context, clientId: query.clientId, date: day),
     );
     return switch (query.view) {
-      CalendarView.week => CalendarWeekView(
-        days: weekDays(query.date),
-        byDay: byDay,
-        today: today,
-        onOpen: open,
-        onDayTap: dayTap,
+      CalendarView.week => LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= calendarWideBreakpoint;
+          final grid = CalendarHourGrid(
+            days: wide ? weekDays(query.date) : [query.date],
+            byDay: byDay,
+            today: today,
+            now: ref.read(nowProvider)(),
+            onOpen: open,
+            // Task 5 presets the time from the tapped slot.
+            onSlotTap: (day, startMinute) => dayTap(day),
+          );
+          if (wide) return grid;
+          return Column(
+            children: [
+              _DayStepper(query: query),
+              const SizedBox(height: 8),
+              grid,
+            ],
+          );
+        },
       ),
       CalendarView.month => CalendarMonthView(
         month: query.date,
@@ -189,6 +204,46 @@ class CalendarPage extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Narrow week view: the shown day with arrows to its neighbours.
+class _DayStepper extends StatelessWidget {
+  const _DayStepper({required this.query});
+
+  final CalendarQuery query;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    void go(int n) => context.go(
+      CalendarQuery(
+        view: CalendarView.week,
+        date: addDays(query.date, n),
+        clientId: query.clientId,
+      ).toUri().toString(),
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        IconButton(
+          tooltip: l.calendarPreviousDay,
+          onPressed: () => go(-1),
+          icon: const Icon(Icons.chevron_left),
+        ),
+        Text(
+          DateFormat.MMMEd(locale).format(query.date),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        IconButton(
+          tooltip: l.calendarNextDay,
+          onPressed: () => go(1),
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ],
     );
   }
 }

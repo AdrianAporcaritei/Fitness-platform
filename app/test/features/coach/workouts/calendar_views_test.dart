@@ -60,49 +60,224 @@ Future<FakeApi> _pump(
 Finder _day(String iso) => find.byKey(Key('day-$iso'));
 
 void main() {
-  testWidgets('week wide: a column per day, server order, badges', (t) async {
+  testWidgets('week wide: a column per day, any-time strip in server order', (
+    t,
+  ) async {
     await _pump(t);
-    final col = _day('2026-11-04');
-    final names = ['Push A', 'Pull B', 'Core C', 'Arms D', 'Back E'];
+    final strip = find.byKey(const Key('anytime-2026-11-04'));
     var lastY = -1.0;
-    for (final n in names) {
-      final f = find.descendant(of: col, matching: find.text(n));
-      expect(f, findsOneWidget);
-      final y = t.getTopLeft(f).dy;
+    for (final n in ['Push A', 'Pull B', 'Core C', 'Arms D', 'Back E']) {
+      final g = find.descendant(of: strip, matching: find.textContaining(n));
+      expect(g, findsOneWidget);
+      final y = t.getTopLeft(g).dy;
       expect(y, greaterThan(lastY));
       lastY = y;
     }
-    expect(
-      find.descendant(of: col, matching: find.text('Completed')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: col, matching: find.text('Paused')),
-      findsOneWidget,
-    );
-    expect(find.text('Legs'), findsOneWidget);
+    expect(find.text('Any time'), findsOneWidget);
+    expect(find.textContaining('Legs'), findsOneWidget);
     expect(find.text('Wed'), findsOneWidget);
+    expect(find.text('00:00'), findsOneWidget);
+    expect(find.text('23:00'), findsOneWidget);
+    for (var i = 2; i <= 8; i++) {
+      expect(_day('2026-11-0$i'), findsOneWidget);
+    }
   });
 
-  testWidgets('week narrow: stacked days, an empty day is only a header', (
+  testWidgets('a timed booking sits at its hour inside its day column', (
     t,
   ) async {
-    await _pump(t, size: _narrow);
-    expect(t.takeException(), isNull);
-    final empty = _day('2026-11-03');
-    expect(empty, findsOneWidget);
+    await _pump(
+      t,
+      entries: [
+        calendarEntryJson(
+          id: 'b1',
+          startTime: '18:00',
+          durationMinutes: 60,
+          status: 'COMPLETED',
+          relationshipStatus: 'PAUSED',
+        ),
+        calendarEntryJson(id: 'u1', workoutName: 'Any one'),
+      ],
+    );
+    final col = _day('2026-11-04');
+    final block = find.byKey(const Key('block-b1'));
+    expect(find.descendant(of: col, matching: block), findsOneWidget);
+    expect(t.getTopLeft(block).dy - t.getTopLeft(col).dy, 18 * 48);
+    expect(t.getSize(block).height, 48);
+    expect(find.text('18:00–19:00'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Paused'), findsOneWidget);
+    final strip = find.byKey(const Key('anytime-2026-11-04'));
     expect(
-      find.descendant(of: empty, matching: find.byType(BookingTile)),
+      find.descendant(of: strip, matching: find.textContaining('Any one')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: col, matching: find.textContaining('Any one')),
       findsNothing,
     );
-    expect(t.getSize(empty).height, lessThan(60));
+  });
+
+  testWidgets('overlapping bookings share the column, adjacent ones do not', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      entries: [
+        calendarEntryJson(id: 'a', startTime: '18:00', durationMinutes: 60),
+        calendarEntryJson(id: 'b', startTime: '18:30', durationMinutes: 60),
+        calendarEntryJson(
+          id: 'c',
+          date: '2026-11-05',
+          startTime: '18:00',
+          durationMinutes: 60,
+        ),
+        calendarEntryJson(
+          id: 'd',
+          date: '2026-11-05',
+          startTime: '19:00',
+          durationMinutes: 60,
+        ),
+      ],
+    );
+    final colA = t.getTopLeft(_day('2026-11-04')).dx;
+    final w = t.getSize(_day('2026-11-04')).width;
+    final a = find.byKey(const Key('block-a'));
+    final b = find.byKey(const Key('block-b'));
+    expect(t.getSize(a).width, closeTo(w / 2, 0.5));
+    expect(t.getSize(b).width, closeTo(w / 2, 0.5));
+    expect(t.getTopLeft(a).dx, closeTo(colA, 0.5));
+    expect(t.getTopLeft(b).dx, closeTo(colA + w / 2, 0.5));
+    for (final id in ['c', 'd']) {
+      expect(t.getSize(find.byKey(Key('block-$id'))).width, closeTo(w, 0.5));
+    }
+  });
+
+  testWidgets('the grid opens at 06:00, or at an earlier booking', (t) async {
+    await _pump(
+      t,
+      entries: [
+        calendarEntryJson(id: 'a', startTime: '18:00', durationMinutes: 60),
+      ],
+    );
+    final scroll = find.byKey(const Key('grid-scroll'));
+    expect(t.widget<SingleChildScrollView>(scroll).controller!.offset, 288);
+    expect(
+      t.getTopLeft(find.text('06:00')).dy - t.getTopLeft(scroll).dy,
+      lessThan(8),
+    );
+  });
+
+  testWidgets('an early booking is visible when the grid opens', (t) async {
+    await _pump(
+      t,
+      entries: [
+        calendarEntryJson(id: 'e', startTime: '05:30', durationMinutes: 60),
+      ],
+    );
+    final scroll = find.byKey(const Key('grid-scroll'));
+    expect(t.widget<SingleChildScrollView>(scroll).controller!.offset, 264);
+    expect(
+      t.getTopLeft(find.byKey(const Key('block-e'))).dy,
+      greaterThanOrEqualTo(t.getTopLeft(scroll).dy),
+    );
+  });
+
+  testWidgets('tapping an empty hour opens Book with that day', (t) async {
+    await _pump(t);
+    final col = _day('2026-11-05');
+    await t.tapAt(t.getTopLeft(col) + const Offset(10, 10 * 48 + 10));
+    await t.pumpAndSettle();
+    expect(find.text('Thu, Nov 5, 2026'), findsWidgets);
+  });
+
+  testWidgets('tapping an empty any-time cell opens Book with that day', (
+    t,
+  ) async {
+    await _pump(t);
+    await t.tapAt(
+      t.getTopLeft(find.byKey(const Key('anytime-2026-11-06'))) +
+          const Offset(10, 10),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Fri, Nov 6, 2026'), findsWidgets);
+  });
+
+  testWidgets('week narrow: one day, stepped with the arrows', (t) async {
+    await _pump(t, size: _narrow);
+    expect(t.takeException(), isNull);
+    expect(_day('2026-11-04'), findsOneWidget);
+    expect(_day('2026-11-05'), findsNothing);
+    expect(find.text('Any time'), findsOneWidget);
+    expect(find.text('Wed, Nov 4'), findsOneWidget);
     expect(
       find.descendant(
-        of: _day('2026-11-04'),
+        of: find.byKey(const Key('anytime-2026-11-04')),
         matching: find.byType(BookingTile),
       ),
       findsNWidgets(5),
     );
+    await t.tap(find.byTooltip('Next day'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '$_cal?date=2026-11-05');
+    expect(_day('2026-11-05'), findsOneWidget);
+    await t.tap(find.byTooltip('Previous day'));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Previous day'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '$_cal?date=2026-11-03');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('week wide: no overflow with a busy day', (t) async {
+    await _pump(
+      t,
+      entries: [
+        for (var i = 0; i < 4; i++)
+          calendarEntryJson(
+            id: 'x$i',
+            startTime: '09:${i * 5 + 10}',
+            durationMinutes: 30,
+            workoutName: 'A very long workout name $i',
+          ),
+      ],
+    );
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Romanian: the any-time label', (t) async {
+    await pumpCoach(
+      t,
+      location: '$_cal?date=2026-11-04',
+      locale: 'ro',
+      size: _wide,
+      setup: (api) => api.on(
+        'GET',
+        '/coach/calendar',
+        (_) => FakeResponse.json(200, _entries()),
+      ),
+    );
+    expect(find.text('Oricând'), findsOneWidget);
+  });
+
+  testWidgets('month chip shows the start time of a timed booking', (t) async {
+    await _pump(
+      t,
+      location: '$_cal?view=month&date=2026-11-04',
+      entries: [
+        calendarEntryJson(
+          id: 'm1',
+          date: '2026-11-04',
+          startTime: '18:00',
+          durationMinutes: 60,
+          workoutName: 'Legs',
+          clientFirstName: 'Maria',
+        ),
+        calendarEntryJson(id: 'm2', workoutName: 'Push A'),
+      ],
+    );
+    expect(find.text('18:00 Maria · Legs'), findsOneWidget);
+    expect(find.text('Ana · Push A'), findsOneWidget);
   });
 
   testWidgets('month wide: 3 chips then +N more, which opens the week', (
@@ -147,6 +322,25 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('tapping a block opens the booking and keeps the query', (
+    t,
+  ) async {
+    final api = await _pump(
+      t,
+      entries: [
+        calendarEntryJson(id: 's1', startTime: '07:00', durationMinutes: 60),
+      ],
+    );
+    api.on(
+      'GET',
+      '/coach/scheduled-workouts/s1',
+      (_) => FakeResponse.json(200, scheduledWorkoutJson(id: 's1')),
+    );
+    await t.tap(find.byKey(const Key('block-s1')));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '$_cal/s1?date=2026-11-04');
+  });
+
   testWidgets('tapping a tile opens the booking and keeps the query', (
     t,
   ) async {
@@ -156,7 +350,7 @@ void main() {
       '/coach/scheduled-workouts/s1',
       (_) => FakeResponse.json(200, scheduledWorkoutJson(id: 's1')),
     );
-    await t.tap(find.text('Legs'));
+    await t.tap(find.textContaining('Legs'));
     await t.pumpAndSettle();
     expect(currentLocation(t), '$_cal/s1?date=2026-11-04');
     expect(find.text('Delete booking'), findsOneWidget);

@@ -8,7 +8,6 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
 import 'booking_tile.dart';
 import 'calendar_dates.dart';
-import 'calendar_week_view.dart' show calendarWideBreakpoint;
 
 const _maxChips = 3;
 

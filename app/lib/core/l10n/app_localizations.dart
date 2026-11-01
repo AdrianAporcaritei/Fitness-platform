@@ -2390,6 +2390,24 @@ abstract class AppLocalizations {
   /// **'+{count} more'**
   String calendarMore(int count);
 
+  /// No description provided for @calendarAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get calendarAnyTime;
+
+  /// No description provided for @calendarPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get calendarPreviousDay;
+
+  /// No description provided for @calendarNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get calendarNextDay;
+
   /// No description provided for @calendarPaused.
   ///
   /// In en, this message translates to:

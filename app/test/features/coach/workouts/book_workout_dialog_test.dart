@@ -94,7 +94,11 @@ Future<FakeApi> _pump(
 Finder get _bookButton => find.widgetWithText(FilledButton, 'Book');
 
 Future<void> _openFromDay(WidgetTester t, String iso) async {
-  await t.tap(find.byKey(Key('day-$iso')));
+  // The padding corner of the day's "Any time" cell: always on screen, never
+  // on a booking chip.
+  await t.tapAt(
+    t.getTopLeft(find.byKey(Key('anytime-$iso'))) + const Offset(1, 1),
+  );
   await t.pumpAndSettle();
 }
 
