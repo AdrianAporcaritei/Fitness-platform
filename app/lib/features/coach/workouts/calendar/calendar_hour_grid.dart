@@ -226,7 +226,12 @@ class _AnyTimeCell extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final e in entries)
-            BookingTile(entry: e, compact: true, onTap: () => onOpen(e)),
+            BookingTile(
+              entry: e,
+              compact: true,
+              showStatus: true,
+              onTap: () => onOpen(e),
+            ),
         ],
       ),
     ),

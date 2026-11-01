@@ -105,8 +105,6 @@ void main() {
     expect(t.getTopLeft(block).dy - t.getTopLeft(col).dy, 18 * 48);
     expect(t.getSize(block).height, 48);
     expect(find.text('18:00–19:00'), findsOneWidget);
-    expect(find.text('Completed'), findsOneWidget);
-    expect(find.text('Paused'), findsOneWidget);
     final strip = find.byKey(const Key('anytime-2026-11-04'));
     expect(
       find.descendant(of: strip, matching: find.textContaining('Any one')),
@@ -116,6 +114,94 @@ void main() {
       find.descendant(of: col, matching: find.textContaining('Any one')),
       findsNothing,
     );
+  });
+
+  testWidgets('status icons sit inside 60 and 30 minute blocks', (t) async {
+    await _pump(
+      t,
+      entries: [
+        calendarEntryJson(
+          id: 'done',
+          startTime: '09:00',
+          durationMinutes: 60,
+          status: 'COMPLETED',
+        ),
+        calendarEntryJson(
+          id: 'pz',
+          date: '2026-11-05',
+          startTime: '09:00',
+          durationMinutes: 30,
+          relationshipStatus: 'PAUSED',
+        ),
+        calendarEntryJson(
+          id: 'both',
+          date: '2026-11-06',
+          startTime: '09:00',
+          durationMinutes: 30,
+          status: 'IN_PROGRESS',
+          relationshipStatus: 'PAUSED',
+        ),
+        calendarEntryJson(
+          id: 'plain',
+          date: '2026-11-07',
+          startTime: '09:00',
+          durationMinutes: 60,
+        ),
+      ],
+    );
+    void inside(String id, String tip) {
+      final block = t.getRect(find.byKey(Key('block-$id')));
+      final icon = find.descendant(
+        of: find.byKey(Key('block-$id')),
+        matching: find.byTooltip(tip),
+      );
+      expect(icon, findsOneWidget);
+      final r = t.getRect(icon);
+      expect(block.contains(r.topLeft), isTrue);
+      expect(block.contains(r.bottomRight - const Offset(0.1, 0.1)), isTrue);
+    }
+
+    inside('done', 'Completed');
+    inside('pz', 'Paused');
+    inside('both', 'Paused');
+    inside('both', 'In progress');
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('block-plain')),
+        matching: find.byType(Tooltip),
+      ),
+      findsNothing,
+    );
+    expect(t.takeException(), isNull);
+    final sem = t.getSemantics(
+      find.descendant(
+        of: find.byKey(const Key('block-done')),
+        matching: find.byTooltip('Completed'),
+      ),
+    );
+    expect(sem.label, contains('Completed'));
+  });
+
+  testWidgets('an untimed completed booking shows its icon in the chip', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      entries: [calendarEntryJson(id: 'u', status: 'COMPLETED')],
+    );
+    final chip = find.ancestor(
+      of: find.text('Ana · Push day'),
+      matching: find.byType(BookingTile),
+    );
+    final icon = find.descendant(
+      of: chip,
+      matching: find.byTooltip('Completed'),
+    );
+    expect(icon, findsOneWidget);
+    final c = t.getRect(chip);
+    final r = t.getRect(icon);
+    expect(c.contains(r.topLeft), isTrue);
+    expect(c.contains(r.bottomRight - const Offset(0.1, 0.1)), isTrue);
   });
 
   testWidgets('overlapping bookings share the column, adjacent ones do not', (

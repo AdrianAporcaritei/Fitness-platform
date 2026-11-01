@@ -15,6 +15,7 @@ class BookingTile extends StatelessWidget {
     required this.compact,
     required this.onTap,
     this.blockHeight,
+    this.showStatus = false,
   });
 
   final CalendarEntry entry;
@@ -22,6 +23,10 @@ class BookingTile extends StatelessWidget {
 
   /// Height of the hour-grid block this tile fills; null outside the grid.
   final double? blockHeight;
+
+  /// Compact chip only: prefix the status / Paused icons (the hour grid's
+  /// "Any time" strip; month chips stay plain).
+  final bool showStatus;
   final VoidCallback onTap;
 
   @override
@@ -47,7 +52,6 @@ class BookingTile extends StatelessWidget {
         range: timeRange(start, minutes),
         height: blockHeight!,
         paused: paused,
-        statusLabel: statusLabel,
       );
     }
 
@@ -63,13 +67,20 @@ class BookingTile extends StatelessWidget {
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-              child: Text(
-                '$prefix${entry.clientFirstName} · ${entry.workoutName}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.bodySmall?.copyWith(
-                  color: paused ? AppTokens.textSubtle : AppTokens.text,
-                ),
+              child: Row(
+                children: [
+                  if (showStatus) ..._statusIcons(context, entry),
+                  Expanded(
+                    child: Text(
+                      '$prefix${entry.clientFirstName} · ${entry.workoutName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.bodySmall?.copyWith(
+                        color: paused ? AppTokens.textSubtle : AppTokens.text,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -136,6 +147,49 @@ class BookingTile extends StatelessWidget {
   }
 }
 
+/// Small icons for the booking's status and a paused client, each with a
+/// tooltip and a semantics label. A PLANNED booking of an active client has
+/// none.
+List<Widget> _statusIcons(BuildContext context, CalendarEntry entry) {
+  final l = AppLocalizations.of(context);
+  final items = <(IconData, String, Color)>[
+    switch (entry.status) {
+      WorkoutStatus.completed => (
+        Icons.check_circle,
+        l.workoutStatusCompleted,
+        AppTokens.success,
+      ),
+      WorkoutStatus.inProgress => (
+        Icons.play_circle,
+        l.workoutStatusInProgress,
+        AppTokens.accent,
+      ),
+      WorkoutStatus.skipped => (
+        Icons.skip_next,
+        l.workoutStatusSkipped,
+        AppTokens.textMuted,
+      ),
+      _ => (Icons.circle, '', AppTokens.textMuted),
+    },
+    if (entry.relationshipStatus == CurrentRelationshipStatus.paused)
+      (Icons.pause_circle, l.calendarPaused, AppTokens.textMuted),
+  ].where((e) => e.$2.isNotEmpty).toList();
+  return [
+    for (final (icon, label, color) in items)
+      Padding(
+        padding: const EdgeInsets.only(right: 3),
+        child: Tooltip(
+          message: label,
+          excludeFromSemantics: true,
+          child: Semantics(
+            label: label,
+            child: ExcludeSemantics(child: Icon(icon, size: 13, color: color)),
+          ),
+        ),
+      ),
+  ];
+}
+
 extension on BookingTile {
   /// A block of the hour grid: time range, workout, client; from 44 px up the
   /// status badges too. Anything that does not fit is clipped.
@@ -144,9 +198,7 @@ extension on BookingTile {
     required String range,
     required double height,
     required bool paused,
-    required String? statusLabel,
   }) {
-    final l = AppLocalizations.of(context);
     final theme = Theme.of(context).textTheme;
     final radius = BorderRadius.circular(AppTokens.radiusSmall);
     final tall = height >= 44;
@@ -156,6 +208,8 @@ extension on BookingTile {
         ? Text.rich(
             TextSpan(
               children: [
+                for (final i in _statusIcons(context, entry))
+                  WidgetSpan(alignment: PlaceholderAlignment.middle, child: i),
                 TextSpan(
                   text: range,
                   style: const TextStyle(fontWeight: FontWeight.w600),
@@ -170,14 +224,21 @@ extension on BookingTile {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                range,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: small?.copyWith(
-                  color: AppTokens.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                children: [
+                  ..._statusIcons(context, entry),
+                  Expanded(
+                    child: Text(
+                      range,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: small?.copyWith(
+                        color: AppTokens.textMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               Text(
                 entry.workoutName,
@@ -194,24 +255,6 @@ extension on BookingTile {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: small?.copyWith(color: AppTokens.textMuted),
-                ),
-              if (tall && (statusLabel != null || paused))
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Wrap(
-                    spacing: 4,
-                    runSpacing: 2,
-                    children: [
-                      if (statusLabel != null)
-                        _Badge(
-                          statusLabel,
-                          entry.status == WorkoutStatus.completed
-                              ? AppTokens.success
-                              : AppTokens.accent,
-                        ),
-                      if (paused) _Badge(l.calendarPaused, AppTokens.textMuted),
-                    ],
-                  ),
                 ),
             ],
           );
