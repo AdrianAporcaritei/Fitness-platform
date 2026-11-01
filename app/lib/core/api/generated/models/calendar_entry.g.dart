@@ -10,6 +10,8 @@ _CalendarEntry _$CalendarEntryFromJson(Map<String, dynamic> json) =>
     _CalendarEntry(
       id: json['id'] as String,
       date: DateTime.parse(json['date'] as String),
+      startTime: json['startTime'] as String?,
+      durationMinutes: (json['durationMinutes'] as num?)?.toInt(),
       workoutName: json['workoutName'] as String,
       clientId: json['clientId'] as String,
       clientFirstName: json['clientFirstName'] as String,
@@ -24,6 +26,8 @@ Map<String, dynamic> _$CalendarEntryToJson(_CalendarEntry instance) =>
     <String, dynamic>{
       'id': instance.id,
       'date': instance.date.toIso8601String(),
+      'startTime': instance.startTime,
+      'durationMinutes': instance.durationMinutes,
       'workoutName': instance.workoutName,
       'clientId': instance.clientId,
       'clientFirstName': instance.clientFirstName,

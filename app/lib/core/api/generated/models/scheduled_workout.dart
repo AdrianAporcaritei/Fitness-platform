@@ -23,6 +23,15 @@ abstract class ScheduledWorkout with _$ScheduledWorkout {
     required String clientFirstName,
     required String clientLastName,
     required DateTime scheduledDate,
+
+    /// The start time as HH:mm (24-hour, the client's wall-clock time), or null when untimed. Set together with durationMinutes.
+    required String? startTime,
+
+    /// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00.
+    required int? durationMinutes,
+
+    /// IANA time zone id from the client's account (for example Europe/Bucharest); startTime is wall-clock time in this zone.
+    required String clientTimezone,
     required WorkoutStatus status,
     required CurrentRelationshipStatus relationshipStatus,
     String? description,

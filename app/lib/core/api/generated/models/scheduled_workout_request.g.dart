@@ -15,6 +15,8 @@ _ScheduledWorkoutRequest _$ScheduledWorkoutRequestFromJson(
       .toList(),
   scheduledDate: DateTime.parse(json['scheduledDate'] as String),
   description: json['description'] as String?,
+  startTime: json['startTime'] as String?,
+  durationMinutes: (json['durationMinutes'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$ScheduledWorkoutRequestToJson(
@@ -24,4 +26,6 @@ Map<String, dynamic> _$ScheduledWorkoutRequestToJson(
   'exercises': instance.exercises.map((e) => e.toJson()).toList(),
   'scheduledDate': instance.scheduledDate.toIso8601String(),
   'description': instance.description,
+  'startTime': instance.startTime,
+  'durationMinutes': instance.durationMinutes,
 };

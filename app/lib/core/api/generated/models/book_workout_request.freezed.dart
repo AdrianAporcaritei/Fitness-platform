@@ -17,7 +17,9 @@ T _$identity<T>(T value) => value;
 mixin _$BookWorkoutRequest {
 
  String get clientId;/// A workout of the coach's library.
- String get workoutId; DateTime get date;
+ String get workoutId; DateTime get date;/// Start time as HH:mm (24-hour, the client's wall-clock time). Optional, but only together with durationMinutes.
+ String? get startTime;/// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+ int? get durationMinutes;
 /// Create a copy of BookWorkoutRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +33,20 @@ $BookWorkoutRequestCopyWith<BookWorkoutRequest> get copyWith => _$BookWorkoutReq
 @override
 bool operator ==(Object other) {
   final _this = this as BookWorkoutRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookWorkoutRequest&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.workoutId, _this.workoutId) || other.workoutId == _this.workoutId)&&(identical(other.date, _this.date) || other.date == _this.date));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookWorkoutRequest&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.workoutId, _this.workoutId) || other.workoutId == _this.workoutId)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.startTime, _this.startTime) || other.startTime == _this.startTime)&&(identical(other.durationMinutes, _this.durationMinutes) || other.durationMinutes == _this.durationMinutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as BookWorkoutRequest;
-  return Object.hash(runtimeType,_this.clientId,_this.workoutId,_this.date);
+  return Object.hash(runtimeType,_this.clientId,_this.workoutId,_this.date,_this.startTime,_this.durationMinutes);
 }
 
 @override
 String toString() {
   final _this = this as BookWorkoutRequest;
-  return 'BookWorkoutRequest(clientId: ${_this.clientId}, workoutId: ${_this.workoutId}, date: ${_this.date})';
+  return 'BookWorkoutRequest(clientId: ${_this.clientId}, workoutId: ${_this.workoutId}, date: ${_this.date}, startTime: ${_this.startTime}, durationMinutes: ${_this.durationMinutes})';
 }
 
 
@@ -55,7 +57,7 @@ abstract mixin class $BookWorkoutRequestCopyWith<$Res>  {
   factory $BookWorkoutRequestCopyWith(BookWorkoutRequest value, $Res Function(BookWorkoutRequest) _then) = _$BookWorkoutRequestCopyWithImpl;
 @useResult
 $Res call({
- String clientId, String workoutId, DateTime date
+ String clientId, String workoutId, DateTime date, String? startTime, int? durationMinutes
 });
 
 
@@ -72,12 +74,14 @@ class _$BookWorkoutRequestCopyWithImpl<$Res>
 
 /// Create a copy of BookWorkoutRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? workoutId = null,Object? date = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? workoutId = null,Object? date = null,Object? startTime = freezed,Object? durationMinutes = freezed,}) {
   return _then(BookWorkoutRequest(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,workoutId: null == workoutId ? _self.workoutId : workoutId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,startTime: freezed == startTime ? _self.startTime : startTime // ignore: cast_nullable_to_non_nullable
+as String?,durationMinutes: freezed == durationMinutes ? _self.durationMinutes : durationMinutes // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -162,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String workoutId,  DateTime date)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String workoutId,  DateTime date,  String? startTime,  int? durationMinutes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BookWorkoutRequest() when $default != null:
-return $default(_that.clientId,_that.workoutId,_that.date);case _:
+return $default(_that.clientId,_that.workoutId,_that.date,_that.startTime,_that.durationMinutes);case _:
   return orElse();
 
 }
@@ -183,10 +187,10 @@ return $default(_that.clientId,_that.workoutId,_that.date);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String workoutId,  DateTime date)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String workoutId,  DateTime date,  String? startTime,  int? durationMinutes)  $default,) {final _that = this;
 switch (_that) {
 case _BookWorkoutRequest():
-return $default(_that.clientId,_that.workoutId,_that.date);case _:
+return $default(_that.clientId,_that.workoutId,_that.date,_that.startTime,_that.durationMinutes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +207,10 @@ return $default(_that.clientId,_that.workoutId,_that.date);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String workoutId,  DateTime date)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String workoutId,  DateTime date,  String? startTime,  int? durationMinutes)?  $default,) {final _that = this;
 switch (_that) {
 case _BookWorkoutRequest() when $default != null:
-return $default(_that.clientId,_that.workoutId,_that.date);case _:
+return $default(_that.clientId,_that.workoutId,_that.date,_that.startTime,_that.durationMinutes);case _:
   return null;
 
 }
@@ -218,13 +222,17 @@ return $default(_that.clientId,_that.workoutId,_that.date);case _:
 @JsonSerializable()
 
 class _BookWorkoutRequest implements BookWorkoutRequest {
-  const _BookWorkoutRequest({required this.clientId, required this.workoutId, required this.date});
+  const _BookWorkoutRequest({required this.clientId, required this.workoutId, required this.date, this.startTime, this.durationMinutes});
   factory _BookWorkoutRequest.fromJson(Map<String, dynamic> json) => _$BookWorkoutRequestFromJson(json);
 
 @override final  String clientId;
 /// A workout of the coach's library.
 @override final  String workoutId;
 @override final  DateTime date;
+/// Start time as HH:mm (24-hour, the client's wall-clock time). Optional, but only together with durationMinutes.
+@override final  String? startTime;
+/// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+@override final  int? durationMinutes;
 
 /// Create a copy of BookWorkoutRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookWorkoutRequest&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.workoutId, workoutId) || other.workoutId == workoutId)&&(identical(other.date, date) || other.date == date));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookWorkoutRequest&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.workoutId, workoutId) || other.workoutId == workoutId)&&(identical(other.date, date) || other.date == date)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientId,workoutId,date);
+    return Object.hash(runtimeType,clientId,workoutId,date,startTime,durationMinutes);
 }
 
 @override
 String toString() {
-    return 'BookWorkoutRequest(clientId: $clientId, workoutId: $workoutId, date: $date)';
+    return 'BookWorkoutRequest(clientId: $clientId, workoutId: $workoutId, date: $date, startTime: $startTime, durationMinutes: $durationMinutes)';
 }
 
 
@@ -261,7 +269,7 @@ abstract mixin class _$BookWorkoutRequestCopyWith<$Res> implements $BookWorkoutR
   factory _$BookWorkoutRequestCopyWith(_BookWorkoutRequest value, $Res Function(_BookWorkoutRequest) _then) = __$BookWorkoutRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String clientId, String workoutId, DateTime date
+ String clientId, String workoutId, DateTime date, String? startTime, int? durationMinutes
 });
 
 
@@ -278,12 +286,14 @@ class __$BookWorkoutRequestCopyWithImpl<$Res>
 
 /// Create a copy of BookWorkoutRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? workoutId = null,Object? date = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? workoutId = null,Object? date = null,Object? startTime = freezed,Object? durationMinutes = freezed,}) {
   return _then(_BookWorkoutRequest(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,workoutId: null == workoutId ? _self.workoutId : workoutId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,startTime: freezed == startTime ? _self.startTime : startTime // ignore: cast_nullable_to_non_nullable
+as String?,durationMinutes: freezed == durationMinutes ? _self.durationMinutes : durationMinutes // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

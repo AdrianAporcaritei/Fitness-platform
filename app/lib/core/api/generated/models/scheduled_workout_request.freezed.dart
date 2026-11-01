@@ -19,7 +19,9 @@ mixin _$ScheduledWorkoutRequest {
 /// Trimmed; 1 to 120 characters after trimming.
  String get name;/// 1 to 30 entries, in order.
  List<WorkoutExerciseRequest> get exercises; DateTime get scheduledDate;/// Trimmed; blank is stored as null.
- String? get description;
+ String? get description;/// Start time as HH:mm (24-hour, the client's wall-clock time). Optional, but only together with durationMinutes.
+ String? get startTime;/// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+ int? get durationMinutes;
 /// Create a copy of ScheduledWorkoutRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +35,20 @@ $ScheduledWorkoutRequestCopyWith<ScheduledWorkoutRequest> get copyWith => _$Sche
 @override
 bool operator ==(Object other) {
   final _this = this as ScheduledWorkoutRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduledWorkoutRequest&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.exercises, _this.exercises)&&(identical(other.scheduledDate, _this.scheduledDate) || other.scheduledDate == _this.scheduledDate)&&(identical(other.description, _this.description) || other.description == _this.description));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduledWorkoutRequest&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.exercises, _this.exercises)&&(identical(other.scheduledDate, _this.scheduledDate) || other.scheduledDate == _this.scheduledDate)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.startTime, _this.startTime) || other.startTime == _this.startTime)&&(identical(other.durationMinutes, _this.durationMinutes) || other.durationMinutes == _this.durationMinutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ScheduledWorkoutRequest;
-  return Object.hash(runtimeType,_this.name,const DeepCollectionEquality().hash(_this.exercises),_this.scheduledDate,_this.description);
+  return Object.hash(runtimeType,_this.name,const DeepCollectionEquality().hash(_this.exercises),_this.scheduledDate,_this.description,_this.startTime,_this.durationMinutes);
 }
 
 @override
 String toString() {
   final _this = this as ScheduledWorkoutRequest;
-  return 'ScheduledWorkoutRequest(name: ${_this.name}, exercises: ${_this.exercises}, scheduledDate: ${_this.scheduledDate}, description: ${_this.description})';
+  return 'ScheduledWorkoutRequest(name: ${_this.name}, exercises: ${_this.exercises}, scheduledDate: ${_this.scheduledDate}, description: ${_this.description}, startTime: ${_this.startTime}, durationMinutes: ${_this.durationMinutes})';
 }
 
 
@@ -57,7 +59,7 @@ abstract mixin class $ScheduledWorkoutRequestCopyWith<$Res>  {
   factory $ScheduledWorkoutRequestCopyWith(ScheduledWorkoutRequest value, $Res Function(ScheduledWorkoutRequest) _then) = _$ScheduledWorkoutRequestCopyWithImpl;
 @useResult
 $Res call({
- String name, List<WorkoutExerciseRequest> exercises, DateTime scheduledDate, String? description
+ String name, List<WorkoutExerciseRequest> exercises, DateTime scheduledDate, String? description, String? startTime, int? durationMinutes
 });
 
 
@@ -74,13 +76,15 @@ class _$ScheduledWorkoutRequestCopyWithImpl<$Res>
 
 /// Create a copy of ScheduledWorkoutRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? exercises = null,Object? scheduledDate = null,Object? description = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? exercises = null,Object? scheduledDate = null,Object? description = freezed,Object? startTime = freezed,Object? durationMinutes = freezed,}) {
   return _then(ScheduledWorkoutRequest(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,exercises: null == exercises ? _self.exercises : exercises // ignore: cast_nullable_to_non_nullable
 as List<WorkoutExerciseRequest>,scheduledDate: null == scheduledDate ? _self.scheduledDate : scheduledDate // ignore: cast_nullable_to_non_nullable
 as DateTime,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,startTime: freezed == startTime ? _self.startTime : startTime // ignore: cast_nullable_to_non_nullable
+as String?,durationMinutes: freezed == durationMinutes ? _self.durationMinutes : durationMinutes // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -165,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  List<WorkoutExerciseRequest> exercises,  DateTime scheduledDate,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  List<WorkoutExerciseRequest> exercises,  DateTime scheduledDate,  String? description,  String? startTime,  int? durationMinutes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScheduledWorkoutRequest() when $default != null:
-return $default(_that.name,_that.exercises,_that.scheduledDate,_that.description);case _:
+return $default(_that.name,_that.exercises,_that.scheduledDate,_that.description,_that.startTime,_that.durationMinutes);case _:
   return orElse();
 
 }
@@ -186,10 +190,10 @@ return $default(_that.name,_that.exercises,_that.scheduledDate,_that.description
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  List<WorkoutExerciseRequest> exercises,  DateTime scheduledDate,  String? description)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  List<WorkoutExerciseRequest> exercises,  DateTime scheduledDate,  String? description,  String? startTime,  int? durationMinutes)  $default,) {final _that = this;
 switch (_that) {
 case _ScheduledWorkoutRequest():
-return $default(_that.name,_that.exercises,_that.scheduledDate,_that.description);case _:
+return $default(_that.name,_that.exercises,_that.scheduledDate,_that.description,_that.startTime,_that.durationMinutes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +210,10 @@ return $default(_that.name,_that.exercises,_that.scheduledDate,_that.description
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  List<WorkoutExerciseRequest> exercises,  DateTime scheduledDate,  String? description)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  List<WorkoutExerciseRequest> exercises,  DateTime scheduledDate,  String? description,  String? startTime,  int? durationMinutes)?  $default,) {final _that = this;
 switch (_that) {
 case _ScheduledWorkoutRequest() when $default != null:
-return $default(_that.name,_that.exercises,_that.scheduledDate,_that.description);case _:
+return $default(_that.name,_that.exercises,_that.scheduledDate,_that.description,_that.startTime,_that.durationMinutes);case _:
   return null;
 
 }
@@ -221,7 +225,7 @@ return $default(_that.name,_that.exercises,_that.scheduledDate,_that.description
 @JsonSerializable()
 
 class _ScheduledWorkoutRequest implements ScheduledWorkoutRequest {
-  const _ScheduledWorkoutRequest({required this.name, required  List<WorkoutExerciseRequest> exercises, required this.scheduledDate, this.description}): _exercises = exercises;
+  const _ScheduledWorkoutRequest({required this.name, required  List<WorkoutExerciseRequest> exercises, required this.scheduledDate, this.description, this.startTime, this.durationMinutes}): _exercises = exercises;
   factory _ScheduledWorkoutRequest.fromJson(Map<String, dynamic> json) => _$ScheduledWorkoutRequestFromJson(json);
 
 /// Trimmed; 1 to 120 characters after trimming.
@@ -238,6 +242,10 @@ class _ScheduledWorkoutRequest implements ScheduledWorkoutRequest {
 @override final  DateTime scheduledDate;
 /// Trimmed; blank is stored as null.
 @override final  String? description;
+/// Start time as HH:mm (24-hour, the client's wall-clock time). Optional, but only together with durationMinutes.
+@override final  String? startTime;
+/// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+@override final  int? durationMinutes;
 
 /// Create a copy of ScheduledWorkoutRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -252,18 +260,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduledWorkoutRequest&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.exercises, _exercises)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.description, description) || other.description == description));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduledWorkoutRequest&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.exercises, _exercises)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.description, description) || other.description == description)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&(identical(other.durationMinutes, durationMinutes) || other.durationMinutes == durationMinutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,const DeepCollectionEquality().hash(_exercises),scheduledDate,description);
+    return Object.hash(runtimeType,name,const DeepCollectionEquality().hash(_exercises),scheduledDate,description,startTime,durationMinutes);
 }
 
 @override
 String toString() {
-    return 'ScheduledWorkoutRequest(name: $name, exercises: $exercises, scheduledDate: $scheduledDate, description: $description)';
+    return 'ScheduledWorkoutRequest(name: $name, exercises: $exercises, scheduledDate: $scheduledDate, description: $description, startTime: $startTime, durationMinutes: $durationMinutes)';
 }
 
 
@@ -274,7 +282,7 @@ abstract mixin class _$ScheduledWorkoutRequestCopyWith<$Res> implements $Schedul
   factory _$ScheduledWorkoutRequestCopyWith(_ScheduledWorkoutRequest value, $Res Function(_ScheduledWorkoutRequest) _then) = __$ScheduledWorkoutRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String name, List<WorkoutExerciseRequest> exercises, DateTime scheduledDate, String? description
+ String name, List<WorkoutExerciseRequest> exercises, DateTime scheduledDate, String? description, String? startTime, int? durationMinutes
 });
 
 
@@ -291,13 +299,15 @@ class __$ScheduledWorkoutRequestCopyWithImpl<$Res>
 
 /// Create a copy of ScheduledWorkoutRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? exercises = null,Object? scheduledDate = null,Object? description = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? exercises = null,Object? scheduledDate = null,Object? description = freezed,Object? startTime = freezed,Object? durationMinutes = freezed,}) {
   return _then(_ScheduledWorkoutRequest(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,exercises: null == exercises ? _self._exercises : exercises // ignore: cast_nullable_to_non_nullable
 as List<WorkoutExerciseRequest>,scheduledDate: null == scheduledDate ? _self.scheduledDate : scheduledDate // ignore: cast_nullable_to_non_nullable
 as DateTime,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,startTime: freezed == startTime ? _self.startTime : startTime // ignore: cast_nullable_to_non_nullable
+as String?,durationMinutes: freezed == durationMinutes ? _self.durationMinutes : durationMinutes // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

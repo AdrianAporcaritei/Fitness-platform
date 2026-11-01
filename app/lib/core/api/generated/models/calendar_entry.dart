@@ -15,6 +15,12 @@ abstract class CalendarEntry with _$CalendarEntry {
   const factory CalendarEntry({
     required String id,
     required DateTime date,
+
+    /// The start time as HH:mm (24-hour, the client's wall-clock time), or null when untimed. Set together with durationMinutes.
+    required String? startTime,
+
+    /// Duration in minutes, or null when untimed. Set together with startTime; start plus duration ends by 24:00.
+    required int? durationMinutes,
     required String workoutName,
     required String clientId,
     required String clientFirstName,

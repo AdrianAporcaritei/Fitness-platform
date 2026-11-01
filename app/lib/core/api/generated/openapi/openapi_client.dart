@@ -298,7 +298,7 @@ abstract class OpenapiClient {
 
   /// Scheduled workouts of the coach's clients in a date range.
   ///
-  /// Both ends are inclusive and the range is at most 42 days (from to to, counting both days). Includes clients with an ACTIVE or PAUSED relationship; ended relationships are excluded. Ordered by date, then client last name, first name, then workout name. Available to coaches whose email is not yet verified.
+  /// Both ends are inclusive and the range is at most 42 days (from to to, counting both days). Includes clients with an ACTIVE or PAUSED relationship; ended relationships are excluded. Ordered by date, then untimed entries first, then startTime, then client last name, first name, workout name and id. Available to coaches whose email is not yet verified.
   ///
   /// [from] - First day, inclusive, as yyyy-MM-dd.
   ///
@@ -314,7 +314,7 @@ abstract class OpenapiClient {
 
   /// Book a library workout for a client on a date.
   ///
-  /// Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only.
+  /// Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only. Optionally sets startTime and durationMinutes (both or neither; the booking must end by 24:00).
   @POST('/coach/scheduled-workouts')
   Future<ScheduledWorkout> bookWorkout({
     @Body() required BookWorkoutRequest body,
@@ -328,7 +328,7 @@ abstract class OpenapiClient {
 
   /// Replace the whole scheduled workout (date, name, description, exercises and sets).
   ///
-  /// Only the client's copy changes, never the library workout. A COMPLETED workout can never be modified.
+  /// Only the client's copy changes, never the library workout. A COMPLETED workout can never be modified. startTime and durationMinutes are replaced too (both or neither), the booking must end by 24:00, and omitting both makes the workout untimed. Validation errors are VALIDATION_FAILED with REQUIRED (missing partner field), startTime INVALID (bad format), durationMinutes OUT_OF_RANGE (outside 5-600 or ends after 24:00).
   @PUT('/coach/scheduled-workouts/{id}')
   Future<ScheduledWorkout> updateScheduledWorkout({
     @Path('id') required String id,

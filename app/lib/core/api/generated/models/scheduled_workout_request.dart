@@ -21,6 +21,12 @@ abstract class ScheduledWorkoutRequest with _$ScheduledWorkoutRequest {
 
     /// Trimmed; blank is stored as null.
     String? description,
+
+    /// Start time as HH:mm (24-hour, the client's wall-clock time). Optional, but only together with durationMinutes.
+    String? startTime,
+
+    /// Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00.
+    int? durationMinutes,
   }) = _ScheduledWorkoutRequest;
   
   factory ScheduledWorkoutRequest.fromJson(Map<String, Object?> json) => _$ScheduledWorkoutRequestFromJson(json);

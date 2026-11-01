@@ -287,6 +287,8 @@ Map<String, dynamic> workoutPageJson({
 Map<String, dynamic> calendarEntryJson({
   String id = 's1',
   String date = '2026-11-04',
+  String? startTime,
+  int? durationMinutes,
   String workoutName = 'Push day',
   String clientId = 'c1',
   String clientFirstName = 'Ana',
@@ -296,6 +298,8 @@ Map<String, dynamic> calendarEntryJson({
 }) => {
   'id': id,
   'date': date,
+  'startTime': startTime,
+  'durationMinutes': durationMinutes,
   'workoutName': workoutName,
   'clientId': clientId,
   'clientFirstName': clientFirstName,
@@ -315,6 +319,9 @@ Map<String, dynamic> scheduledWorkoutJson({
   String clientFirstName = 'Ana',
   String clientLastName = 'Pop',
   String scheduledDate = '2026-11-04',
+  String? startTime,
+  int? durationMinutes,
+  String clientTimezone = 'Europe/Bucharest',
   String status = 'PLANNED',
   String relationshipStatus = 'ACTIVE',
 }) => {
@@ -330,6 +337,9 @@ Map<String, dynamic> scheduledWorkoutJson({
   'clientFirstName': clientFirstName,
   'clientLastName': clientLastName,
   'scheduledDate': scheduledDate,
+  'startTime': startTime,
+  'durationMinutes': durationMinutes,
+  'clientTimezone': clientTimezone,
   'status': status,
   'relationshipStatus': relationshipStatus,
 };
