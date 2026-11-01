@@ -1383,4 +1383,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get bookingBackToCalendar => 'Înapoi la calendar';
+
+  @override
+  String get bookingTimeLabel => 'Ora';
+
+  @override
+  String bookingClientTime(String zone) {
+    return 'ora clientului ($zone)';
+  }
 }

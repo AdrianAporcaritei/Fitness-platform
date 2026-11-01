@@ -17,6 +17,9 @@ Map<String, dynamic> _json({
   String status = 'PLANNED',
   String relationshipStatus = 'ACTIVE',
   String scheduledDate = '2026-11-04',
+  String? startTime,
+  int? durationMinutes,
+  String clientTimezone = 'Europe/Bucharest',
 }) => scheduledWorkoutJson(
   id: 'b1',
   name: 'Legs',
@@ -25,6 +28,9 @@ Map<String, dynamic> _json({
   scheduledDate: scheduledDate,
   status: status,
   relationshipStatus: relationshipStatus,
+  startTime: startTime,
+  durationMinutes: durationMinutes,
+  clientTimezone: clientTimezone,
   exercises: [
     workoutExerciseJson(sets: [workoutSetJson(), workoutSetJson(rpe: 8)]),
   ],
@@ -44,14 +50,20 @@ Future<FakeApi> _pump(
       'PUT',
       _api,
       put ??
-          (r) => FakeResponse.json(
-            200,
-            _json(
-              scheduledDate: (r.data as Map)['scheduledDate']
-                  .toString()
-                  .substring(0, 10),
-            ),
-          ),
+          (r) {
+            final body = r.data as Map;
+            return FakeResponse.json(
+              200,
+              _json(
+                scheduledDate: body['scheduledDate'].toString().substring(
+                  0,
+                  10,
+                ),
+                startTime: body['startTime'] as String?,
+                durationMinutes: body['durationMinutes'] as int?,
+              ),
+            );
+          },
     );
     api.on('DELETE', _api, delete ?? (_) => FakeResponse.empty(204));
     _emptyCalendar(api);
@@ -87,6 +99,35 @@ Future<void> _pickDay(WidgetTester t, String day) async {
   await t.tap(find.text(day));
   await t.pumpAndSettle();
   await t.tap(find.text('OK'));
+  await t.pumpAndSettle();
+}
+
+/// Opens the booking's time sheet from the header.
+Future<void> _openTimeSheet(WidgetTester t) async {
+  await t.tap(find.byTooltip('Time'));
+  await t.pumpAndSettle();
+}
+
+/// Picks [hh]:[mm] in the time sheet's 24-hour picker (keyboard input).
+Future<void> _pickTime(WidgetTester t, String hh, String mm) async {
+  await t.tap(find.byKey(const Key('book-start-time')));
+  await t.pumpAndSettle();
+  await t.tap(find.byIcon(Icons.keyboard_outlined));
+  await t.pumpAndSettle();
+  final fields = find.byType(TextField);
+  await t.enterText(fields.at(fields.evaluate().length - 2), hh);
+  await t.enterText(fields.at(fields.evaluate().length - 1), mm);
+  await t.tap(
+    find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.text('OK'),
+    ),
+  );
+  await t.pumpAndSettle();
+}
+
+Future<void> _closeTimeSheet(WidgetTester t) async {
+  await t.tap(find.byKey(const Key('booking-time-done')));
   await t.pumpAndSettle();
 }
 
@@ -326,5 +367,127 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     expect(find.byType(DatePickerDialog), findsOneWidget);
+  });
+
+  group('time', () {
+    final timed = _json(startTime: '18:00', durationMinutes: 60);
+
+    testWidgets('header shows the time range of a timed booking', (t) async {
+      await _pump(t, booking: timed);
+      expect(find.text('18:00–19:00'), findsOneWidget);
+      expect(find.text('Any time'), findsNothing);
+    });
+
+    testWidgets('header shows Any time for an untimed booking', (t) async {
+      await _pump(t);
+      expect(find.text('Any time'), findsOneWidget);
+    });
+
+    testWidgets('a new time counts as unsaved; Save sends it', (t) async {
+      final api = await _pump(t, booking: timed);
+      await _openTimeSheet(t);
+      expect(t.widget<SwitchListTile>(find.byType(SwitchListTile)).value, true);
+      await _pickTime(t, '07', '30');
+      await t.tap(find.text('60 min'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('45 min').last);
+      await t.pumpAndSettle();
+      await _closeTimeSheet(t);
+      expect(find.text('07:30–08:15'), findsOneWidget);
+
+      await _back(t);
+      expect(find.text(_discard), findsOneWidget);
+      await t.tap(find.text('Keep editing'));
+      await t.pumpAndSettle();
+
+      await _save(t);
+      final body = _lastPut(api);
+      expect(body['startTime'], '07:30');
+      expect(body['durationMinutes'], 45);
+      expect(find.text('07:30–08:15'), findsOneWidget);
+
+      await _back(t);
+      expect(find.text(_discard), findsNothing);
+      expect(currentLocation(t), _calendar);
+    });
+
+    testWidgets('dismissing the sheet keeps the time', (t) async {
+      await _pump(t, booking: timed);
+      await _openTimeSheet(t);
+      await t.tap(find.byType(SwitchListTile));
+      await t.pumpAndSettle();
+      await t.tapAt(const Offset(10, 10));
+      await t.pumpAndSettle();
+      expect(find.text('18:00–19:00'), findsOneWidget);
+      await _back(t);
+      expect(find.text(_discard), findsNothing);
+    });
+
+    testWidgets('an end after midnight disables Done in the sheet', (t) async {
+      await _pump(t, booking: timed);
+      await _openTimeSheet(t);
+      await _pickTime(t, '23', '30');
+      expect(find.text('Ends after midnight.'), findsOneWidget);
+      expect(
+        t
+            .widget<FilledButton>(find.byKey(const Key('booking-time-done')))
+            .onPressed,
+        isNull,
+      );
+    });
+
+    testWidgets('turning the time off: Save sends no time (putWithoutTime)', (
+      t,
+    ) async {
+      final api = await _pump(t, booking: timed);
+      await _openTimeSheet(t);
+      await t.tap(find.byType(SwitchListTile));
+      await t.pumpAndSettle();
+      await _closeTimeSheet(t);
+      expect(find.text('Any time'), findsOneWidget);
+
+      await _save(t);
+      final body = _lastPut(api);
+      // The generated model serializes absent optionals as null.
+      expect(body['startTime'], isNull);
+      expect(body['durationMinutes'], isNull);
+      expect(find.text('Any time'), findsOneWidget);
+      await _back(t);
+      expect(find.text(_discard), findsNothing);
+    });
+
+    testWidgets('a completed booking shows its time without a button', (
+      t,
+    ) async {
+      await _pump(
+        t,
+        booking: _json(
+          status: 'COMPLETED',
+          startTime: '18:00',
+          durationMinutes: 60,
+        ),
+      );
+      expect(find.text('18:00–19:00'), findsOneWidget);
+      expect(find.byTooltip('Time'), findsNothing);
+      _expectReadOnly(t);
+    });
+
+    testWidgets('another client timezone is noted', (t) async {
+      // The signed-in coach (userJson) is in Europe/Bucharest.
+      await _pump(
+        t,
+        booking: _json(
+          startTime: '18:00',
+          durationMinutes: 60,
+          clientTimezone: 'Europe/London',
+        ),
+      );
+      expect(find.text('client time (Europe/London)'), findsOneWidget);
+    });
+
+    testWidgets('the coach\'s own timezone is not noted', (t) async {
+      await _pump(t, booking: timed);
+      expect(find.textContaining('client time'), findsNothing);
+    });
   });
 }

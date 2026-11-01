@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/api/generated/export.dart';
+import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/errors/api_error.dart';
 import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
@@ -13,6 +14,7 @@ import '../../../../core/web/leave_warning.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../calendar/booking_header.dart';
 import '../calendar/calendar_dates.dart';
+import '../calendar/calendar_layout.dart';
 import '../calendar/calendar_repository.dart';
 import '../workouts_tabs.dart';
 import 'draft_text_field.dart';
@@ -66,6 +68,11 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   DateTime? _date;
   DateTime? _loadedDate;
 
+  /// Booking mode: the time being edited and as last loaded or saved (null:
+  /// "Any time").
+  BookingTimeValue? _time;
+  BookingTimeValue? _loadedTime;
+
   /// Booking mode: replace the draft with the next load (after a 409).
   bool _resync = false;
 
@@ -117,6 +124,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
 
   void _reset() {
     _booking = _seen = _date = _loadedDate = null;
+    _time = _loadedTime = null;
     _resync = false;
     switch (widget.target) {
       case LibraryTarget(:final id):
@@ -144,14 +152,15 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
 
   // -------------------------------------------------------- unsaved changes
 
-  /// The draft (or a booking's date) differs from what was loaded or last
-  /// saved. Never true for a read-only booking.
+  /// The draft (or a booking's date or time) differs from what was loaded or
+  /// last saved. Never true for a read-only booking.
   bool get _changed {
     if (_readOnly) return false;
     final draft = _draft;
     final loaded = _loaded;
     return (draft != null && loaded != null && !draft.sameContentAs(loaded)) ||
-        _date != _loadedDate;
+        _date != _loadedDate ||
+        _time != _loadedTime;
   }
 
   /// Reports [_changed] to [unsavedChangesProvider] (and so to the leave
@@ -170,6 +179,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   void _leaveClean() {
     _loaded = _draft;
     _loadedDate = _date;
+    _loadedTime = _time;
     _unsaved.set(false);
   }
 
@@ -445,8 +455,8 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   // ---------------------------------------------------------------- booking
 
   /// Takes in a newly loaded booking: its client and status always, its
-  /// content and date on the first load and after a 409 (later reloads, e.g.
-  /// after a save, keep the draft).
+  /// content, date and time on the first load and after a 409 (later reloads,
+  /// e.g. after a save, keep the draft).
   void _takeBooking(ScheduledWorkout? value) {
     if (value == null || identical(value, _seen)) return;
     _seen = _booking = value;
@@ -454,12 +464,15 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     _resync = false;
     _draft = _loaded = WorkoutDraft.fromWorkout(bookingWorkout(value));
     _date = _loadedDate = dateOnly(value.scheduledDate);
+    _time = _loadedTime = bookingTime(value);
     _errors = const {};
   }
 
   void _setDate(DateTime date) => setState(() => _date = date);
 
-  /// Saves the booking: content and date.
+  void _setTime(BookingTimeValue? time) => setState(() => _time = time);
+
+  /// Saves the booking: content, date and time (no time: both null).
   Future<void> _saveBooking(
     BookingTarget target,
     WorkoutDraft draft,
@@ -467,6 +480,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     ScaffoldMessengerState messenger,
   ) async {
     final date = _date!;
+    final time = _time;
     final body = draft.toRequest();
     final saved = await ref
         .read(calendarRepositoryProvider)
@@ -477,6 +491,8 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
             description: body.description,
             exercises: body.exercises,
             scheduledDate: date,
+            startTime: time == null ? null : formatHhMm(time.start),
+            durationMinutes: time?.duration,
           ),
         );
     if (!mounted) return;
@@ -489,13 +505,16 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       draft,
     );
     final savedDate = dateOnly(saved.scheduledDate);
+    final savedTime = bookingTime(saved);
     setState(() {
       _booking = saved;
       _loaded = reloaded;
       _loadedDate = savedDate;
+      _loadedTime = savedTime;
       // Edits made while saving stay; otherwise show what was stored.
       if (_draft == draft) _draft = reloaded;
       if (_date == date) _date = savedDate;
+      if (_time == time) _time = savedTime;
     });
   }
 
@@ -555,7 +574,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     });
   }
 
-  /// The booking's back bar, client and date, and why it is read-only.
+  /// The booking's back bar, client, date and time, and why it is read-only.
   List<Widget> _bookingHeader(
     BookingTarget target,
     WorkoutDraft draft, {
@@ -566,6 +585,8 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     final reason = bookingReadOnlyReason(AppLocalizations.of(context), booking);
     final editable = reason == null;
     final name = draft.name.trim();
+    final auth = ref.watch(authControllerProvider);
+    final coachZone = auth is SignedIn ? auth.user.timezone : null;
     return [
       Padding(
         padding: EdgeInsets.fromLTRB(gutter - 8, 8, gutter, 0),
@@ -583,8 +604,13 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
         child: BookingHeader(
           clientName: '${booking.clientFirstName} ${booking.clientLastName}',
           date: _date!,
+          time: _time,
           editable: editable && !_locked,
           onDateChanged: _setDate,
+          onTimeChanged: _setTime,
+          clientTimezoneNote: booking.clientTimezone == coachZone
+              ? null
+              : booking.clientTimezone,
         ),
       ),
       if (reason != null)

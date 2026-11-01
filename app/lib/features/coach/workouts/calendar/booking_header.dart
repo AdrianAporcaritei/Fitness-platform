@@ -4,9 +4,23 @@ import 'package:intl/intl.dart';
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import 'booking_time_fields.dart';
 import 'calendar_dates.dart';
+import 'calendar_layout.dart';
 
 // The booking-only pieces of the workout editor (see `BookingTarget`).
+
+/// A booking's start (minutes since midnight) and duration in minutes.
+typedef BookingTimeValue = ({int start, int duration});
+
+/// [b]'s time, or null when it has none ("Any time").
+BookingTimeValue? bookingTime(ScheduledWorkout b) {
+  final start = parseHhMm(b.startTime);
+  final duration = b.durationMinutes;
+  return start == null || duration == null
+      ? null
+      : (start: start, duration: duration);
+}
 
 /// The booking as the library editor's [Workout], for `WorkoutDraft`.
 Workout bookingWorkout(ScheduledWorkout b) => Workout(
@@ -101,21 +115,30 @@ class BookingEditorBar extends StatelessWidget {
   }
 }
 
-/// "Maria Popescu · Wed, Nov 4, 2026"; when [editable] the date is a button
-/// that opens a date picker.
+/// "Maria Popescu · Wed, Nov 4, 2026 · 18:00–19:00" (or "· Any time"), then
+/// [clientTimezoneNote] as "client time (zone)". When [editable] the date and
+/// the time are buttons: a date picker and [showBookingTimeSheet].
 class BookingHeader extends StatelessWidget {
   const BookingHeader({
     super.key,
     required this.clientName,
     required this.date,
+    required this.time,
     required this.editable,
     required this.onDateChanged,
+    required this.onTimeChanged,
+    this.clientTimezoneNote,
   });
 
   final String clientName;
   final DateTime date;
+  final BookingTimeValue? time;
   final bool editable;
   final ValueChanged<DateTime> onDateChanged;
+  final ValueChanged<BookingTimeValue?> onTimeChanged;
+
+  /// The client's timezone, when it differs from the coach's.
+  final String? clientTimezoneNote;
 
   Future<void> _pick(BuildContext context) async {
     final picked = await showDatePicker(
@@ -127,10 +150,20 @@ class BookingHeader extends StatelessWidget {
     if (picked != null) onDateChanged(dateOnly(picked));
   }
 
+  Future<void> _pickTime(BuildContext context) async {
+    final picked = await showBookingTimeSheet(context, initial: time);
+    if (picked != time) onTimeChanged(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final label = bookingDateLabel(context, date);
+    final time = this.time;
+    final timeLabel = time == null
+        ? l.calendarAnyTime
+        : timeRange(time.start, time.duration);
+    final note = clientTimezoneNote;
     const muted = TextStyle(color: AppTokens.textMuted);
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -150,7 +183,114 @@ class BookingHeader extends StatelessWidget {
           )
         else
           Text(label, style: muted),
+        const Text(' · ', style: muted),
+        if (editable)
+          Tooltip(
+            message: l.bookingTimeLabel,
+            child: TextButton.icon(
+              onPressed: () => _pickTime(context),
+              icon: const Icon(Icons.schedule, size: 18),
+              label: Text(timeLabel),
+            ),
+          )
+        else
+          Text(timeLabel, style: muted),
+        if (note != null) ...[
+          const SizedBox(width: 6),
+          Text(l.bookingClientTime(note), style: muted),
+        ],
       ],
+    );
+  }
+}
+
+/// Bottom sheet to set, change or remove a booking's time: the book dialog's
+/// switch, start time and duration, with the same end-by-midnight rule.
+/// Returns the chosen time, null for "no time", or [initial] when dismissed.
+Future<BookingTimeValue?> showBookingTimeSheet(
+  BuildContext context, {
+  BookingTimeValue? initial,
+}) async {
+  final result = await showModalBottomSheet<({BookingTimeValue? time})>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _BookingTimeSheet(initial: initial),
+  );
+  return result == null ? initial : result.time;
+}
+
+class _BookingTimeSheet extends StatefulWidget {
+  const _BookingTimeSheet({required this.initial});
+
+  final BookingTimeValue? initial;
+
+  @override
+  State<_BookingTimeSheet> createState() => _BookingTimeSheetState();
+}
+
+class _BookingTimeSheetState extends State<_BookingTimeSheet> {
+  int? _start;
+  var _duration = defaultDurationMinutes;
+
+  @override
+  void initState() {
+    super.initState();
+    _start = widget.initial?.start;
+    _duration = widget.initial?.duration ?? defaultDurationMinutes;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final material = MaterialLocalizations.of(context);
+    final start = _start;
+    final fitsDay = start == null || endsByMidnight(start, _duration);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.bookingTimeLabel,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            BookingTimeFields(
+              startMinute: start,
+              duration: _duration,
+              enabled: true,
+              error: fitsDay ? null : l.bookEndsAfterMidnight,
+              onStartChanged: (m) => setState(() => _start = m),
+              onDurationChanged: (d) => setState(() => _duration = d),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(material.cancelButtonLabel),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  key: const Key('booking-time-done'),
+                  onPressed: fitsDay
+                      ? () => Navigator.of(context).pop((
+                          time: start == null
+                              ? null
+                              : (start: start, duration: _duration),
+                        ))
+                      : null,
+                  child: Text(material.okButtonLabel),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

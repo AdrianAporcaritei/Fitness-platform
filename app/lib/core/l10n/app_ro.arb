@@ -508,5 +508,14 @@
   "bookingPausedBanner": "Clientul este în pauză: programarea poate fi doar vizualizată.",
   "bookingGone": "Această programare nu mai poate fi editată.",
   "bookingChangeDate": "Schimbă data",
-  "bookingBackToCalendar": "Înapoi la calendar"
+  "bookingBackToCalendar": "Înapoi la calendar",
+  "bookingTimeLabel": "Ora",
+  "bookingClientTime": "ora clientului ({zone})",
+  "@bookingClientTime": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  }
 }

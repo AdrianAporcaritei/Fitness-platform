@@ -2599,6 +2599,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to calendar'**
   String get bookingBackToCalendar;
+
+  /// No description provided for @bookingTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get bookingTimeLabel;
+
+  /// No description provided for @bookingClientTime.
+  ///
+  /// In en, this message translates to:
+  /// **'client time ({zone})'**
+  String bookingClientTime(String zone);
 }
 
 class _AppLocalizationsDelegate

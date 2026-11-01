@@ -1371,4 +1371,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingBackToCalendar => 'Back to calendar';
+
+  @override
+  String get bookingTimeLabel => 'Time';
+
+  @override
+  String bookingClientTime(String zone) {
+    return 'client time ($zone)';
+  }
 }

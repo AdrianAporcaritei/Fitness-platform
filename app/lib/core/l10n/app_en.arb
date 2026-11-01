@@ -591,5 +591,14 @@
   "bookingPausedBanner": "This client is paused: the booking is read-only.",
   "bookingGone": "This booking can no longer be edited.",
   "bookingChangeDate": "Change date",
-  "bookingBackToCalendar": "Back to calendar"
+  "bookingBackToCalendar": "Back to calendar",
+  "bookingTimeLabel": "Time",
+  "bookingClientTime": "client time ({zone})",
+  "@bookingClientTime": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  }
 }
