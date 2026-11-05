@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.12)
+# Domain Model – Fitness Platform (v0.13)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.12 – actualizat după deciziile din secțiunea 9 (ultimele: #35, biblioteca de antrenamente; #36, calendarul de antrenamente; #37, ora antrenamentelor programate). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.13 – actualizat după deciziile din secțiunea 9 (ultimele: #36, calendarul de antrenamente; #37, ora antrenamentelor programate; #38, planurile de antrenament). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -425,13 +425,20 @@ Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor 
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| coach_id | uuid FK → app_user | |
-| client_id | uuid, null FK → app_user | null = șablon |
-| name | varchar | |
-| is_template | boolean | |
-| source_template_id | uuid, null FK → workout_plan | |
-| start_date, end_date | date, null | |
-| status | varchar | `DRAFT`, `ACTIVE`, `COMPLETED`, `ARCHIVED` |
+| coach_id | uuid FK → app_user, `ON DELETE CASCADE` | proprietarul |
+| name | varchar(120), not null | |
+| description | text, null | |
+| weeks | smallint, not null, implicit 1 | 1–52 (CHECK); numărul de săptămâni din grilă, inclusiv cele goale |
+| created_at, updated_at | timestamptz, not null | `updated_at` se actualizează la orice modificare a planului sau a antrenamentelor lui |
+| client_id | uuid, null FK → app_user | *3b-3*; null = șablon |
+| is_template | boolean | *3b-3* |
+| source_template_id | uuid, null FK → workout_plan | *3b-3* |
+| start_date, end_date | date, null | *3b-3* |
+| status | varchar | *3b-3*; `DRAFT`, `ACTIVE`, `COMPLETED`, `ARCHIVED` |
+
+Câmpurile marcate *3b-3* se creează în migrarea slice-ului 3b-3; în 3b-2 toate planurile sunt șabloane (decizia #38).
+
+**Grila (3b-2, decizia #38):** planul este o grilă săptămâni × zile (luni–duminică). Fiecare antrenament din plan are `day_index` = (săptămâna − 1) × 7 + ziua (0 = luni din săptămâna 1), cu `0 ≤ day_index < weeks × 7`; maximum 5 antrenamente pe zi, ordonate după `created_at`. Coach-ul adaugă într-o zi o **copie** a unui antrenament din bibliotecă și o poate edita separat; mută antrenamente între zile, adaugă, duplică (la final) și șterge săptămâni (săptămânile următoare se mută cu 7 zile mai devreme).
 
 **Flux:** coach-ul creează un șablon → „Atribuie clientului" face o **copie profundă** (plan, antrenamente, exerciții, seturi) cu `client_id` setat și `source_template_id` → coach-ul editează copia pentru clientul respectiv. Editarea copiei nu afectează șablonul.
 
@@ -439,12 +446,12 @@ Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor 
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| workout_plan_id | uuid, null FK | null = antrenament din biblioteca coach-ului |
+| workout_plan_id | uuid, null FK → workout_plan, `ON DELETE CASCADE` | setat = antrenament din plan (3b-2); null = bibliotecă sau programare |
 | coach_id | uuid, null FK → app_user | proprietarul unui antrenament din bibliotecă; la o programare, coach-ul care a programat-o |
 | client_id | uuid, null FK → app_user | setat = programare pentru acel client (3b-cal); `ON DELETE CASCADE` |
 | name | varchar(120) | |
 | description | text, null | |
-| day_index | int, null | |
+| day_index | int, null | ziua din grila planului (0 = luni, săptămâna 1); setat dacă și numai dacă `workout_plan_id` e setat (CHECK), 0–363 |
 | scheduled_date | date, null | ziua programată; setat dacă și numai dacă `client_id` e setat (CHECK) |
 | start_time | time, null | ora de început, ora locală a clientului (fără fus orar); doar la programări (3b-cal-2, decizia #37) |
 | duration_minutes | smallint, null | 5–600; setat dacă și numai dacă `start_time` e setat (CHECK); antrenamentul se termină până la 24:00 |
@@ -453,7 +460,7 @@ Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor 
 | client_notes | text, null | |
 | perceived_exertion | smallint, null | RPE 1–10 |
 
-**Trei tipuri de antrenament (decizia #35, extinsă de #36):** **bibliotecă** (`coach_id` setat, fără client, fără plan), **programare** (`coach_id` + `client_id` + `scheduled_date`, fără plan; 3b-cal) și **antrenament din plan** (`workout_plan_id` setat; 3b-2). Regula bibliotecă/plan se impune cu CHECK din 3b-2. Programările și planurile conțin **copii** ale antrenamentelor din bibliotecă, nu legături, deci antrenamentele din bibliotecă se șterg definitiv. `client_id`, `scheduled_date` și `status` se creează în 3b-cal; celelalte câmpuri de execuție (`day_index`, `started_at`, `completed_at`, `client_notes`, `perceived_exertion`, valorile `actual_*`) în migrările slice-urilor care le folosesc (3b-2, 3c). Calendarul coach-ului citește datele direct din `workout.scheduled_date`.
+**Trei tipuri de antrenament (decizia #35, extinsă de #36):** **bibliotecă** (`coach_id` setat, fără client, fără plan), **programare** (`coach_id` + `client_id` + `scheduled_date`, fără plan; 3b-cal) și **antrenament din plan** (`workout_plan_id` setat; 3b-2). Din 3b-2 un antrenament din plan nu poate fi și programare (CHECK `workout_plan_id IS NULL OR client_id IS NULL`; 3b-3 îl înlocuiește când planurile atribuite primesc date), iar endpointurile bibliotecii nu văd copiile din planuri. Programările și planurile conțin **copii** ale antrenamentelor din bibliotecă, nu legături, deci antrenamentele din bibliotecă se șterg definitiv. `client_id`, `scheduled_date` și `status` se creează în 3b-cal; `workout_plan_id` și `day_index` în 3b-2; celelalte câmpuri de execuție (`started_at`, `completed_at`, `client_notes`, `perceived_exertion`, valorile `actual_*`) în migrările slice-urilor care le folosesc (3c). Calendarul coach-ului citește datele direct din `workout.scheduled_date`.
 
 ### workout_exercise
 | Câmp | Tip | Note |
@@ -663,6 +670,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 35 | Biblioteca de antrenamente (slice 3b-1) | Șabloane pe două niveluri: antrenamente reutilizabile ale coach-ului, apoi planuri care le aranjează (3b-2) și conțin copii ale lor. 3b se împarte în 3b-1 (antrenamente), 3b-2 (planuri), 3b-3 (atribuire la client și editarea copiei). Doar antrenamente cu exerciții (fără video, fără formate, fără etichete); un rând per set (tip, repetări obligatorii, kg, RPE); superseturi = exerciții consecutive cu același `superset_group`. Salvarea trimite tot antrenamentul și îi înlocuiește conținutul; doar coach-ul proprietar îl vede și îl modifică. Exercițiile proprii șterse (soft) rămân în antrenamentele care le folosesc |
 | 36 | Calendarul de antrenamente (slice 3b-cal) | Fila „Calendar” în secțiunea Antrenamente. Coach-ul programează un antrenament din bibliotecă pentru un client într-o zi (fără oră); programarea este o copie profundă (`workout` cu `client_id` + `scheduled_date`, `status = PLANNED`), editabilă, mutabilă pe altă zi și ștearsă de coach; `COMPLETED` nu se mai modifică (7.1). Vizualizare săptămână (implicit) și lună, toți clienții cu filtru per client; săptămâna începe luni. Acces după #31: `ACTIVE` citește și scrie, `PAUSED` doar citește, `ENDED` nu vede. Calendarul citește `workout.scheduled_date`; `calendar_event` pierde tipul `WORKOUT`. Clientul își vede antrenamentele în 3c |
 | 37 | Ora antrenamentelor programate (slice 3b-cal-2) | O programare poate avea opțional ora de început și durata (ambele sau niciuna; implicit „oricând în ziua respectivă”). Ora este ora locală a clientului (wall-clock), stocată ca `time` fără fus orar, ca și `scheduled_date`; regula „timestamp-uri `timestamptz` în UTC” se aplică momentelor în care se întâmplă ceva (`created_at`, `completed_at`). Durata 5–600 min, fără trecere peste miezul nopții; suprapunerile sunt permise. Săptămâna devine grilă pe ore (care se deschide la 06:00, derulare 00–24), luna afișează ora pe etichete; ora se setează din dialogul de programare și din antet, fără drag & drop. Ședințele cu coach-ul rămân programări (`appointment`, slice 8) și vor folosi aceeași grilă. Înlocuiește regula „doar ziua” din #36 |
+| 38 | Planurile de antrenament (slice 3b-2) | Fila „Planuri” în secțiunea Antrenamente. Un plan (nume, descriere opțională, 1–52 săptămâni) este o grilă săptămâni × zile; o zi are 0–5 antrenamente, stocate ca `workout` cu `workout_plan_id` + `day_index`. Adăugarea într-o zi copiază un antrenament din bibliotecă; copia se editează cu același editor, fără să schimbe biblioteca. Mutare prin „Mută în…” (fără drag & drop); săptămâni: adaugă, duplică (la final), șterge (următoarele se mută). Fiecare acțiune se salvează imediat. Planul poate fi duplicat și șters (definitiv, cu copiile lui). În 3b-2 planurile sunt doar șabloane; `client_id`, `is_template`, `source_template_id`, `status` și datele vin în 3b-3 |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
@@ -694,7 +702,7 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
    - 3b-1: `workout`, `workout_exercise`, `workout_set` (biblioteca de antrenamente a coach-ului)
    - 3b-cal: calendarul de antrenamente (coach-ul programează pentru un client o copie a unui antrenament din bibliotecă într-o zi; vizualizare săptămână/lună)
    - 3b-cal-2: ora și durata opționale ale programărilor; săptămâna ca grilă pe ore
-   - 3b-2: `workout_plan` (planuri care aranjează copii ale antrenamentelor pe săptămâni și zile)
+   - 3b-2: `workout_plan` (planuri-șablon: grilă săptămâni × zile cu copii ale antrenamentelor din bibliotecă)
    - 3b-3: atribuirea planului la client (copie profundă) și editarea copiei; antrenamentele datate apar în același calendar
    - 3c: antrenamentele clientului (logare seturi, finalizare/omitere, `feedback`)
 4. `message` (WebSocket) + ștergerea contului (8.2)
