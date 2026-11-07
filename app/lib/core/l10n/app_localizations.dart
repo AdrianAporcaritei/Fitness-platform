@@ -2522,6 +2522,12 @@ abstract class AppLocalizations {
   /// **'Back to plans'**
   String get planBackToList;
 
+  /// No description provided for @planBackToPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to plan'**
+  String get planBackToPlan;
+
   /// No description provided for @error_PLAN_DAY_FULL.
   ///
   /// In en, this message translates to:

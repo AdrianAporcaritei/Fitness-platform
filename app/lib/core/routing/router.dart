@@ -277,10 +277,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: ':id',
                 builder: (_, s) => PlanPage(id: s.pathParameters['id']!),
                 routes: [
-                  // Placeholder: the plan workout editor (Task 8) replaces it.
+                  // A plan's workout copy; leaving with unsaved changes asks.
                   GoRoute(
                     path: 'workouts/:workoutId',
-                    builder: (_, _) => const SizedBox.shrink(),
+                    onExit: (context, _) => confirmLeave(context),
+                    builder: (_, s) => WorkoutEditorPage(
+                      target: PlanTarget(
+                        s.pathParameters['id']!,
+                        s.pathParameters['workoutId']!,
+                      ),
+                    ),
                   ),
                 ],
               ),

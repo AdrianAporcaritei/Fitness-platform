@@ -383,7 +383,14 @@ void main() {
   });
 
   testWidgets('tapping a card opens its editor', (t) async {
-    await _pump(t);
+    await _pump(
+      t,
+      more: (api) => api.on(
+        'GET',
+        '$_path/workouts/pw1',
+        (_) => FakeResponse.json(200, planWorkoutJson(id: 'pw1')),
+      ),
+    );
     await t.tap(find.text('Upper A'));
     await t.pumpAndSettle();
     expect(currentLocation(t), '/coach/workouts/plans/p1/workouts/pw1');

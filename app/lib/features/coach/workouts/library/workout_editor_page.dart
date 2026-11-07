@@ -16,6 +16,8 @@ import '../calendar/booking_header.dart';
 import '../calendar/calendar_dates.dart';
 import '../calendar/calendar_layout.dart';
 import '../calendar/calendar_repository.dart';
+import '../plans/plan_days.dart';
+import '../plans/plans_repository.dart';
 import '../workouts_tabs.dart';
 import 'draft_text_field.dart';
 import 'editor_target.dart';
@@ -36,6 +38,15 @@ const _wideBreakpoint = 1000.0;
 /// Builds every card (a workout has at most 30), so an error on any field can
 /// be scrolled into view.
 const _cacheExtent = ScrollCacheExtent.pixels(100000);
+
+Workout _asWorkout(PlanWorkout p) => Workout(
+  id: p.id,
+  name: p.name,
+  description: p.description,
+  exercises: p.exercises,
+  createdAt: p.createdAt,
+  updatedAt: p.updatedAt,
+);
 
 /// Full-page workout editor for a [LibraryTarget] (create when its id is
 /// null, or edit a library workout) or a [BookingTarget] (edit, move or delete
@@ -60,6 +71,9 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   /// Booking mode: the booking's client, status and relationship, as last
   /// loaded or saved.
   ScheduledWorkout? _booking;
+
+  /// The loaded plan workout (for the header line).
+  PlanWorkout? _planWorkout;
 
   /// Booking mode: the last [scheduledWorkoutProvider] value taken in.
   ScheduledWorkout? _seen;
@@ -135,9 +149,10 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
         } else {
           _draft = _loaded = id == null ? WorkoutDraft.empty() : null;
         }
-      case BookingTarget():
+      case BookingTarget() || PlanTarget():
         _draft = _loaded = null;
     }
+    _planWorkout = null;
     _errors = const {};
     _keys.clear();
   }
@@ -299,6 +314,8 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           await _saveWorkout(id, draft, l, messenger);
         case BookingTarget():
           await _saveBooking(target, draft, l, messenger);
+        case PlanTarget():
+          await _savePlanWorkout(target, draft, l, messenger);
       }
     } on ApiError catch (e) {
       if (!mounted) return;
@@ -370,6 +387,34 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     setState(() {
       _loaded = reloaded;
       // Edits typed while saving stay; otherwise show what was stored.
+      if (_draft == draft) _draft = reloaded;
+    });
+  }
+
+  /// Saves a plan's workout copy and refreshes the plan it belongs to.
+  Future<void> _savePlanWorkout(
+    PlanTarget target,
+    WorkoutDraft draft,
+    AppLocalizations l,
+    ScaffoldMessengerState messenger,
+  ) async {
+    final saved = await ref
+        .read(plansRepositoryProvider)
+        .updateWorkout(target.planId, target.id, draft.toRequest());
+    if (!mounted) return;
+    ref
+      ..invalidate(planProvider(target.planId))
+      ..invalidate(
+        planWorkoutProvider((planId: target.planId, workoutId: target.id)),
+      );
+    _snack(messenger, l.workoutSaved);
+    final reloaded = _keepCollapsed(
+      WorkoutDraft.fromWorkout(_asWorkout(saved)),
+      draft,
+    );
+    setState(() {
+      _planWorkout = saved;
+      _loaded = reloaded;
       if (_draft == draft) _draft = reloaded;
     });
   }
@@ -450,6 +495,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   void _back() => context.go(switch (widget.target) {
     LibraryTarget() => Routes.coachWorkoutLibrary,
     BookingTarget(:final back) => back.toString(),
+    PlanTarget(:final planId) => Routes.coachPlan(planId),
   });
 
   // ---------------------------------------------------------------- booking
@@ -574,6 +620,40 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     });
   }
 
+  /// The plan workout's back bar and its "{plan} · {day}" line.
+  List<Widget> _planHeader(
+    WorkoutDraft draft, {
+    required bool narrow,
+    required double gutter,
+  }) {
+    final l = AppLocalizations.of(context);
+    final plan = _planWorkout;
+    final locale = Localizations.localeOf(context).languageCode;
+    return [
+      Padding(
+        padding: EdgeInsets.fromLTRB(gutter - 8, 8, gutter, 0),
+        child: EditorHeader(
+          title: draft.name.trim(),
+          narrow: narrow,
+          existing: false,
+          backTooltip: l.planBackToPlan,
+          onBack: _back,
+          onDuplicate: null,
+          onDelete: null,
+          onSave: _locked ? null : _save,
+        ),
+      ),
+      if (plan != null)
+        Padding(
+          padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 8),
+          child: Text(
+            '${plan.planName} · ${planDayLabel(l, locale, plan.dayIndex)}',
+            style: const TextStyle(color: AppTokens.textSubtle),
+          ),
+        ),
+    ];
+  }
+
   /// The booking's back bar, client, date and time, and why it is read-only.
   List<Widget> _bookingHeader(
     BookingTarget target,
@@ -644,11 +724,23 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
         final r = ref.watch(scheduledWorkoutProvider(id));
         _takeBooking(r.value);
         result = r;
+      case PlanTarget(:final planId, :final id):
+        final r = ref.watch(
+          planWorkoutProvider((planId: planId, workoutId: id)),
+        );
+        final loaded = r.value;
+        if (loaded != null) _planWorkout = loaded;
+        if (_draft == null && loaded != null) {
+          _draft = _loaded = WorkoutDraft.fromWorkout(_asWorkout(loaded));
+        }
+        result = r;
     }
     final tabs = WorkoutsTabs(
-      location: target is BookingTarget
-          ? Routes.coachCalendar
-          : Routes.coachWorkoutLibrary,
+      location: switch (target) {
+        BookingTarget() => Routes.coachCalendar,
+        PlanTarget() => Routes.coachPlans,
+        LibraryTarget() => Routes.coachWorkoutLibrary,
+      },
       calendarTarget: target is BookingTarget ? target.back : null,
     );
     final readOnly = _readOnly;
@@ -694,6 +786,11 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                   ),
                 ),
               ],
+              PlanTarget() => _planHeader(
+                draft,
+                narrow: narrow,
+                gutter: gutter,
+              ),
               BookingTarget() => _bookingHeader(
                 target,
                 draft,
@@ -762,6 +859,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   Widget _loadState(BuildContext context, AsyncValue<Object> r) {
     final l = AppLocalizations.of(context);
     final booking = widget.target is BookingTarget;
+    final plan = widget.target is PlanTarget;
     if (!r.hasError || r.isLoading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 48),
@@ -769,7 +867,9 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       );
     }
     final error = r.error;
-    final notFound = error is ApiError && error.code == 'WORKOUT_NOT_FOUND';
+    final notFound =
+        error is ApiError &&
+        (error.code == 'WORKOUT_NOT_FOUND' || (plan && error.status == 404));
     return Column(
       children: [
         const SizedBox(height: 32),
@@ -789,7 +889,11 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           OutlinedButton(
             onPressed: _back,
             child: Text(
-              booking ? l.bookingBackToCalendar : l.workoutBackToList,
+              booking
+                  ? l.bookingBackToCalendar
+                  : plan
+                  ? l.planBackToPlan
+                  : l.workoutBackToList,
             ),
           )
         else
@@ -799,6 +903,9 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
               LibraryTarget() => null,
               BookingTarget(:final id) => ref.invalidate(
                 scheduledWorkoutProvider(id),
+              ),
+              PlanTarget(:final planId, :final id) => ref.invalidate(
+                planWorkoutProvider((planId: planId, workoutId: id)),
               ),
             },
             child: Text(l.retry),

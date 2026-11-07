@@ -15,7 +15,11 @@ class EditorHeader extends StatelessWidget {
     required this.onDuplicate,
     required this.onDelete,
     required this.onSave,
+    this.backTooltip,
   });
+
+  /// Tooltip of the back button; defaults to "Back to workouts".
+  final String? backTooltip;
 
   /// The workout's name; empty shows "New workout".
   final String title;
@@ -34,7 +38,7 @@ class EditorHeader extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          tooltip: l.workoutBackToList,
+          tooltip: backTooltip ?? l.workoutBackToList,
           onPressed: onBack,
           icon: const Icon(Icons.arrow_back),
         ),

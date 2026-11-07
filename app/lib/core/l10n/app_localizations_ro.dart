@@ -1358,6 +1358,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get planBackToList => 'Înapoi la planuri';
 
   @override
+  String get planBackToPlan => 'Înapoi la plan';
+
+  @override
   String get error_PLAN_DAY_FULL => 'Această zi are deja 5 antrenamente.';
 
   @override

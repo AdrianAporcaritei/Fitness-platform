@@ -528,6 +528,7 @@
   "planWeekDayLabel": "Week {week}, {weekday}",
   "@planWeekDayLabel": {"placeholders": {"week": {"type": "int"}, "weekday": {"type": "String"}}},
   "planBackToList": "Back to plans",
+  "planBackToPlan": "Back to plan",
   "error_PLAN_DAY_FULL": "This day already has 5 workouts.",
   "error_PLAN_MAX_WEEKS": "A plan can have at most 52 weeks.",
   "error_PLAN_LAST_WEEK": "A plan needs at least one week.",

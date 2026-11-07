@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// What the workout editor edits: a library workout or a client's booking.
+/// What the workout editor edits: a library workout, a client's booking or a plan's workout copy.
 @immutable
 sealed class EditorTarget {
   const EditorTarget();
@@ -38,4 +38,20 @@ class BookingTarget extends EditorTarget {
 
   @override
   int get hashCode => Object.hash(id, back);
+}
+
+/// A plan's own copy of a workout. Saving returns to the plan page.
+class PlanTarget extends EditorTarget {
+  const PlanTarget(this.planId, this.id);
+
+  final String planId;
+  @override
+  final String id;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlanTarget && other.planId == planId && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(planId, id);
 }

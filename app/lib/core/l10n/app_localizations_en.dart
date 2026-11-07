@@ -1346,6 +1346,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planBackToList => 'Back to plans';
 
   @override
+  String get planBackToPlan => 'Back to plan';
+
+  @override
   String get error_PLAN_DAY_FULL => 'This day already has 5 workouts.';
 
   @override
