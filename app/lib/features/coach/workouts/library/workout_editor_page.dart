@@ -391,14 +391,14 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     });
   }
 
-  /// Saves a plan's workout copy and refreshes the plan it belongs to.
+  /// Saves a plan's workout copy, refreshes the plan and returns to it.
   Future<void> _savePlanWorkout(
     PlanTarget target,
     WorkoutDraft draft,
     AppLocalizations l,
     ScaffoldMessengerState messenger,
   ) async {
-    final saved = await ref
+    await ref
         .read(plansRepositoryProvider)
         .updateWorkout(target.planId, target.id, draft.toRequest());
     if (!mounted) return;
@@ -408,15 +408,9 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
         planWorkoutProvider((planId: target.planId, workoutId: target.id)),
       );
     _snack(messenger, l.workoutSaved);
-    final reloaded = _keepCollapsed(
-      WorkoutDraft.fromWorkout(_asWorkout(saved)),
-      draft,
-    );
-    setState(() {
-      _planWorkout = saved;
-      _loaded = reloaded;
-      if (_draft == draft) _draft = reloaded;
-    });
+    // Saving leaves the editor for the plan page without the unsaved prompt.
+    _leaveClean();
+    context.go(Routes.coachPlan(target.planId));
   }
 
   /// [next] with the folded cards of [previous] (same positions).

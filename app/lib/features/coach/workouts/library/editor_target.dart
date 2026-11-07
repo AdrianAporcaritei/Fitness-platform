@@ -40,7 +40,7 @@ class BookingTarget extends EditorTarget {
   int get hashCode => Object.hash(id, back);
 }
 
-/// A plan's own copy of a workout. Saving returns to the plan page.
+/// A plan's own copy of a workout. Saving returns to the plan page (no unsaved-changes prompt).
 class PlanTarget extends EditorTarget {
   const PlanTarget(this.planId, this.id);
 

@@ -80,11 +80,9 @@ void main() {
 
   testWidgets('saving sends the body and returns to the plan page', (t) async {
     final api = await _pump(t);
-    final workoutGets = api.count('GET', _api);
     await t.enterText(_cell('exercises[0].sets[0].reps'), '12');
     await t.pump();
     await _save(t);
-    expect(api.count('GET', _api), greaterThan(workoutGets));
     final put = api.requests.lastWhere((r) => r.method == 'PUT');
     expect(put.path, endsWith(_api));
     final body = jsonDecode(jsonEncode(put.data)) as Map<String, dynamic>;
@@ -94,8 +92,7 @@ void main() {
       12,
     );
     expect(find.text('Workout saved.'), findsOneWidget);
-    await t.tap(find.byTooltip('Back to plan'));
-    await t.pumpAndSettle();
+    // Save itself leaves for the plan page, without the unsaved prompt.
     expect(find.text(_discard), findsNothing);
     expect(currentLocation(t), _planPage);
     // The plan was reloaded: the plan page shows the fresh plan.
