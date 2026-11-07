@@ -67,8 +67,7 @@ public class PlanWorkoutService {
 
 	@Transactional(readOnly = true)
 	public PlanWorkoutResponse get(CurrentUser coach, UUID planId, UUID workoutId) {
-		WorkoutPlan plan = planRepository.findByIdAndCoachId(planId, coach.id())
-			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WORKOUT_PLAN_NOT_FOUND"));
+		WorkoutPlan plan = plans.loadForRead(coach, planId);
 		Workout workout = workouts.findByIdAndWorkoutPlanId(workoutId, planId).orElseThrow(PlanWorkoutService::notFound);
 		return toResponse(plan, workout, content.visibleById(coach, WorkoutContent.exerciseIds(workout)));
 	}

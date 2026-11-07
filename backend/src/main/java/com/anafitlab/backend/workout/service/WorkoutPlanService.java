@@ -24,6 +24,7 @@ import com.anafitlab.backend.workout.dto.WorkoutPlanResponse;
 import com.anafitlab.backend.workout.dto.WorkoutPlanSummary;
 import com.anafitlab.backend.workout.entity.Workout;
 import com.anafitlab.backend.workout.entity.WorkoutPlan;
+import com.anafitlab.backend.workout.entity.WorkoutStatus;
 import com.anafitlab.backend.workout.repository.WorkoutPlanQuery;
 import com.anafitlab.backend.workout.repository.WorkoutPlanRepository;
 import com.anafitlab.backend.workout.repository.WorkoutRepository;
@@ -77,7 +78,22 @@ public class WorkoutPlanService {
 
 	@Transactional(readOnly = true)
 	public WorkoutPlanResponse get(CurrentUser coach, UUID id) {
-		return response(plans.findByIdAndCoachId(id, coach.id()).orElseThrow(WorkoutPlanService::notFound));
+		return response(loadForRead(coach, id));
+	}
+
+	/** A plan of the coach; a client plan only while the client is still ACTIVE or PAUSED. */
+	WorkoutPlan loadForRead(CurrentUser coach, UUID id) {
+		WorkoutPlan plan = plans.findByIdAndCoachId(id, coach.id()).orElseThrow(WorkoutPlanService::notFound);
+		if (!plan.isTemplate() && access.relationshipStatus(coach, plan.getClientId()).isEmpty()) {
+			throw notFound();
+		}
+		return plan;
+	}
+
+	void requireTemplate(WorkoutPlan plan) {
+		if (!plan.isTemplate()) {
+			throw new ApiException(HttpStatus.CONFLICT, "PLAN_NOT_TEMPLATE");
+		}
 	}
 
 	@Transactional
@@ -98,6 +114,7 @@ public class WorkoutPlanService {
 	@Transactional
 	public WorkoutPlanResponse duplicate(CurrentUser coach, UUID id) {
 		WorkoutPlan source = loadForUpdate(coach, id);
+		requireTemplate(source);
 		WorkoutPlan copy = new WorkoutPlan();
 		copy.setCoachId(coach.id());
 		copy.setName(DuplicateNames.copyOf(source.getName()));
@@ -208,6 +225,11 @@ public class WorkoutPlanService {
 		copy.setWorkoutPlanId(plan.getId());
 		copy.setDayIndex(dayIndex);
 		copy.setCreatedAt(createdAt);
+		if (!plan.isTemplate()) {
+			copy.setClientId(plan.getClientId());
+			copy.setScheduledDate(PlanDays.dateOf(plan.getStartDate(), dayIndex));
+			copy.setStatus(WorkoutStatus.PLANNED);
+		}
 		WorkoutContent.copyContent(source, copy);
 		return copy;
 	}

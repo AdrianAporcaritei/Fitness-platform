@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.workout.dto.AddPlanWorkoutRequest;
+import com.anafitlab.backend.workout.dto.AssignWorkoutPlanRequest;
 import com.anafitlab.backend.workout.dto.MovePlanWorkoutRequest;
 import com.anafitlab.backend.workout.dto.PlanWorkoutResponse;
 import com.anafitlab.backend.workout.dto.WorkoutPlanPage;
 import com.anafitlab.backend.workout.dto.WorkoutPlanRequest;
 import com.anafitlab.backend.workout.dto.WorkoutPlanResponse;
 import com.anafitlab.backend.workout.dto.WorkoutRequest;
+import com.anafitlab.backend.workout.service.ClientPlanService;
 import com.anafitlab.backend.workout.service.PlanWorkoutService;
 import com.anafitlab.backend.workout.service.WorkoutPlanService;
 
@@ -36,7 +38,10 @@ class WorkoutPlanController {
 
 	private final PlanWorkoutService planWorkouts;
 
-	WorkoutPlanController(WorkoutPlanService plans, PlanWorkoutService planWorkouts) {
+	private final ClientPlanService clientPlans;
+
+	WorkoutPlanController(WorkoutPlanService plans, PlanWorkoutService planWorkouts, ClientPlanService clientPlans) {
+		this.clientPlans = clientPlans;
 		this.plans = plans;
 		this.planWorkouts = planWorkouts;
 	}
@@ -76,6 +81,13 @@ class WorkoutPlanController {
 	@ResponseStatus(HttpStatus.CREATED)
 	WorkoutPlanResponse duplicate(CurrentUser current, @PathVariable UUID id) {
 		return plans.duplicate(current, id);
+	}
+
+	@PostMapping("/coach/workout-plans/{id}/assign")
+	@ResponseStatus(HttpStatus.CREATED)
+	WorkoutPlanResponse assign(CurrentUser current, @PathVariable UUID id,
+			@Valid @RequestBody AssignWorkoutPlanRequest request) {
+		return clientPlans.assign(current, id, request);
 	}
 
 	@PostMapping("/coach/workout-plans/{id}/workouts")
