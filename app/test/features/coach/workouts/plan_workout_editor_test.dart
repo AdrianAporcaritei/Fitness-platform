@@ -36,7 +36,14 @@ Future<FakeApi> _pump(WidgetTester t, {FakeHandler? get, FakeHandler? put}) =>
           '/coach/workout-plans/p1',
           (_) => FakeResponse.json(
             200,
-            workoutPlanJson(id: 'p1', name: 'Upper Plan', weeks: 2),
+            // The second load (after a save) returns a renamed plan.
+            workoutPlanJson(
+              id: 'p1',
+              name: api.count('GET', '/coach/workout-plans/p1') > 1
+                  ? 'Renamed Plan'
+                  : 'Upper Plan',
+              weeks: 2,
+            ),
           ),
         );
         api.on(
@@ -73,9 +80,11 @@ void main() {
 
   testWidgets('saving sends the body and returns to the plan page', (t) async {
     final api = await _pump(t);
+    final workoutGets = api.count('GET', _api);
     await t.enterText(_cell('exercises[0].sets[0].reps'), '12');
     await t.pump();
     await _save(t);
+    expect(api.count('GET', _api), greaterThan(workoutGets));
     final put = api.requests.lastWhere((r) => r.method == 'PUT');
     expect(put.path, endsWith(_api));
     final body = jsonDecode(jsonEncode(put.data)) as Map<String, dynamic>;
@@ -89,8 +98,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text(_discard), findsNothing);
     expect(currentLocation(t), _planPage);
-    // The plan was reloaded for the plan page.
-    expect(api.count('GET', '/coach/workout-plans/p1'), greaterThan(0));
+    // The plan was reloaded: the plan page shows the fresh plan.
+    expect(find.text('Renamed Plan'), findsWidgets);
   });
 
   testWidgets('a server field error shows on the set', (t) async {
