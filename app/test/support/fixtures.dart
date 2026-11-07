@@ -343,3 +343,85 @@ Map<String, dynamic> scheduledWorkoutJson({
   'status': status,
   'relationshipStatus': relationshipStatus,
 };
+
+Map<String, dynamic> planWorkoutSummaryJson({
+  String id = 'pw1',
+  String name = 'Push day',
+  int dayIndex = 0,
+  int exerciseCount = 1,
+}) => {
+  'id': id,
+  'name': name,
+  'dayIndex': dayIndex,
+  'exerciseCount': exerciseCount,
+};
+
+Map<String, dynamic> workoutPlanJson({
+  String id = 'p1',
+  String name = 'Strength block',
+  String? description,
+  int weeks = 1,
+  List<Map<String, dynamic>> workouts = const [],
+  String createdAt = '2026-10-20T09:00:00Z',
+  String updatedAt = '2026-10-20T09:00:00Z',
+}) => {
+  'id': id,
+  'name': name,
+  'description': description,
+  'weeks': weeks,
+  'createdAt': createdAt,
+  'updatedAt': updatedAt,
+  'workouts': workouts,
+};
+
+Map<String, dynamic> workoutPlanSummaryJson({
+  String id = 'p1',
+  String name = 'Strength block',
+  String? description,
+  int weeks = 1,
+  int workoutCount = 0,
+  String updatedAt = '2026-10-20T09:00:00Z',
+}) => {
+  'id': id,
+  'name': name,
+  'description': description,
+  'weeks': weeks,
+  'workoutCount': workoutCount,
+  'updatedAt': updatedAt,
+};
+
+Map<String, dynamic> workoutPlanPageJson({
+  List<Map<String, dynamic>> items = const [],
+  int page = 0,
+  int size = 20,
+  int? totalItems,
+}) => clientPageJson(
+  items: items,
+  page: page,
+  size: size,
+  totalItems: totalItems,
+);
+
+Map<String, dynamic> planWorkoutJson({
+  String id = 'pw1',
+  String name = 'Push day',
+  String? description,
+  List<Map<String, dynamic>>? exercises,
+  String createdAt = '2026-10-20T09:00:00Z',
+  String updatedAt = '2026-10-20T09:00:00Z',
+  String planId = 'p1',
+  String planName = 'Strength block',
+  int dayIndex = 0,
+}) => {
+  ...workoutJson(
+    id: id,
+    name: name,
+    description: description,
+    exercises: exercises,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  ),
+  'planId': planId,
+  'planName': planName,
+  'dayIndex': dayIndex,
+};

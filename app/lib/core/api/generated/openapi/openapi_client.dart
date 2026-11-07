@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../models/add_client_request.dart';
+import '../models/add_plan_workout_request.dart';
 import '../models/book_workout_request.dart';
 import '../models/calendar_entry.dart';
 import '../models/change_health_note_active_request.dart';
@@ -31,10 +32,12 @@ import '../models/invitation_link_response.dart';
 import '../models/invite_preview_response.dart';
 import '../models/login_request.dart';
 import '../models/logout_request.dart';
+import '../models/move_plan_workout_request.dart';
 import '../models/muscle_group.dart';
 import '../models/my_coach_response.dart';
 import '../models/password_reset_confirm_request.dart';
 import '../models/password_reset_request.dart';
+import '../models/plan_workout.dart';
 import '../models/refresh_request.dart';
 import '../models/register_client_request.dart';
 import '../models/register_coach_request.dart';
@@ -50,6 +53,9 @@ import '../models/user_response.dart';
 import '../models/verify_email_request.dart';
 import '../models/workout.dart';
 import '../models/workout_list_page.dart';
+import '../models/workout_plan.dart';
+import '../models/workout_plan_page.dart';
+import '../models/workout_plan_request.dart';
 import '../models/workout_request.dart';
 
 part 'openapi_client.g.dart';
@@ -251,7 +257,7 @@ abstract class OpenapiClient {
 
   /// The coach's workout library, paginated, ordered by name.
   ///
-  /// Never includes other coaches' workouts. Available to coaches whose email is not yet verified.
+  /// Never includes other coaches' workouts. Available to coaches whose email is not yet verified. Never includes plan copies or bookings.
   ///
   /// [q] - Case-insensitive substring of the name.
   ///
@@ -270,12 +276,16 @@ abstract class OpenapiClient {
   });
 
   /// One of the coach's workouts.
+  ///
+  /// Plan copies and bookings are not library workouts, so they answer 404.
   @GET('/coach/workouts/{id}')
   Future<Workout> getWorkout({
     @Path('id') required String id,
   });
 
   /// Replace the whole workout (name, description, exercises and sets).
+  ///
+  /// Plan copies and bookings are not library workouts, so they answer 404.
   @PUT('/coach/workouts/{id}')
   Future<Workout> updateWorkout({
     @Path('id') required String id,
@@ -283,6 +293,8 @@ abstract class OpenapiClient {
   });
 
   /// Permanently delete one of the coach's workouts.
+  ///
+  /// Plan copies and bookings are not library workouts, so they answer 404.
   @DELETE('/coach/workouts/{id}')
   Future<void> deleteWorkout({
     @Path('id') required String id,
@@ -290,10 +302,120 @@ abstract class OpenapiClient {
 
   /// Copy one of the coach's workouts.
   ///
-  /// The copy is named "<name> (copy)", cut so the whole name is at most 120 characters. Copies name, description, exercises and sets, with new ids and timestamps.
+  /// The copy is named "<name> (copy)", cut so the whole name is at most 120 characters. Copies name, description, exercises and sets, with new ids and timestamps. Plan copies and bookings are not library workouts, so they answer 404.
   @POST('/coach/workouts/{id}/duplicate')
   Future<Workout> duplicateWorkout({
     @Path('id') required String id,
+  });
+
+  /// The coach's workout plans, paginated.
+  ///
+  /// Ordered by updatedAt descending, then id. Never includes other coaches' plans. Available to coaches whose email is not yet verified.
+  ///
+  /// [q] - Case-insensitive substring of the name.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/coach/workout-plans')
+  Future<WorkoutPlanPage> listWorkoutPlans({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+    @Query('q') String? q,
+  });
+
+  /// Create an empty one-week plan.
+  @POST('/coach/workout-plans')
+  Future<WorkoutPlan> createWorkoutPlan({
+    @Body() required WorkoutPlanRequest body,
+  });
+
+  /// One of the coach's plans with its workouts.
+  @GET('/coach/workout-plans/{id}')
+  Future<WorkoutPlan> getWorkoutPlan({
+    @Path('id') required String id,
+  });
+
+  /// Rename the plan or change its description.
+  @PUT('/coach/workout-plans/{id}')
+  Future<WorkoutPlan> updateWorkoutPlan({
+    @Path('id') required String id,
+    @Body() required WorkoutPlanRequest body,
+  });
+
+  /// Permanently delete a plan and its workouts.
+  @DELETE('/coach/workout-plans/{id}')
+  Future<void> deleteWorkoutPlan({
+    @Path('id') required String id,
+  });
+
+  /// Copy one of the coach's plans.
+  ///
+  /// The copy is named "<name> (copy)", cut so the whole name is at most 120 characters. Copies the description, weeks, workouts, exercises and sets, with new ids and timestamps.
+  @POST('/coach/workout-plans/{id}/duplicate')
+  Future<WorkoutPlan> duplicateWorkoutPlan({
+    @Path('id') required String id,
+  });
+
+  /// Add a copy of a library workout to a day of the plan.
+  ///
+  /// Deep-copies the library workout (name, description, exercises, sets) into the plan. Editing the copy never changes the library workout. dayIndex = (week - 1) * 7 + weekday, where weekday 0 is Monday.
+  @POST('/coach/workout-plans/{id}/workouts')
+  Future<WorkoutPlan> addPlanWorkout({
+    @Path('id') required String id,
+    @Body() required AddPlanWorkoutRequest body,
+  });
+
+  /// One workout of the plan, with exercises and sets.
+  @GET('/coach/workout-plans/{id}/workouts/{workoutId}')
+  Future<PlanWorkout> getPlanWorkout({
+    @Path('id') required String id,
+    @Path('workoutId') required String workoutId,
+  });
+
+  /// Replace the whole plan workout (name, description, exercises and sets).
+  @PUT('/coach/workout-plans/{id}/workouts/{workoutId}')
+  Future<PlanWorkout> updatePlanWorkout({
+    @Path('id') required String id,
+    @Path('workoutId') required String workoutId,
+    @Body() required WorkoutRequest body,
+  });
+
+  /// Remove a workout from the plan.
+  @DELETE('/coach/workout-plans/{id}/workouts/{workoutId}')
+  Future<WorkoutPlan> removePlanWorkout({
+    @Path('id') required String id,
+    @Path('workoutId') required String workoutId,
+  });
+
+  /// Move a workout to another day of the plan.
+  @POST('/coach/workout-plans/{id}/workouts/{workoutId}/move')
+  Future<WorkoutPlan> movePlanWorkout({
+    @Path('id') required String id,
+    @Path('workoutId') required String workoutId,
+    @Body() required MovePlanWorkoutRequest body,
+  });
+
+  /// Append an empty week to the plan.
+  @POST('/coach/workout-plans/{id}/weeks')
+  Future<WorkoutPlan> addPlanWeek({
+    @Path('id') required String id,
+  });
+
+  /// Append a copy of a week, with its workouts, to the end of the plan.
+  ///
+  /// [week] - One-based week number.
+  @POST('/coach/workout-plans/{id}/weeks/{week}/duplicate')
+  Future<WorkoutPlan> duplicatePlanWeek({
+    @Path('id') required String id,
+    @Path('week') required int week,
+  });
+
+  /// Delete a week and its workouts; later weeks shift down.
+  ///
+  /// [week] - One-based week number.
+  @DELETE('/coach/workout-plans/{id}/weeks/{week}')
+  Future<WorkoutPlan> deletePlanWeek({
+    @Path('id') required String id,
+    @Path('week') required int week,
   });
 
   /// Scheduled workouts of the coach's clients in a date range.
@@ -314,7 +436,7 @@ abstract class OpenapiClient {
 
   /// Book a library workout for a client on a date.
   ///
-  /// Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only. Optionally sets startTime and durationMinutes (both or neither; the booking must end by 24:00, ending exactly at 24:00 is allowed).
+  /// Deep-copies the library workout (name, description, exercises, sets) into a new PLANNED workout of the client. Editing the copy never changes the library workout. The client must have an ACTIVE relationship with the coach; a PAUSED client is read-only. Optionally sets startTime and durationMinutes (both or neither; the booking must end by 24:00, ending exactly at 24:00 is allowed). The workout must be a library workout, so a plan copy or another booking answers 404 WORKOUT_NOT_FOUND.
   @POST('/coach/scheduled-workouts')
   Future<ScheduledWorkout> bookWorkout({
     @Body() required BookWorkoutRequest body,
