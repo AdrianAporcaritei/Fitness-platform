@@ -427,4 +427,222 @@ void main() {
     expect(find.text('Power block'), findsOneWidget);
     expect(_inDay(9, 'Upper A'), findsOneWidget);
   });
+
+  group('client plan', () {
+    Map<String, dynamic> clientPlan({
+      String status = 'ACTIVE',
+      String relationship = 'ACTIVE',
+      List<Map<String, dynamic>>? workouts,
+    }) => workoutPlanJson(
+      id: 'p1',
+      name: 'Strength 8w',
+      weeks: 8,
+      clientId: 'c1',
+      clientFirstName: 'Ana',
+      clientLastName: 'Pop',
+      startDate: '2026-11-16',
+      endDate: '2027-01-10',
+      status: status,
+      relationshipStatus: relationship,
+      workouts:
+          workouts ??
+          [
+            planWorkoutSummaryJson(
+              id: 'pw1',
+              name: 'Upper A',
+              dayIndex: 9,
+              scheduledDate: '2026-11-25',
+            ),
+            planWorkoutSummaryJson(
+              id: 'pw2',
+              name: 'Lower B',
+              status: 'COMPLETED',
+              scheduledDate: '2026-11-16',
+            ),
+          ],
+    );
+
+    Future<void> headerMenu(WidgetTester t, String item) async {
+      await t.tap(find.byKey(const Key('plan-client-menu')));
+      await t.pumpAndSettle();
+      await t.tap(find.text(item));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('shows client, dates, phase, dated week headers', (t) async {
+      await _pump(t, plan: clientPlan());
+      expect(find.text('Ana Pop'), findsOneWidget);
+      expect(find.text('16 Nov – 10 Jan 2027'), findsOneWidget);
+      expect(find.text('Upcoming'), findsOneWidget);
+      expect(find.text('Week 2 · 23–29 Nov'), findsOneWidget);
+      expect(find.byKey(const Key('plan-assign')), findsNothing);
+      expect(find.byKey(const Key('plan-banner')), findsNothing);
+    });
+
+    testWidgets('a completed card has an icon and no menu', (t) async {
+      await _pump(t, plan: clientPlan());
+      Finder menu(String id) => find.descendant(
+        of: find.byKey(Key('plan-card-$id')),
+        matching: find.byType(PopupMenuButton<void>),
+      );
+      expect(menu('pw2'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('plan-card-pw2')),
+          matching: find.byIcon(Icons.check_circle),
+        ),
+        findsOneWidget,
+      );
+      expect(menu('pw1'), findsOneWidget);
+    });
+
+    testWidgets('narrow layout has dated headers too', (t) async {
+      await _pump(t, size: _narrow, plan: clientPlan());
+      expect(find.text('Week 2 · 23–29 Nov'), findsOneWidget);
+    });
+
+    testWidgets('an ended plan is read-only, menu has only Delete', (t) async {
+      await _pump(t, plan: clientPlan(status: 'ENDED'));
+      expect(find.byKey(const Key('plan-banner')), findsOneWidget);
+      expect(
+        find.text('This plan has ended and can no longer be changed.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('plan-add-0')), findsNothing);
+      expect(find.byKey(const Key('plan-add-week')), findsNothing);
+      expect(find.byKey(const Key('plan-week-menu-1')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('plan-card-pw1')),
+          matching: find.byType(PopupMenuButton<void>),
+        ),
+        findsNothing,
+      );
+      await t.tap(find.byKey(const Key('plan-client-menu')));
+      await t.pumpAndSettle();
+      expect(find.text('Delete plan…'), findsOneWidget);
+      expect(find.text('End plan…'), findsNothing);
+      expect(find.text('Change start…'), findsNothing);
+    });
+
+    testWidgets('a paused client: banner, read-only, no menu (narrow)', (
+      t,
+    ) async {
+      await _pump(
+        t,
+        size: _narrow,
+        plan: clientPlan(relationship: 'PAUSED'),
+      );
+      expect(
+        find.text(
+          'The relationship with this client is paused; the plan is '
+          'read-only.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('plan-client-menu')), findsNothing);
+      expect(find.byKey(const Key('plan-add-0')), findsNothing);
+      expect(find.byKey(const Key('plan-add-week')), findsNothing);
+      expect(find.byKey(const Key('plan-week-menu-1')), findsNothing);
+    });
+
+    testWidgets('End plan confirms, calls /end and reloads', (t) async {
+      final api = await _pump(
+        t,
+        plan: clientPlan(),
+        more: (api) {
+          api.on('POST', '$_path/end', (_) {
+            api.on(
+              'GET',
+              _path,
+              (_) => FakeResponse.json(200, clientPlan(status: 'ENDED')),
+            );
+            return FakeResponse.json(200, clientPlan(status: 'ENDED'));
+          });
+        },
+      );
+      await headerMenu(t, 'End plan…');
+      expect(
+        find.text('Planned workouts from today on will be removed.'),
+        findsOneWidget,
+      );
+      await t.tap(find.text('End plan'));
+      await t.pumpAndSettle();
+      expect(
+        api.requests.where((r) => r.method == 'POST' && r.path == '$_path/end'),
+        hasLength(1),
+      );
+      expect(find.byKey(const Key('plan-banner')), findsOneWidget);
+    });
+
+    testWidgets('Change start picks a Monday and calls /start', (t) async {
+      final api = await _pump(
+        t,
+        plan: clientPlan(),
+        more: (api) => api.on(
+          'POST',
+          '$_path/start',
+          (_) => FakeResponse.json(200, clientPlan()),
+        ),
+      );
+      await headerMenu(t, 'Change start…');
+      await t.tap(find.text('23'));
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      final call = api.requests.singleWhere((r) => r.path == '$_path/start');
+      expect((_json(call.data) as Map)['startDate'], startsWith('2026-11-23'));
+    });
+
+    testWidgets('Delete goes back to the clients list', (t) async {
+      final api = await _pump(
+        t,
+        plan: clientPlan(),
+        more: (api) =>
+            api.on('DELETE', _path, (_) => FakeResponse.json(204, null)),
+      );
+      await headerMenu(t, 'Delete plan…');
+      await t.tap(find.text('Delete'));
+      await t.pumpAndSettle();
+      expect(api.requests.where((r) => r.method == 'DELETE'), hasLength(1));
+      expect(currentLocation(t), '/coach/workouts/plans?kind=client');
+    });
+
+    testWidgets('PLAN_HAS_HISTORY on delete shows the message', (t) async {
+      await _pump(
+        t,
+        plan: clientPlan(),
+        more: (api) => api.on(
+          'DELETE',
+          _path,
+          (_) => FakeResponse.json(409, {
+            'code': 'PLAN_HAS_HISTORY',
+            'message': 'x',
+          }),
+        ),
+      );
+      await headerMenu(t, 'Delete plan…');
+      await t.tap(find.text('Delete'));
+      await t.pumpAndSettle();
+      expect(
+        find.text('This plan has completed workouts; end it instead.'),
+        findsOneWidget,
+      );
+      expect(currentLocation(t), _page);
+    });
+
+    testWidgets('a card opens the booking editor with the plan', (t) async {
+      await _pump(
+        t,
+        plan: clientPlan(),
+        more: (api) => api.on(
+          'GET',
+          '/coach/scheduled-workouts/pw1',
+          (_) => FakeResponse.json(404, {'code': 'WORKOUT_NOT_FOUND'}),
+        ),
+      );
+      await t.tap(find.text('Upper A'));
+      await t.pumpAndSettle();
+      expect(currentLocation(t), '/coach/workouts/calendar/pw1?plan=p1');
+    });
+  });
 }

@@ -12,6 +12,11 @@ import '../../../../core/widgets/confirm_dialog.dart';
 import '../library/library_workout_picker.dart';
 import '../list_page_parts.dart';
 import '../workouts_tabs.dart';
+import '../calendar/calendar_dates.dart';
+import '../../../../core/time.dart';
+import 'client_plan_dates.dart';
+import 'client_plan_header.dart';
+import 'monday_picker.dart';
 import 'move_workout_dialog.dart';
 import 'plan_days.dart';
 import 'assign_plan_dialog.dart';
@@ -73,17 +78,18 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
   /// Runs one change and shows the plan it returns. A failure is shown in a
   /// snackbar; when the plan is gone, back to the list.
-  Future<void> _run(
-    Future<WorkoutPlan> Function(PlansRepository) change,
+  Future<bool> _run(
+    Future<WorkoutPlan?> Function(PlansRepository) change,
   ) async {
-    if (_busy) return;
+    if (_busy) return false;
     final l = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
       final plan = await change(ref.read(plansRepositoryProvider));
-      if (mounted) _show(plan);
+      if (mounted && plan != null) _show(plan);
+      return true;
     } on ApiError catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       _snack(errorMessage(l, e));
       if (e.code == 'WORKOUT_PLAN_NOT_FOUND') {
         ref.invalidate(planListProvider);
@@ -97,6 +103,53 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+    return false;
+  }
+
+  Future<void> _changeStart(WorkoutPlan plan) async {
+    final current = plan.startDate;
+    final picked = await pickMonday(
+      context,
+      initial: current ?? nextMonday(ref.read(nowProvider)()),
+    );
+    if (picked == null || !mounted) return;
+    final ok = await _run((repo) => repo.changeStart(widget.id, picked));
+    if (ok && mounted) ref.invalidate(planProvider(widget.id));
+  }
+
+  Future<void> _end() async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l.planEndTitle,
+      body: l.planEndConfirm,
+      confirmLabel: l.planEndAction,
+      cancelLabel: l.cancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final ok = await _run((repo) => repo.end(widget.id));
+    if (ok && mounted) ref.invalidate(planProvider(widget.id));
+  }
+
+  Future<void> _deleteClientPlan(WorkoutPlan plan) async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l.planDeleteTitle,
+      body: l.planDeleteBody(plan.name),
+      confirmLabel: l.workoutDelete,
+      cancelLabel: l.cancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final ok = await _run((repo) async {
+      await repo.delete(widget.id);
+      return null;
+    });
+    if (!ok || !mounted) return;
+    ref.invalidate(planListProvider);
+    context.go('${Routes.coachPlans}?kind=client');
   }
 
   Future<void> _editDetails(WorkoutPlan plan) async {
@@ -191,25 +244,33 @@ class _PlanPageState extends ConsumerState<PlanPage> {
         final actions = PlanActions(
           enabled: !_busy,
           onAdd: _add,
-          onOpen: (id) => context.go(Routes.coachPlanWorkout(widget.id, id)),
+          onOpen: (id) => context.go(
+            plan.clientId == null
+                ? Routes.coachPlanWorkout(widget.id, id)
+                : Routes.coachBooking(id, planId: widget.id),
+          ),
           onMove: (w) => _move(plan, w),
           onRemove: _remove,
           onDuplicateWeek: (week) =>
               _run((repo) => repo.duplicateWeek(widget.id, week)),
           onDeleteWeek: (week) => _deleteWeek(plan, week),
+          startDate: plan.startDate,
+          readOnly: isClientPlanReadOnly(plan),
         );
         final header = _header(l, plan);
-        final footer = Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            key: const Key('plan-add-week'),
-            onPressed: !_busy && plan.weeks < maxWeeks
-                ? () => _run((repo) => repo.addWeek(widget.id))
-                : null,
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(l.planAddWeek),
-          ),
-        );
+        final footer = actions.readOnly
+            ? const SizedBox.shrink()
+            : Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const Key('plan-add-week'),
+                  onPressed: !_busy && plan.weeks < maxWeeks
+                      ? () => _run((repo) => repo.addWeek(widget.id))
+                      : null,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: Text(l.planAddWeek),
+                ),
+              );
         return wide
             ? PlanGrid(
                 plan: plan,
@@ -266,6 +327,13 @@ class _PlanPageState extends ConsumerState<PlanPage> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  if (plan.clientId != null) ...[
+                    const SizedBox(height: 4),
+                    ClientPlanHeader(
+                      plan: plan,
+                      today: dateOnly(ref.read(nowProvider)()),
+                    ),
+                  ],
                   if (description != null && description.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
@@ -293,12 +361,22 @@ class _PlanPageState extends ConsumerState<PlanPage> {
                   child: Text(l.planAssign),
                 ),
               ),
-            IconButton(
-              key: const Key('plan-edit-details'),
-              tooltip: l.planEditDetails,
-              onPressed: _busy ? null : () => _editDetails(plan),
-              icon: const Icon(Icons.edit_outlined),
-            ),
+            if (!isClientPlanReadOnly(plan))
+              IconButton(
+                key: const Key('plan-edit-details'),
+                tooltip: l.planEditDetails,
+                onPressed: _busy ? null : () => _editDetails(plan),
+                icon: const Icon(Icons.edit_outlined),
+              ),
+            if (plan.clientId != null)
+              ?clientPlanMenu(
+                context,
+                plan,
+                enabled: !_busy,
+                onChangeStart: () => _changeStart(plan),
+                onEnd: _end,
+                onDelete: () => _deleteClientPlan(plan),
+              ),
           ],
         ),
         if (plan.workouts.isEmpty) ...[

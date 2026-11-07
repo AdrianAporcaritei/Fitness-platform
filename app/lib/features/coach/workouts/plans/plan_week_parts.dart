@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import 'client_plan_dates.dart';
 import 'plan_days.dart';
 import 'plan_workout_card.dart';
 
@@ -18,6 +19,8 @@ class PlanActions {
     required this.onRemove,
     required this.onDuplicateWeek,
     required this.onDeleteWeek,
+    this.startDate,
+    this.readOnly = false,
   });
 
   final bool enabled;
@@ -27,6 +30,12 @@ class PlanActions {
   final ValueChanged<PlanWorkoutSummary> onRemove;
   final ValueChanged<int> onDuplicateWeek;
   final ValueChanged<int> onDeleteWeek;
+
+  /// Start (a Monday) of a client plan: week headers show their dates.
+  final DateTime? startDate;
+
+  /// Ended plan or paused client: no "+", card menus, Add week or week menus.
+  final bool readOnly;
 }
 
 /// The plan's workouts by day index, in the server's order.
@@ -55,35 +64,49 @@ class PlanWeekHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final start = actions.startDate;
+    final title = start == null
+        ? l.planWeekTitle(week)
+        : l.planWeekDates(
+            week,
+            dayRangeLabel(
+              Localizations.localeOf(context).toString(),
+              weekDates(start, week).$1,
+              weekDates(start, week).$2,
+            ),
+          );
     return Row(
       children: [
         Expanded(
           child: Text(
-            l.planWeekTitle(week),
+            title,
             style: Theme.of(context).textTheme.titleSmall
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
-        PopupMenuButton<void>(
-          key: Key('plan-week-menu-$week'),
-          enabled: actions.enabled,
-          icon: const Icon(Icons.more_horiz, color: AppTokens.textMuted),
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              enabled: weeks < maxWeeks,
-              onTap: () => actions.onDuplicateWeek(week),
-              child: Text(l.planDuplicateWeek),
-            ),
-            if (weeks > 1)
+        if (actions.readOnly)
+          const SizedBox(height: 48)
+        else
+          PopupMenuButton<void>(
+            key: Key('plan-week-menu-$week'),
+            enabled: actions.enabled,
+            icon: const Icon(Icons.more_horiz, color: AppTokens.textMuted),
+            itemBuilder: (_) => [
               PopupMenuItem(
-                onTap: () => actions.onDeleteWeek(week),
-                child: Text(
-                  l.planDeleteWeek,
-                  style: const TextStyle(color: AppTokens.errorText),
-                ),
+                enabled: weeks < maxWeeks,
+                onTap: () => actions.onDuplicateWeek(week),
+                child: Text(l.planDuplicateWeek),
               ),
-          ],
-        ),
+              if (weeks > 1)
+                PopupMenuItem(
+                  onTap: () => actions.onDeleteWeek(week),
+                  child: Text(
+                    l.planDeleteWeek,
+                    style: const TextStyle(color: AppTokens.errorText),
+                  ),
+                ),
+            ],
+          ),
       ],
     );
   }
@@ -114,6 +137,7 @@ class PlanDayCards extends StatelessWidget {
             onOpen: () => actions.onOpen(w.id),
             onMove: () => actions.onMove(w),
             onRemove: () => actions.onRemove(w),
+            readOnly: actions.readOnly,
           ),
         ),
     ],
@@ -134,14 +158,16 @@ class PlanAddButton extends StatelessWidget {
   final PlanActions actions;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    key: Key('plan-add-$dayIndex'),
-    tooltip: AppLocalizations.of(context).planAddWorkout,
-    visualDensity: VisualDensity.compact,
-    iconSize: 20,
-    onPressed: actions.enabled && count < maxPerDay
-        ? () => actions.onAdd(dayIndex)
-        : null,
-    icon: const Icon(Icons.add),
-  );
+  Widget build(BuildContext context) => actions.readOnly
+      ? const SizedBox.shrink()
+      : IconButton(
+          key: Key('plan-add-$dayIndex'),
+          tooltip: AppLocalizations.of(context).planAddWorkout,
+          visualDensity: VisualDensity.compact,
+          iconSize: 20,
+          onPressed: actions.enabled && count < maxPerDay
+              ? () => actions.onAdd(dayIndex)
+              : null,
+          icon: const Icon(Icons.add),
+        );
 }

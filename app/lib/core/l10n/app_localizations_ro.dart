@@ -1574,4 +1574,36 @@ class AppLocalizationsRo extends AppLocalizations {
   String bookingClientTime(String zone) {
     return 'ora clientului ($zone)';
   }
+
+  @override
+  String get planChangeStart => 'Schimbă începutul…';
+
+  @override
+  String get planEnd => 'Încheie planul…';
+
+  @override
+  String get planEndTitle => 'Încheie planul?';
+
+  @override
+  String get planEndAction => 'Încheie planul';
+
+  @override
+  String get planEndConfirm =>
+      'Antrenamentele planificate de azi înainte vor fi șterse.';
+
+  @override
+  String get planDelete => 'Șterge planul…';
+
+  @override
+  String get planEndedBanner =>
+      'Planul a fost încheiat și nu mai poate fi modificat.';
+
+  @override
+  String get planPausedBanner =>
+      'Relația cu acest client este în pauză; planul este doar pentru citire.';
+
+  @override
+  String planWeekDates(int n, String range) {
+    return 'Săptămâna $n · $range';
+  }
 }

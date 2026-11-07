@@ -1557,4 +1557,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String bookingClientTime(String zone) {
     return 'client time ($zone)';
   }
+
+  @override
+  String get planChangeStart => 'Change start…';
+
+  @override
+  String get planEnd => 'End plan…';
+
+  @override
+  String get planEndTitle => 'End plan?';
+
+  @override
+  String get planEndAction => 'End plan';
+
+  @override
+  String get planEndConfirm =>
+      'Planned workouts from today on will be removed.';
+
+  @override
+  String get planDelete => 'Delete plan…';
+
+  @override
+  String get planEndedBanner =>
+      'This plan has ended and can no longer be changed.';
+
+  @override
+  String get planPausedBanner =>
+      'The relationship with this client is paused; the plan is read-only.';
+
+  @override
+  String planWeekDates(int n, String range) {
+    return 'Week $n · $range';
+  }
 }

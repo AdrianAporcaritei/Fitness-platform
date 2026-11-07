@@ -2905,6 +2905,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'client time ({zone})'**
   String bookingClientTime(String zone);
+
+  /// No description provided for @planChangeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Change start…'**
+  String get planChangeStart;
+
+  /// No description provided for @planEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End plan…'**
+  String get planEnd;
+
+  /// No description provided for @planEndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End plan?'**
+  String get planEndTitle;
+
+  /// No description provided for @planEndAction.
+  ///
+  /// In en, this message translates to:
+  /// **'End plan'**
+  String get planEndAction;
+
+  /// No description provided for @planEndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned workouts from today on will be removed.'**
+  String get planEndConfirm;
+
+  /// No description provided for @planDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete plan…'**
+  String get planDelete;
+
+  /// No description provided for @planEndedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan has ended and can no longer be changed.'**
+  String get planEndedBanner;
+
+  /// No description provided for @planPausedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'The relationship with this client is paused; the plan is read-only.'**
+  String get planPausedBanner;
+
+  /// No description provided for @planWeekDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {n} · {range}'**
+  String planWeekDates(int n, String range);
 }
 
 class _AppLocalizationsDelegate

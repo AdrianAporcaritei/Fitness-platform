@@ -574,5 +574,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "planChangeStart": "Schimbă începutul…",
+  "planEnd": "Încheie planul…",
+  "planEndTitle": "Încheie planul?",
+  "planEndAction": "Încheie planul",
+  "planEndConfirm": "Antrenamentele planificate de azi înainte vor fi șterse.",
+  "planDelete": "Șterge planul…",
+  "planEndedBanner": "Planul a fost încheiat și nu mai poate fi modificat.",
+  "planPausedBanner": "Relația cu acest client este în pauză; planul este doar pentru citire.",
+  "planWeekDates": "Săptămâna {n} · {range}",
+  "@planWeekDates": {"placeholders": {"n": {"type": "int"}, "range": {"type": "String"}}}
 }

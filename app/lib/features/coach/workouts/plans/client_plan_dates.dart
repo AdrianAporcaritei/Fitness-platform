@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../../../core/api/generated/export.dart';
 import '../calendar/calendar_dates.dart';
 
@@ -53,4 +55,14 @@ List<WorkoutPlanSummary> overlappingPlans(
           !planEndDate(p.startDate!, p.weeks).isBefore(s))
         p,
   ];
+}
+
+/// "23–29 Nov", or "30 Nov – 6 Dec" when the range crosses a month.
+String dayRangeLabel(String locale, DateTime first, DateTime last) {
+  final month = DateFormat('MMM', locale);
+  if (first.month == last.month && first.year == last.year) {
+    return '${first.day}–${last.day} ${month.format(last)}';
+  }
+  return '${first.day} ${month.format(first)} – '
+      '${last.day} ${month.format(last)}';
 }

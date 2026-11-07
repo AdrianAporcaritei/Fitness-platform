@@ -657,5 +657,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "planChangeStart": "Change start…",
+  "planEnd": "End plan…",
+  "planEndTitle": "End plan?",
+  "planEndAction": "End plan",
+  "planEndConfirm": "Planned workouts from today on will be removed.",
+  "planDelete": "Delete plan…",
+  "planEndedBanner": "This plan has ended and can no longer be changed.",
+  "planPausedBanner": "The relationship with this client is paused; the plan is read-only.",
+  "planWeekDates": "Week {n} · {range}",
+  "@planWeekDates": {"placeholders": {"n": {"type": "int"}, "range": {"type": "String"}}}
 }

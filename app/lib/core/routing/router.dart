@@ -57,10 +57,14 @@ abstract final class Routes {
   static const coachCalendar = '/coach/workouts/calendar';
 
   /// A booked workout; [back] is the calendar view to return to.
-  static String coachBooking(String id, {Uri? back}) {
+  /// [planId] is the client plan it was opened from, if any.
+  static String coachBooking(String id, {Uri? back, String? planId}) {
     final base = '$coachCalendar/$id';
-    final query = back?.query ?? '';
-    return query.isEmpty ? base : '$base?$query';
+    final parts = [
+      if (back != null && back.query.isNotEmpty) back.query,
+      if (planId != null) 'plan=${Uri.encodeQueryComponent(planId)}',
+    ];
+    return parts.isEmpty ? base : '$base?${parts.join('&')}';
   }
 
   static const coachExercises = '/coach/workouts/exercises';

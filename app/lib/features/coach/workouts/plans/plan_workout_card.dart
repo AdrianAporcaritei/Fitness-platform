@@ -14,6 +14,7 @@ class PlanWorkoutCard extends StatelessWidget {
     required this.onOpen,
     required this.onMove,
     required this.onRemove,
+    this.readOnly = false,
   });
 
   final PlanWorkoutSummary workout;
@@ -21,6 +22,10 @@ class PlanWorkoutCard extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onMove;
   final VoidCallback onRemove;
+
+  /// No menu (ended plan, paused client). A workout that is not `PLANNED` has
+  /// a status icon instead of a menu either way.
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -66,30 +71,59 @@ class PlanWorkoutCard extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(
-                width: 28,
-                height: 28,
-                child: PopupMenuButton<void>(
-                  enabled: enabled,
-                  padding: EdgeInsets.zero,
-                  iconSize: 18,
-                  icon: const Icon(Icons.more_vert, color: AppTokens.textMuted),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(onTap: onOpen, child: Text(l.edit)),
-                    PopupMenuItem(onTap: onMove, child: Text(l.planMoveTo)),
-                    PopupMenuItem(
-                      onTap: onRemove,
-                      child: Text(
-                        l.planRemove,
-                        style: const TextStyle(color: AppTokens.errorText),
-                      ),
+              if (workout.status != WorkoutStatus.planned)
+                _statusIcon(l)
+              else if (!readOnly)
+                SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: PopupMenuButton<void>(
+                    enabled: enabled,
+                    padding: EdgeInsets.zero,
+                    iconSize: 18,
+                    icon: const Icon(
+                      Icons.more_vert,
+                      color: AppTokens.textMuted,
                     ),
-                  ],
+                    itemBuilder: (_) => [
+                      PopupMenuItem(onTap: onOpen, child: Text(l.edit)),
+                      PopupMenuItem(onTap: onMove, child: Text(l.planMoveTo)),
+                      PopupMenuItem(
+                        onTap: onRemove,
+                        child: Text(
+                          l.planRemove,
+                          style: const TextStyle(color: AppTokens.errorText),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _statusIcon(AppLocalizations l) {
+    final (icon, label, color) = switch (workout.status) {
+      WorkoutStatus.completed => (
+        Icons.check_circle,
+        l.workoutStatusCompleted,
+        AppTokens.success,
+      ),
+      WorkoutStatus.inProgress => (
+        Icons.play_circle,
+        l.workoutStatusInProgress,
+        AppTokens.accent,
+      ),
+      _ => (Icons.skip_next, l.workoutStatusSkipped, AppTokens.textMuted),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Tooltip(
+        message: label,
+        child: Icon(icon, size: 18, color: color, semanticLabel: label),
       ),
     );
   }
