@@ -14,9 +14,14 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.workout.dto.AddPlanWorkoutRequest;
+import com.anafitlab.backend.workout.dto.MovePlanWorkoutRequest;
+import com.anafitlab.backend.workout.dto.PlanWorkoutResponse;
 import com.anafitlab.backend.workout.dto.WorkoutPlanPage;
 import com.anafitlab.backend.workout.dto.WorkoutPlanRequest;
 import com.anafitlab.backend.workout.dto.WorkoutPlanResponse;
+import com.anafitlab.backend.workout.dto.WorkoutRequest;
+import com.anafitlab.backend.workout.service.PlanWorkoutService;
 import com.anafitlab.backend.workout.service.WorkoutPlanService;
 
 import jakarta.validation.Valid;
@@ -29,8 +34,11 @@ class WorkoutPlanController {
 
 	private final WorkoutPlanService plans;
 
-	WorkoutPlanController(WorkoutPlanService plans) {
+	private final PlanWorkoutService planWorkouts;
+
+	WorkoutPlanController(WorkoutPlanService plans, PlanWorkoutService planWorkouts) {
 		this.plans = plans;
+		this.planWorkouts = planWorkouts;
 	}
 
 	@GetMapping("/coach/workout-plans")
@@ -68,6 +76,35 @@ class WorkoutPlanController {
 	@ResponseStatus(HttpStatus.CREATED)
 	WorkoutPlanResponse duplicate(CurrentUser current, @PathVariable UUID id) {
 		return plans.duplicate(current, id);
+	}
+
+	@PostMapping("/coach/workout-plans/{id}/workouts")
+	@ResponseStatus(HttpStatus.CREATED)
+	WorkoutPlanResponse addWorkout(CurrentUser current, @PathVariable UUID id,
+			@Valid @RequestBody AddPlanWorkoutRequest request) {
+		return planWorkouts.add(current, id, request);
+	}
+
+	@GetMapping("/coach/workout-plans/{id}/workouts/{workoutId}")
+	PlanWorkoutResponse getWorkout(CurrentUser current, @PathVariable UUID id, @PathVariable UUID workoutId) {
+		return planWorkouts.get(current, id, workoutId);
+	}
+
+	@PutMapping("/coach/workout-plans/{id}/workouts/{workoutId}")
+	PlanWorkoutResponse updateWorkout(CurrentUser current, @PathVariable UUID id, @PathVariable UUID workoutId,
+			@Valid @RequestBody WorkoutRequest request) {
+		return planWorkouts.update(current, id, workoutId, request);
+	}
+
+	@PostMapping("/coach/workout-plans/{id}/workouts/{workoutId}/move")
+	WorkoutPlanResponse moveWorkout(CurrentUser current, @PathVariable UUID id, @PathVariable UUID workoutId,
+			@Valid @RequestBody MovePlanWorkoutRequest request) {
+		return planWorkouts.move(current, id, workoutId, request);
+	}
+
+	@DeleteMapping("/coach/workout-plans/{id}/workouts/{workoutId}")
+	WorkoutPlanResponse removeWorkout(CurrentUser current, @PathVariable UUID id, @PathVariable UUID workoutId) {
+		return planWorkouts.remove(current, id, workoutId);
 	}
 
 }

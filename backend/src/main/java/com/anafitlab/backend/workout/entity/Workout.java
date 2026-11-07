@@ -60,7 +60,7 @@ public class Workout {
 	@Column(name = "status", nullable = false)
 	private WorkoutStatus status = WorkoutStatus.PLANNED;
 
-	@Column(name = "created_at", nullable = false, updatable = false)
+	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
 	@UpdateTimestamp

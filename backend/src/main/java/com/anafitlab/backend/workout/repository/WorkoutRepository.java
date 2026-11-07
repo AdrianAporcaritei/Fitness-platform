@@ -33,4 +33,11 @@ public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 	/** The plan's workouts as full entities, in plan order (for copying). */
 	List<Workout> findByWorkoutPlanIdOrderByDayIndexAscCreatedAtAscIdAsc(UUID planId);
 
+	Optional<Workout> findByIdAndWorkoutPlanId(UUID id, UUID planId);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<Workout> findForUpdateByIdAndWorkoutPlanId(UUID id, UUID planId);
+
+	long countByWorkoutPlanIdAndDayIndex(UUID planId, int dayIndex);
+
 }
