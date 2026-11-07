@@ -7,13 +7,13 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
-import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/time.dart';
 import '../../../client_profile/client_profile_repository.dart';
 import '../../../client_profile/server_errors.dart';
+import '../library/library_workout_picker.dart';
 import '../library/workout_list_query.dart';
 import '../library/workouts_repository.dart';
 import 'calendar_dates.dart';
@@ -73,16 +73,11 @@ class BookWorkoutDialog extends ConsumerStatefulWidget {
 }
 
 class _BookWorkoutDialogState extends ConsumerState<BookWorkoutDialog> {
-  static const _searchDelay = Duration(milliseconds: 300);
-
-  final _search = TextEditingController();
-  Timer? _debounce;
   late DateTime _date;
   int? _startMinute;
   var _duration = defaultDurationMinutes;
   ClientChoice? _client;
   WorkoutListItem? _workout;
-  var _searchText = '';
   var _submitting = false;
   var _clientGone = false;
   ApiError? _error;
@@ -112,20 +107,6 @@ class _BookWorkoutDialogState extends ConsumerState<BookWorkoutDialog> {
     } on ApiError {
       // No preset; the coach picks a client.
     }
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _search.dispose();
-    super.dispose();
-  }
-
-  void _onSearchChanged(String value) {
-    _debounce?.cancel();
-    _debounce = Timer(_searchDelay, () {
-      if (mounted) setState(() => _searchText = value);
-    });
   }
 
   Future<void> _pickDate() async {
@@ -329,18 +310,11 @@ class _BookWorkoutDialogState extends ConsumerState<BookWorkoutDialog> {
                           child: Text(l.bookCreateWorkout),
                         ),
                       ),
-                    ] else ...[
-                      TextField(
-                        controller: _search,
-                        onChanged: _onSearchChanged,
-                        decoration: InputDecoration(
-                          hintText: l.workoutsSearchHint,
-                          prefixIcon: const Icon(Icons.search, size: 20),
-                        ),
+                    ] else
+                      LibraryWorkoutPicker(
+                        selectedId: _workout?.id,
+                        onSelected: (w) => setState(() => _workout = w),
                       ),
-                      const SizedBox(height: 8),
-                      SizedBox(height: 200, child: _workoutList(context)),
-                    ],
                     if (serverErrors.banner != null)
                       _Problem(serverErrors.banner!),
                   ],
@@ -367,40 +341,6 @@ class _BookWorkoutDialogState extends ConsumerState<BookWorkoutDialog> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _workoutList(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final result = ref.watch(
-      workoutListProvider(WorkoutListQuery(search: _searchText)),
-    );
-    final page = result.value;
-    if (result.hasError && !result.isLoading) {
-      final error = result.error;
-      return Center(
-        child: Text(
-          errorMessage(
-            l,
-            error is ApiError ? error : const ApiError(code: 'UNKNOWN'),
-          ),
-        ),
-      );
-    }
-    if (page == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    return ListView(
-      children: [
-        for (final w in page.items)
-          ListTile(
-            dense: true,
-            selected: _workout?.id == w.id,
-            title: Text(w.name),
-            subtitle: Text(l.workoutExerciseCount(w.exerciseCount)),
-            onTap: () => setState(() => _workout = w),
-          ),
-      ],
     );
   }
 }
