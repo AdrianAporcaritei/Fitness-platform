@@ -1424,6 +1424,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get error_WORKOUT_PLAN_NOT_FOUND => 'Acest plan nu mai există.';
 
   @override
+  String get error_PLAN_ENDED =>
+      'Planul a fost încheiat și nu mai poate fi modificat.';
+
+  @override
+  String get error_WORKOUT_NOT_PLANNED =>
+      'Antrenamentul a fost deja efectuat sau omis și nu mai poate fi modificat.';
+
+  @override
+  String get error_PLAN_NOT_TEMPLATE =>
+      'Doar șabloanele pot fi atribuite sau duplicate.';
+
+  @override
   String get workoutsTabCalendar => 'Calendar';
 
   @override

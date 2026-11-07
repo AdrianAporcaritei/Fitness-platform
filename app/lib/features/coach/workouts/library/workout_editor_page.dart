@@ -72,6 +72,9 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   /// loaded or saved.
   ScheduledWorkout? _booking;
 
+  /// Booking mode: the plan of a plan workout, when it has loaded.
+  WorkoutPlan? _plan;
+
   /// The loaded plan workout (for the header line).
   PlanWorkout? _planWorkout;
 
@@ -153,6 +156,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
         _draft = _loaded = null;
     }
     _planWorkout = null;
+    _plan = null;
     _errors = const {};
     _keys.clear();
   }
@@ -162,7 +166,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
   /// A booking that cannot change (completed, or the client is paused).
   bool get _readOnly {
     final booking = _booking;
-    return booking != null && bookingReadOnly(booking);
+    return booking != null && bookingReadOnly(booking, plan: _plan);
   }
 
   // -------------------------------------------------------- unsaved changes
@@ -572,10 +576,14 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     AppLocalizations l,
     ScaffoldMessengerState messenger,
   ) {
-    if (e.code == 'WORKOUT_COMPLETED') {
+    if (e.code == 'WORKOUT_COMPLETED' ||
+        e.code == 'PLAN_ENDED' ||
+        e.code == 'WORKOUT_NOT_PLANNED') {
       _snack(messenger, errorMessage(l, e));
       _resync = true;
       ref.invalidate(scheduledWorkoutProvider(target.id));
+      final planId = _booking?.planId;
+      if (planId != null) ref.invalidate(planProvider(planId));
       return true;
     }
     if (e.code == 'PLAN_DAY_FULL') {
@@ -666,7 +674,11 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     required double gutter,
   }) {
     final booking = _booking!;
-    final reason = bookingReadOnlyReason(AppLocalizations.of(context), booking);
+    final reason = bookingReadOnlyReason(
+      AppLocalizations.of(context),
+      booking,
+      plan: _plan,
+    );
     final editable = reason == null;
     final name = draft.name.trim();
     final auth = ref.watch(authControllerProvider);
@@ -711,6 +723,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
               ? null
               : () => context.go(Routes.coachPlan(planId)),
           firstDate: planStart,
+          lastDate: _plan?.endDate == null ? null : dateOnly(_plan!.endDate!),
           dateError: dateCode == null
               ? null
               : dateCode == 'OUT_OF_RANGE'
@@ -746,6 +759,9 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       case BookingTarget(:final id):
         final r = ref.watch(scheduledWorkoutProvider(id));
         _takeBooking(r.value);
+        final planId = r.value?.planId;
+        // A failed plan load keeps today's rules.
+        _plan = planId == null ? null : ref.watch(planProvider(planId)).value;
         result = r;
       case PlanTarget(:final planId, :final id):
         final r = ref.watch(

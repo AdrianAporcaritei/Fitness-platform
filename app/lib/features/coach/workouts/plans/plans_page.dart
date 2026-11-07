@@ -423,13 +423,15 @@ class _PlanRow extends StatelessWidget {
                         child: Text(l.workoutDuplicate),
                       ),
                     ],
-                    PopupMenuItem(
-                      onTap: onDelete,
-                      child: Text(
-                        l.workoutDelete,
-                        style: const TextStyle(color: AppTokens.errorText),
+                    if (item.relationshipStatus !=
+                        CurrentRelationshipStatus.paused)
+                      PopupMenuItem(
+                        onTap: onDelete,
+                        child: Text(
+                          l.workoutDelete,
+                          style: const TextStyle(color: AppTokens.errorText),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ],

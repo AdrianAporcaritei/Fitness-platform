@@ -93,7 +93,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
       _snack(errorMessage(l, e));
       if (e.code == 'WORKOUT_PLAN_NOT_FOUND') {
         ref.invalidate(planListProvider);
-        context.go(Routes.coachPlans);
+        context.go(_listRoute());
       } else {
         // The page may be stale (full day, removed workout): show the truth.
         ref.invalidate(planProvider(widget.id));
@@ -149,8 +149,17 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     });
     if (!ok || !mounted) return;
     ref.invalidate(planListProvider);
-    context.go('${Routes.coachPlans}?kind=client');
+    context.go(_clientListRoute);
   }
+
+  static const _clientListRoute = '${Routes.coachPlans}?kind=client';
+
+  /// The list the plan belongs to: Clients for a client plan (as last
+  /// loaded), Templates otherwise.
+  String _listRoute() =>
+      ref.read(planProvider(widget.id)).value?.clientId != null
+      ? _clientListRoute
+      : Routes.coachPlans;
 
   Future<void> _editDetails(WorkoutPlan plan) async {
     final saved = await showPlanDetailsDialog(context, plan: plan);
@@ -399,7 +408,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
       title: errorMessage(l, e),
       action: gone
           ? OutlinedButton(
-              onPressed: () => context.go(Routes.coachPlans),
+              onPressed: () => context.go(_listRoute()),
               child: Text(l.planBackToList),
             )
           : OutlinedButton(

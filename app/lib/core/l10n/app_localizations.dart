@@ -2636,6 +2636,24 @@ abstract class AppLocalizations {
   /// **'This plan no longer exists.'**
   String get error_WORKOUT_PLAN_NOT_FOUND;
 
+  /// No description provided for @error_PLAN_ENDED.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan has ended and can no longer be changed.'**
+  String get error_PLAN_ENDED;
+
+  /// No description provided for @error_WORKOUT_NOT_PLANNED.
+  ///
+  /// In en, this message translates to:
+  /// **'This workout has already been done or skipped and can\'t be changed.'**
+  String get error_WORKOUT_NOT_PLANNED;
+
+  /// No description provided for @error_PLAN_NOT_TEMPLATE.
+  ///
+  /// In en, this message translates to:
+  /// **'Only templates can be assigned or duplicated.'**
+  String get error_PLAN_NOT_TEMPLATE;
+
   /// No description provided for @workoutsTabCalendar.
   ///
   /// In en, this message translates to:

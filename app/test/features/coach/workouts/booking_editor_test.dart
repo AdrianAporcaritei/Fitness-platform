@@ -48,6 +48,7 @@ Future<FakeApi> _pump(
   FakeHandler? put,
   FakeHandler? delete,
   String location = _booking,
+  Map<String, dynamic>? plan,
 }) => pumpCoach(
   t,
   location: location,
@@ -79,7 +80,7 @@ Future<FakeApi> _pump(
       api.on(
         'GET',
         '/coach/workout-plans/p1',
-        (_) => FakeResponse.json(200, workoutPlanJson()),
+        (_) => FakeResponse.json(200, plan ?? workoutPlanJson()),
       );
       api.on(
         'GET',
@@ -599,6 +600,109 @@ void main() {
       await _pickDay(t, '6');
       await _save(t);
       expect(find.text('This day already has 5 workouts.'), findsOneWidget);
+    });
+
+    testWidgets('a workout of an ended plan is read-only', (t) async {
+      final api = await _pump(
+        t,
+        booking: planJson,
+        plan: workoutPlanJson(
+          clientId: 'c1',
+          startDate: '2026-10-26',
+          endDate: '2026-11-01',
+          status: 'ENDED',
+        ),
+      );
+      expect(
+        find.text('This plan has ended and can no longer be changed.'),
+        findsOneWidget,
+      );
+      _expectReadOnly(t);
+      expect(api.count('PUT', _api), 0);
+    });
+
+    testWidgets('a skipped plan workout is read-only', (t) async {
+      await _pump(
+        t,
+        booking: _json(
+          planId: 'p1',
+          planName: 'Strength 8w',
+          dayIndex: 9,
+          status: 'SKIPPED',
+        ),
+      );
+      expect(
+        find.text(
+          "This workout has already been done or skipped and can't be changed.",
+        ),
+        findsOneWidget,
+      );
+      _expectReadOnly(t);
+    });
+
+    testWidgets('a plan that cannot load keeps the editor editable', (t) async {
+      await _pump(t, booking: planJson);
+      expect(find.text('Save'), findsWidgets);
+    });
+
+    testWidgets('409 PLAN_ENDED on save shows the message, then read-only', (
+      t,
+    ) async {
+      var ended = false;
+      await pumpCoach(
+        t,
+        location: _booking,
+        setup: (a) {
+          a.on('GET', _api, (_) => FakeResponse.json(200, planJson));
+          a.on(
+            'GET',
+            '/coach/workout-plans/p1',
+            (_) => FakeResponse.json(
+              200,
+              workoutPlanJson(
+                clientId: 'c1',
+                startDate: '2026-10-26',
+                endDate: '2026-11-01',
+                status: ended ? 'ENDED' : 'ACTIVE',
+              ),
+            ),
+          );
+          _emptyCalendar(a);
+          a.on('PUT', _api, (_) {
+            ended = true;
+            return FakeResponse.problem(409, 'PLAN_ENDED');
+          });
+        },
+      );
+      await t.enterText(_cell('exercises[0].sets[0].reps'), '7');
+      await t.pump();
+      await _save(t);
+      expect(
+        find.text('This plan has ended and can no longer be changed.'),
+        findsWidgets,
+      );
+      expect(find.text('Save'), findsNothing);
+      _expectReadOnly(t);
+    });
+
+    testWidgets('the date picker ends at the plan end date', (t) async {
+      await _pump(
+        t,
+        booking: planJson,
+        plan: workoutPlanJson(
+          clientId: 'c1',
+          startDate: '2026-10-26',
+          endDate: '2026-11-08',
+          weeks: 2,
+          status: 'ACTIVE',
+        ),
+      );
+      await t.tap(find.byTooltip('Change date'));
+      await t.pumpAndSettle();
+      final picker = t.widget<CalendarDatePicker>(
+        find.byType(CalendarDatePicker),
+      );
+      expect(picker.lastDate, DateTime(2026, 11, 8));
     });
   });
 }

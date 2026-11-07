@@ -56,6 +56,9 @@ const knownErrorCodes = <String>[
   'PLAN_MAX_WEEKS',
   'PLAN_LAST_WEEK',
   'WORKOUT_PLAN_NOT_FOUND',
+  'PLAN_ENDED',
+  'WORKOUT_NOT_PLANNED',
+  'PLAN_NOT_TEMPLATE',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -116,6 +119,9 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'PLAN_MAX_WEEKS' => l.error_PLAN_MAX_WEEKS,
   'PLAN_LAST_WEEK' => l.error_PLAN_LAST_WEEK,
   'WORKOUT_PLAN_NOT_FOUND' => l.error_WORKOUT_PLAN_NOT_FOUND,
+  'PLAN_ENDED' => l.error_PLAN_ENDED,
+  'WORKOUT_NOT_PLANNED' => l.error_WORKOUT_NOT_PLANNED,
+  'PLAN_NOT_TEMPLATE' => l.error_PLAN_NOT_TEMPLATE,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

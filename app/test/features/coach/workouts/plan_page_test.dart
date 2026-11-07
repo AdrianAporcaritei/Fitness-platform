@@ -469,6 +469,24 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    testWidgets('a 404 on a client plan goes back to the Clients list', (
+      t,
+    ) async {
+      await _pump(
+        t,
+        plan: clientPlan(),
+        more: (api) => api.on(
+          'POST',
+          '$_path/end',
+          (_) => FakeResponse.problem(404, 'WORKOUT_PLAN_NOT_FOUND'),
+        ),
+      );
+      await headerMenu(t, 'End plan…');
+      await t.tap(find.text('End plan'));
+      await t.pumpAndSettle();
+      expect(currentLocation(t), '/coach/workouts/plans?kind=client');
+    });
+
     testWidgets('shows client, dates, phase, dated week headers', (t) async {
       await _pump(t, plan: clientPlan());
       expect(find.text('Ana Pop'), findsOneWidget);

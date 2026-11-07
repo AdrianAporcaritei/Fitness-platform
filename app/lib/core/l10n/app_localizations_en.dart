@@ -1410,6 +1410,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_WORKOUT_PLAN_NOT_FOUND => 'This plan no longer exists.';
 
   @override
+  String get error_PLAN_ENDED =>
+      'This plan has ended and can no longer be changed.';
+
+  @override
+  String get error_WORKOUT_NOT_PLANNED =>
+      'This workout has already been done or skipped and can\'t be changed.';
+
+  @override
+  String get error_PLAN_NOT_TEMPLATE =>
+      'Only templates can be assigned or duplicated.';
+
+  @override
   String get workoutsTabCalendar => 'Calendar';
 
   @override

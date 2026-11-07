@@ -306,13 +306,24 @@ void main() {
       expect(find.text('New plan'), findsNothing);
     });
 
-    testWidgets('client row menu has Open and Delete, no Duplicate', (t) async {
+    testWidgets('a paused client\'s plan row has no Delete', (t) async {
       await _pump(
         t,
         location: '$_list?kind=client',
         plans: (_) => FakeResponse.json(200, clientRows),
       );
       await _openMenu(t, 'Strength 8w');
+      expect(find.text('Open'), findsOneWidget);
+      expect(find.text('Delete'), findsNothing);
+    });
+
+    testWidgets('client row menu has Open and Delete, no Duplicate', (t) async {
+      await _pump(
+        t,
+        location: '$_list?kind=client',
+        plans: (_) => FakeResponse.json(200, clientRows),
+      );
+      await _openMenu(t, 'Old block');
       expect(find.text('Open'), findsOneWidget);
       expect(find.text('Delete'), findsOneWidget);
       expect(find.text('Duplicate'), findsNothing);
@@ -327,14 +338,14 @@ void main() {
         plans: (_) => FakeResponse.json(200, clientRows),
         more: (api) => api.on(
           'DELETE',
-          '$_path/c1',
+          '$_path/c2',
           (_) => FakeResponse.json(409, {
             'code': 'PLAN_HAS_HISTORY',
             'message': 'x',
           }),
         ),
       );
-      await _openMenu(t, 'Strength 8w');
+      await _openMenu(t, 'Old block');
       await t.tap(find.text('Delete'));
       await t.pumpAndSettle();
       await t.tap(find.widgetWithText(FilledButton, 'Delete'));
