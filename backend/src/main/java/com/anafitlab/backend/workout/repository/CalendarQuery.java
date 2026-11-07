@@ -14,7 +14,7 @@ import com.anafitlab.backend.workout.dto.CalendarEntry;
 import com.anafitlab.backend.workout.entity.WorkoutStatus;
 import com.anafitlab.backend.workout.util.BookingTimes;
 
-/** The workouts a coach booked for their current (active or paused) clients in a date range. */
+/** The workouts (bookings and client-plan workouts) of a coach's current (active or paused) clients in a date range. */
 @Repository
 public class CalendarQuery {
 
@@ -34,11 +34,13 @@ public class CalendarQuery {
 			params.addValue("clientId", clientId);
 		}
 		return jdbc.query("SELECT w.id, w.scheduled_date, w.name, w.status, u.id AS client_id, u.first_name,"
-				+ " u.last_name, cc.status AS rel, w.start_time, w.duration_minutes"
+				+ " u.last_name, cc.status AS rel, w.start_time, w.duration_minutes,"
+				+ " p.id AS plan_id, p.name AS plan_name, w.day_index"
 				+ " FROM workout w"
 				+ " JOIN coach_client cc ON cc.client_id = w.client_id AND cc.coach_id = :coachId"
 				+ " AND cc.status IN ('ACTIVE', 'PAUSED')"
 				+ " JOIN app_user u ON u.id = w.client_id"
+				+ " LEFT JOIN workout_plan p ON p.id = w.workout_plan_id"
 				+ " WHERE w.coach_id = :coachId AND w.client_id IS NOT NULL"
 				+ " AND w.scheduled_date BETWEEN :from AND :to" + clientFilter
 				+ " ORDER BY w.scheduled_date, w.start_time NULLS FIRST, lower(u.last_name), lower(u.first_name), lower(w.name), w.id",
@@ -49,7 +51,8 @@ public class CalendarQuery {
 						rs.getString("last_name"), WorkoutStatus.valueOf(rs.getString("status")),
 						RelationshipStatus.valueOf(rs.getString("rel")),
 						BookingTimes.format(rs.getObject("start_time", LocalTime.class)),
-						rs.getObject("duration_minutes", Integer.class)));
+						rs.getObject("duration_minutes", Integer.class), rs.getObject("plan_id", UUID.class),
+						rs.getString("plan_name"), rs.getObject("day_index", Integer.class)));
 	}
 
 }

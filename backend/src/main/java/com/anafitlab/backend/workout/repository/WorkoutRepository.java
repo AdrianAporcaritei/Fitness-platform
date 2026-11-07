@@ -32,6 +32,18 @@ public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Workout> findForUpdateByIdAndCoachIdAndClientIdIsNotNull(UUID id, UUID coachId);
 
+	/** Which client and plan a dated workout belongs to, read without loading (or locking) the workout. */
+	interface DatedWorkoutRef {
+
+		UUID getClientId();
+
+		/** Null for a plain booking. */
+		UUID getWorkoutPlanId();
+
+	}
+
+	Optional<DatedWorkoutRef> findRefByIdAndCoachIdAndClientIdIsNotNull(UUID id, UUID coachId);
+
 	/** The plan's workouts as full entities, in plan order (for copying). */
 	List<Workout> findByWorkoutPlanIdOrderByDayIndexAscCreatedAtAscIdAsc(UUID planId);
 
