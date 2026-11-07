@@ -352,7 +352,7 @@ void main() {
   });
 
   testWidgets('a 409 PLAN_DAY_FULL shows the message in a snackbar', (t) async {
-    await _pump(
+    final api = await _pump(
       t,
       more: (api) => api.on(
         'POST',
@@ -360,11 +360,14 @@ void main() {
         (_) => FakeResponse.problem(409, 'PLAN_DAY_FULL'),
       ),
     );
+    final gets = api.count('GET', _path);
     await t.tap(find.byKey(const Key('plan-add-1')));
     await t.pumpAndSettle();
     await t.tap(find.text('Legs'));
     await t.pumpAndSettle();
     expect(find.text('This day already has 5 workouts.'), findsOneWidget);
+    // The page may be stale, so the plan is fetched again.
+    expect(api.count('GET', _path), gets + 1);
   });
 
   testWidgets('a 404 on an action goes back to the list', (t) async {

@@ -85,7 +85,7 @@ public class WorkoutPlanService {
 
 	@Transactional
 	public WorkoutPlanResponse duplicate(CurrentUser coach, UUID id) {
-		WorkoutPlan source = plans.findByIdAndCoachId(id, coach.id()).orElseThrow(WorkoutPlanService::notFound);
+		WorkoutPlan source = loadForUpdate(coach, id);
 		WorkoutPlan copy = new WorkoutPlan();
 		copy.setCoachId(coach.id());
 		copy.setName(DuplicateNames.copyOf(source.getName()));

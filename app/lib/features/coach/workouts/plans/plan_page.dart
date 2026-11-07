@@ -87,6 +87,9 @@ class _PlanPageState extends ConsumerState<PlanPage> {
       if (e.code == 'WORKOUT_PLAN_NOT_FOUND') {
         ref.invalidate(planListProvider);
         context.go(Routes.coachPlans);
+      } else {
+        // The page may be stale (full day, removed workout): show the truth.
+        ref.invalidate(planProvider(widget.id));
       }
     } catch (_) {
       if (mounted) _snack(errorMessage(l, const ApiError(code: 'UNKNOWN')));
