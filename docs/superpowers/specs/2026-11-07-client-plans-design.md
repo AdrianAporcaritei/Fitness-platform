@@ -57,7 +57,7 @@ CHECK constraints:
 - `ck_workout_plan_client_fields`: `client_id`, `start_date` and `status` are all null or all set.
 - `ck_workout_plan_start_monday`: `start_date IS NULL OR EXTRACT(ISODOW FROM start_date) = 1`.
 - `ck_workout_plan_status`: `status IS NULL OR status IN ('ACTIVE','ENDED')`.
-- `ck_workout_plan_ended_at`: `(status = 'ENDED' AND ended_at IS NOT NULL) OR (status IS DISTINCT FROM 'ENDED' AND ended_at IS NULL)` (a template has `ended_at` null).
+- `ck_workout_plan_ended_at`: `(status IS NOT DISTINCT FROM 'ENDED' AND ended_at IS NOT NULL) OR (status IS DISTINCT FROM 'ENDED' AND ended_at IS NULL)` (a template has a null `status`, so it rejects any `ended_at`).
 - `ck_workout_plan_source_template`: `source_template_id IS NULL OR client_id IS NOT NULL`.
 
 Index: `ix_workout_plan_client` on `client_id` `WHERE client_id IS NOT NULL`.

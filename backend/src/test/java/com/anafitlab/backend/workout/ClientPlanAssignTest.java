@@ -165,6 +165,45 @@ class ClientPlanAssignTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.exercises[0].sets[0].reps").value(10));
 	}
 
+	private String firstWorkoutOf(AppUser coach, String plan) throws Exception {
+		return JsonPath.read(send(coach, HttpMethod.GET, PLANS + "/" + plan, null).andReturn().getResponse()
+			.getContentAsString(), "$.workouts[0].id");
+	}
+
+	@Test
+	void templateEditsDoNotReachClientPlans() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser a = client(coach, "a@x.test", RelationshipStatus.ACTIVE);
+		AppUser b = client(coach, "b@x.test", RelationshipStatus.ACTIVE);
+		String template = template(coach, "Plan", 1);
+		addTo(coach, template, library(coach, "A"), 0);
+		String planA = id(assign(coach, template, a, "2026-11-16").andExpect(status().isCreated()));
+		String planB = id(assign(coach, template, b, "2026-11-16").andExpect(status().isCreated()));
+
+		String templateWorkout = firstWorkoutOf(coach, template);
+		send(coach, HttpMethod.PUT, PLANS + "/" + template + "/workouts/" + templateWorkout, body("Edited", 5))
+			.andExpect(status().isOk());
+		addTo(coach, template, library(coach, "Extra"), 3);
+		send(coach, HttpMethod.PUT, PLANS + "/" + template, "{\"name\":\"Renamed\",\"description\":\"X\"}")
+			.andExpect(status().isOk());
+
+		for (String plan : List.of(planA, planB)) {
+			send(coach, HttpMethod.GET, PLANS + "/" + plan, null).andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("Plan"))
+				.andExpect(jsonPath("$.workouts", hasSize(1)))
+				.andExpect(jsonPath("$.workouts[0].name").value("A"));
+			send(coach, HttpMethod.GET, PLANS + "/" + plan + "/workouts/" + firstWorkoutOf(coach, plan), null)
+				.andExpect(jsonPath("$.exercises[0].sets[0].reps").value(10));
+		}
+
+		send(coach, HttpMethod.PUT, PLANS + "/" + planA + "/workouts/" + firstWorkoutOf(coach, planA),
+				body("OnlyA", 7))
+			.andExpect(status().isOk());
+		send(coach, HttpMethod.GET, PLANS + "/" + planB + "/workouts/" + firstWorkoutOf(coach, planB), null)
+			.andExpect(jsonPath("$.name").value("A"))
+			.andExpect(jsonPath("$.exercises[0].sets[0].reps").value(10));
+	}
+
 	@Test
 	void assignKeepsDayOrder() throws Exception {
 		AppUser coach = coach("c@x.test");
