@@ -26,6 +26,7 @@ import '../../features/coach/workouts/library/workout_editor_page.dart';
 import '../../features/coach/workouts/library/workout_list_query.dart';
 import '../../features/coach/workouts/library/workouts_page.dart';
 import '../../features/coach/workouts/plans/plan_list_query.dart';
+import '../../features/coach/workouts/plans/plan_page.dart';
 import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
 import '../api/generated/export.dart';
@@ -272,8 +273,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.coachPlans,
             builder: (_, s) => PlansPage(query: PlanListQuery.fromUri(s.uri)),
             routes: [
-              // The plan page replaces this placeholder.
-              GoRoute(path: ':id', builder: (_, _) => const SizedBox.shrink()),
+              GoRoute(
+                path: ':id',
+                builder: (_, s) => PlanPage(id: s.pathParameters['id']!),
+                routes: [
+                  // Placeholder: the plan workout editor (Task 8) replaces it.
+                  GoRoute(
+                    path: 'workouts/:workoutId',
+                    builder: (_, _) => const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ],
           ),
           GoRoute(

@@ -78,6 +78,11 @@ Future<FakeApi> _pumpSignedIn(
   );
   api.on(
     'GET',
+    '/coach/workout-plans/x',
+    (_) => FakeResponse.json(200, workoutPlanJson(id: 'x')),
+  );
+  api.on(
+    'GET',
     '/coach/exercises/abc',
     (_) => FakeResponse.json(200, exerciseJson(id: 'abc')),
   );

@@ -97,11 +97,19 @@ void main() {
   testWidgets('New plan creates and opens the plan', (t) async {
     final api = await _pump(
       t,
-      more: (api) => api.on(
-        'POST',
-        _path,
-        (_) => FakeResponse.json(201, workoutPlanJson(id: 'p9', name: 'Mass')),
-      ),
+      more: (api) => api
+        ..on(
+          'POST',
+          _path,
+          (_) =>
+              FakeResponse.json(201, workoutPlanJson(id: 'p9', name: 'Mass')),
+        )
+        ..on(
+          'GET',
+          '$_path/p9',
+          (_) =>
+              FakeResponse.json(200, workoutPlanJson(id: 'p9', name: 'Mass')),
+        ),
     );
     await t.tap(find.text('New plan').first);
     await t.pumpAndSettle();

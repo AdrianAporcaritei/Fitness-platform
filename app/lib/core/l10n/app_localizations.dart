@@ -2432,6 +2432,96 @@ abstract class AppLocalizations {
   /// **'Plan deleted'**
   String get planDeleted;
 
+  /// No description provided for @planWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {n}'**
+  String planWeekTitle(int n);
+
+  /// No description provided for @planAddWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Add week'**
+  String get planAddWeek;
+
+  /// No description provided for @planDuplicateWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate week'**
+  String get planDuplicateWeek;
+
+  /// No description provided for @planDeleteWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete week'**
+  String get planDeleteWeek;
+
+  /// No description provided for @planDeleteWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete week {n}?'**
+  String planDeleteWeekTitle(int n);
+
+  /// No description provided for @planDeleteWeekBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its workouts will be deleted and later weeks move up.'**
+  String get planDeleteWeekBody;
+
+  /// No description provided for @planAddWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Add workout'**
+  String get planAddWorkout;
+
+  /// No description provided for @planMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to…'**
+  String get planMoveTo;
+
+  /// No description provided for @planMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get planMove;
+
+  /// No description provided for @planRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get planRemove;
+
+  /// No description provided for @planRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove workout?'**
+  String get planRemoveTitle;
+
+  /// No description provided for @planRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes made to this copy will be lost.'**
+  String get planRemoveBody;
+
+  /// No description provided for @planEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add workouts with +.'**
+  String get planEmptyHint;
+
+  /// No description provided for @planWeekDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week}, {weekday}'**
+  String planWeekDayLabel(int week, String weekday);
+
+  /// No description provided for @planBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to plans'**
+  String get planBackToList;
+
   /// No description provided for @error_PLAN_DAY_FULL.
   ///
   /// In en, this message translates to:

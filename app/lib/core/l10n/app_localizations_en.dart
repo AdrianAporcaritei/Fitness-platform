@@ -1294,6 +1294,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planDeleted => 'Plan deleted';
 
   @override
+  String planWeekTitle(int n) {
+    return 'Week $n';
+  }
+
+  @override
+  String get planAddWeek => 'Add week';
+
+  @override
+  String get planDuplicateWeek => 'Duplicate week';
+
+  @override
+  String get planDeleteWeek => 'Delete week';
+
+  @override
+  String planDeleteWeekTitle(int n) {
+    return 'Delete week $n?';
+  }
+
+  @override
+  String get planDeleteWeekBody =>
+      'Its workouts will be deleted and later weeks move up.';
+
+  @override
+  String get planAddWorkout => 'Add workout';
+
+  @override
+  String get planMoveTo => 'Move to…';
+
+  @override
+  String get planMove => 'Move';
+
+  @override
+  String get planRemove => 'Remove';
+
+  @override
+  String get planRemoveTitle => 'Remove workout?';
+
+  @override
+  String get planRemoveBody => 'Changes made to this copy will be lost.';
+
+  @override
+  String get planEmptyHint => 'Add workouts with +.';
+
+  @override
+  String planWeekDayLabel(int week, String weekday) {
+    return 'Week $week, $weekday';
+  }
+
+  @override
+  String get planBackToList => 'Back to plans';
+
+  @override
   String get error_PLAN_DAY_FULL => 'This day already has 5 workouts.';
 
   @override

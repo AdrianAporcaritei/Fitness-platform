@@ -1305,6 +1305,59 @@ class AppLocalizationsRo extends AppLocalizations {
   String get planDeleted => 'Plan șters';
 
   @override
+  String planWeekTitle(int n) {
+    return 'Săptămâna $n';
+  }
+
+  @override
+  String get planAddWeek => 'Adaugă săptămână';
+
+  @override
+  String get planDuplicateWeek => 'Duplică săptămâna';
+
+  @override
+  String get planDeleteWeek => 'Șterge săptămâna';
+
+  @override
+  String planDeleteWeekTitle(int n) {
+    return 'Ștergi săptămâna $n?';
+  }
+
+  @override
+  String get planDeleteWeekBody =>
+      'Antrenamentele ei vor fi șterse, iar săptămânile de după urcă cu o poziție.';
+
+  @override
+  String get planAddWorkout => 'Adaugă antrenament';
+
+  @override
+  String get planMoveTo => 'Mută în…';
+
+  @override
+  String get planMove => 'Mută';
+
+  @override
+  String get planRemove => 'Elimină';
+
+  @override
+  String get planRemoveTitle => 'Elimini antrenamentul?';
+
+  @override
+  String get planRemoveBody =>
+      'Modificările făcute în această copie se vor pierde.';
+
+  @override
+  String get planEmptyHint => 'Adaugă antrenamente cu +.';
+
+  @override
+  String planWeekDayLabel(int week, String weekday) {
+    return 'Săptămâna $week, $weekday';
+  }
+
+  @override
+  String get planBackToList => 'Înapoi la planuri';
+
+  @override
   String get error_PLAN_DAY_FULL => 'Această zi are deja 5 antrenamente.';
 
   @override

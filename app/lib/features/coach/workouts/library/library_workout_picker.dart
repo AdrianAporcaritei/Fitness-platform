@@ -105,3 +105,53 @@ class _LibraryWorkoutPickerState extends ConsumerState<LibraryWorkoutPicker> {
     );
   }
 }
+
+/// A dialog titled "Add workout" around a [LibraryWorkoutPicker]; tapping a
+/// row closes it and returns that workout (null when closed).
+Future<WorkoutListItem?> showLibraryWorkoutPickerDialog(BuildContext context) =>
+    showDialog<WorkoutListItem>(
+      context: context,
+      builder: (context) {
+        final l = AppLocalizations.of(context);
+        return Dialog(
+          key: const Key('picker-dialog'),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 16, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.planAddWorkout,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: MaterialLocalizations.of(context)
+                            .closeButtonTooltip,
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: LibraryWorkoutPicker(
+                      listHeight: 320,
+                      onSelected: (w) => Navigator.of(context).pop(w),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
