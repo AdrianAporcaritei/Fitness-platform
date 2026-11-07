@@ -158,6 +158,56 @@ class PlanWeeksTest extends IntegrationTestBase {
 		String after = get(coach, plan);
 		assertEquals(List.of("A", "B", "C"), names(after, 7));
 		assertEquals(List.of("Changed", "B", "C"), names(after, 21));
+		// The copies were created strictly in order, not just returned in a lucky order.
+		List<Instant> byOrder = jdbc.queryForList(
+				"SELECT created_at FROM workout WHERE workout_plan_id = ?::uuid AND day_index = 21 "
+						+ "AND name IN ('Changed','B','C') ORDER BY CASE name WHEN 'Changed' THEN 1 WHEN 'B' THEN 2 ELSE 3 END",
+				Instant.class, plan);
+		assertEquals(3, byOrder.size());
+		assertTrue(byOrder.get(0).isBefore(byOrder.get(1)) && byOrder.get(1).isBefore(byOrder.get(2)));
+	}
+
+	@Test
+	void duplicateWeekCoversExactlyThatWeek() throws Exception {
+		AppUser coach = coach("c@x.test");
+		String plan = plan(coach, 3);
+		put(coach, plan, "D6", 6);
+		put(coach, plan, "D7", 7);
+		put(coach, plan, "D13", 13);
+		put(coach, plan, "D14", 14);
+		post(coach, plan, "/2/duplicate").andExpect(status().isOk()).andExpect(jsonPath("$.weeks").value(4));
+		String json = get(coach, plan);
+		assertEquals(4, (int) JsonPath.read(json, "$.weeks"));
+		assertEquals(6, ((List<?>) JsonPath.read(json, "$.workouts")).size());
+		assertEquals(List.of("D6"), names(json, 6));
+		assertEquals(List.of("D7"), names(json, 7));
+		assertEquals(List.of("D13"), names(json, 13));
+		assertEquals(List.of("D14"), names(json, 14));
+		assertEquals(List.of("D7"), names(json, 21));
+		assertEquals(List.of("D13"), names(json, 27));
+		assertEquals(List.of(), names(json, 20));
+		assertEquals(List.of(), names(json, 28));
+	}
+
+	@Test
+	void deleteWeekRespectsWeekdayEdges() throws Exception {
+		AppUser coach = coach("c@x.test");
+		String plan = plan(coach, 4);
+		put(coach, plan, "D6", 6);
+		put(coach, plan, "D7", 7);
+		put(coach, plan, "D13", 13);
+		put(coach, plan, "D14", 14);
+		put(coach, plan, "D20", 20);
+		send(coach, HttpMethod.DELETE, PLANS + "/" + plan + "/weeks/2", null).andExpect(status().isOk())
+			.andExpect(jsonPath("$.weeks").value(3));
+		String json = get(coach, plan);
+		assertEquals(3, (int) JsonPath.read(json, "$.weeks"));
+		assertEquals(3, ((List<?>) JsonPath.read(json, "$.workouts")).size());
+		assertEquals(List.of("D6"), names(json, 6));
+		assertEquals(List.of("D14"), names(json, 7));
+		assertEquals(List.of("D20"), names(json, 13));
+		assertEquals(List.of(), names(json, 14));
+		assertEquals(List.of(), names(json, 20));
 	}
 
 	@Test
