@@ -84,14 +84,7 @@ public class ScheduledWorkoutService {
 		WorkoutRequest contentRequest = request.content();
 		validator.checkExerciseCount(contentRequest);
 		Workout workout = loadEditable(coach, id);
-		Set<UUID> existing = WorkoutContent.exerciseIds(workout);
-		Set<UUID> lookup = WorkoutContent.requestedIds(contentRequest);
-		lookup.addAll(existing);
-		Map<UUID, Exercise> visible = content.visibleById(coach, lookup);
-		validator.validate(contentRequest, WorkoutContent.allowed(visible, existing));
-		workout.getExercises().clear();
-		workouts.flush();
-		WorkoutContent.apply(workout, contentRequest);
+		Map<UUID, Exercise> visible = content.replaceContent(coach, workout, contentRequest, validator, workouts);
 		workout.setScheduledDate(request.scheduledDate());
 		applyTime(workout, time);
 		workout.touch();

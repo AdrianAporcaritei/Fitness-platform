@@ -1684,6 +1684,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '409':
+          description: WORKOUT_COMPLETED (a COMPLETED workout can never be modified).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     delete:
       operationId: removePlanWorkout
       summary: Remove a workout from the plan.
@@ -1730,6 +1736,12 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (workoutId is not in that plan).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: WORKOUT_COMPLETED (a COMPLETED workout can never be deleted).
           content:
             application/problem+json:
               schema:
@@ -1792,7 +1804,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: PLAN_DAY_FULL (the target day already has 5 workouts).
+          description: PLAN_DAY_FULL (the target day already has 5 workouts) or WORKOUT_COMPLETED (a COMPLETED workout can never be moved to another day).
           content:
             application/problem+json:
               schema:

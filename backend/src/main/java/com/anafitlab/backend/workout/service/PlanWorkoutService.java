@@ -81,14 +81,7 @@ public class PlanWorkoutService {
 		Workout workout = workouts.findForUpdateByIdAndWorkoutPlanId(workoutId, planId)
 			.orElseThrow(PlanWorkoutService::notFound);
 		requireEditable(workout);
-		Set<UUID> existing = WorkoutContent.exerciseIds(workout);
-		Set<UUID> lookup = WorkoutContent.requestedIds(request);
-		lookup.addAll(existing);
-		Map<UUID, Exercise> visible = content.visibleById(coach, lookup);
-		validator.validate(request, WorkoutContent.allowed(visible, existing));
-		workout.getExercises().clear();
-		workouts.flush();
-		WorkoutContent.apply(workout, request);
+		Map<UUID, Exercise> visible = content.replaceContent(coach, workout, request, validator, workouts);
 		workout.touch();
 		Workout saved = workouts.saveAndFlush(workout);
 		plan.touch();

@@ -53,14 +53,7 @@ public class WorkoutService {
 	public WorkoutResponse update(CurrentUser coach, UUID id, WorkoutRequest request) {
 		validator.checkExerciseCount(request);
 		Workout workout = loadForUpdate(coach, id);
-		Set<UUID> existing = WorkoutContent.exerciseIds(workout);
-		Set<UUID> lookup = WorkoutContent.requestedIds(request);
-		lookup.addAll(existing);
-		Map<UUID, Exercise> visible = content.visibleById(coach, lookup);
-		validator.validate(request, WorkoutContent.allowed(visible, existing));
-		workout.getExercises().clear();
-		workouts.flush();
-		WorkoutContent.apply(workout, request);
+		Map<UUID, Exercise> visible = content.replaceContent(coach, workout, request, validator, workouts);
 		workout.touch();
 		Workout saved = workouts.saveAndFlush(workout);
 		return WorkoutContent.toResponse(saved, visible);

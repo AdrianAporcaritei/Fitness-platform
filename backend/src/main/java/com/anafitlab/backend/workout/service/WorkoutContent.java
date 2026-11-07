@@ -23,6 +23,7 @@ import com.anafitlab.backend.workout.entity.Workout;
 import com.anafitlab.backend.workout.entity.WorkoutExercise;
 import com.anafitlab.backend.workout.entity.WorkoutSet;
 import com.anafitlab.backend.workout.repository.ExerciseRepository;
+import com.anafitlab.backend.workout.repository.WorkoutRepository;
 import com.anafitlab.backend.workout.util.SupersetGroups;
 
 /** Workout content code shared by the library ({@link WorkoutService}) and the bookings. */
@@ -48,6 +49,23 @@ public class WorkoutContent {
 			return Map.of();
 		}
 		return exercises.findVisible(ids, coach.id()).stream().collect(Collectors.toMap(Exercise::getId, Function.identity()));
+	}
+
+	/**
+	 * Validates the request against the workout's current content and replaces that content with it.
+	 * Returns the exercises visible to the coach, for building the response. The caller touches and saves.
+	 */
+	public Map<UUID, Exercise> replaceContent(CurrentUser coach, Workout workout, WorkoutRequest request,
+			WorkoutContentValidator validator, WorkoutRepository workouts) {
+		Set<UUID> existing = exerciseIds(workout);
+		Set<UUID> lookup = requestedIds(request);
+		lookup.addAll(existing);
+		Map<UUID, Exercise> visible = visibleById(coach, lookup);
+		validator.validate(request, allowed(visible, existing));
+		workout.getExercises().clear();
+		workouts.flush();
+		apply(workout, request);
+		return visible;
 	}
 
 	/** Live visible exercises, plus deleted ones the workout already holds. */
