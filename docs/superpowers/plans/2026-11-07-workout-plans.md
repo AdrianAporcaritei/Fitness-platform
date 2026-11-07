@@ -192,7 +192,7 @@
 **Files:**
 - Create: `app/lib/features/coach/workouts/plans/plans_repository.dart`, `plan_list_query.dart`, `plans_page.dart`, `plan_details_dialog.dart`
 - Modify: `app/lib/features/coach/workouts/workouts_tabs.dart`, `app/lib/core/routing/router.dart`, `app/lib/core/errors/error_messages.dart`, `app/lib/core/l10n/app_en.arb`, `app_ro.arb`
-- Test: `app/test/features/coach/workouts/plans_page_test.dart`, `plan_list_query_test.dart`, `app/test/core/routing/…` (the existing tabs/router test file that covers Workouts tabs)
+- Test: `app/test/features/coach/workouts/plans_page_test.dart`, `plan_list_query_test.dart`, `app/test/features/coach/coach_shell_test.dart` (existing Workouts tabs tests)
 
 **Interfaces:**
 - Produces:
@@ -232,7 +232,7 @@
   - Action handling in `PlanPage`: one action at a time (`_busy` disables all controls and shows a small progress indicator in the header); the returned `WorkoutPlan` is kept in page state and shown (no second GET), and `planListProvider` is invalidated so the list is fresh on return; `ApiError` → snackbar `errorMessage`; 404 `WORKOUT_PLAN_NOT_FOUND` → back to the list with the snackbar.
   - Limits in UI: "+" disabled when the day has `maxPerDay` workouts; "Add week" and "Duplicate week" disabled at `maxWeeks`; "Delete week" hidden when `weeks == 1`; "Delete week" confirms only when that week has workouts; "Remove" always confirms.
   - `showMoveWorkoutDialog(BuildContext, {required int weeks, required int dayIndex}) → Future<int?>`: week dropdown (1…weeks) + 7 weekday `ChoiceChip`s, current day preselected, Move disabled while unchanged.
-  - Strings: `planWeek` "Week {n}", `planAddWeek` "Add week", `planDuplicateWeek` "Duplicate week", `planDeleteWeek` "Delete week", `planDeleteWeekTitle` "Delete week {n}?", `planDeleteWeekBody` "Its workouts will be deleted and later weeks move up.", `planAddWorkout` "Add workout", `planMoveTo` "Move to…", `planMove` "Move", `planRemove` "Remove", `planRemoveTitle` "Remove workout?", `planRemoveBody` "Changes made to this copy will be lost.", `planEmptyHint` "Add workouts with +.", `planDayLabel` "Week {week}, {weekday}".
+  - Strings: `planWeekTitle` "Week {n}", `planAddWeek` "Add week", `planDuplicateWeek` "Duplicate week", `planDeleteWeek` "Delete week", `planDeleteWeekTitle` "Delete week {n}?", `planDeleteWeekBody` "Its workouts will be deleted and later weeks move up.", `planAddWorkout` "Add workout", `planMoveTo` "Move to…", `planMove` "Move", `planRemove` "Remove", `planRemoveTitle` "Remove workout?", `planRemoveBody` "Changes made to this copy will be lost.", `planEmptyHint` "Add workouts with +.", `planWeekDayLabel` "Week {week}, {weekday}" (the `.arb` keys are named so they never read like the `plan_days.dart` functions).
 
 - [ ] **Step 1: Write failing tests**
   - `plan_days_test.dart`: `planWeek(0)=1`, `planWeek(7)=2`, `planWeekday(9)=2`, `planDayIndex(3, 4)=18`; `planDayLabel` en for 8 → "Week 2, Tue".
