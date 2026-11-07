@@ -279,3 +279,10 @@ Layout: the switch is a `SegmentedButton` above the search; client rows show `na
 - [ ] **Step 1:** Full `cd backend && ./mvnw test`, `cd app && flutter analyze && flutter test` — all green; record counts.
 - [ ] **Step 2:** The user runs the app (`docker compose up -d`, backend with `local` profile, `flutter run -d web-server --web-port 5173`) and checks: assign a template from its page (overlap warning on a second assign), client plan grid with dates, a calendar move inside/outside the range, End plan, Change start, delete with/without history, PAUSED client read-only.
 - [ ] **Step 3:** Append a `## Verification (date)` section to this plan with the counts and the user's result; commit `docs: client plans verification notes`.
+
+## Verification (2026-11-07)
+
+- Executed subagent-driven: Tasks 1–10 each implemented and reviewed (spec + quality), then a whole-branch review. Its two Important findings (booking editor editable for ended-plan / non-PLANNED plan workouts with unmapped 409 codes; Delete offered on a paused client's plan) and three minors were fixed in one wave (9e0e25c, e071eda) and re-reviewed.
+- Final run at e071eda: backend `./mvnw test` 502 tests, 0 failures; app `flutter analyze` clean, `flutter test` 639 passed.
+- Rulings taken during execution: tightened `ck_workout_plan_ended_at` (templates can never carry `ended_at`; spec §3.1 updated); End computes "today" from the clock instant in the client's zone; the calendar path answers 404 `WORKOUT_NOT_FOUND` for a non-writable client; Delete plan returns to the Clients list; the booking editor loads the plan to limit the date picker to the plan range and to go read-only on ended plans; start times are not copied by duplicate week / assign; the move dialog shows no dates.
+- Browser check by the user on 2026-11-07: approved ("looks good").
