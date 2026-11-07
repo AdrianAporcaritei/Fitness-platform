@@ -20,6 +20,9 @@ _CalendarEntry _$CalendarEntryFromJson(Map<String, dynamic> json) =>
       relationshipStatus: CurrentRelationshipStatus.fromJson(
         json['relationshipStatus'] as String,
       ),
+      planId: json['planId'] as String?,
+      planName: json['planName'] as String?,
+      dayIndex: (json['dayIndex'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$CalendarEntryToJson(_CalendarEntry instance) =>
@@ -34,4 +37,7 @@ Map<String, dynamic> _$CalendarEntryToJson(_CalendarEntry instance) =>
       'clientLastName': instance.clientLastName,
       'status': instance.status.toJson(),
       'relationshipStatus': instance.relationshipStatus.toJson(),
+      'planId': instance.planId,
+      'planName': instance.planName,
+      'dayIndex': instance.dayIndex,
     };

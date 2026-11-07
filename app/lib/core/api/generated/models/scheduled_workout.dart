@@ -34,6 +34,13 @@ abstract class ScheduledWorkout with _$ScheduledWorkout {
     required String clientTimezone,
     required WorkoutStatus status,
     required CurrentRelationshipStatus relationshipStatus,
+
+    /// The client plan this workout belongs to; null for a plain booking.
+    required String? planId,
+    required String? planName,
+
+    /// Position in the plan (0 is the first Monday); null for a plain booking.
+    required int? dayIndex,
     String? description,
   }) = _ScheduledWorkout;
   

@@ -27,6 +27,13 @@ abstract class CalendarEntry with _$CalendarEntry {
     required String clientLastName,
     required WorkoutStatus status,
     required CurrentRelationshipStatus relationshipStatus,
+
+    /// The client plan this workout belongs to; null for a plain booking.
+    required String? planId,
+    required String? planName,
+
+    /// Position in the plan (0 is the first Monday); null for a plain booking.
+    required int? dayIndex,
   }) = _CalendarEntry;
   
   factory CalendarEntry.fromJson(Map<String, Object?> json) => _$CalendarEntryFromJson(json);

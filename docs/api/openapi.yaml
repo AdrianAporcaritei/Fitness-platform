@@ -1248,7 +1248,7 @@ paths:
     get:
       operationId: listWorkoutPlans
       summary: The coach's workout plans, paginated.
-      description: Ordered by updatedAt descending, then id. Never includes other coaches' plans. Available to coaches whose email is not yet verified.
+      description: With kind TEMPLATE (default) the coach's templates ordered by updatedAt descending, then id. With kind CLIENT the coach's client plans ordered by startDate descending, then name, then id; client plans of clients the coach can no longer read (ENDED relationship) are not listed. Never includes other coaches' plans. Available to coaches whose email is not yet verified.
       tags: [workout-plans]
       security:
         - bearerAuth: []
@@ -1260,6 +1260,19 @@ paths:
           schema:
             type: string
             maxLength: 100
+        - name: kind
+          in: query
+          required: false
+          description: Which plans to list. Default TEMPLATE.
+          schema:
+            $ref: '#/components/schemas/WorkoutPlanKind'
+        - name: clientId
+          in: query
+          required: false
+          description: Only this client's plans. Used only with kind CLIENT (ignored for TEMPLATE).
+          schema:
+            type: string
+            format: uuid
         - name: page
           in: query
           required: false
@@ -1284,7 +1297,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/WorkoutPlanPage'
         '400':
-          description: Validation failed (TOO_LONG for q, MIN or MAX for page and size) or MALFORMED_REQUEST (non-numeric page or size).
+          description: Validation failed (TOO_LONG for q, MIN or MAX for page and size) or MALFORMED_REQUEST (non-numeric page or size, unknown kind, clientId is not a UUID).
           content:
             application/problem+json:
               schema:
@@ -1378,7 +1391,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
           content:
             application/problem+json:
               schema:
@@ -1428,7 +1441,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: PLAN_ENDED (any write except delete on an ended client plan).
           content:
             application/problem+json:
               schema:
@@ -1468,7 +1487,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: PLAN_HAS_HISTORY (a workout of the client plan is not PLANNED; end the plan instead). Deleting an ended client plan is allowed under the same rule.
           content:
             application/problem+json:
               schema:
@@ -1514,7 +1539,181 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: PLAN_NOT_TEMPLATE (a client plan cannot be duplicated).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /coach/workout-plans/{id}/assign:
+    post:
+      operationId: assignWorkoutPlan
+      summary: Assign a template to a client as a dated copy.
+      description: Deep-copies the template (name, description, weeks, workouts, exercises, sets) into a new client plan with status ACTIVE and sourceTemplateId set. Each copied workout is PLANNED with scheduledDate = startDate + dayIndex. The template is unchanged. The client must have an ACTIVE relationship with the coach.
+      tags: [workout-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignWorkoutPlanRequest'
+      responses:
+        '201':
+          description: The new client plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutPlan'
+        '400':
+          description: Validation failed (VALIDATION_FAILED with clientId REQUIRED, startDate REQUIRED or NOT_MONDAY) or MALFORMED_REQUEST (id or clientId is not a UUID, startDate is not yyyy-MM-dd).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or CLIENT_NOT_FOUND (not an ACTIVE client of the coach; a PAUSED client is read-only).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: PLAN_NOT_TEMPLATE (a client plan cannot be assigned).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /coach/workout-plans/{id}/end:
+    post:
+      operationId: endWorkoutPlan
+      summary: End a client plan.
+      description: Deletes the PLANNED workouts dated today or later (today in the client's time zone), keeps earlier and non-PLANNED workouts, and sets status ENDED. weeks and endDate are unchanged. Available only on client plans; a template answers 404.
+      tags: [workout-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The ended plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutPlan'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, another coach's plan, a template, or a client plan whose client is not an ACTIVE client of the coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: PLAN_ENDED (the plan is already ended).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /coach/workout-plans/{id}/start:
+    post:
+      operationId: changeWorkoutPlanStart
+      summary: Move a client plan to a new start date.
+      description: Sets startDate and re-dates every workout to startDate + dayIndex. Allowed only while every workout is PLANNED. Available only on client plans; a template answers 404.
+      tags: [workout-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePlanStartRequest'
+      responses:
+        '200':
+          description: The updated plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutPlan'
+        '400':
+          description: Validation failed (VALIDATION_FAILED with startDate REQUIRED or NOT_MONDAY) or MALFORMED_REQUEST (id is not a UUID, startDate is not yyyy-MM-dd).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, another coach's plan, a template, or a client plan whose client is not an ACTIVE client of the coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: PLAN_ENDED (the plan is ended) or PLAN_HAS_HISTORY (a workout is not PLANNED).
           content:
             application/problem+json:
               schema:
@@ -1566,13 +1765,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (libraryWorkoutId is not one of the coach's library workouts).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (libraryWorkoutId is not one of the coach's library workouts). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: PLAN_DAY_FULL (the day already has 5 workouts).
+          description: PLAN_DAY_FULL (the day already has 5 workouts) or PLAN_ENDED (any write except delete on an ended client plan).
           content:
             application/problem+json:
               schema:
@@ -1623,7 +1822,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (workoutId is not in that plan).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (workoutId is not in that plan). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
           content:
             application/problem+json:
               schema:
@@ -1679,13 +1878,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (workoutId is not in that plan).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (workoutId is not in that plan). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: WORKOUT_COMPLETED (a COMPLETED workout can never be modified).
+          description: WORKOUT_NOT_PLANNED (only a PLANNED workout can be modified; on a template this never occurs) or PLAN_ENDED (any write except delete on an ended client plan).
           content:
             application/problem+json:
               schema:
@@ -1735,13 +1934,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (workoutId is not in that plan).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (workoutId is not in that plan). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: WORKOUT_COMPLETED (a COMPLETED workout can never be deleted).
+          description: WORKOUT_NOT_PLANNED (only a PLANNED workout can be removed) or PLAN_ENDED (any write except delete on an ended client plan).
           content:
             application/problem+json:
               schema:
@@ -1798,13 +1997,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (workoutId is not in that plan).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan) or WORKOUT_NOT_FOUND (workoutId is not in that plan). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: PLAN_DAY_FULL (the target day already has 5 workouts) or WORKOUT_COMPLETED (a COMPLETED workout can never be moved to another day).
+          description: PLAN_DAY_FULL (the target day already has 5 workouts), WORKOUT_NOT_PLANNED (only a PLANNED workout can be moved to another day) or PLAN_ENDED (any write except delete on an ended client plan).
           content:
             application/problem+json:
               schema:
@@ -1849,13 +2048,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, or another coach's plan). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: PLAN_MAX_WEEKS (the plan already has 52 weeks).
+          description: PLAN_MAX_WEEKS (the plan already has 52 weeks) or PLAN_ENDED (any write except delete on an ended client plan).
           content:
             application/problem+json:
               schema:
@@ -1908,13 +2107,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, another coach's plan, or week outside 1 to the plan's weeks).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, another coach's plan, or week outside 1 to the plan's weeks). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: PLAN_MAX_WEEKS (the plan already has 52 weeks).
+          description: PLAN_MAX_WEEKS (the plan already has 52 weeks) or PLAN_ENDED (any write except delete on an ended client plan).
           content:
             application/problem+json:
               schema:
@@ -1967,13 +2166,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_PLAN_NOT_FOUND (unknown id, another coach's plan, or week outside 1 to the plan's weeks).
+          description: WORKOUT_PLAN_NOT_FOUND (unknown id, another coach's plan, or week outside 1 to the plan's weeks). On a client plan this is also the answer when the plan's client is not one of the coach's ACTIVE or PAUSED clients (an ENDED relationship hides the plan); a write is also refused with 404 when the client is PAUSED (read-only).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: PLAN_LAST_WEEK (a plan keeps at least one week).
+          description: PLAN_LAST_WEEK (a plan keeps at least one week), WORKOUT_NOT_PLANNED (the week or a later week holds a workout that is not PLANNED) or PLAN_ENDED (any write except delete on an ended client plan).
           content:
             application/problem+json:
               schema:
@@ -2157,7 +2356,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ScheduledWorkout'
         '400':
-          description: Validation failed (VALIDATION_FAILED with field errors by full path, e.g. `exercises[2].sets[0].reps`, with codes REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, EXERCISE_NOT_AVAILABLE, SUPERSET_INVALID, plus, for startTime and durationMinutes, REQUIRED for a field without its partner, startTime INVALID for a bad format, durationMinutes OUT_OF_RANGE for a value outside 5-600 or a booking that ends after 24:00) or MALFORMED_REQUEST (id is not a UUID, a date is neither yyyy-MM-dd nor an ISO date-time such as 2026-11-04T00:00:00.000, whose date part is used, unknown set type).
+          description: Validation failed (VALIDATION_FAILED with field errors by full path, e.g. `exercises[2].sets[0].reps`, with codes REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, EXERCISE_NOT_AVAILABLE, SUPERSET_INVALID, plus, for startTime and durationMinutes, REQUIRED for a field without its partner, startTime INVALID for a bad format, durationMinutes OUT_OF_RANGE for a value outside 5-600 or a booking that ends after 24:00) or MALFORMED_REQUEST (id is not a UUID, a date is neither yyyy-MM-dd nor an ISO date-time such as 2026-11-04T00:00:00.000, whose date part is used, unknown set type). For a plan workout also VALIDATION_FAILED with scheduledDate OUT_OF_RANGE (outside the plan's start to end date); nothing changes.
           content:
             application/problem+json:
               schema:
@@ -2175,13 +2374,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of one of the coach's ACTIVE clients; a PAUSED client is read-only).
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of one of the coach's ACTIVE clients; a PAUSED client is read-only). Plan workouts follow the plan's client access, so an ENDED relationship hides them.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: WORKOUT_COMPLETED (a COMPLETED workout can never be modified).
+          description: WORKOUT_COMPLETED (a COMPLETED plain booking can never be modified), or for a plan workout WORKOUT_NOT_PLANNED (the workout is not PLANNED), PLAN_ENDED (the plan is ended) or PLAN_DAY_FULL (the target day already has 5 plan workouts).
           content:
             application/problem+json:
               schema:
@@ -2189,7 +2388,7 @@ paths:
     delete:
       operationId: deleteScheduledWorkout
       summary: Permanently delete a scheduled workout.
-      description: A COMPLETED workout can never be deleted.
+      description: A COMPLETED plain booking can never be deleted. Deleting a plan workout removes it from its client plan; it must be PLANNED.
       tags: [calendar]
       security:
         - bearerAuth: []
@@ -2228,7 +2427,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: WORKOUT_COMPLETED (a COMPLETED workout can never be deleted).
+          description: WORKOUT_COMPLETED (a COMPLETED plain booking), or for a plan workout WORKOUT_NOT_PLANNED (the workout is not PLANNED) or PLAN_ENDED (the plan is ended).
           content:
             application/problem+json:
               schema:
@@ -3377,7 +3576,7 @@ components:
       enum: [ACTIVE, PAUSED]
     CalendarEntry:
       type: object
-      required: [id, date, startTime, durationMinutes, workoutName, clientId, clientFirstName, clientLastName, status, relationshipStatus]
+      required: [id, date, startTime, durationMinutes, workoutName, clientId, clientFirstName, clientLastName, status, relationshipStatus, planId, planName, dayIndex]
       properties:
         id:
           type: string
@@ -3407,6 +3606,16 @@ components:
           $ref: '#/components/schemas/WorkoutStatus'
         relationshipStatus:
           $ref: '#/components/schemas/CurrentRelationshipStatus'
+        planId:
+          type: [string, 'null']
+          format: uuid
+          description: The client plan this workout belongs to; null for a plain booking.
+        planName:
+          type: [string, 'null']
+        dayIndex:
+          type: [integer, 'null']
+          format: int32
+          description: Position in the plan (0 is the first Monday); null for a plain booking.
     BookWorkoutRequest:
       type: object
       required: [clientId, workoutId, date]
@@ -3461,7 +3670,7 @@ components:
           description: Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
     ScheduledWorkout:
       type: object
-      required: [id, name, exercises, createdAt, updatedAt, clientId, clientFirstName, clientLastName, scheduledDate, startTime, durationMinutes, clientTimezone, status, relationshipStatus]
+      required: [id, name, exercises, createdAt, updatedAt, clientId, clientFirstName, clientLastName, scheduledDate, startTime, durationMinutes, clientTimezone, status, relationshipStatus, planId, planName, dayIndex]
       properties:
         id:
           type: string
@@ -3506,6 +3715,16 @@ components:
           $ref: '#/components/schemas/WorkoutStatus'
         relationshipStatus:
           $ref: '#/components/schemas/CurrentRelationshipStatus'
+        planId:
+          type: [string, 'null']
+          format: uuid
+          description: The client plan this workout belongs to; null for a plain booking.
+        planName:
+          type: [string, 'null']
+        dayIndex:
+          type: [integer, 'null']
+          format: int32
+          description: Position in the plan (0 is the first Monday); null for a plain booking.
     WorkoutListPage:
       type: object
       required: [items, page, size, totalItems, totalPages]
@@ -3523,6 +3742,32 @@ components:
           format: int64
         totalPages:
           type: integer
+    WorkoutPlanStatus:
+      type: string
+      enum: [ACTIVE, ENDED]
+    WorkoutPlanKind:
+      type: string
+      enum: [TEMPLATE, CLIENT]
+    AssignWorkoutPlanRequest:
+      type: object
+      required: [clientId, startDate]
+      properties:
+        clientId:
+          type: string
+          format: uuid
+          description: An ACTIVE client of the coach.
+        startDate:
+          type: string
+          format: date
+          description: Must be a Monday.
+    ChangePlanStartRequest:
+      type: object
+      required: [startDate]
+      properties:
+        startDate:
+          type: string
+          format: date
+          description: Must be a Monday.
     WorkoutPlanRequest:
       type: object
       required: [name]
@@ -3537,7 +3782,7 @@ components:
           description: Trimmed; blank is stored as null.
     WorkoutPlanSummary:
       type: object
-      required: [id, name, description, weeks, workoutCount, updatedAt]
+      required: [id, name, description, weeks, workoutCount, updatedAt, clientId, clientFirstName, clientLastName, startDate, endDate, status, sourceTemplateId, relationshipStatus]
       properties:
         id:
           type: string
@@ -3555,6 +3800,35 @@ components:
         updatedAt:
           type: string
           format: date-time
+        clientId:
+          type: [string, 'null']
+          format: uuid
+          description: The client of a client plan; null on a template.
+        clientFirstName:
+          type: [string, 'null']
+        clientLastName:
+          type: [string, 'null']
+        startDate:
+          type: [string, 'null']
+          format: date
+          description: First day (a Monday) of a client plan; null on a template.
+        endDate:
+          type: [string, 'null']
+          format: date
+          description: startDate + weeks * 7 - 1 (a Sunday); null on a template. Computed, unchanged when the plan is ended.
+        status:
+          oneOf:
+            - $ref: '#/components/schemas/WorkoutPlanStatus'
+            - type: 'null'
+        sourceTemplateId:
+          type: [string, 'null']
+          format: uuid
+          description: The template the client plan was copied from; null on a template, or when that template was deleted.
+        relationshipStatus:
+          oneOf:
+            - $ref: '#/components/schemas/CurrentRelationshipStatus'
+            - type: 'null'
+          description: The coach-client relationship of a client plan; null on a template.
     WorkoutPlanPage:
       type: object
       required: [items, page, size, totalItems, totalPages]
@@ -3574,7 +3848,7 @@ components:
           type: integer
     PlanWorkoutSummary:
       type: object
-      required: [id, name, dayIndex, exerciseCount]
+      required: [id, name, dayIndex, exerciseCount, scheduledDate, status]
       properties:
         id:
           type: string
@@ -3589,9 +3863,15 @@ components:
         exerciseCount:
           type: integer
           format: int32
+        scheduledDate:
+          type: [string, 'null']
+          format: date
+          description: startDate + dayIndex on a client plan; null on a template.
+        status:
+          $ref: '#/components/schemas/WorkoutStatus'
     WorkoutPlan:
       type: object
-      required: [id, name, description, weeks, createdAt, updatedAt, workouts]
+      required: [id, name, description, weeks, createdAt, updatedAt, workouts, clientId, clientFirstName, clientLastName, startDate, endDate, status, sourceTemplateId, relationshipStatus]
       properties:
         id:
           type: string
@@ -3614,6 +3894,35 @@ components:
           description: Ordered by dayIndex, then createdAt, then id.
           items:
             $ref: '#/components/schemas/PlanWorkoutSummary'
+        clientId:
+          type: [string, 'null']
+          format: uuid
+          description: The client of a client plan; null on a template.
+        clientFirstName:
+          type: [string, 'null']
+        clientLastName:
+          type: [string, 'null']
+        startDate:
+          type: [string, 'null']
+          format: date
+          description: First day (a Monday) of a client plan; null on a template.
+        endDate:
+          type: [string, 'null']
+          format: date
+          description: startDate + weeks * 7 - 1 (a Sunday); null on a template. Computed, unchanged when the plan is ended.
+        status:
+          oneOf:
+            - $ref: '#/components/schemas/WorkoutPlanStatus'
+            - type: 'null'
+        sourceTemplateId:
+          type: [string, 'null']
+          format: uuid
+          description: The template the client plan was copied from; null on a template, or when that template was deleted.
+        relationshipStatus:
+          oneOf:
+            - $ref: '#/components/schemas/CurrentRelationshipStatus'
+            - type: 'null'
+          description: The coach-client relationship of a client plan; null on a template.
     AddPlanWorkoutRequest:
       type: object
       required: [libraryWorkoutId, dayIndex]

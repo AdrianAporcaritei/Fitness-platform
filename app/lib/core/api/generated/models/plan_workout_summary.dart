@@ -4,6 +4,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'workout_status.dart';
+
 part 'plan_workout_summary.freezed.dart';
 part 'plan_workout_summary.g.dart';
 
@@ -16,6 +18,10 @@ abstract class PlanWorkoutSummary with _$PlanWorkoutSummary {
     /// (week - 1) * 7 + weekday, where weekday 0 is Monday.
     required int dayIndex,
     required int exerciseCount,
+
+    /// startDate + dayIndex on a client plan; null on a template.
+    required DateTime? scheduledDate,
+    required WorkoutStatus status,
   }) = _PlanWorkoutSummary;
   
   factory PlanWorkoutSummary.fromJson(Map<String, Object?> json) => _$PlanWorkoutSummaryFromJson(json);

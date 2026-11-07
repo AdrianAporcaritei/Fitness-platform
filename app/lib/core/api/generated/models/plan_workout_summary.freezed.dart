@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$PlanWorkoutSummary {
 
  String get id; String get name;/// (week - 1) * 7 + weekday, where weekday 0 is Monday.
- int get dayIndex; int get exerciseCount;
+ int get dayIndex; int get exerciseCount;/// startDate + dayIndex on a client plan; null on a template.
+ DateTime? get scheduledDate; WorkoutStatus get status;
 /// Create a copy of PlanWorkoutSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $PlanWorkoutSummaryCopyWith<PlanWorkoutSummary> get copyWith => _$PlanWorkoutSum
 @override
 bool operator ==(Object other) {
   final _this = this as PlanWorkoutSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlanWorkoutSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.dayIndex, _this.dayIndex) || other.dayIndex == _this.dayIndex)&&(identical(other.exerciseCount, _this.exerciseCount) || other.exerciseCount == _this.exerciseCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlanWorkoutSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.dayIndex, _this.dayIndex) || other.dayIndex == _this.dayIndex)&&(identical(other.exerciseCount, _this.exerciseCount) || other.exerciseCount == _this.exerciseCount)&&(identical(other.scheduledDate, _this.scheduledDate) || other.scheduledDate == _this.scheduledDate)&&(identical(other.status, _this.status) || other.status == _this.status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PlanWorkoutSummary;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.dayIndex,_this.exerciseCount);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.dayIndex,_this.exerciseCount,_this.scheduledDate,_this.status);
 }
 
 @override
 String toString() {
   final _this = this as PlanWorkoutSummary;
-  return 'PlanWorkoutSummary(id: ${_this.id}, name: ${_this.name}, dayIndex: ${_this.dayIndex}, exerciseCount: ${_this.exerciseCount})';
+  return 'PlanWorkoutSummary(id: ${_this.id}, name: ${_this.name}, dayIndex: ${_this.dayIndex}, exerciseCount: ${_this.exerciseCount}, scheduledDate: ${_this.scheduledDate}, status: ${_this.status})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $PlanWorkoutSummaryCopyWith<$Res>  {
   factory $PlanWorkoutSummaryCopyWith(PlanWorkoutSummary value, $Res Function(PlanWorkoutSummary) _then) = _$PlanWorkoutSummaryCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, int dayIndex, int exerciseCount
+ String id, String name, int dayIndex, int exerciseCount, DateTime? scheduledDate, WorkoutStatus status
 });
 
 
@@ -72,13 +73,15 @@ class _$PlanWorkoutSummaryCopyWithImpl<$Res>
 
 /// Create a copy of PlanWorkoutSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? dayIndex = null,Object? exerciseCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? dayIndex = null,Object? exerciseCount = null,Object? scheduledDate = freezed,Object? status = null,}) {
   return _then(PlanWorkoutSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,dayIndex: null == dayIndex ? _self.dayIndex : dayIndex // ignore: cast_nullable_to_non_nullable
 as int,exerciseCount: null == exerciseCount ? _self.exerciseCount : exerciseCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,scheduledDate: freezed == scheduledDate ? _self.scheduledDate : scheduledDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as WorkoutStatus,
   ));
 }
 
@@ -163,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  int dayIndex,  int exerciseCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  int dayIndex,  int exerciseCount,  DateTime? scheduledDate,  WorkoutStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlanWorkoutSummary() when $default != null:
-return $default(_that.id,_that.name,_that.dayIndex,_that.exerciseCount);case _:
+return $default(_that.id,_that.name,_that.dayIndex,_that.exerciseCount,_that.scheduledDate,_that.status);case _:
   return orElse();
 
 }
@@ -184,10 +187,10 @@ return $default(_that.id,_that.name,_that.dayIndex,_that.exerciseCount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  int dayIndex,  int exerciseCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  int dayIndex,  int exerciseCount,  DateTime? scheduledDate,  WorkoutStatus status)  $default,) {final _that = this;
 switch (_that) {
 case _PlanWorkoutSummary():
-return $default(_that.id,_that.name,_that.dayIndex,_that.exerciseCount);case _:
+return $default(_that.id,_that.name,_that.dayIndex,_that.exerciseCount,_that.scheduledDate,_that.status);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +207,10 @@ return $default(_that.id,_that.name,_that.dayIndex,_that.exerciseCount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  int dayIndex,  int exerciseCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  int dayIndex,  int exerciseCount,  DateTime? scheduledDate,  WorkoutStatus status)?  $default,) {final _that = this;
 switch (_that) {
 case _PlanWorkoutSummary() when $default != null:
-return $default(_that.id,_that.name,_that.dayIndex,_that.exerciseCount);case _:
+return $default(_that.id,_that.name,_that.dayIndex,_that.exerciseCount,_that.scheduledDate,_that.status);case _:
   return null;
 
 }
@@ -219,7 +222,7 @@ return $default(_that.id,_that.name,_that.dayIndex,_that.exerciseCount);case _:
 @JsonSerializable()
 
 class _PlanWorkoutSummary implements PlanWorkoutSummary {
-  const _PlanWorkoutSummary({required this.id, required this.name, required this.dayIndex, required this.exerciseCount});
+  const _PlanWorkoutSummary({required this.id, required this.name, required this.dayIndex, required this.exerciseCount, required this.scheduledDate, required this.status});
   factory _PlanWorkoutSummary.fromJson(Map<String, dynamic> json) => _$PlanWorkoutSummaryFromJson(json);
 
 @override final  String id;
@@ -227,6 +230,9 @@ class _PlanWorkoutSummary implements PlanWorkoutSummary {
 /// (week - 1) * 7 + weekday, where weekday 0 is Monday.
 @override final  int dayIndex;
 @override final  int exerciseCount;
+/// startDate + dayIndex on a client plan; null on a template.
+@override final  DateTime? scheduledDate;
+@override final  WorkoutStatus status;
 
 /// Create a copy of PlanWorkoutSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlanWorkoutSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.dayIndex, dayIndex) || other.dayIndex == dayIndex)&&(identical(other.exerciseCount, exerciseCount) || other.exerciseCount == exerciseCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlanWorkoutSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.dayIndex, dayIndex) || other.dayIndex == dayIndex)&&(identical(other.exerciseCount, exerciseCount) || other.exerciseCount == exerciseCount)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.status, status) || other.status == status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,dayIndex,exerciseCount);
+    return Object.hash(runtimeType,id,name,dayIndex,exerciseCount,scheduledDate,status);
 }
 
 @override
 String toString() {
-    return 'PlanWorkoutSummary(id: $id, name: $name, dayIndex: $dayIndex, exerciseCount: $exerciseCount)';
+    return 'PlanWorkoutSummary(id: $id, name: $name, dayIndex: $dayIndex, exerciseCount: $exerciseCount, scheduledDate: $scheduledDate, status: $status)';
 }
 
 
@@ -263,7 +269,7 @@ abstract mixin class _$PlanWorkoutSummaryCopyWith<$Res> implements $PlanWorkoutS
   factory _$PlanWorkoutSummaryCopyWith(_PlanWorkoutSummary value, $Res Function(_PlanWorkoutSummary) _then) = __$PlanWorkoutSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, int dayIndex, int exerciseCount
+ String id, String name, int dayIndex, int exerciseCount, DateTime? scheduledDate, WorkoutStatus status
 });
 
 
@@ -280,13 +286,15 @@ class __$PlanWorkoutSummaryCopyWithImpl<$Res>
 
 /// Create a copy of PlanWorkoutSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? dayIndex = null,Object? exerciseCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? dayIndex = null,Object? exerciseCount = null,Object? scheduledDate = freezed,Object? status = null,}) {
   return _then(_PlanWorkoutSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,dayIndex: null == dayIndex ? _self.dayIndex : dayIndex // ignore: cast_nullable_to_non_nullable
 as int,exerciseCount: null == exerciseCount ? _self.exerciseCount : exerciseCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,scheduledDate: freezed == scheduledDate ? _self.scheduledDate : scheduledDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as WorkoutStatus,
   ));
 }
 

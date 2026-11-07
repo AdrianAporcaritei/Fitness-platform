@@ -295,6 +295,9 @@ Map<String, dynamic> calendarEntryJson({
   String clientLastName = 'Pop',
   String status = 'PLANNED',
   String relationshipStatus = 'ACTIVE',
+  String? planId,
+  String? planName,
+  int? dayIndex,
 }) => {
   'id': id,
   'date': date,
@@ -306,6 +309,9 @@ Map<String, dynamic> calendarEntryJson({
   'clientLastName': clientLastName,
   'status': status,
   'relationshipStatus': relationshipStatus,
+  'planId': planId,
+  'planName': planName,
+  'dayIndex': dayIndex,
 };
 
 Map<String, dynamic> scheduledWorkoutJson({
@@ -324,6 +330,9 @@ Map<String, dynamic> scheduledWorkoutJson({
   String clientTimezone = 'Europe/Bucharest',
   String status = 'PLANNED',
   String relationshipStatus = 'ACTIVE',
+  String? planId,
+  String? planName,
+  int? dayIndex,
 }) => {
   ...workoutJson(
     id: id,
@@ -342,6 +351,9 @@ Map<String, dynamic> scheduledWorkoutJson({
   'clientTimezone': clientTimezone,
   'status': status,
   'relationshipStatus': relationshipStatus,
+  'planId': planId,
+  'planName': planName,
+  'dayIndex': dayIndex,
 };
 
 Map<String, dynamic> planWorkoutSummaryJson({
@@ -349,11 +361,15 @@ Map<String, dynamic> planWorkoutSummaryJson({
   String name = 'Push day',
   int dayIndex = 0,
   int exerciseCount = 1,
+  String? scheduledDate,
+  String status = 'PLANNED',
 }) => {
   'id': id,
   'name': name,
   'dayIndex': dayIndex,
   'exerciseCount': exerciseCount,
+  'scheduledDate': scheduledDate,
+  'status': status,
 };
 
 Map<String, dynamic> workoutPlanJson({
@@ -364,6 +380,14 @@ Map<String, dynamic> workoutPlanJson({
   List<Map<String, dynamic>> workouts = const [],
   String createdAt = '2026-10-20T09:00:00Z',
   String updatedAt = '2026-10-20T09:00:00Z',
+  String? clientId,
+  String? clientFirstName,
+  String? clientLastName,
+  String? startDate,
+  String? endDate,
+  String? status,
+  String? sourceTemplateId,
+  String? relationshipStatus,
 }) => {
   'id': id,
   'name': name,
@@ -372,6 +396,14 @@ Map<String, dynamic> workoutPlanJson({
   'createdAt': createdAt,
   'updatedAt': updatedAt,
   'workouts': workouts,
+  'clientId': clientId,
+  'clientFirstName': clientFirstName,
+  'clientLastName': clientLastName,
+  'startDate': startDate,
+  'endDate': endDate,
+  'status': status,
+  'sourceTemplateId': sourceTemplateId,
+  'relationshipStatus': relationshipStatus,
 };
 
 Map<String, dynamic> workoutPlanSummaryJson({
@@ -381,6 +413,14 @@ Map<String, dynamic> workoutPlanSummaryJson({
   int weeks = 1,
   int workoutCount = 0,
   String updatedAt = '2026-10-20T09:00:00Z',
+  String? clientId,
+  String? clientFirstName,
+  String? clientLastName,
+  String? startDate,
+  String? endDate,
+  String? status,
+  String? sourceTemplateId,
+  String? relationshipStatus,
 }) => {
   'id': id,
   'name': name,
@@ -388,6 +428,14 @@ Map<String, dynamic> workoutPlanSummaryJson({
   'weeks': weeks,
   'workoutCount': workoutCount,
   'updatedAt': updatedAt,
+  'clientId': clientId,
+  'clientFirstName': clientFirstName,
+  'clientLastName': clientLastName,
+  'startDate': startDate,
+  'endDate': endDate,
+  'status': status,
+  'sourceTemplateId': sourceTemplateId,
+  'relationshipStatus': relationshipStatus,
 };
 
 Map<String, dynamic> workoutPlanPageJson({

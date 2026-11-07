@@ -26,6 +26,9 @@ _ScheduledWorkout _$ScheduledWorkoutFromJson(Map<String, dynamic> json) =>
       relationshipStatus: CurrentRelationshipStatus.fromJson(
         json['relationshipStatus'] as String,
       ),
+      planId: json['planId'] as String?,
+      planName: json['planName'] as String?,
+      dayIndex: (json['dayIndex'] as num?)?.toInt(),
       description: json['description'] as String?,
     );
 
@@ -45,5 +48,8 @@ Map<String, dynamic> _$ScheduledWorkoutToJson(_ScheduledWorkout instance) =>
       'clientTimezone': instance.clientTimezone,
       'status': instance.status.toJson(),
       'relationshipStatus': instance.relationshipStatus.toJson(),
+      'planId': instance.planId,
+      'planName': instance.planName,
+      'dayIndex': instance.dayIndex,
       'description': instance.description,
     };

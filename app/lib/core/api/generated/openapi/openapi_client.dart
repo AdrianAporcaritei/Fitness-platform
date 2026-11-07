@@ -7,10 +7,12 @@ import 'package:retrofit/retrofit.dart';
 
 import '../models/add_client_request.dart';
 import '../models/add_plan_workout_request.dart';
+import '../models/assign_workout_plan_request.dart';
 import '../models/book_workout_request.dart';
 import '../models/calendar_entry.dart';
 import '../models/change_health_note_active_request.dart';
 import '../models/change_password_request.dart';
+import '../models/change_plan_start_request.dart';
 import '../models/change_relationship_request.dart';
 import '../models/client_list_page.dart';
 import '../models/client_list_status.dart';
@@ -54,6 +56,7 @@ import '../models/verify_email_request.dart';
 import '../models/workout.dart';
 import '../models/workout_list_page.dart';
 import '../models/workout_plan.dart';
+import '../models/workout_plan_kind.dart';
 import '../models/workout_plan_page.dart';
 import '../models/workout_plan_request.dart';
 import '../models/workout_request.dart';
@@ -310,9 +313,13 @@ abstract class OpenapiClient {
 
   /// The coach's workout plans, paginated.
   ///
-  /// Ordered by updatedAt descending, then id. Never includes other coaches' plans. Available to coaches whose email is not yet verified.
+  /// With kind TEMPLATE (default) the coach's templates ordered by updatedAt descending, then id. With kind CLIENT the coach's client plans ordered by startDate descending, then name, then id; client plans of clients the coach can no longer read (ENDED relationship) are not listed. Never includes other coaches' plans. Available to coaches whose email is not yet verified.
   ///
   /// [q] - Case-insensitive substring of the name.
+  ///
+  /// [kind] - Which plans to list. Default TEMPLATE.
+  ///
+  /// [clientId] - Only this client's plans. Used only with kind CLIENT (ignored for TEMPLATE).
   ///
   /// [page] - Zero-based page index.
   @GET('/coach/workout-plans')
@@ -320,6 +327,8 @@ abstract class OpenapiClient {
     @Query('page') int? page = 0,
     @Query('size') int? size = 20,
     @Query('q') String? q,
+    @Query('kind') WorkoutPlanKind? kind,
+    @Query('clientId') String? clientId,
   });
 
   /// Create an empty one-week plan.
@@ -353,6 +362,32 @@ abstract class OpenapiClient {
   @POST('/coach/workout-plans/{id}/duplicate')
   Future<WorkoutPlan> duplicateWorkoutPlan({
     @Path('id') required String id,
+  });
+
+  /// Assign a template to a client as a dated copy.
+  ///
+  /// Deep-copies the template (name, description, weeks, workouts, exercises, sets) into a new client plan with status ACTIVE and sourceTemplateId set. Each copied workout is PLANNED with scheduledDate = startDate + dayIndex. The template is unchanged. The client must have an ACTIVE relationship with the coach.
+  @POST('/coach/workout-plans/{id}/assign')
+  Future<WorkoutPlan> assignWorkoutPlan({
+    @Path('id') required String id,
+    @Body() required AssignWorkoutPlanRequest body,
+  });
+
+  /// End a client plan.
+  ///
+  /// Deletes the PLANNED workouts dated today or later (today in the client's time zone), keeps earlier and non-PLANNED workouts, and sets status ENDED. weeks and endDate are unchanged. Available only on client plans; a template answers 404.
+  @POST('/coach/workout-plans/{id}/end')
+  Future<WorkoutPlan> endWorkoutPlan({
+    @Path('id') required String id,
+  });
+
+  /// Move a client plan to a new start date.
+  ///
+  /// Sets startDate and re-dates every workout to startDate + dayIndex. Allowed only while every workout is PLANNED. Available only on client plans; a template answers 404.
+  @POST('/coach/workout-plans/{id}/start')
+  Future<WorkoutPlan> changeWorkoutPlanStart({
+    @Path('id') required String id,
+    @Body() required ChangePlanStartRequest body,
   });
 
   /// Add a copy of a library workout to a day of the plan.
@@ -459,7 +494,7 @@ abstract class OpenapiClient {
 
   /// Permanently delete a scheduled workout.
   ///
-  /// A COMPLETED workout can never be deleted.
+  /// A COMPLETED plain booking can never be deleted. Deleting a plan workout removes it from its client plan; it must be PLANNED.
   @DELETE('/coach/scheduled-workouts/{id}')
   Future<void> deleteScheduledWorkout({
     @Path('id') required String id,
