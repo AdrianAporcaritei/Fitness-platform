@@ -66,6 +66,18 @@ Future<FakeApi> _pumpSignedIn(
   );
   api.on(
     'GET',
+    '/coach/workout-plans',
+    (r) => FakeResponse.json(
+      200,
+      workoutPlanPageJson(
+        items: [workoutPlanSummaryJson()],
+        page: int.parse('${r.queryParameters['page'] ?? 0}'),
+        totalItems: 40,
+      ),
+    ),
+  );
+  api.on(
+    'GET',
     '/coach/exercises/abc',
     (_) => FakeResponse.json(200, exerciseJson(id: 'abc')),
   );
@@ -267,6 +279,23 @@ void main() {
         currentLocation(t),
         '/login?from=%2Fcoach%2Fworkouts%2Flibrary%2Fw1',
       );
+    });
+
+    for (final path in [
+      '/coach/workouts/plans',
+      '/coach/workouts/plans?q=strength&page=2',
+      '/coach/workouts/plans/x',
+      '/coach/workouts/plans/x/workouts/y',
+    ]) {
+      testWidgets('coach can open $path directly', (t) async {
+        await _pumpSignedIn(t, path, role: 'COACH');
+        expect(currentLocation(t), path);
+      });
+    }
+
+    testWidgets('unknown paths under plans go to the start', (t) async {
+      await _pumpSignedIn(t, '/coach/workouts/plans/x/y', role: 'COACH');
+      expect(currentLocation(t), '/coach/clients');
     });
 
     testWidgets('clients are kept out of workout routes', (t) async {

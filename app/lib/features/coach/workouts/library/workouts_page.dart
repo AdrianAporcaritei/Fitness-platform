@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,12 +12,10 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
+import '../list_page_parts.dart';
 import '../workouts_tabs.dart';
 import 'workout_list_query.dart';
 import 'workouts_repository.dart';
-
-/// Below this width the page uses phone gutters and rows stack.
-const _narrowBreakpoint = 600.0;
 
 /// The coach's workout library: search and server-side paging, both kept in
 /// the URL ([query]).
@@ -31,28 +28,19 @@ class WorkoutsPage extends ConsumerStatefulWidget {
   ConsumerState<WorkoutsPage> createState() => _WorkoutsPageState();
 }
 
-class _WorkoutsPageState extends ConsumerState<WorkoutsPage> {
-  static const _searchDelay = Duration(milliseconds: 300);
-
-  late final _search = TextEditingController(text: widget.query.search);
-  Timer? _debounce;
-  bool _busy = false;
+class _WorkoutsPageState extends ConsumerState<WorkoutsPage>
+    with ListPageLogic<WorkoutsPage> {
+  @override
+  String get querySearch => widget.query.search;
 
   @override
-  void didUpdateWidget(WorkoutsPage old) {
-    super.didUpdateWidget(old);
-    // The URL changed from outside the field (clear search, back button).
-    if (widget.query.search != _search.text && _debounce?.isActive != true) {
-      _search.text = widget.query.search;
-    }
-  }
+  void showSearch(String search) => _show(widget.query.withSearch(search));
 
   @override
-  void dispose() {
-    _debounce?.cancel();
-    _search.dispose();
-    super.dispose();
-  }
+  void showPage(int page) => _show(widget.query.withPage(page));
+
+  @override
+  void reloadList() => ref.invalidate(workoutListProvider);
 
   void _show(WorkoutListQuery query) {
     final params = query.toQueryParameters();
@@ -64,32 +52,11 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage> {
     );
   }
 
-  void _onSearchChanged(String value) {
-    _debounce?.cancel();
-    _debounce = Timer(_searchDelay, () {
-      if (mounted) _show(widget.query.withSearch(value));
-    });
-  }
-
-  void _clearSearch() {
-    _debounce?.cancel();
-    _search.clear();
-    _show(const WorkoutListQuery());
-  }
-
-  void _reload() => ref.invalidate(workoutListProvider);
-
-  /// An empty page after the last one.
-  bool _isPastEnd(WorkoutListPage page) =>
-      page.items.isEmpty &&
-      widget.query.page > 0 &&
-      widget.query.page >= page.totalPages;
-
   Future<void> _duplicate(WorkoutListItem item) {
     final l = AppLocalizations.of(context);
-    return _runAction(() async {
+    return runAction(() async {
       await ref.read(workoutsRepositoryProvider).duplicate(item.id);
-      _snack(l.workoutDuplicated);
+      snack(l.workoutDuplicated);
     });
   }
 
@@ -104,43 +71,17 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage> {
       destructive: true,
     );
     if (!confirmed || !mounted) return;
-    await _runAction(() async {
+    await runAction(() async {
       await ref.read(workoutsRepositoryProvider).delete(item.id);
-      _snack(l.workoutDeleted);
+      snack(l.workoutDeleted);
     });
   }
 
-  /// Runs a row action, reports a failure, then reloads the list (also after
-  /// a failure: the workout may have changed meanwhile).
-  Future<void> _runAction(Future<void> Function() action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await action();
-    } on ApiError catch (e) {
-      if (mounted) _snack(errorMessage(AppLocalizations.of(context), e));
-    } catch (_) {
-      if (mounted) {
-        _snack(
-          errorMessage(
-            AppLocalizations.of(context),
-            const ApiError(code: 'UNKNOWN'),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-        _reload();
-      }
-    }
-  }
-
-  void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
+  bool _isPastEnd(WorkoutListPage page) => isPastEnd(
+    itemCount: page.items.length,
+    page: widget.query.page,
+    totalPages: page.totalPages,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -150,14 +91,12 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage> {
 
     final page = result.value;
     if (page != null && _isPastEnd(page)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _show(query.withPage(max(0, page.totalPages - 1)));
-      });
+      showLastPageAfterFrame(page.totalPages);
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final narrow = constraints.maxWidth < _narrowBreakpoint;
+        final narrow = constraints.maxWidth < listNarrowBreakpoint;
         final gutter = narrow ? 16.0 : 32.0;
         return ListView(
           padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 32),
@@ -172,33 +111,21 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage> {
               ),
             ),
             const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 340),
-                child: TextField(
-                  controller: _search,
-                  onChanged: _onSearchChanged,
-                  maxLength: 100,
-                  decoration: InputDecoration(
-                    hintText: l.workoutsSearchHint,
-                    prefixIcon: const Icon(Icons.search, size: 20),
-                    isDense: true,
-                    counterText: '',
-                  ),
-                ),
-              ),
+            ListSearchField(
+              controller: search,
+              onChanged: onSearchChanged,
+              hint: l.workoutsSearchHint,
             ),
             const SizedBox(height: 16),
             if (result.hasError && !result.isLoading)
-              _Message(
+              ListMessage(
                 icon: Icons.cloud_off_outlined,
                 title: errorMessage(l, switch (result.error) {
                   final ApiError e => e,
                   _ => const ApiError(code: 'UNKNOWN'),
                 }),
                 action: OutlinedButton(
-                  onPressed: _reload,
+                  onPressed: reloadList,
                   child: Text(l.retry),
                 ),
               )
@@ -207,7 +134,7 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage> {
               // reloading; a new search or page shows the spinner instead.
               _buildPage(context, page, narrow: narrow)
             else
-              const _Centered(child: CircularProgressIndicator()),
+              const ListCentered(child: CircularProgressIndicator()),
           ],
         );
       },
@@ -223,18 +150,18 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage> {
     final query = widget.query;
     if (page.items.isEmpty) {
       if (_isPastEnd(page)) {
-        return const _Centered(child: CircularProgressIndicator());
+        return const ListCentered(child: CircularProgressIndicator());
       }
       return query.hasFilters
-          ? _Message(
+          ? ListMessage(
               icon: Icons.search_off,
               title: l.workoutsNoMatches,
               action: OutlinedButton(
-                onPressed: _clearSearch,
+                onPressed: clearSearch,
                 child: Text(l.workoutsClearSearch),
               ),
             )
-          : _Message(
+          : ListMessage(
               icon: Icons.fitness_center,
               title: l.workoutsEmptyTitle,
               body: l.workoutsEmptyBody,
@@ -244,7 +171,6 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage> {
               ),
             );
     }
-    final first = page.page * page.size + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -252,38 +178,18 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage> {
           _WorkoutRow(
             item,
             narrow: narrow,
-            enabled: !_busy,
+            enabled: !busy,
             onDuplicate: () => _duplicate(item),
             onDelete: () => _delete(item),
           ),
         const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Text(
-              l.clientsRange(
-                first,
-                first + page.items.length - 1,
-                page.totalItems,
-              ),
-              style: const TextStyle(color: AppTokens.textSubtle),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              tooltip: l.previousPage,
-              onPressed: page.page > 0
-                  ? () => _show(query.withPage(page.page - 1))
-                  : null,
-              icon: const Icon(Icons.chevron_left),
-            ),
-            IconButton(
-              tooltip: l.nextPage,
-              onPressed: page.page + 1 < page.totalPages
-                  ? () => _show(query.withPage(page.page + 1))
-                  : null,
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
+        ListPagination(
+          page: page.page,
+          size: page.size,
+          itemCount: page.items.length,
+          totalItems: page.totalItems,
+          totalPages: page.totalPages,
+          onPage: showPage,
         ),
       ],
     );
@@ -385,65 +291,4 @@ class _WorkoutRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({
-    required this.icon,
-    required this.title,
-    this.body,
-    required this.action,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? body;
-  final Widget action;
-
-  @override
-  Widget build(BuildContext context) {
-    final body = this.body;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 40, color: AppTokens.textSubtle),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          if (body != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTokens.textMuted),
-            ),
-          ],
-          const SizedBox(height: 20),
-          action,
-        ],
-      ),
-    );
-  }
-}
-
-class _Centered extends StatelessWidget {
-  const _Centered({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 48),
-    child: Center(child: child),
-  );
 }
