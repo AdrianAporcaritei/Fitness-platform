@@ -1,6 +1,7 @@
 package com.anafitlab.backend.workout.repository;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -10,6 +11,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.anafitlab.backend.common.util.LikePatterns;
+import com.anafitlab.backend.workout.entity.WorkoutStatus;
 
 /** The workout plans a coach owns, and the workouts inside a plan, as flat rows. */
 @Repository
@@ -27,7 +29,8 @@ public class WorkoutPlanQuery {
 	public record Result(List<Row> rows, long total) {
 	}
 
-	public record PlanWorkoutRow(UUID id, String name, int dayIndex, int exerciseCount) {
+	public record PlanWorkoutRow(UUID id, String name, int dayIndex, int exerciseCount, LocalDate scheduledDate,
+			WorkoutStatus status) {
 	}
 
 	/** @param search null or blank for no search; otherwise a case-insensitive substring of the name */
@@ -54,12 +57,14 @@ public class WorkoutPlanQuery {
 
 	public List<PlanWorkoutRow> workouts(UUID planId) {
 		return jdbc.query(
-				"SELECT w.id, w.name, w.day_index,"
+				"SELECT w.id, w.name, w.day_index, w.scheduled_date, w.status,"
 						+ " (SELECT count(*) FROM workout_exercise we WHERE we.workout_id = w.id) AS exercise_count"
 						+ " FROM workout w WHERE w.workout_plan_id = :planId ORDER BY w.day_index, w.created_at, w.id",
 				new MapSqlParameterSource("planId", planId),
 				(rs, n) -> new PlanWorkoutRow(rs.getObject("id", UUID.class), rs.getString("name"),
-						rs.getInt("day_index"), rs.getInt("exercise_count")));
+						rs.getInt("day_index"), rs.getInt("exercise_count"),
+						rs.getObject("scheduled_date", LocalDate.class),
+						WorkoutStatus.valueOf(rs.getString("status"))));
 	}
 
 }

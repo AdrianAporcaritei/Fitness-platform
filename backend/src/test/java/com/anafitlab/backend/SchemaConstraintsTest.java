@@ -427,16 +427,81 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		insertPlanWorkout(coach, plan, 363);
 	}
 
+	private void insertClientPlan(UUID coach, UUID client, String startDate, String status, String endedAt,
+			UUID source) {
+		jdbc.update("""
+				INSERT INTO workout_plan (id, coach_id, name, weeks, client_id, start_date, status, ended_at,
+				    source_template_id)
+				VALUES (?, ?, 'Plan', 1, ?, ?::date, ?, ?::timestamptz, ?)
+				""", UUID.randomUUID(), coach, client, startDate, status, endedAt, source);
+	}
+
 	@Test
-	void planWorkoutCannotBeBooking() {
+	void clientPlanFieldsAllOrNothing() {
 		UUID coach = insertUser("coach@x.ro", "COACH");
 		UUID client = insertUser("client@x.ro", "CLIENT");
-		UUID plan = insertPlan(coach, 1);
-		assertThatThrownBy(() -> jdbc.update("""
+		assertThatThrownBy(() -> insertClientPlan(coach, client, null, "ACTIVE", null, null))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_workout_plan_client_fields");
+		assertThatThrownBy(() -> insertClientPlan(coach, null, "2026-11-16", "ACTIVE", null, null))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_workout_plan_client_fields");
+		assertThatThrownBy(() -> insertClientPlan(coach, client, "2026-11-16", null, null, null))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_workout_plan_client_fields");
+		insertClientPlan(coach, client, "2026-11-16", "ACTIVE", null, null);
+	}
+
+	@Test
+	void clientPlanStartsOnMonday() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID client = insertUser("client@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertClientPlan(coach, client, "2026-11-17", "ACTIVE", null, null))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_workout_plan_start_monday");
+		insertClientPlan(coach, client, "2026-11-16", "ACTIVE", null, null);
+	}
+
+	@Test
+	void endedAtOnlyWhenEnded() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID client = insertUser("client@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertClientPlan(coach, client, "2026-11-16", "ACTIVE", "2026-11-20T10:00:00Z", null))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_plan_ended_at");
+		assertThatThrownBy(() -> insertClientPlan(coach, client, "2026-11-16", "ENDED", null, null))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_plan_ended_at");
+		assertThatThrownBy(() -> jdbc.update(
+				"INSERT INTO workout_plan (id, coach_id, name, weeks, ended_at) VALUES (?, ?, 'T', 1, now())",
+				UUID.randomUUID(), coach)).isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_workout_plan_ended_at");
+		insertClientPlan(coach, client, "2026-11-16", "ENDED", "2026-11-20T10:00:00Z", null);
+	}
+
+	@Test
+	void sourceTemplateOnlyOnClientPlans() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID client = insertUser("client@x.ro", "CLIENT");
+		UUID template = insertPlan(coach, 1);
+		assertThatThrownBy(() -> jdbc.update(
+				"INSERT INTO workout_plan (id, coach_id, name, weeks, source_template_id) VALUES (?, ?, 'T', 1, ?)",
+				UUID.randomUUID(), coach, template)).isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_workout_plan_source_template");
+		insertClientPlan(coach, client, "2026-11-16", "ACTIVE", null, template);
+	}
+
+	@Test
+	void planWorkoutMayBeDated() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID client = insertUser("client@x.ro", "CLIENT");
+		UUID plan = UUID.randomUUID();
+		jdbc.update("""
+				INSERT INTO workout_plan (id, coach_id, name, weeks, client_id, start_date, status)
+				VALUES (?, ?, 'Plan', 1, ?, '2026-11-16'::date, 'ACTIVE')
+				""", plan, coach, client);
+		jdbc.update("""
 				INSERT INTO workout (id, coach_id, name, client_id, scheduled_date, workout_plan_id, day_index)
-				VALUES (?, ?, 'X', ?, '2026-11-02'::date, ?, 0)
-				""", UUID.randomUUID(), coach, client, plan))
-				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_plan_not_booking");
+				VALUES (?, ?, 'X', ?, '2026-11-16'::date, ?, 0)
+				""", UUID.randomUUID(), coach, client, plan);
 	}
 
 	@Test

@@ -158,6 +158,23 @@ class WorkoutPlanTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void templateResponseHasNoClientFields() throws Exception {
+		AppUser coach = coach("c@x.test");
+		String id = create(coach, "T");
+		addCopy(id, UUID.randomUUID(), "Day one", 0, Instant.parse("2026-01-01T00:00:00Z"), coach.getId());
+		send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(status().isOk())
+			.andExpect(jsonPath("$.clientId").value(nullValue()))
+			.andExpect(jsonPath("$.clientFirstName").value(nullValue()))
+			.andExpect(jsonPath("$.startDate").value(nullValue()))
+			.andExpect(jsonPath("$.endDate").value(nullValue()))
+			.andExpect(jsonPath("$.status").value(nullValue()))
+			.andExpect(jsonPath("$.sourceTemplateId").value(nullValue()))
+			.andExpect(jsonPath("$.relationshipStatus").value(nullValue()))
+			.andExpect(jsonPath("$.workouts[0].status").value("PLANNED"))
+			.andExpect(jsonPath("$.workouts[0].scheduledDate").value(nullValue()));
+	}
+
+	@Test
 	void otherCoachGets404() throws Exception {
 		AppUser coach = coach("c@x.test");
 		AppUser other = coach("o@x.test");

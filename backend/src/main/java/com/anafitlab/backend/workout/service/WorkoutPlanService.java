@@ -10,6 +10,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.anafitlab.backend.auth.entity.AppUser;
+import com.anafitlab.backend.auth.entity.Role;
+import com.anafitlab.backend.auth.repository.AppUserRepository;
+import com.anafitlab.backend.client.entity.RelationshipStatus;
+import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.workout.dto.PlanWorkoutSummary;
@@ -36,7 +41,14 @@ public class WorkoutPlanService {
 
 	private final Clock clock;
 
-	WorkoutPlanService(WorkoutPlanRepository plans, WorkoutRepository workouts, WorkoutPlanQuery query, Clock clock) {
+	private final AppUserRepository users;
+
+	private final ClientAccessPolicy access;
+
+	WorkoutPlanService(WorkoutPlanRepository plans, WorkoutRepository workouts, WorkoutPlanQuery query, Clock clock,
+			AppUserRepository users, ClientAccessPolicy access) {
+		this.users = users;
+		this.access = access;
 		this.plans = plans;
 		this.workouts = workouts;
 		this.query = query;
@@ -48,7 +60,7 @@ public class WorkoutPlanService {
 		WorkoutPlanQuery.Result result = query.list(coach.id(), q, page, size);
 		List<WorkoutPlanSummary> items = result.rows().stream()
 			.map(r -> new WorkoutPlanSummary(r.id(), r.name(), r.description(), r.weeks(), r.workoutCount(),
-					r.updatedAt()))
+					r.updatedAt(), null, null, null, null, null, null, null, null))
 			.toList();
 		int totalPages = (int) ((result.total() + size - 1) / size);
 		return new WorkoutPlanPage(items, page, size, result.total(), totalPages);
@@ -166,10 +178,25 @@ public class WorkoutPlanService {
 
 	WorkoutPlanResponse response(WorkoutPlan plan) {
 		List<PlanWorkoutSummary> items = query.workouts(plan.getId()).stream()
-			.map(r -> new PlanWorkoutSummary(r.id(), r.name(), r.dayIndex(), r.exerciseCount()))
+			.map(r -> new PlanWorkoutSummary(r.id(), r.name(), r.dayIndex(), r.exerciseCount(), r.scheduledDate(),
+					r.status()))
 			.toList();
+		String firstName = null;
+		String lastName = null;
+		RelationshipStatus relationship = null;
+		if (!plan.isTemplate()) {
+			AppUser client = users.findById(plan.getClientId()).orElse(null);
+			if (client != null) {
+				firstName = client.getFirstName();
+				lastName = client.getLastName();
+			}
+			// The plan's owner is its coach, so look the relationship up for that pair.
+			relationship = access.relationshipStatus(new CurrentUser(plan.getCoachId(), Role.COACH), plan.getClientId())
+				.orElse(null);
+		}
 		return new WorkoutPlanResponse(plan.getId(), plan.getName(), plan.getDescription(), plan.getWeeks(),
-				plan.getCreatedAt(), plan.getUpdatedAt(), items);
+				plan.getCreatedAt(), plan.getUpdatedAt(), plan.getClientId(), firstName, lastName, plan.getStartDate(),
+				plan.endDate(), plan.getStatus(), plan.getSourceTemplateId(), relationship, items);
 	}
 
 	/** A new, unsaved plan workout: the source's name, description and content on the given day. */
