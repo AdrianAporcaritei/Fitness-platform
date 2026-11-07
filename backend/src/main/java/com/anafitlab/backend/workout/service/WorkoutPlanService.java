@@ -102,7 +102,7 @@ public class WorkoutPlanService {
 
 	@Transactional
 	public WorkoutPlanResponse update(CurrentUser coach, UUID id, WorkoutPlanRequest request) {
-		WorkoutPlan plan = loadForUpdate(coach, id);
+		WorkoutPlan plan = loadForWrite(coach, id);
 		plan.setName(request.name());
 		plan.setDescription(request.description());
 		plan.touch();
@@ -139,7 +139,7 @@ public class WorkoutPlanService {
 
 	@Transactional
 	public WorkoutPlanResponse addWeek(CurrentUser coach, UUID id) {
-		WorkoutPlan plan = loadForUpdate(coach, id);
+		WorkoutPlan plan = loadForWrite(coach, id);
 		requireRoomForWeek(plan);
 		plan.setWeeks(plan.getWeeks() + 1);
 		plan.touch();
@@ -148,7 +148,7 @@ public class WorkoutPlanService {
 
 	@Transactional
 	public WorkoutPlanResponse duplicateWeek(CurrentUser coach, UUID id, int week) {
-		WorkoutPlan plan = loadForUpdate(coach, id);
+		WorkoutPlan plan = loadForWrite(coach, id);
 		requireWeek(plan, week);
 		requireRoomForWeek(plan);
 		int offset = (plan.getWeeks() - week + 1) * PlanDays.DAYS_PER_WEEK;
@@ -166,16 +166,21 @@ public class WorkoutPlanService {
 
 	@Transactional
 	public WorkoutPlanResponse deleteWeek(CurrentUser coach, UUID id, int week) {
-		WorkoutPlan plan = loadForUpdate(coach, id);
+		WorkoutPlan plan = loadForWrite(coach, id);
 		requireWeek(plan, week);
 		if (plan.getWeeks() == 1) {
 			throw new ApiException(HttpStatus.CONFLICT, "PLAN_LAST_WEEK");
+		}
+		int first = PlanDays.firstDay(week);
+		// Checked before any write: the week's workouts would be deleted and later ones shifted.
+		if (!plan.isTemplate() && workouts.existsByWorkoutPlanIdAndDayIndexGreaterThanEqualAndStatusNot(plan.getId(),
+				first, WorkoutStatus.PLANNED)) {
+			throw new ApiException(HttpStatus.CONFLICT, "WORKOUT_NOT_PLANNED");
 		}
 		// Save the plan first: the bulk queries below clear the persistence context and detach it.
 		plan.setWeeks(plan.getWeeks() - 1);
 		plan.touch();
 		plans.saveAndFlush(plan);
-		int first = PlanDays.firstDay(week);
 		workouts.deleteDays(plan.getId(), first, first + PlanDays.DAYS_PER_WEEK - 1);
 		workouts.shiftDays(plan.getId(), PlanDays.firstDay(week + 1), -PlanDays.DAYS_PER_WEEK);
 		return response(plan);
@@ -195,6 +200,23 @@ public class WorkoutPlanService {
 
 	WorkoutPlan loadForUpdate(CurrentUser coach, UUID id) {
 		return plans.findForUpdateByIdAndCoachId(id, coach.id()).orElseThrow(WorkoutPlanService::notFound);
+	}
+
+	/**
+	 * The coach's plan, locked, for a write: a client plan needs write access to its client (else 404)
+	 * and must not be ended (409 {@code PLAN_ENDED}). Templates only need to be the coach's.
+	 */
+	WorkoutPlan loadForWrite(CurrentUser coach, UUID id) {
+		WorkoutPlan plan = loadForUpdate(coach, id);
+		if (!plan.isTemplate()) {
+			if (!access.canWrite(coach, plan.getClientId())) {
+				throw notFound();
+			}
+			if (plan.isEnded()) {
+				throw new ApiException(HttpStatus.CONFLICT, "PLAN_ENDED");
+			}
+		}
+		return plan;
 	}
 
 	WorkoutPlanResponse response(WorkoutPlan plan) {

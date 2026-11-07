@@ -55,7 +55,7 @@ public class PlanWorkoutService {
 
 	@Transactional
 	public WorkoutPlanResponse add(CurrentUser coach, UUID planId, AddPlanWorkoutRequest request) {
-		WorkoutPlan plan = plans.loadForUpdate(coach, planId);
+		WorkoutPlan plan = plans.loadForWrite(coach, planId);
 		Workout source = workouts.findLibrary(request.libraryWorkoutId(), coach.id())
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WORKOUT_NOT_FOUND"));
 		int dayIndex = request.dayIndex();
@@ -75,10 +75,10 @@ public class PlanWorkoutService {
 	@Transactional
 	public PlanWorkoutResponse update(CurrentUser coach, UUID planId, UUID workoutId, WorkoutRequest request) {
 		validator.checkExerciseCount(request);
-		WorkoutPlan plan = plans.loadForUpdate(coach, planId);
+		WorkoutPlan plan = plans.loadForWrite(coach, planId);
 		Workout workout = workouts.findForUpdateByIdAndWorkoutPlanId(workoutId, planId)
 			.orElseThrow(PlanWorkoutService::notFound);
-		requireEditable(workout);
+		requirePlanned(workout);
 		Map<UUID, Exercise> visible = content.replaceContent(coach, workout, request, validator, workouts);
 		workout.touch();
 		Workout saved = workouts.saveAndFlush(workout);
@@ -89,14 +89,17 @@ public class PlanWorkoutService {
 
 	@Transactional
 	public WorkoutPlanResponse move(CurrentUser coach, UUID planId, UUID workoutId, MovePlanWorkoutRequest request) {
-		WorkoutPlan plan = plans.loadForUpdate(coach, planId);
+		WorkoutPlan plan = plans.loadForWrite(coach, planId);
 		Workout workout = workouts.findForUpdateByIdAndWorkoutPlanId(workoutId, planId)
 			.orElseThrow(PlanWorkoutService::notFound);
 		int dayIndex = request.dayIndex();
 		if (dayIndex != workout.getDayIndex()) {
 			checkDay(plan, dayIndex);
-			requireEditable(workout);
+			requirePlanned(workout);
 			workout.setDayIndex(dayIndex);
+			if (!plan.isTemplate()) {
+				workout.setScheduledDate(PlanDays.dateOf(plan.getStartDate(), dayIndex));
+			}
 			workout.setCreatedAt(now());
 			workouts.saveAndFlush(workout);
 		}
@@ -109,10 +112,10 @@ public class PlanWorkoutService {
 
 	@Transactional
 	public WorkoutPlanResponse remove(CurrentUser coach, UUID planId, UUID workoutId) {
-		WorkoutPlan plan = plans.loadForUpdate(coach, planId);
+		WorkoutPlan plan = plans.loadForWrite(coach, planId);
 		Workout workout = workouts.findForUpdateByIdAndWorkoutPlanId(workoutId, planId)
 			.orElseThrow(PlanWorkoutService::notFound);
-		requireEditable(workout);
+		requirePlanned(workout);
 		workouts.delete(workout);
 		workouts.flush();
 		plan.touch();
@@ -129,9 +132,10 @@ public class PlanWorkoutService {
 		}
 	}
 
-	private static void requireEditable(Workout workout) {
-		if (workout.getStatus() == WorkoutStatus.COMPLETED) {
-			throw new ApiException(HttpStatus.CONFLICT, "WORKOUT_COMPLETED");
+	/** Only a PLANNED plan workout can be changed, moved or removed (templates and client plans alike). */
+	static void requirePlanned(Workout workout) {
+		if (workout.getStatus() != WorkoutStatus.PLANNED) {
+			throw new ApiException(HttpStatus.CONFLICT, "WORKOUT_NOT_PLANNED");
 		}
 	}
 

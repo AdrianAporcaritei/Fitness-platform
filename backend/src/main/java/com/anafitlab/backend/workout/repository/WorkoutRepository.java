@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.anafitlab.backend.workout.entity.Workout;
+import com.anafitlab.backend.workout.entity.WorkoutStatus;
 
 public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 
@@ -50,8 +51,17 @@ public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 	@Query("DELETE FROM Workout w WHERE w.workoutPlanId = :planId AND w.dayIndex BETWEEN :from AND :to")
 	void deleteDays(@Param("planId") UUID planId, @Param("from") int from, @Param("to") int to);
 
+	/**
+	 * Shifts the plan's workouts from a day on by {@code by} days; a client plan's dates move with them
+	 * (a template's null dates stay null).
+	 */
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
-	@Query("UPDATE Workout w SET w.dayIndex = w.dayIndex + :by WHERE w.workoutPlanId = :planId AND w.dayIndex >= :from")
+	@Query(value = "UPDATE workout SET day_index = day_index + :by, scheduled_date = scheduled_date + :by"
+			+ " WHERE workout_plan_id = :planId AND day_index >= :from", nativeQuery = true)
 	void shiftDays(@Param("planId") UUID planId, @Param("from") int from, @Param("by") int by);
+
+	/** True when a workout of the plan from the day on has a status other than the given one. */
+	boolean existsByWorkoutPlanIdAndDayIndexGreaterThanEqualAndStatusNot(UUID planId, int dayIndex,
+			WorkoutStatus status);
 
 }

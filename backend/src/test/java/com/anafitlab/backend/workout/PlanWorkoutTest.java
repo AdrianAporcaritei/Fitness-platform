@@ -267,7 +267,7 @@ class PlanWorkoutTest extends IntegrationTestBase {
 		jdbc.update("UPDATE workout SET status = 'COMPLETED' WHERE id = ?::uuid", copy);
 		String path = PLANS + "/" + plan + "/workouts/" + copy;
 		send(coach, HttpMethod.PUT, path, body("X", 5)).andExpect(status().isConflict())
-			.andExpect(jsonPath("$.code").value("WORKOUT_COMPLETED"));
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_PLANNED"));
 		send(coach, HttpMethod.POST, path + "/move", day(1)).andExpect(status().isConflict());
 		send(coach, HttpMethod.DELETE, path, null).andExpect(status().isConflict());
 	}
