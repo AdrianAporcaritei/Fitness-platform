@@ -2342,6 +2342,120 @@ abstract class AppLocalizations {
   /// **'Too many items.'**
   String get error_TOO_MANY;
 
+  /// No description provided for @workoutsTabPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get workoutsTabPlans;
+
+  /// No description provided for @plansNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New plan'**
+  String get plansNew;
+
+  /// No description provided for @plansSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search plans'**
+  String get plansSearchHint;
+
+  /// No description provided for @plansEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t created a plan yet. Plans arrange your workouts over weeks and can later be assigned to clients.'**
+  String get plansEmpty;
+
+  /// No description provided for @plansNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans match your search.'**
+  String get plansNoMatches;
+
+  /// No description provided for @planSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks, plural, =1{1 week} other{{weeks} weeks}} · {count, plural, =1{1 workout} other{{count} workouts}}'**
+  String planSummary(int weeks, int count);
+
+  /// No description provided for @planName.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan name'**
+  String get planName;
+
+  /// No description provided for @planDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get planDescription;
+
+  /// No description provided for @planDetailsTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New plan'**
+  String get planDetailsTitleNew;
+
+  /// No description provided for @planDetailsTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan details'**
+  String get planDetailsTitleEdit;
+
+  /// No description provided for @planEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get planEditDetails;
+
+  /// No description provided for @planDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete plan?'**
+  String get planDeleteTitle;
+
+  /// No description provided for @planDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" and all its workouts will be deleted.'**
+  String planDeleteBody(String name);
+
+  /// No description provided for @planDuplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan duplicated'**
+  String get planDuplicated;
+
+  /// No description provided for @planDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan deleted'**
+  String get planDeleted;
+
+  /// No description provided for @error_PLAN_DAY_FULL.
+  ///
+  /// In en, this message translates to:
+  /// **'This day already has 5 workouts.'**
+  String get error_PLAN_DAY_FULL;
+
+  /// No description provided for @error_PLAN_MAX_WEEKS.
+  ///
+  /// In en, this message translates to:
+  /// **'A plan can have at most 52 weeks.'**
+  String get error_PLAN_MAX_WEEKS;
+
+  /// No description provided for @error_PLAN_LAST_WEEK.
+  ///
+  /// In en, this message translates to:
+  /// **'A plan needs at least one week.'**
+  String get error_PLAN_LAST_WEEK;
+
+  /// No description provided for @error_WORKOUT_PLAN_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan no longer exists.'**
+  String get error_WORKOUT_PLAN_NOT_FOUND;
+
   /// No description provided for @workoutsTabCalendar.
   ///
   /// In en, this message translates to:

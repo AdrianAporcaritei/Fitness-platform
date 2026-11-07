@@ -1232,6 +1232,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_TOO_MANY => 'Too many items.';
 
   @override
+  String get workoutsTabPlans => 'Plans';
+
+  @override
+  String get plansNew => 'New plan';
+
+  @override
+  String get plansSearchHint => 'Search plans';
+
+  @override
+  String get plansEmpty =>
+      'You haven\'t created a plan yet. Plans arrange your workouts over weeks and can later be assigned to clients.';
+
+  @override
+  String get plansNoMatches => 'No plans match your search.';
+
+  @override
+  String planSummary(int weeks, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks weeks',
+      one: '1 week',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workouts',
+      one: '1 workout',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get planName => 'Plan name';
+
+  @override
+  String get planDescription => 'Description';
+
+  @override
+  String get planDetailsTitleNew => 'New plan';
+
+  @override
+  String get planDetailsTitleEdit => 'Plan details';
+
+  @override
+  String get planEditDetails => 'Edit details';
+
+  @override
+  String get planDeleteTitle => 'Delete plan?';
+
+  @override
+  String planDeleteBody(String name) {
+    return '\"$name\" and all its workouts will be deleted.';
+  }
+
+  @override
+  String get planDuplicated => 'Plan duplicated';
+
+  @override
+  String get planDeleted => 'Plan deleted';
+
+  @override
+  String get error_PLAN_DAY_FULL => 'This day already has 5 workouts.';
+
+  @override
+  String get error_PLAN_MAX_WEEKS => 'A plan can have at most 52 weeks.';
+
+  @override
+  String get error_PLAN_LAST_WEEK => 'A plan needs at least one week.';
+
+  @override
+  String get error_WORKOUT_PLAN_NOT_FOUND => 'This plan no longer exists.';
+
+  @override
   String get workoutsTabCalendar => 'Calendar';
 
   @override

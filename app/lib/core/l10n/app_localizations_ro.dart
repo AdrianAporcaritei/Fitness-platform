@@ -1241,6 +1241,84 @@ class AppLocalizationsRo extends AppLocalizations {
   String get error_TOO_MANY => 'Prea multe elemente.';
 
   @override
+  String get workoutsTabPlans => 'Planuri';
+
+  @override
+  String get plansNew => 'Plan nou';
+
+  @override
+  String get plansSearchHint => 'Caută planuri';
+
+  @override
+  String get plansEmpty =>
+      'Nu ai creat încă niciun plan. Planurile îți organizează antrenamentele pe săptămâni și pot fi atribuite mai târziu clienților.';
+
+  @override
+  String get plansNoMatches => 'Niciun plan nu se potrivește căutării.';
+
+  @override
+  String planSummary(int weeks, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks de săptămâni',
+      few: '$weeks săptămâni',
+      one: '1 săptămână',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de antrenamente',
+      few: '$count antrenamente',
+      one: '1 antrenament',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get planName => 'Numele planului';
+
+  @override
+  String get planDescription => 'Descriere';
+
+  @override
+  String get planDetailsTitleNew => 'Plan nou';
+
+  @override
+  String get planDetailsTitleEdit => 'Detaliile planului';
+
+  @override
+  String get planEditDetails => 'Editează detaliile';
+
+  @override
+  String get planDeleteTitle => 'Ștergi planul?';
+
+  @override
+  String planDeleteBody(String name) {
+    return '„$name” și toate antrenamentele lui vor fi șterse.';
+  }
+
+  @override
+  String get planDuplicated => 'Plan duplicat';
+
+  @override
+  String get planDeleted => 'Plan șters';
+
+  @override
+  String get error_PLAN_DAY_FULL => 'Această zi are deja 5 antrenamente.';
+
+  @override
+  String get error_PLAN_MAX_WEEKS =>
+      'Un plan poate avea cel mult 52 de săptămâni.';
+
+  @override
+  String get error_PLAN_LAST_WEEK =>
+      'Un plan are nevoie de cel puțin o săptămână.';
+
+  @override
+  String get error_WORKOUT_PLAN_NOT_FOUND => 'Acest plan nu mai există.';
+
+  @override
   String get workoutsTabCalendar => 'Calendar';
 
   @override

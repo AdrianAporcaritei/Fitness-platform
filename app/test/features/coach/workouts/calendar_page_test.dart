@@ -38,7 +38,7 @@ void main() {
     expect(
       tabs.controller?.index ??
           DefaultTabController.of(t.element(find.byType(TabBar))).index,
-      2,
+      3,
     );
     expect(find.textContaining('Push day'), findsOneWidget);
   });

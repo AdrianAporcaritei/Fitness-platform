@@ -159,7 +159,7 @@ void main() {
     final tabs = t.widget<DefaultTabController>(
       find.byType(DefaultTabController),
     );
-    expect(tabs.initialIndex, 2);
+    expect(tabs.initialIndex, 3);
     expect(find.text('Duplicate'), findsNothing);
     expect(find.text('Delete booking'), findsOneWidget);
     expect(find.text('Save'), findsWidgets);

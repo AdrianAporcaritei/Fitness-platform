@@ -5,7 +5,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 
 /// The tab bar at the top of the Workouts section: the workout library, the
-/// exercise library and the calendar.
+/// plans, the exercise library and the calendar.
 class WorkoutsTabs extends StatelessWidget {
   const WorkoutsTabs({super.key, required this.location, this.calendarTarget});
 
@@ -21,14 +21,16 @@ class WorkoutsTabs extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final selected = location.startsWith(Routes.coachWorkoutLibrary)
         ? 0
-        : location.startsWith(Routes.coachExercises)
+        : location.startsWith(Routes.coachPlans)
         ? 1
-        : location.startsWith(Routes.coachCalendar)
+        : location.startsWith(Routes.coachExercises)
         ? 2
+        : location.startsWith(Routes.coachCalendar)
+        ? 3
         : -1;
     return DefaultTabController(
       key: ValueKey(selected),
-      length: 3,
+      length: 4,
       initialIndex: selected < 0 ? 0 : selected,
       child: TabBar(
         isScrollable: true,
@@ -36,11 +38,13 @@ class WorkoutsTabs extends StatelessWidget {
         indicatorColor: selected < 0 ? Colors.transparent : null,
         onTap: (i) => context.go(switch (i) {
           0 => Routes.coachWorkoutLibrary,
-          1 => Routes.coachExercises,
+          1 => Routes.coachPlans,
+          2 => Routes.coachExercises,
           _ => calendarTarget?.toString() ?? Routes.coachCalendar,
         }),
         tabs: [
           Tab(text: l.workoutsTabWorkouts),
+          Tab(text: l.workoutsTabPlans),
           Tab(text: l.workoutsTabExercises),
           Tab(text: l.workoutsTabCalendar),
         ],

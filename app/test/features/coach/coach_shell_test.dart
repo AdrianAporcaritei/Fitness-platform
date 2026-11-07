@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/test_app.dart';
+import '../../support/widget_harness.dart';
 import 'coach_test_support.dart';
 
 void main() {
@@ -62,6 +63,16 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(currentLocation(t), '/coach/workouts/exercises');
+    expect(DefaultTabController.of(t.element(find.byType(TabBar))).index, 2);
+  });
+
+  testWidgets('tabs: Plans is second and selected on a plan', (t) async {
+    await pumpWidgetInApp(
+      t,
+      const WorkoutsTabs(location: '/coach/workouts/plans/abc'),
+    );
+    final tabs = t.widgetList<Tab>(find.byType(Tab)).map((x) => x.text);
+    expect(tabs, ['Workouts', 'Plans', 'Exercises', 'Calendar']);
     expect(DefaultTabController.of(t.element(find.byType(TabBar))).index, 1);
   });
 

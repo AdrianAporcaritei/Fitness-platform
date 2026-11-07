@@ -52,6 +52,10 @@ const knownErrorCodes = <String>[
   'EXERCISE_NOT_AVAILABLE',
   'SUPERSET_INVALID',
   'TOO_MANY',
+  'PLAN_DAY_FULL',
+  'PLAN_MAX_WEEKS',
+  'PLAN_LAST_WEEK',
+  'WORKOUT_PLAN_NOT_FOUND',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -108,5 +112,9 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'EXERCISE_NOT_AVAILABLE' => l.error_EXERCISE_NOT_AVAILABLE,
   'SUPERSET_INVALID' => l.error_SUPERSET_INVALID,
   'TOO_MANY' => l.error_TOO_MANY,
+  'PLAN_DAY_FULL' => l.error_PLAN_DAY_FULL,
+  'PLAN_MAX_WEEKS' => l.error_PLAN_MAX_WEEKS,
+  'PLAN_LAST_WEEK' => l.error_PLAN_LAST_WEEK,
+  'WORKOUT_PLAN_NOT_FOUND' => l.error_WORKOUT_PLAN_NOT_FOUND,
   _ => l.error_UNKNOWN,
 };

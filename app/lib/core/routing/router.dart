@@ -25,6 +25,8 @@ import '../../features/coach/workouts/library/unsaved_changes.dart';
 import '../../features/coach/workouts/library/workout_editor_page.dart';
 import '../../features/coach/workouts/library/workout_list_query.dart';
 import '../../features/coach/workouts/library/workouts_page.dart';
+import '../../features/coach/workouts/plans/plan_list_query.dart';
+import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
 import '../api/generated/export.dart';
 import '../auth/auth_controller.dart';
@@ -47,6 +49,10 @@ abstract final class Routes {
   static const coachWorkoutLibrary = '/coach/workouts/library';
   static const coachWorkoutNew = '/coach/workouts/library/new';
   static String coachWorkout(String id) => '$coachWorkoutLibrary/$id';
+  static const coachPlans = '/coach/workouts/plans';
+  static String coachPlan(String id) => '$coachPlans/$id';
+  static String coachPlanWorkout(String planId, String workoutId) =>
+      '${coachPlan(planId)}/workouts/$workoutId';
   static const coachCalendar = '/coach/workouts/calendar';
 
   /// A booked workout; [back] is the calendar view to return to.
@@ -92,6 +98,7 @@ final _joinPath = RegExp(r'^/join/[^/]+$');
 final _coachClientPath = RegExp(r'^/coach/clients/[^/]+$');
 final _workoutPath = RegExp(r'^/coach/workouts/library(/new|/[^/]+)?$');
 final _calendarPath = RegExp(r'^/coach/workouts/calendar(/[^/]+)?$');
+final _planPath = RegExp(r'^/coach/workouts/plans(/[^/]+(/workouts/[^/]+)?)?$');
 final _exercisePath = RegExp(
   r'^/coach/workouts/exercises(/new|/[^/]+(/edit)?)?$',
 );
@@ -119,7 +126,8 @@ String? authRedirect(AuthState auth, Uri uri) {
   final isExercisePage =
       _exercisePath.hasMatch(path) ||
       _workoutPath.hasMatch(path) ||
-      _calendarPath.hasMatch(path);
+      _calendarPath.hasMatch(path) ||
+      _planPath.hasMatch(path);
   final known =
       _known.contains(path) ||
       _joinPath.hasMatch(path) ||
@@ -258,6 +266,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                   target: LibraryTarget(s.pathParameters['id']),
                 ),
               ),
+            ],
+          ),
+          GoRoute(
+            path: Routes.coachPlans,
+            builder: (_, s) => PlansPage(query: PlanListQuery.fromUri(s.uri)),
+            routes: [
+              // The plan page replaces this placeholder.
+              GoRoute(path: ':id', builder: (_, _) => const SizedBox.shrink()),
             ],
           ),
           GoRoute(
