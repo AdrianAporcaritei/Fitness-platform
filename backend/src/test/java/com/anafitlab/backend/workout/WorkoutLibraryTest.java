@@ -528,4 +528,25 @@ class WorkoutLibraryTest extends IntegrationTestBase {
 		}
 	}
 
+	@Test
+	void libraryNeverSeesPlanCopies() throws Exception {
+		AppUser coach = coach("coach@x.ro");
+		java.util.UUID plan = java.util.UUID.randomUUID();
+		java.util.UUID copy = java.util.UUID.randomUUID();
+		jdbc.update("INSERT INTO workout_plan (id, coach_id, name) VALUES (?, ?, 'Plan')", plan, coach.getId());
+		jdbc.update("INSERT INTO workout (id, coach_id, name, workout_plan_id, day_index) VALUES (?, ?, 'Copy', ?, 0)",
+				copy, coach.getId(), plan);
+		String path = BASE + "/" + copy;
+
+		send(coach, HttpMethod.GET, BASE, null).andExpect(status().isOk()).andExpect(jsonPath("$.items", hasSize(0)));
+		send(coach, HttpMethod.GET, path, null).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_FOUND"));
+		send(coach, HttpMethod.PUT, path, simple("Renamed")).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_FOUND"));
+		send(coach, HttpMethod.DELETE, path, null).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_FOUND"));
+		send(coach, HttpMethod.POST, path + "/duplicate", null).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_FOUND"));
+	}
+
 }

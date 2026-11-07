@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
@@ -22,6 +21,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
@@ -60,13 +60,20 @@ public class Workout {
 	@Column(name = "status", nullable = false)
 	private WorkoutStatus status = WorkoutStatus.PLANNED;
 
-	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
 	@UpdateTimestamp
 	@Column(name = "updated_at", nullable = false)
 	private Instant updatedAt;
+
+	/** Set only on a plan workout (a copy inside a workout plan). Null for library workouts and bookings. */
+	@Column(name = "workout_plan_id")
+	private UUID workoutPlanId;
+
+	/** Day of the plan (0-based) of a plan workout; set together with workoutPlanId. */
+	@Column(name = "day_index")
+	private Integer dayIndex;
 
 	@OneToMany(mappedBy = "workout", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("position")
@@ -142,6 +149,34 @@ public class Workout {
 
 	public Instant getCreatedAt() {
 		return createdAt;
+	}
+
+	/** Plan code sets this to give copies distinct, ordered timestamps; otherwise it is "now" at insert. */
+	public void setCreatedAt(Instant createdAt) {
+		this.createdAt = createdAt;
+	}
+
+	@PrePersist
+	void onCreate() {
+		if (createdAt == null) {
+			createdAt = Instant.now();
+		}
+	}
+
+	public UUID getWorkoutPlanId() {
+		return workoutPlanId;
+	}
+
+	public void setWorkoutPlanId(UUID workoutPlanId) {
+		this.workoutPlanId = workoutPlanId;
+	}
+
+	public Integer getDayIndex() {
+		return dayIndex;
+	}
+
+	public void setDayIndex(Integer dayIndex) {
+		this.dayIndex = dayIndex;
 	}
 
 	public Instant getUpdatedAt() {

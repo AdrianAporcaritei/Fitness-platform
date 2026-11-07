@@ -206,8 +206,8 @@ class RepositoriesTest extends IntegrationTestBase {
 		UUID id = workouts.saveAndFlush(w).getId();
 
 		tx.executeWithoutResult(s -> {
-			Workout loaded = workouts.findByIdAndCoachIdAndClientIdIsNull(id, coach.getId()).orElseThrow();
-			assertThat(workouts.findByIdAndCoachIdAndClientIdIsNull(id, UUID.randomUUID())).isEmpty();
+			Workout loaded = workouts.findLibrary(id, coach.getId()).orElseThrow();
+			assertThat(workouts.findLibrary(id, UUID.randomUUID())).isEmpty();
 			assertThat(loaded.getCreatedAt()).isNotNull();
 			assertThat(loaded.getExercises()).extracting(WorkoutExercise::getPosition).containsExactly(1, 2);
 			WorkoutExercise first = loaded.getExercises().get(0);

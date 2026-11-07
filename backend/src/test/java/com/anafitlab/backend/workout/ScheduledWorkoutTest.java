@@ -418,4 +418,17 @@ class ScheduledWorkoutTest extends IntegrationTestBase {
 		assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM workout WHERE id = ?", Integer.class, UUID.fromString(id)));
 	}
 
+	@Test
+	void cannotBookAPlanCopy() throws Exception {
+		AppUser coach = coach("coach@x.ro");
+		AppUser client = client(coach, "client@x.ro", RelationshipStatus.ACTIVE);
+		UUID plan = UUID.randomUUID();
+		UUID copy = UUID.randomUUID();
+		jdbc.update("INSERT INTO workout_plan (id, coach_id, name) VALUES (?, ?, 'Plan')", plan, coach.getId());
+		jdbc.update("INSERT INTO workout (id, coach_id, name, workout_plan_id, day_index) VALUES (?, ?, 'Copy', ?, 0)",
+				copy, coach.getId(), plan);
+
+		bookRaw(coach, client.getId().toString(), copy.toString(), "2026-11-02").andExpect(status().isNotFound());
+	}
+
 }

@@ -386,4 +386,88 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		jdbc.update(sql, UUID.randomUUID(), coach, client, "2026-11-02", "10:00", 60);
 	}
 
+	private UUID insertPlan(UUID coach, int weeks) {
+		UUID id = UUID.randomUUID();
+		jdbc.update("INSERT INTO workout_plan (id, coach_id, name, weeks) VALUES (?, ?, 'Plan', ?)", id, coach, weeks);
+		return id;
+	}
+
+	private void insertPlanWorkout(UUID coach, UUID plan, Integer dayIndex) {
+		jdbc.update("INSERT INTO workout (id, coach_id, name, workout_plan_id, day_index) VALUES (?, ?, 'Copy', ?, ?)",
+				UUID.randomUUID(), coach, plan, dayIndex);
+	}
+
+	@Test
+	void workoutPlanWeeksRange() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		assertThatThrownBy(() -> insertPlan(coach, 0)).isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_workout_plan_weeks");
+		assertThatThrownBy(() -> insertPlan(coach, 53)).isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_workout_plan_weeks");
+		insertPlan(coach, 1);
+		insertPlan(coach, 52);
+	}
+
+	@Test
+	void planWorkoutNeedsDayAndViceVersa() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID plan = insertPlan(coach, 1);
+		assertThatThrownBy(() -> insertPlanWorkout(coach, plan, null))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_plan_day");
+		assertThatThrownBy(() -> insertPlanWorkout(coach, null, 3))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_plan_day");
+	}
+
+	@Test
+	void dayIndexRange() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID plan = insertPlan(coach, 52);
+		assertThatThrownBy(() -> insertPlanWorkout(coach, plan, 364))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_day_index");
+		insertPlanWorkout(coach, plan, 363);
+	}
+
+	@Test
+	void planWorkoutCannotBeBooking() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID client = insertUser("client@x.ro", "CLIENT");
+		UUID plan = insertPlan(coach, 1);
+		assertThatThrownBy(() -> jdbc.update("""
+				INSERT INTO workout (id, coach_id, name, client_id, scheduled_date, workout_plan_id, day_index)
+				VALUES (?, ?, 'X', ?, '2026-11-02'::date, ?, 0)
+				""", UUID.randomUUID(), coach, client, plan))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_workout_plan_not_booking");
+	}
+
+	@Test
+	void deletingPlanDeletesItsWorkouts() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		UUID plan = insertPlan(coach, 1);
+		insertPlanWorkout(coach, plan, 0);
+		UUID library = insertWorkout(coach);
+
+		jdbc.update("DELETE FROM workout_plan WHERE id = ?", plan);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout WHERE workout_plan_id IS NOT NULL", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout WHERE id = ?", Integer.class, library)).isEqualTo(1);
+	}
+
+	@Test
+	void deletingCoachDeletesPlansAndCopies() {
+		UUID coach = insertUser("coach@x.ro", "COACH");
+		insertExercise("CHEST", "{}", "BARBELL", coach);
+		UUID own = jdbc.queryForObject("SELECT id FROM exercise WHERE owner_id = ?", UUID.class, coach);
+		UUID plan = insertPlan(coach, 1);
+		UUID copy = UUID.randomUUID();
+		jdbc.update("INSERT INTO workout (id, coach_id, name, workout_plan_id, day_index) VALUES (?, ?, 'Copy', ?, 0)",
+				copy, coach, plan);
+		insertWorkoutExercise(copy, own, 1);
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", coach);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_plan", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_exercise", Integer.class)).isZero();
+	}
+
 }

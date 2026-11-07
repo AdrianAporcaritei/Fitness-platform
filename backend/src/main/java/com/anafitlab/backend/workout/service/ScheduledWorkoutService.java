@@ -54,7 +54,7 @@ public class ScheduledWorkoutService {
 	public ScheduledWorkoutResponse book(CurrentUser coach, BookWorkoutRequest request) {
 		Optional<BookingTime> time = BookingTimes.parse(request.startTime(), request.durationMinutes());
 		policy.requireWriteAccess(coach, request.clientId());
-		Workout source = workouts.findByIdAndCoachIdAndClientIdIsNull(request.workoutId(), coach.id())
+		Workout source = workouts.findLibrary(request.workoutId(), coach.id())
 			.orElseThrow(ScheduledWorkoutService::notFound);
 		Workout copy = new Workout();
 		copy.setCoachId(coach.id());

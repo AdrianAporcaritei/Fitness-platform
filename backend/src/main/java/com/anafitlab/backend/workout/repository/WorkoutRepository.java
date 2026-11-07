@@ -7,15 +7,22 @@ import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.anafitlab.backend.workout.entity.Workout;
 
 public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 
-	Optional<Workout> findByIdAndCoachIdAndClientIdIsNull(UUID id, UUID coachId);
+	/** A coach's library workout: not a booking and not a plan workout. */
+	@Query("SELECT w FROM Workout w WHERE w.id = :id AND w.coachId = :coachId"
+			+ " AND w.clientId IS NULL AND w.workoutPlanId IS NULL")
+	Optional<Workout> findLibrary(@Param("id") UUID id, @Param("coachId") UUID coachId);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	Optional<Workout> findForUpdateByIdAndCoachIdAndClientIdIsNull(UUID id, UUID coachId);
+	@Query("SELECT w FROM Workout w WHERE w.id = :id AND w.coachId = :coachId"
+			+ " AND w.clientId IS NULL AND w.workoutPlanId IS NULL")
+	Optional<Workout> findLibraryForUpdate(@Param("id") UUID id, @Param("coachId") UUID coachId);
 
 	Optional<Workout> findByIdAndCoachIdAndClientIdIsNotNull(UUID id, UUID coachId);
 
