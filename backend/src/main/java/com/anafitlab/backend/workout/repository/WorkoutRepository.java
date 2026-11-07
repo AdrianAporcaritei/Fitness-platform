@@ -8,6 +8,7 @@ import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -39,5 +40,18 @@ public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 	Optional<Workout> findForUpdateByIdAndWorkoutPlanId(UUID id, UUID planId);
 
 	long countByWorkoutPlanIdAndDayIndex(UUID planId, int dayIndex);
+
+	/** The plan's workouts on the day range, in plan order (for copying a week). */
+	List<Workout> findByWorkoutPlanIdAndDayIndexBetweenOrderByDayIndexAscCreatedAtAscIdAsc(UUID planId, int from,
+			int to);
+
+	/** Deletes the plan's workouts on the day range; exercises and sets go by ON DELETE CASCADE. */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("DELETE FROM Workout w WHERE w.workoutPlanId = :planId AND w.dayIndex BETWEEN :from AND :to")
+	void deleteDays(@Param("planId") UUID planId, @Param("from") int from, @Param("to") int to);
+
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("UPDATE Workout w SET w.dayIndex = w.dayIndex + :by WHERE w.workoutPlanId = :planId AND w.dayIndex >= :from")
+	void shiftDays(@Param("planId") UUID planId, @Param("from") int from, @Param("by") int by);
 
 }

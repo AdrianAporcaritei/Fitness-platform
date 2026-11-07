@@ -107,4 +107,19 @@ class WorkoutPlanController {
 		return planWorkouts.remove(current, id, workoutId);
 	}
 
+	@PostMapping("/coach/workout-plans/{id}/weeks")
+	WorkoutPlanResponse addWeek(CurrentUser current, @PathVariable UUID id) {
+		return plans.addWeek(current, id);
+	}
+
+	@PostMapping("/coach/workout-plans/{id}/weeks/{week}/duplicate")
+	WorkoutPlanResponse duplicateWeek(CurrentUser current, @PathVariable UUID id, @PathVariable int week) {
+		return plans.duplicateWeek(current, id, week);
+	}
+
+	@DeleteMapping("/coach/workout-plans/{id}/weeks/{week}")
+	WorkoutPlanResponse deleteWeek(CurrentUser current, @PathVariable UUID id, @PathVariable int week) {
+		return plans.deleteWeek(current, id, week);
+	}
+
 }

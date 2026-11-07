@@ -23,6 +23,7 @@ import com.anafitlab.backend.workout.repository.WorkoutPlanQuery;
 import com.anafitlab.backend.workout.repository.WorkoutPlanRepository;
 import com.anafitlab.backend.workout.repository.WorkoutRepository;
 import com.anafitlab.backend.workout.util.DuplicateNames;
+import com.anafitlab.backend.workout.util.PlanDays;
 
 @Service
 public class WorkoutPlanService {
@@ -101,6 +102,62 @@ public class WorkoutPlanService {
 		}
 		workouts.flush();
 		return response(copy);
+	}
+
+	@Transactional
+	public WorkoutPlanResponse addWeek(CurrentUser coach, UUID id) {
+		WorkoutPlan plan = loadForUpdate(coach, id);
+		requireRoomForWeek(plan);
+		plan.setWeeks(plan.getWeeks() + 1);
+		plan.touch();
+		return response(plans.saveAndFlush(plan));
+	}
+
+	@Transactional
+	public WorkoutPlanResponse duplicateWeek(CurrentUser coach, UUID id, int week) {
+		WorkoutPlan plan = loadForUpdate(coach, id);
+		requireWeek(plan, week);
+		requireRoomForWeek(plan);
+		int offset = (plan.getWeeks() - week + 1) * PlanDays.DAYS_PER_WEEK;
+		Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+		List<Workout> sources = workouts.findByWorkoutPlanIdAndDayIndexBetweenOrderByDayIndexAscCreatedAtAscIdAsc(
+				plan.getId(), PlanDays.firstDay(week), PlanDays.firstDay(week) + PlanDays.DAYS_PER_WEEK - 1);
+		for (int i = 0; i < sources.size(); i++) {
+			Workout original = sources.get(i);
+			workouts.save(copyInto(original, plan, original.getDayIndex() + offset, now.plus(i, ChronoUnit.MICROS)));
+		}
+		plan.setWeeks(plan.getWeeks() + 1);
+		plan.touch();
+		return response(plans.saveAndFlush(plan));
+	}
+
+	@Transactional
+	public WorkoutPlanResponse deleteWeek(CurrentUser coach, UUID id, int week) {
+		WorkoutPlan plan = loadForUpdate(coach, id);
+		requireWeek(plan, week);
+		if (plan.getWeeks() == 1) {
+			throw new ApiException(HttpStatus.CONFLICT, "PLAN_LAST_WEEK");
+		}
+		// Save the plan first: the bulk queries below clear the persistence context and detach it.
+		plan.setWeeks(plan.getWeeks() - 1);
+		plan.touch();
+		plans.saveAndFlush(plan);
+		int first = PlanDays.firstDay(week);
+		workouts.deleteDays(plan.getId(), first, first + PlanDays.DAYS_PER_WEEK - 1);
+		workouts.shiftDays(plan.getId(), PlanDays.firstDay(week + 1), -PlanDays.DAYS_PER_WEEK);
+		return response(plan);
+	}
+
+	private static void requireWeek(WorkoutPlan plan, int week) {
+		if (week < 1 || week > plan.getWeeks()) {
+			throw notFound();
+		}
+	}
+
+	private static void requireRoomForWeek(WorkoutPlan plan) {
+		if (plan.getWeeks() >= PlanDays.MAX_WEEKS) {
+			throw new ApiException(HttpStatus.CONFLICT, "PLAN_MAX_WEEKS");
+		}
 	}
 
 	WorkoutPlan loadForUpdate(CurrentUser coach, UUID id) {
