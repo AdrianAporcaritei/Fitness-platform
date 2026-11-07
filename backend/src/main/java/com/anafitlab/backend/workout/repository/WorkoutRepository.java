@@ -64,4 +64,19 @@ public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 	boolean existsByWorkoutPlanIdAndDayIndexGreaterThanEqualAndStatusNot(UUID planId, int dayIndex,
 			WorkoutStatus status);
 
+	/** True when a workout of the plan has a status other than the given one. */
+	boolean existsByWorkoutPlanIdAndStatusNot(UUID planId, WorkoutStatus status);
+
+	/** Deletes the plan's PLANNED workouts dated on or after the day; exercises and sets go by cascade. */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("DELETE FROM Workout w WHERE w.workoutPlanId = :planId AND w.status = 'PLANNED'"
+			+ " AND w.scheduledDate >= :from")
+	void deletePlannedFrom(@Param("planId") UUID planId, @Param("from") java.time.LocalDate from);
+
+	/** Re-dates every workout of a client plan from a new start date. */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query(value = "UPDATE workout SET scheduled_date = CAST(:start AS date) + day_index"
+			+ " WHERE workout_plan_id = :planId", nativeQuery = true)
+	void restartDates(@Param("planId") UUID planId, @Param("start") java.time.LocalDate start);
+
 }

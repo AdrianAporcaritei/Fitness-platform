@@ -111,7 +111,16 @@ public class WorkoutPlanService {
 
 	@Transactional
 	public void delete(CurrentUser coach, UUID id) {
-		plans.delete(loadForUpdate(coach, id));
+		WorkoutPlan plan = loadForUpdate(coach, id);
+		if (!plan.isTemplate()) {
+			if (!access.canWrite(coach, plan.getClientId())) {
+				throw notFound();
+			}
+			if (workouts.existsByWorkoutPlanIdAndStatusNot(plan.getId(), WorkoutStatus.PLANNED)) {
+				throw new ApiException(HttpStatus.CONFLICT, "PLAN_HAS_HISTORY");
+			}
+		}
+		plans.delete(plan);
 		plans.flush();
 	}
 
@@ -196,6 +205,15 @@ public class WorkoutPlanService {
 		if (plan.getWeeks() >= PlanDays.MAX_WEEKS) {
 			throw new ApiException(HttpStatus.CONFLICT, "PLAN_MAX_WEEKS");
 		}
+	}
+
+	/** Like {@link #loadForWrite}, for operations that only exist on client plans (a template is a 404). */
+	WorkoutPlan loadClientPlanForWrite(CurrentUser coach, UUID id) {
+		WorkoutPlan plan = loadForWrite(coach, id);
+		if (plan.isTemplate()) {
+			throw notFound();
+		}
+		return plan;
 	}
 
 	WorkoutPlan loadForUpdate(CurrentUser coach, UUID id) {

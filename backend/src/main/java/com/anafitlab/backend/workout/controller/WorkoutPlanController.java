@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.workout.dto.AddPlanWorkoutRequest;
 import com.anafitlab.backend.workout.dto.AssignWorkoutPlanRequest;
+import com.anafitlab.backend.workout.dto.ChangePlanStartRequest;
 import com.anafitlab.backend.workout.dto.MovePlanWorkoutRequest;
 import com.anafitlab.backend.workout.dto.PlanWorkoutResponse;
 import com.anafitlab.backend.workout.dto.WorkoutPlanKind;
@@ -91,6 +92,17 @@ class WorkoutPlanController {
 	WorkoutPlanResponse assign(CurrentUser current, @PathVariable UUID id,
 			@Valid @RequestBody AssignWorkoutPlanRequest request) {
 		return clientPlans.assign(current, id, request);
+	}
+
+	@PostMapping("/coach/workout-plans/{id}/end")
+	WorkoutPlanResponse end(CurrentUser current, @PathVariable UUID id) {
+		return clientPlans.end(current, id);
+	}
+
+	@PostMapping("/coach/workout-plans/{id}/start")
+	WorkoutPlanResponse changeStart(CurrentUser current, @PathVariable UUID id,
+			@Valid @RequestBody ChangePlanStartRequest request) {
+		return clientPlans.changeStart(current, id, request);
 	}
 
 	@PostMapping("/coach/workout-plans/{id}/workouts")
