@@ -280,3 +280,13 @@
 - [ ] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test` → record the counts.
 - [ ] **Step 2:** Start backend + app (CLAUDE.md commands) and ask the user to check in the browser: create a plan, add workouts to several days, edit a copy (library unchanged), move, duplicate a week, delete a middle week, duplicate and delete the plan, narrow window, Romanian language.
 - [ ] **Step 3:** Append a "Verification" section to this plan with the results and the user's verdict; commit `docs: workout plans verification notes`. Merge only with the user's consent.
+
+---
+
+## Verification (2026-11-07)
+
+- Backend `./mvnw test`: 460 tests, 0 failures, 0 errors (incl. `OpenApiContractCoverageTest`).
+- App `flutter analyze`: no issues; `flutter test`: 599 passed.
+- Executed subagent-driven: 8 tasks, each with a task review; fix rounds on Tasks 4 (shared content-replace helper, 409 documented), 6 (shared list-page code, plan route guard test) and 8 (proof of plan refresh after save).
+- Final whole-branch review: ready with fixes → weekday-edge tests for week delete/duplicate (mutation-checked), Save in the plan-copy editor returns to the plan page, plan reload after a failed action, duplicate plan locks its source, cleanups; re-review clean.
+- Browser check by the user: approved ("Looks good").
