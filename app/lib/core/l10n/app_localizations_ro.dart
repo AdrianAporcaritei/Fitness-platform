@@ -1606,4 +1606,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String planWeekDates(int n, String range) {
     return 'Săptămâna $n · $range';
   }
+
+  @override
+  String get bookingDateOutOfPlan => 'Alege o zi din intervalul planului';
+
+  @override
+  String bookingFromPlan(String name) {
+    return 'Din planul $name';
+  }
 }

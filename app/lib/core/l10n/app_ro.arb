@@ -584,5 +584,8 @@
   "planEndedBanner": "Planul a fost încheiat și nu mai poate fi modificat.",
   "planPausedBanner": "Relația cu acest client este în pauză; planul este doar pentru citire.",
   "planWeekDates": "Săptămâna {n} · {range}",
-  "@planWeekDates": {"placeholders": {"n": {"type": "int"}, "range": {"type": "String"}}}
+  "@planWeekDates": {"placeholders": {"n": {"type": "int"}, "range": {"type": "String"}}},
+  "bookingDateOutOfPlan": "Alege o zi din intervalul planului",
+  "bookingFromPlan": "Din planul {name}",
+  "@bookingFromPlan": {"placeholders": {"name": {"type": "String"}}}
 }

@@ -128,6 +128,11 @@ class BookingHeader extends StatelessWidget {
     required this.onDateChanged,
     required this.onTimeChanged,
     this.clientTimezoneNote,
+    this.planLabel,
+    this.onOpenPlan,
+    this.firstDate,
+    this.lastDate,
+    this.dateError,
   });
 
   final String clientName;
@@ -141,12 +146,30 @@ class BookingHeader extends StatelessWidget {
   /// when the booking has a time.
   final String? clientTimezoneNote;
 
+  /// "{plan} · Week 2, Wed" of a plan workout; a link to the plan.
+  final String? planLabel;
+  final VoidCallback? onOpenPlan;
+
+  /// Limits of the date picker (a plan workout's plan); null = the default.
+  final DateTime? firstDate;
+  final DateTime? lastDate;
+
+  /// The server's complaint about the date, shown under the header.
+  final String? dateError;
+
   Future<void> _pick(BuildContext context) async {
+    final first = firstDate ?? pickerFirstDate;
+    final last = lastDate ?? pickerLastDate;
+    final initial = date.isBefore(first)
+        ? first
+        : date.isAfter(last)
+        ? last
+        : date;
     final picked = await showDatePicker(
       context: context,
-      initialDate: clampPickerDate(date),
-      firstDate: pickerFirstDate,
-      lastDate: pickerLastDate,
+      initialDate: clampPickerDate(initial),
+      firstDate: first,
+      lastDate: last,
     );
     if (picked != null) onDateChanged(dateOnly(picked));
   }
@@ -166,9 +189,23 @@ class BookingHeader extends StatelessWidget {
         : timeRange(time.start, time.duration);
     final note = clientTimezoneNote;
     const muted = TextStyle(color: AppTokens.textMuted);
-    return Wrap(
+    final planLabel = this.planLabel;
+    final error = dateError;
+    final wrap = Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        if (planLabel != null) ...[
+          Tooltip(
+            message: planLabel,
+            child: TextButton.icon(
+              key: const Key('booking-plan-link'),
+              onPressed: onOpenPlan,
+              icon: const Icon(Icons.view_week_outlined, size: 18),
+              label: Text(planLabel),
+            ),
+          ),
+          const Text(' · ', style: muted),
+        ],
         const Icon(Icons.person_outline, size: 18, color: AppTokens.textMuted),
         const SizedBox(width: 6),
         Text(clientName, style: const TextStyle(fontWeight: FontWeight.w500)),
@@ -200,6 +237,21 @@ class BookingHeader extends StatelessWidget {
           const SizedBox(width: 6),
           Text(l.bookingClientTime(note), style: muted),
         ],
+      ],
+    );
+    if (error == null) return wrap;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        wrap,
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            error,
+            key: const Key('booking-date-error'),
+            style: const TextStyle(color: AppTokens.errorText, fontSize: 12),
+          ),
+        ),
       ],
     );
   }

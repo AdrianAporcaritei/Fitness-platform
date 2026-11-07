@@ -70,6 +70,7 @@ class BookingTile extends StatelessWidget {
               child: Row(
                 children: [
                   if (showStatus) ..._statusIcons(context, entry),
+                  ..._planIcon(context, entry),
                   Expanded(
                     child: Text(
                       '$prefix${entry.clientFirstName} · ${entry.workoutName}',
@@ -191,6 +192,33 @@ List<Widget> _statusIcons(BuildContext context, CalendarEntry entry) {
   ];
 }
 
+/// The "from a plan" marker (empty for a plain booking), with a tooltip and a
+/// semantics label naming the plan.
+List<Widget> _planIcon(BuildContext context, CalendarEntry entry) {
+  if (entry.planId == null) return const [];
+  final label = AppLocalizations.of(context)
+      .bookingFromPlan(entry.planName ?? '');
+  return [
+    Padding(
+      padding: const EdgeInsets.only(right: 3),
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: Semantics(
+          label: label,
+          child: const ExcludeSemantics(
+            child: Icon(
+              Icons.view_week_outlined,
+              size: 13,
+              color: AppTokens.textMuted,
+            ),
+          ),
+        ),
+      ),
+    ),
+  ];
+}
+
 extension on BookingTile {
   /// A block of the hour grid: time range, workout, client; from 44 px up the
   /// status badges too. Anything that does not fit is clipped.
@@ -209,7 +237,10 @@ extension on BookingTile {
         ? Text.rich(
             TextSpan(
               children: [
-                for (final i in _statusIcons(context, entry))
+                for (final i in [
+                  ..._statusIcons(context, entry),
+                  ..._planIcon(context, entry),
+                ])
                   WidgetSpan(alignment: PlaceholderAlignment.middle, child: i),
                 TextSpan(
                   text: range,
@@ -228,6 +259,7 @@ extension on BookingTile {
               Row(
                 children: [
                   ..._statusIcons(context, entry),
+                  ..._planIcon(context, entry),
                   Expanded(
                     child: Text(
                       range,

@@ -508,7 +508,13 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     _errors = const {};
   }
 
-  void _setDate(DateTime date) => setState(() => _date = date);
+  void _setDate(DateTime date) => setState(() {
+    _date = date;
+    _errors = {
+      for (final e in _errors.entries)
+        if (e.key != 'scheduledDate') e.key: e.value,
+    };
+  });
 
   void _setTime(BookingTimeValue? time) => setState(() => _time = time);
 
@@ -570,6 +576,10 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       _snack(messenger, errorMessage(l, e));
       _resync = true;
       ref.invalidate(scheduledWorkoutProvider(target.id));
+      return true;
+    }
+    if (e.code == 'PLAN_DAY_FULL') {
+      _showErrors({'scheduledDate': 'PLAN_DAY_FULL'});
       return true;
     }
     if (e.status == 404) {
@@ -660,6 +670,12 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     final editable = reason == null;
     final name = draft.name.trim();
     final auth = ref.watch(authControllerProvider);
+    final planId = booking.planId;
+    final dayIndex = booking.dayIndex;
+    final planStart = dayIndex == null
+        ? null
+        : addDays(dateOnly(booking.scheduledDate), -dayIndex);
+    final dateCode = _errors['scheduledDate'];
     final clientZone = booking.clientTimezone;
     final clientTimezoneNote =
         auth is SignedIn && auth.user.timezone != clientZone
@@ -687,6 +703,19 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           onDateChanged: _setDate,
           onTimeChanged: _setTime,
           clientTimezoneNote: clientTimezoneNote,
+          planLabel: planId == null || dayIndex == null
+              ? null
+              : '${booking.planName ?? ''} · '
+                    '${planDayLabel(AppLocalizations.of(context), Localizations.localeOf(context).languageCode, dayIndex)}',
+          onOpenPlan: planId == null
+              ? null
+              : () => context.go(Routes.coachPlan(planId)),
+          firstDate: planStart,
+          dateError: dateCode == null
+              ? null
+              : dateCode == 'OUT_OF_RANGE'
+              ? AppLocalizations.of(context).bookingDateOutOfPlan
+              : fieldErrorMessage(AppLocalizations.of(context), dateCode),
         ),
       ),
       if (reason != null)

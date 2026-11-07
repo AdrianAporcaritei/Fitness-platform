@@ -1589,4 +1589,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String planWeekDates(int n, String range) {
     return 'Week $n · $range';
   }
+
+  @override
+  String get bookingDateOutOfPlan => 'Pick a day inside the plan';
+
+  @override
+  String bookingFromPlan(String name) {
+    return 'From plan $name';
+  }
 }

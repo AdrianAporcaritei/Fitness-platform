@@ -540,4 +540,48 @@ void main() {
       findsOneWidget,
     );
   });
+
+  group('plan marker', () {
+    final planEntries = [
+      calendarEntryJson(
+        id: 'pl',
+        workoutName: 'Plan one',
+        planId: 'p1',
+        planName: 'Strength 8w',
+        dayIndex: 2,
+      ),
+      calendarEntryJson(id: 'pn', workoutName: 'Plain one'),
+      calendarEntryJson(
+        id: 'pt',
+        workoutName: 'Timed plan',
+        startTime: '09:00',
+        durationMinutes: 60,
+        planId: 'p1',
+        planName: 'Strength 8w',
+        dayIndex: 2,
+      ),
+    ];
+
+    Finder icons(String key) => find.descendant(
+      of: find.byKey(Key(key)),
+      matching: find.byIcon(Icons.view_week_outlined),
+    );
+
+    testWidgets('week view marks plan bookings only', (t) async {
+      await _pump(t, entries: planEntries);
+      expect(icons('anytime-2026-11-04'), findsOneWidget);
+      expect(find.byTooltip('From plan Strength 8w'), findsNWidgets(2));
+      expect(icons('block-pt'), findsOneWidget);
+    });
+
+    testWidgets('month view marks plan bookings only', (t) async {
+      await _pump(
+        t,
+        location: '$_cal?view=month&date=2026-11-04',
+        entries: planEntries,
+      );
+      expect(icons('day-2026-11-04'), findsNWidgets(2));
+      expect(find.byIcon(Icons.view_week_outlined), findsNWidgets(2));
+    });
+  });
 }

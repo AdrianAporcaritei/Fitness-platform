@@ -310,15 +310,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             // asks first. The query is the calendar view to return to.
             path: '${Routes.coachCalendar}/:id',
             onExit: (context, _) => confirmLeave(context),
-            builder: (_, s) => WorkoutEditorPage(
-              target: BookingTarget(
-                s.pathParameters['id']!,
-                CalendarQuery.fromUri(
-                  s.uri,
-                  dateOnly(ref.read(nowProvider)()),
-                ).toUri(),
-              ),
-            ),
+            builder: (_, s) {
+              // Opened from a client plan: back is that plan.
+              final plan = s.uri.queryParameters['plan'];
+              return WorkoutEditorPage(
+                target: BookingTarget(
+                  s.pathParameters['id']!,
+                  plan != null
+                      ? Uri.parse(Routes.coachPlan(plan))
+                      : CalendarQuery.fromUri(
+                          s.uri,
+                          dateOnly(ref.read(nowProvider)()),
+                        ).toUri(),
+                ),
+              );
+            },
           ),
           GoRoute(
             path: Routes.coachExercises,

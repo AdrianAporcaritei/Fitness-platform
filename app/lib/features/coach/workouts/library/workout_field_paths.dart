@@ -96,7 +96,8 @@ List<int> _order(String path) {
 /// Other paths (e.g. `exercises[0].sets[1]`, or past the last card) have no
 /// place on screen.
 bool isShownPath(WorkoutDraft d, String path) {
-  if (const {'name', 'description', 'exercises'}.contains(path)) return true;
+  const fields = {'name', 'description', 'exercises', 'scheduledDate'};
+  if (fields.contains(path)) return true;
   final m = _exercisePath.firstMatch(path);
   if (m == null) return false;
   final i = int.parse(m[1]!);

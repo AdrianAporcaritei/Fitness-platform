@@ -2959,6 +2959,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Week {n} · {range}'**
   String planWeekDates(int n, String range);
+
+  /// No description provided for @bookingDateOutOfPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day inside the plan'**
+  String get bookingDateOutOfPlan;
+
+  /// No description provided for @bookingFromPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'From plan {name}'**
+  String bookingFromPlan(String name);
 }
 
 class _AppLocalizationsDelegate

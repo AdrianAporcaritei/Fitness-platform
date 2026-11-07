@@ -667,5 +667,8 @@
   "planEndedBanner": "This plan has ended and can no longer be changed.",
   "planPausedBanner": "The relationship with this client is paused; the plan is read-only.",
   "planWeekDates": "Week {n} · {range}",
-  "@planWeekDates": {"placeholders": {"n": {"type": "int"}, "range": {"type": "String"}}}
+  "@planWeekDates": {"placeholders": {"n": {"type": "int"}, "range": {"type": "String"}}},
+  "bookingDateOutOfPlan": "Pick a day inside the plan",
+  "bookingFromPlan": "From plan {name}",
+  "@bookingFromPlan": {"placeholders": {"name": {"type": "String"}}}
 }

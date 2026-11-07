@@ -20,7 +20,13 @@ Map<String, dynamic> _json({
   String? startTime,
   int? durationMinutes,
   String clientTimezone = 'Europe/Bucharest',
+  String? planId,
+  String? planName,
+  int? dayIndex,
 }) => scheduledWorkoutJson(
+  planId: planId,
+  planName: planName,
+  dayIndex: dayIndex,
   id: 'b1',
   name: 'Legs',
   clientFirstName: 'Maria',
@@ -41,9 +47,10 @@ Future<FakeApi> _pump(
   Map<String, dynamic>? booking,
   FakeHandler? put,
   FakeHandler? delete,
+  String location = _booking,
 }) => pumpCoach(
   t,
-  location: _booking,
+  location: location,
   setup: (api) {
     api.on('GET', _api, (_) => FakeResponse.json(200, booking ?? _json()));
     api.on(
@@ -67,6 +74,19 @@ Future<FakeApi> _pump(
     );
     api.on('DELETE', _api, delete ?? (_) => FakeResponse.empty(204));
     _emptyCalendar(api);
+    if (location.contains('plan=') || booking?['planId'] != null) {
+      // The plan page shown after leaving for it.
+      api.on(
+        'GET',
+        '/coach/workout-plans/p1',
+        (_) => FakeResponse.json(200, workoutPlanJson()),
+      );
+      api.on(
+        'GET',
+        '/coach/workout-plans',
+        (_) => FakeResponse.json(200, workoutPlanPageJson()),
+      );
+    }
   },
 );
 
@@ -495,6 +515,90 @@ void main() {
     testWidgets('the coach\'s own timezone is not noted', (t) async {
       await _pump(t, booking: timed);
       expect(find.textContaining('client time'), findsNothing);
+    });
+  });
+
+  group('plan workout', () {
+    final planJson = _json(planId: 'p1', planName: 'Strength 8w', dayIndex: 9);
+
+    testWidgets('header shows the plan and day and opens the plan page', (
+      t,
+    ) async {
+      await _pump(t, booking: planJson);
+      expect(find.text('Strength 8w · Week 2, Wed'), findsOneWidget);
+      await t.tap(find.byKey(const Key('booking-plan-link')));
+      await t.pumpAndSettle();
+      expect(currentLocation(t), '/coach/workouts/plans/p1');
+    });
+
+    testWidgets('a plain booking has no plan header', (t) async {
+      await _pump(t);
+      expect(find.byKey(const Key('booking-plan-link')), findsNothing);
+      expect(find.textContaining('Week'), findsNothing);
+    });
+
+    testWidgets('opened from a plan, Back returns to the plan', (t) async {
+      await _pump(
+        t,
+        booking: planJson,
+        location: '/coach/workouts/calendar/b1?plan=p1',
+      );
+      await _back(t);
+      expect(currentLocation(t), '/coach/workouts/plans/p1');
+    });
+
+    testWidgets('opened from a plan, Save then Back returns to the plan', (
+      t,
+    ) async {
+      await _pump(
+        t,
+        booking: planJson,
+        location: '/coach/workouts/calendar/b1?plan=p1',
+      );
+      await _save(t);
+      await _back(t);
+      expect(currentLocation(t), '/coach/workouts/plans/p1');
+    });
+
+    testWidgets('the date picker starts at the plan start', (t) async {
+      await _pump(t, booking: planJson);
+      await t.tap(find.byTooltip('Change date'));
+      await t.pumpAndSettle();
+      // Plan start is 2026-10-26 (Wed Nov 4 minus 9 days): Oct 25 is out.
+      final picker = t.widget<CalendarDatePicker>(
+        find.byType(CalendarDatePicker),
+      );
+      expect(picker.firstDate, DateTime(2026, 10, 26));
+    });
+
+    testWidgets('OUT_OF_RANGE shows as the date field error', (t) async {
+      await _pump(
+        t,
+        booking: planJson,
+        put: (_) => FakeResponse.problem(
+          400,
+          'VALIDATION_FAILED',
+          errors: [
+            {'field': 'scheduledDate', 'code': 'OUT_OF_RANGE'},
+          ],
+        ),
+      );
+      await _pickDay(t, '6');
+      await _save(t);
+      expect(find.text('Pick a day inside the plan'), findsOneWidget);
+      await _pickDay(t, '5');
+      expect(find.text('Pick a day inside the plan'), findsNothing);
+    });
+
+    testWidgets('PLAN_DAY_FULL shows as the date field error', (t) async {
+      await _pump(
+        t,
+        booking: planJson,
+        put: (_) => FakeResponse.problem(409, 'PLAN_DAY_FULL'),
+      );
+      await _pickDay(t, '6');
+      await _save(t);
+      expect(find.text('This day already has 5 workouts.'), findsOneWidget);
     });
   });
 }
