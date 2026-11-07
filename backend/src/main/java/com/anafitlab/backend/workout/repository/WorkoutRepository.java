@@ -1,5 +1,6 @@
 package com.anafitlab.backend.workout.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,5 +29,8 @@ public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Workout> findForUpdateByIdAndCoachIdAndClientIdIsNotNull(UUID id, UUID coachId);
+
+	/** The plan's workouts as full entities, in plan order (for copying). */
+	List<Workout> findByWorkoutPlanIdOrderByDayIndexAscCreatedAtAscIdAsc(UUID planId);
 
 }

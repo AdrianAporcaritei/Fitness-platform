@@ -1,0 +1,73 @@
+package com.anafitlab.backend.workout.controller;
+
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.workout.dto.WorkoutPlanPage;
+import com.anafitlab.backend.workout.dto.WorkoutPlanRequest;
+import com.anafitlab.backend.workout.dto.WorkoutPlanResponse;
+import com.anafitlab.backend.workout.service.WorkoutPlanService;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
+
+@RestController
+class WorkoutPlanController {
+
+	private final WorkoutPlanService plans;
+
+	WorkoutPlanController(WorkoutPlanService plans) {
+		this.plans = plans;
+	}
+
+	@GetMapping("/coach/workout-plans")
+	WorkoutPlanPage list(CurrentUser current,
+			@RequestParam(required = false) @Size(max = 100, message = "TOO_LONG") String q,
+			@RequestParam(defaultValue = "0") @Min(value = 0, message = "MIN") int page,
+			@RequestParam(defaultValue = "20") @Min(value = 1, message = "MIN") @Max(value = 100, message = "MAX") int size) {
+		return plans.list(current, q, page, size);
+	}
+
+	@PostMapping("/coach/workout-plans")
+	@ResponseStatus(HttpStatus.CREATED)
+	WorkoutPlanResponse create(CurrentUser current, @Valid @RequestBody WorkoutPlanRequest request) {
+		return plans.create(current, request);
+	}
+
+	@GetMapping("/coach/workout-plans/{id}")
+	WorkoutPlanResponse get(CurrentUser current, @PathVariable UUID id) {
+		return plans.get(current, id);
+	}
+
+	@PutMapping("/coach/workout-plans/{id}")
+	WorkoutPlanResponse update(CurrentUser current, @PathVariable UUID id,
+			@Valid @RequestBody WorkoutPlanRequest request) {
+		return plans.update(current, id, request);
+	}
+
+	@DeleteMapping("/coach/workout-plans/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(CurrentUser current, @PathVariable UUID id) {
+		plans.delete(current, id);
+	}
+
+	@PostMapping("/coach/workout-plans/{id}/duplicate")
+	@ResponseStatus(HttpStatus.CREATED)
+	WorkoutPlanResponse duplicate(CurrentUser current, @PathVariable UUID id) {
+		return plans.duplicate(current, id);
+	}
+
+}
