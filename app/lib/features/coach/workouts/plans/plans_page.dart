@@ -12,9 +12,14 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
+import '../../../../core/time.dart';
+import '../calendar/calendar_dates.dart';
+import '../calendar/client_picker_field.dart';
 import '../list_page_parts.dart';
 import '../workouts_tabs.dart';
+import 'client_plan_dates.dart';
 import 'plan_details_dialog.dart';
+import 'plan_phase_chip.dart';
 import 'plan_list_query.dart';
 import 'plans_repository.dart';
 
@@ -31,6 +36,9 @@ class PlansPage extends ConsumerStatefulWidget {
 
 class _PlansPageState extends ConsumerState<PlansPage>
     with ListPageLogic<PlansPage> {
+  /// Name of the client in the filter, until the list or the picker tells it.
+  String? _clientName;
+
   @override
   String get querySearch => widget.query.search;
 
@@ -42,6 +50,19 @@ class _PlansPageState extends ConsumerState<PlansPage>
 
   @override
   void reloadList() => ref.invalidate(planListProvider);
+
+  void _showKind(Set<bool> kinds) {
+    final clients = kinds.first;
+    if (clients != widget.query.clients) {
+      _clientName = null;
+      _show(widget.query.withClients(clients));
+    }
+  }
+
+  void _showClient(ClientChoice? client) {
+    _clientName = client?.name;
+    _show(widget.query.withClient(client?.id));
+  }
 
   void _show(PlanListQuery query) {
     final params = query.toQueryParameters();
@@ -102,6 +123,15 @@ class _PlansPageState extends ConsumerState<PlansPage>
     });
   }
 
+  String? _nameFromRows(WorkoutPlanPage? page) {
+    final id = widget.query.clientId;
+    if (page == null || id == null) return null;
+    for (final p in page.items) {
+      if (p.clientId == id) return _clientFullName(p);
+    }
+    return null;
+  }
+
   bool _isPastEnd(WorkoutPlanPage page) => isPastEnd(
     itemCount: page.items.length,
     page: widget.query.page,
@@ -128,9 +158,25 @@ class _PlansPageState extends ConsumerState<PlansPage>
           children: [
             WorkoutsTabs(location: Routes.coachPlans),
             const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilledButton(onPressed: _create, child: Text(l.plansNew)),
+            Row(
+              children: [
+                SegmentedButton<bool>(
+                  key: const Key('plans-kind'),
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: false,
+                      label: Text(l.planKindTemplates),
+                    ),
+                    ButtonSegment(value: true, label: Text(l.planKindClients)),
+                  ],
+                  selected: {query.clients},
+                  onSelectionChanged: _showKind,
+                ),
+                const SizedBox(width: 16),
+                if (!query.clients)
+                  FilledButton(onPressed: _create, child: Text(l.plansNew)),
+              ],
             ),
             const SizedBox(height: 16),
             ListSearchField(
@@ -138,6 +184,17 @@ class _PlansPageState extends ConsumerState<PlansPage>
               onChanged: onSearchChanged,
               hint: l.plansSearchHint,
             ),
+            if (query.clients) ...[
+              const SizedBox(height: 12),
+              ClientPickerField(
+                fieldKey: const Key('plans-client-filter'),
+                selectedId: query.clientId,
+                selectedName: _clientName ?? _nameFromRows(page),
+                activeOnly: false,
+                allLabel: l.planClientFilterAll,
+                onChanged: _showClient,
+              ),
+            ],
             const SizedBox(height: 16),
             if (result.hasError && !result.isLoading)
               ListMessage(
@@ -174,14 +231,16 @@ class _PlansPageState extends ConsumerState<PlansPage>
       if (_isPastEnd(page)) {
         return const ListCentered(child: CircularProgressIndicator());
       }
-      return query.hasFilters
+      return query.hasFilters || query.clients
           ? ListMessage(
               icon: Icons.search_off,
               title: l.plansNoMatches,
-              action: OutlinedButton(
-                onPressed: clearSearch,
-                child: Text(l.workoutsClearSearch),
-              ),
+              action: query.hasFilters
+                  ? OutlinedButton(
+                      onPressed: clearSearch,
+                      child: Text(l.workoutsClearSearch),
+                    )
+                  : const SizedBox.shrink(),
             )
           : ListMessage(
               icon: Icons.fitness_center,
@@ -196,6 +255,7 @@ class _PlansPageState extends ConsumerState<PlansPage>
           _PlanRow(
             item,
             narrow: narrow,
+            today: dateOnly(ref.read(nowProvider)()),
             enabled: !busy,
             onEdit: () => _edit(item),
             onDuplicate: () => _duplicate(item),
@@ -219,6 +279,7 @@ class _PlanRow extends StatelessWidget {
   const _PlanRow(
     this.item, {
     required this.narrow,
+    required this.today,
     required this.enabled,
     required this.onEdit,
     required this.onDuplicate,
@@ -227,6 +288,7 @@ class _PlanRow extends StatelessWidget {
 
   final WorkoutPlanSummary item;
   final bool narrow;
+  final DateTime today;
   final bool enabled;
   final VoidCallback onEdit;
   final VoidCallback onDuplicate;
@@ -250,6 +312,49 @@ class _PlanRow extends StatelessWidget {
       item.name,
       style: const TextStyle(fontWeight: FontWeight.w500),
     );
+    final isClientPlan = item.clientId != null;
+    final start = item.startDate;
+    final Widget? clientInfo = !isClientPlan
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _clientFullName(item),
+                style: const TextStyle(color: AppTokens.textMuted),
+              ),
+              if (start != null)
+                Text(
+                  '${DateFormat('d MMM', locale).format(start)} – '
+                  '${DateFormat('d MMM yyyy', locale).format(planEndDate(start, item.weeks))}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppTokens.textSubtle,
+                  ),
+                ),
+            ],
+          );
+    final Widget? phase = !isClientPlan || start == null
+        ? null
+        : Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              PlanPhaseChip(
+                planPhase(
+                  start: start,
+                  weeks: item.weeks,
+                  ended: item.status == WorkoutPlanStatus.ended,
+                  today: today,
+                ),
+              ),
+              if (item.relationshipStatus == CurrentRelationshipStatus.paused)
+                Text(
+                  l.planPaused,
+                  style: const TextStyle(color: AppTokens.textMuted),
+                ),
+            ],
+          );
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
@@ -273,18 +378,29 @@ class _PlanRow extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               name,
+                              if (clientInfo != null) ...[
+                                const SizedBox(height: 4),
+                                clientInfo,
+                              ],
                               const SizedBox(height: 4),
                               count,
-                              const SizedBox(height: 2),
-                              updated,
+                              if (phase != null) ...[
+                                const SizedBox(height: 4),
+                                phase,
+                              ] else ...[
+                                const SizedBox(height: 2),
+                                updated,
+                              ],
                             ],
                           ),
                         )
                       : Row(
                           children: [
                             Expanded(flex: 3, child: name),
+                            if (clientInfo != null)
+                              Expanded(flex: 3, child: clientInfo),
                             Expanded(flex: 2, child: count),
-                            Expanded(flex: 2, child: updated),
+                            Expanded(flex: 2, child: phase ?? updated),
                           ],
                         ),
                 ),
@@ -292,14 +408,21 @@ class _PlanRow extends StatelessWidget {
                   enabled: enabled,
                   icon: const Icon(Icons.more_vert, color: AppTokens.textMuted),
                   itemBuilder: (_) => [
-                    PopupMenuItem(
-                      onTap: onEdit,
-                      child: Text(l.planEditDetails),
-                    ),
-                    PopupMenuItem(
-                      onTap: onDuplicate,
-                      child: Text(l.workoutDuplicate),
-                    ),
+                    if (isClientPlan)
+                      PopupMenuItem(
+                        onTap: () => context.go(Routes.coachPlan(item.id)),
+                        child: Text(l.bookOpen),
+                      )
+                    else ...[
+                      PopupMenuItem(
+                        onTap: onEdit,
+                        child: Text(l.planEditDetails),
+                      ),
+                      PopupMenuItem(
+                        onTap: onDuplicate,
+                        child: Text(l.workoutDuplicate),
+                      ),
+                    ],
                     PopupMenuItem(
                       onTap: onDelete,
                       child: Text(
@@ -317,3 +440,6 @@ class _PlanRow extends StatelessWidget {
     );
   }
 }
+
+String _clientFullName(WorkoutPlanSummary p) =>
+    '${p.clientFirstName ?? ''} ${p.clientLastName ?? ''}'.trim();

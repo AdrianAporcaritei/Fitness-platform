@@ -229,4 +229,120 @@ void main() {
     expect(api.count('PUT', '$_path/p1'), 1);
     expect(api.count('GET', _path), 2);
   });
+
+  group('client plans', () {
+    // The app's "today" in tests is 2026-10-11.
+    final clientRows = workoutPlanPageJson(
+      items: [
+        workoutPlanSummaryJson(
+          id: 'c1',
+          name: 'Strength 8w',
+          weeks: 8,
+          clientId: 'k1',
+          clientFirstName: 'Maria',
+          clientLastName: 'Popescu',
+          startDate: '2026-11-16',
+          endDate: '2027-01-10',
+          status: 'ACTIVE',
+          relationshipStatus: 'PAUSED',
+        ),
+        workoutPlanSummaryJson(
+          id: 'c2',
+          name: 'Old block',
+          weeks: 2,
+          clientId: 'k1',
+          clientFirstName: 'Maria',
+          clientLastName: 'Popescu',
+          startDate: '2026-10-05',
+          endDate: '2026-10-18',
+          status: 'ACTIVE',
+          relationshipStatus: 'ACTIVE',
+        ),
+        workoutPlanSummaryJson(
+          id: 'c3',
+          name: 'Stopped',
+          weeks: 2,
+          clientId: 'k1',
+          clientFirstName: 'Maria',
+          clientLastName: 'Popescu',
+          startDate: '2026-10-05',
+          endDate: '2026-10-18',
+          status: 'ENDED',
+          relationshipStatus: 'ACTIVE',
+        ),
+      ],
+    );
+
+    testWidgets('switching to Clients updates the URL and lists client rows', (
+      t,
+    ) async {
+      final api = await _pump(
+        t,
+        plans: (r) => r.queryParameters['kind'] == 'CLIENT'
+            ? FakeResponse.json(200, clientRows)
+            : FakeResponse.json(200, workoutPlanPageJson()),
+      );
+      await t.tap(
+        find.descendant(
+          of: find.byKey(const Key('plans-kind')),
+          matching: find.text('Clients'),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(currentLocation(t), '$_list?kind=client');
+      expect(
+        api.requests
+            .lastWhere((r) => r.method == 'GET')
+            .queryParameters['kind'],
+        'CLIENT',
+      );
+      expect(find.text('Strength 8w'), findsOneWidget);
+      expect(find.text('Maria Popescu'), findsNWidgets(3));
+      expect(find.text('16 Nov – 10 Jan 2027'), findsOneWidget);
+      expect(find.text('Upcoming'), findsOneWidget);
+      expect(find.text('Current'), findsOneWidget);
+      expect(find.text('Ended'), findsOneWidget);
+      expect(find.text('Paused'), findsOneWidget);
+      expect(find.text('New plan'), findsNothing);
+    });
+
+    testWidgets('client row menu has Open and Delete, no Duplicate', (t) async {
+      await _pump(
+        t,
+        location: '$_list?kind=client',
+        plans: (_) => FakeResponse.json(200, clientRows),
+      );
+      await _openMenu(t, 'Strength 8w');
+      expect(find.text('Open'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
+      expect(find.text('Duplicate'), findsNothing);
+    });
+
+    testWidgets('delete answering PLAN_HAS_HISTORY says to end the plan', (
+      t,
+    ) async {
+      await _pump(
+        t,
+        location: '$_list?kind=client',
+        plans: (_) => FakeResponse.json(200, clientRows),
+        more: (api) => api.on(
+          'DELETE',
+          '$_path/c1',
+          (_) => FakeResponse.json(409, {
+            'code': 'PLAN_HAS_HISTORY',
+            'message': 'x',
+          }),
+        ),
+      );
+      await _openMenu(t, 'Strength 8w');
+      await t.tap(find.text('Delete'));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await t.pumpAndSettle();
+      expect(
+        find.text('This plan has completed workouts; end it instead.'),
+        findsOneWidget,
+      );
+    });
+  });
 }

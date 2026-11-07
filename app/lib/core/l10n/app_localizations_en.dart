@@ -1349,6 +1349,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planBackToPlan => 'Back to plan';
 
   @override
+  String get planKindTemplates => 'Templates';
+
+  @override
+  String get planKindClients => 'Clients';
+
+  @override
+  String get planPhaseUpcoming => 'Upcoming';
+
+  @override
+  String get planPhaseCurrent => 'Current';
+
+  @override
+  String get planPhaseFinished => 'Finished';
+
+  @override
+  String get planPhaseEnded => 'Ended';
+
+  @override
+  String get planPaused => 'Paused';
+
+  @override
+  String get planAssign => 'Assign to client';
+
+  @override
+  String planAssignTitle(String name) {
+    return 'Assign \"$name\"';
+  }
+
+  @override
+  String get planStartDate => 'Start (Monday)';
+
+  @override
+  String planEndsOn(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String planOverlapWarning(String names) {
+    return 'This client already has a plan in these weeks: $names';
+  }
+
+  @override
+  String get planHasHistory =>
+      'This plan has completed workouts; end it instead.';
+
+  @override
+  String get planClientFilterAll => 'All clients';
+
+  @override
   String get error_PLAN_DAY_FULL => 'This day already has 5 workouts.';
 
   @override

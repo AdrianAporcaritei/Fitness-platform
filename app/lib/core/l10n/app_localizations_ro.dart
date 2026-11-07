@@ -1361,6 +1361,55 @@ class AppLocalizationsRo extends AppLocalizations {
   String get planBackToPlan => 'Înapoi la plan';
 
   @override
+  String get planKindTemplates => 'Șabloane';
+
+  @override
+  String get planKindClients => 'Clienți';
+
+  @override
+  String get planPhaseUpcoming => 'Urmează';
+
+  @override
+  String get planPhaseCurrent => 'În curs';
+
+  @override
+  String get planPhaseFinished => 'Terminat';
+
+  @override
+  String get planPhaseEnded => 'Încheiat';
+
+  @override
+  String get planPaused => 'În pauză';
+
+  @override
+  String get planAssign => 'Atribuie clientului';
+
+  @override
+  String planAssignTitle(String name) {
+    return 'Atribuie „$name”';
+  }
+
+  @override
+  String get planStartDate => 'Început (luni)';
+
+  @override
+  String planEndsOn(String date) {
+    return 'Se termină $date';
+  }
+
+  @override
+  String planOverlapWarning(String names) {
+    return 'Clientul are deja un plan în aceste săptămâni: $names';
+  }
+
+  @override
+  String get planHasHistory =>
+      'Planul are antrenamente efectuate; încheie-l în loc să-l ștergi.';
+
+  @override
+  String get planClientFilterAll => 'Toți clienții';
+
+  @override
   String get error_PLAN_DAY_FULL => 'Această zi are deja 5 antrenamente.';
 
   @override

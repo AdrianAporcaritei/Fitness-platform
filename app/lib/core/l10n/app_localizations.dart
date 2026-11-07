@@ -2528,6 +2528,90 @@ abstract class AppLocalizations {
   /// **'Back to plan'**
   String get planBackToPlan;
 
+  /// No description provided for @planKindTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get planKindTemplates;
+
+  /// No description provided for @planKindClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get planKindClients;
+
+  /// No description provided for @planPhaseUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get planPhaseUpcoming;
+
+  /// No description provided for @planPhaseCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get planPhaseCurrent;
+
+  /// No description provided for @planPhaseFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get planPhaseFinished;
+
+  /// No description provided for @planPhaseEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get planPhaseEnded;
+
+  /// No description provided for @planPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get planPaused;
+
+  /// No description provided for @planAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to client'**
+  String get planAssign;
+
+  /// No description provided for @planAssignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign \"{name}\"'**
+  String planAssignTitle(String name);
+
+  /// No description provided for @planStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start (Monday)'**
+  String get planStartDate;
+
+  /// No description provided for @planEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String planEndsOn(String date);
+
+  /// No description provided for @planOverlapWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This client already has a plan in these weeks: {names}'**
+  String planOverlapWarning(String names);
+
+  /// No description provided for @planHasHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan has completed workouts; end it instead.'**
+  String get planHasHistory;
+
+  /// No description provided for @planClientFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All clients'**
+  String get planClientFilterAll;
+
   /// No description provided for @error_PLAN_DAY_FULL.
   ///
   /// In en, this message translates to:

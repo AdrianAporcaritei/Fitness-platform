@@ -18,6 +18,8 @@ class PlansRepository {
         q: search.isEmpty ? null : search,
         page: query.page,
         size: PlanListQuery.pageSize,
+        kind: query.clients ? WorkoutPlanKind.client : WorkoutPlanKind.template,
+        clientId: query.clients ? query.clientId : null,
       ),
     );
   }
@@ -36,6 +38,27 @@ class PlansRepository {
 
   Future<WorkoutPlan> duplicate(String id) =>
       apiCall(() => _api.openapi.duplicateWorkoutPlan(id: id));
+
+  Future<WorkoutPlan> assign(
+    String templateId, {
+    required String clientId,
+    required DateTime startDate,
+  }) => apiCall(
+    () => _api.openapi.assignWorkoutPlan(
+      id: templateId,
+      body: AssignWorkoutPlanRequest(clientId: clientId, startDate: startDate),
+    ),
+  );
+
+  Future<WorkoutPlan> end(String id) =>
+      apiCall(() => _api.openapi.endWorkoutPlan(id: id));
+
+  Future<WorkoutPlan> changeStart(String id, DateTime startDate) => apiCall(
+    () => _api.openapi.changeWorkoutPlanStart(
+      id: id,
+      body: ChangePlanStartRequest(startDate: startDate),
+    ),
+  );
 
   Future<WorkoutPlan> addWorkout(
     String planId, {

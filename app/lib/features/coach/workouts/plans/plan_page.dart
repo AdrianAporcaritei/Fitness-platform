@@ -14,6 +14,7 @@ import '../list_page_parts.dart';
 import '../workouts_tabs.dart';
 import 'move_workout_dialog.dart';
 import 'plan_days.dart';
+import 'assign_plan_dialog.dart';
 import 'plan_details_dialog.dart';
 import 'plan_grid.dart';
 import 'plan_week_list.dart';
@@ -101,6 +102,13 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   Future<void> _editDetails(WorkoutPlan plan) async {
     final saved = await showPlanDetailsDialog(context, plan: plan);
     if (saved != null && mounted) _show(saved);
+  }
+
+  Future<void> _assign(WorkoutPlan template) async {
+    final assigned = await showAssignPlanDialog(context, template: template);
+    if (assigned == null || !mounted) return;
+    ref.invalidate(planListProvider);
+    context.go(Routes.coachPlan(assigned.id));
   }
 
   Future<void> _add(int dayIndex) async {
@@ -274,6 +282,15 @@ class _PlanPageState extends ConsumerState<PlanPage> {
                 child: SizedBox.square(
                   dimension: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            if (plan.clientId == null)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: FilledButton(
+                  key: const Key('plan-assign'),
+                  onPressed: _busy ? null : () => _assign(plan),
+                  child: Text(l.planAssign),
                 ),
               ),
             IconButton(

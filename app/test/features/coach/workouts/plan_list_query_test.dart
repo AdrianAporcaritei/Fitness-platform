@@ -21,4 +21,26 @@ void main() {
   test('a new search starts at the first page', () {
     expect(const PlanListQuery(search: 'a', page: 3).withSearch('b').page, 0);
   });
+
+  test('round-trips the client kind and client filter', () {
+    final query = PlanListQuery.fromUri(
+      Uri.parse('/x?kind=client&client=c1&q=x'),
+    );
+    expect(query.clients, isTrue);
+    expect(query.clientId, 'c1');
+    expect(query.search, 'x');
+    expect(query.toQueryParameters(), {
+      'kind': 'client',
+      'client': 'c1',
+      'q': 'x',
+    });
+  });
+
+  test('a new search keeps kind and client', () {
+    const query = PlanListQuery(clients: true, clientId: 'c1', page: 2);
+    final next = query.withSearch('b');
+    expect(next.clients, isTrue);
+    expect(next.clientId, 'c1');
+    expect(next.page, 0);
+  });
 }
