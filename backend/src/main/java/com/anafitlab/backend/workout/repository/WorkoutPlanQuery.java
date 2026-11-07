@@ -11,6 +11,9 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.anafitlab.backend.common.util.LikePatterns;
+import com.anafitlab.backend.client.entity.RelationshipStatus;
+import com.anafitlab.backend.workout.dto.WorkoutPlanKind;
+import com.anafitlab.backend.workout.entity.WorkoutPlanStatus;
 import com.anafitlab.backend.workout.entity.WorkoutStatus;
 
 /** The workout plans a coach owns, and the workouts inside a plan, as flat rows. */
@@ -23,7 +26,9 @@ public class WorkoutPlanQuery {
 		this.jdbc = jdbc;
 	}
 
-	public record Row(UUID id, String name, String description, int weeks, int workoutCount, Instant updatedAt) {
+	public record Row(UUID id, String name, String description, int weeks, int workoutCount, Instant updatedAt,
+			UUID clientId, String clientFirstName, String clientLastName, LocalDate startDate,
+			WorkoutPlanStatus status, UUID sourceTemplateId, RelationshipStatus relationshipStatus) {
 	}
 
 	public record Result(List<Row> rows, long total) {
@@ -33,25 +38,54 @@ public class WorkoutPlanQuery {
 			WorkoutStatus status) {
 	}
 
-	/** @param search null or blank for no search; otherwise a case-insensitive substring of the name */
-	public Result list(UUID coachId, String search, int page, int size) {
+	/**
+	 * @param kind TEMPLATE (client_id null) or CLIENT (plans of the coach's ACTIVE or PAUSED clients)
+	 * @param clientId only for CLIENT: restrict to one client; ignored for TEMPLATE
+	 * @param search null or blank for no search; otherwise a case-insensitive substring of the name
+	 */
+	public Result list(UUID coachId, WorkoutPlanKind kind, UUID clientId, String search, int page, int size) {
 		MapSqlParameterSource params = new MapSqlParameterSource("coachId", coachId);
+		boolean client = kind == WorkoutPlanKind.CLIENT;
+		StringBuilder from = new StringBuilder(" FROM workout_plan p");
 		StringBuilder where = new StringBuilder(" WHERE p.coach_id = :coachId");
+		if (client) {
+			from.append(" JOIN coach_client cc ON cc.client_id = p.client_id AND cc.coach_id = :coachId"
+					+ " AND cc.status IN ('ACTIVE','PAUSED') JOIN app_user u ON u.id = p.client_id");
+			if (clientId != null) {
+				where.append(" AND p.client_id = :clientId");
+				params.addValue("clientId", clientId);
+			}
+		}
+		else {
+			where.append(" AND p.client_id IS NULL");
+		}
 		if (search != null && !search.isBlank()) {
 			where.append(" AND lower(p.name) LIKE :pattern ESCAPE '\\'");
 			params.addValue("pattern", LikePatterns.contains(search));
 		}
-		String from = " FROM workout_plan p" + where;
+		from.append(where);
 
 		Long total = jdbc.queryForObject("SELECT count(*)" + from, params, Long.class);
 		params.addValue("limit", size).addValue("offset", (long) page * size);
+		String columns = client
+				? ", p.client_id, u.first_name, u.last_name, p.start_date, p.status, p.source_template_id,"
+						+ " cc.status AS relationship_status"
+				: "";
+		String order = client ? " ORDER BY p.start_date DESC, lower(p.name), p.id"
+				: " ORDER BY p.updated_at DESC, p.id";
 		List<Row> rows = jdbc.query(
 				"SELECT p.id, p.name, p.description, p.weeks, p.updated_at,"
 						+ " (SELECT count(*) FROM workout w WHERE w.workout_plan_id = p.id) AS workout_count"
-						+ from + " ORDER BY p.updated_at DESC, p.id LIMIT :limit OFFSET :offset",
+						+ columns + from + order + " LIMIT :limit OFFSET :offset",
 				params, (rs, n) -> new Row(rs.getObject("id", UUID.class), rs.getString("name"),
 						rs.getString("description"), rs.getInt("weeks"), rs.getInt("workout_count"),
-						rs.getObject("updated_at", OffsetDateTime.class).toInstant()));
+						rs.getObject("updated_at", OffsetDateTime.class).toInstant(),
+						client ? rs.getObject("client_id", UUID.class) : null,
+						client ? rs.getString("first_name") : null, client ? rs.getString("last_name") : null,
+						client ? rs.getObject("start_date", LocalDate.class) : null,
+						client ? WorkoutPlanStatus.valueOf(rs.getString("status")) : null,
+						client ? rs.getObject("source_template_id", UUID.class) : null,
+						client ? RelationshipStatus.valueOf(rs.getString("relationship_status")) : null));
 		return new Result(rows, total == null ? 0 : total);
 	}
 

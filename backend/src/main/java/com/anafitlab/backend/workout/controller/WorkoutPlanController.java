@@ -18,6 +18,7 @@ import com.anafitlab.backend.workout.dto.AddPlanWorkoutRequest;
 import com.anafitlab.backend.workout.dto.AssignWorkoutPlanRequest;
 import com.anafitlab.backend.workout.dto.MovePlanWorkoutRequest;
 import com.anafitlab.backend.workout.dto.PlanWorkoutResponse;
+import com.anafitlab.backend.workout.dto.WorkoutPlanKind;
 import com.anafitlab.backend.workout.dto.WorkoutPlanPage;
 import com.anafitlab.backend.workout.dto.WorkoutPlanRequest;
 import com.anafitlab.backend.workout.dto.WorkoutPlanResponse;
@@ -48,10 +49,12 @@ class WorkoutPlanController {
 
 	@GetMapping("/coach/workout-plans")
 	WorkoutPlanPage list(CurrentUser current,
+			@RequestParam(defaultValue = "TEMPLATE") WorkoutPlanKind kind,
+			@RequestParam(required = false) UUID clientId,
 			@RequestParam(required = false) @Size(max = 100, message = "TOO_LONG") String q,
 			@RequestParam(defaultValue = "0") @Min(value = 0, message = "MIN") int page,
 			@RequestParam(defaultValue = "20") @Min(value = 1, message = "MIN") @Max(value = 100, message = "MAX") int size) {
-		return plans.list(current, q, page, size);
+		return plans.list(current, kind, clientId, q, page, size);
 	}
 
 	@PostMapping("/coach/workout-plans")

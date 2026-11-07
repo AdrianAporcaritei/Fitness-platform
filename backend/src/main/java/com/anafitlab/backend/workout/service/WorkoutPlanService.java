@@ -21,6 +21,7 @@ import com.anafitlab.backend.workout.dto.PlanWorkoutSummary;
 import com.anafitlab.backend.workout.dto.WorkoutPlanPage;
 import com.anafitlab.backend.workout.dto.WorkoutPlanRequest;
 import com.anafitlab.backend.workout.dto.WorkoutPlanResponse;
+import com.anafitlab.backend.workout.dto.WorkoutPlanKind;
 import com.anafitlab.backend.workout.dto.WorkoutPlanSummary;
 import com.anafitlab.backend.workout.entity.Workout;
 import com.anafitlab.backend.workout.entity.WorkoutPlan;
@@ -57,11 +58,14 @@ public class WorkoutPlanService {
 	}
 
 	@Transactional(readOnly = true)
-	public WorkoutPlanPage list(CurrentUser coach, String q, int page, int size) {
-		WorkoutPlanQuery.Result result = query.list(coach.id(), q, page, size);
+	public WorkoutPlanPage list(CurrentUser coach, WorkoutPlanKind kind, UUID clientId, String q, int page,
+			int size) {
+		WorkoutPlanQuery.Result result = query.list(coach.id(), kind, clientId, q, page, size);
 		List<WorkoutPlanSummary> items = result.rows().stream()
 			.map(r -> new WorkoutPlanSummary(r.id(), r.name(), r.description(), r.weeks(), r.workoutCount(),
-					r.updatedAt(), null, null, null, null, null, null, null, null))
+					r.updatedAt(), r.clientId(), r.clientFirstName(), r.clientLastName(), r.startDate(),
+					r.startDate() == null ? null : PlanDays.endDate(r.startDate(), r.weeks()), r.status(),
+					r.sourceTemplateId(), r.relationshipStatus()))
 			.toList();
 		int totalPages = (int) ((result.total() + size - 1) / size);
 		return new WorkoutPlanPage(items, page, size, result.total(), totalPages);
