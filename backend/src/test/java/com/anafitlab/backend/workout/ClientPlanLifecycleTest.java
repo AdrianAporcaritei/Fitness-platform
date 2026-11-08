@@ -132,7 +132,7 @@ class ClientPlanLifecycleTest extends IntegrationTestBase {
 		String plan = clientPlan(2, 0, 1, 7);
 		jdbc.update("UPDATE app_user SET timezone = 'Europe/Bucharest' WHERE id = ?", client.getId());
 		// day 0 = 16 Nov PLANNED; day 1 moved to 10 Nov COMPLETED; day 7 moved to 17 Nov PLANNED.
-		jdbc.update("UPDATE workout SET scheduled_date = DATE '2026-11-10', status = 'COMPLETED' WHERE id = ?::uuid",
+		jdbc.update("UPDATE workout SET scheduled_date = DATE '2026-11-10', status = 'COMPLETED', started_at = now(), completed_at = now() WHERE id = ?::uuid",
 				workoutOn(plan, 1));
 		jdbc.update("UPDATE workout SET scheduled_date = DATE '2026-11-17' WHERE id = ?::uuid", workoutOn(plan, 7));
 		clock.set(Instant.parse("2026-11-16T22:30:00Z"));
@@ -202,7 +202,7 @@ class ClientPlanLifecycleTest extends IntegrationTestBase {
 
 		String second = id(send(coach, HttpMethod.POST, PLANS + "/" + template + "/assign",
 				"{\"clientId\":\"" + client.getId() + "\",\"startDate\":\"" + START + "\"}"));
-		jdbc.update("UPDATE workout SET status = 'COMPLETED' WHERE workout_plan_id = ?::uuid", second);
+		jdbc.update("UPDATE workout SET status = 'COMPLETED', started_at = now(), completed_at = now() WHERE workout_plan_id = ?::uuid", second);
 		send(coach, HttpMethod.DELETE, PLANS + "/" + second, null).andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("PLAN_HAS_HISTORY"));
 

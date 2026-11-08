@@ -264,7 +264,7 @@ class PlanWorkoutTest extends IntegrationTestBase {
 		AppUser coach = coach("c@x.test");
 		String plan = plan(coach, "P");
 		String copy = addTo(coach, plan, library(coach, "Push"), 0);
-		jdbc.update("UPDATE workout SET status = 'COMPLETED' WHERE id = ?::uuid", copy);
+		jdbc.update("UPDATE workout SET status = 'COMPLETED', started_at = now(), completed_at = now() WHERE id = ?::uuid", copy);
 		String path = PLANS + "/" + plan + "/workouts/" + copy;
 		send(coach, HttpMethod.PUT, path, body("X", 5)).andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_PLANNED"));

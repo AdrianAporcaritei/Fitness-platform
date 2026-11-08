@@ -1,6 +1,7 @@
 package com.anafitlab.backend.workout.entity;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -42,6 +43,18 @@ public class WorkoutSet {
 
 	@Column(name = "planned_rpe", precision = 3, scale = 1)
 	private BigDecimal plannedRpe;
+
+	@Column(name = "actual_reps")
+	private Integer actualReps;
+
+	@Column(name = "actual_weight_kg", precision = 6, scale = 2)
+	private BigDecimal actualWeightKg;
+
+	@Column(name = "actual_rpe", precision = 3, scale = 1)
+	private BigDecimal actualRpe;
+
+	@Column(name = "completed_at")
+	private Instant completedAt;
 
 	public UUID getId() {
 		return id;
@@ -93,6 +106,42 @@ public class WorkoutSet {
 
 	public void setPlannedRpe(BigDecimal plannedRpe) {
 		this.plannedRpe = plannedRpe;
+	}
+
+	public Integer getActualReps() {
+		return actualReps;
+	}
+
+	public void setActualReps(Integer actualReps) {
+		this.actualReps = actualReps;
+	}
+
+	public BigDecimal getActualWeightKg() {
+		return actualWeightKg;
+	}
+
+	public void setActualWeightKg(BigDecimal actualWeightKg) {
+		this.actualWeightKg = actualWeightKg;
+	}
+
+	public BigDecimal getActualRpe() {
+		return actualRpe;
+	}
+
+	public void setActualRpe(BigDecimal actualRpe) {
+		this.actualRpe = actualRpe;
+	}
+
+	public Instant getCompletedAt() {
+		return completedAt;
+	}
+
+	public void setCompletedAt(Instant completedAt) {
+		this.completedAt = completedAt;
+	}
+
+	public boolean isDone() {
+		return completedAt != null;
 	}
 
 }

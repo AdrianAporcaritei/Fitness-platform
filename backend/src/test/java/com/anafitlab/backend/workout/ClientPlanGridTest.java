@@ -186,7 +186,7 @@ class ClientPlanGridTest extends IntegrationTestBase {
 	@Test
 	void deleteWeekBlockedByLaterHistoryChangesNothing() throws Exception {
 		String plan = clientPlan(3, 0, 8, 15);
-		jdbc.update("UPDATE workout SET status = 'COMPLETED' WHERE workout_plan_id = ?::uuid AND day_index = 15",
+		jdbc.update("UPDATE workout SET status = 'COMPLETED', started_at = now(), completed_at = now() WHERE workout_plan_id = ?::uuid AND day_index = 15",
 				plan);
 		List<Map<String, Object>> before = rows(plan);
 
@@ -198,7 +198,7 @@ class ClientPlanGridTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.weeks").value(3))
 			.andExpect(jsonPath("$.endDate").value("2026-12-06"));
 		// History before the deleted week does not block it.
-		jdbc.update("UPDATE workout SET status = 'PLANNED' WHERE workout_plan_id = ?::uuid", plan);
+		jdbc.update("UPDATE workout SET status = 'PLANNED', started_at = NULL, completed_at = NULL WHERE workout_plan_id = ?::uuid", plan);
 		jdbc.update("UPDATE workout SET status = 'SKIPPED' WHERE workout_plan_id = ?::uuid AND day_index = 0", plan);
 		send(coach, HttpMethod.DELETE, PLANS + "/" + plan + "/weeks/2", null).andExpect(status().isOk());
 	}
@@ -206,7 +206,7 @@ class ClientPlanGridTest extends IntegrationTestBase {
 	@Test
 	void lockedWorkoutsCannotChange() throws Exception {
 		String plan = clientPlan(1, 0, 1, 2);
-		jdbc.update("UPDATE workout SET status = 'COMPLETED' WHERE workout_plan_id = ?::uuid AND day_index = 0",
+		jdbc.update("UPDATE workout SET status = 'COMPLETED', started_at = now(), completed_at = now() WHERE workout_plan_id = ?::uuid AND day_index = 0",
 				plan);
 		jdbc.update("UPDATE workout SET status = 'SKIPPED' WHERE workout_plan_id = ?::uuid AND day_index = 1", plan);
 		for (int d : new int[] { 0, 1 }) {

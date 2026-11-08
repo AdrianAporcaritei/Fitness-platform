@@ -535,4 +535,87 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_exercise", Integer.class)).isZero();
 	}
 
+	private UUID insertBookingWithStatus(String status, String startedAt, String completedAt) {
+		UUID coach = insertUser("coach" + UUID.randomUUID() + "@x.ro", "COACH");
+		UUID client = insertUser("client" + UUID.randomUUID() + "@x.ro", "CLIENT");
+		UUID id = UUID.randomUUID();
+		jdbc.update("""
+				INSERT INTO workout (id, coach_id, name, client_id, scheduled_date, status, started_at, completed_at)
+				VALUES (?, ?, 'Booked', ?, '2026-11-16', ?, ?::timestamptz, ?::timestamptz)
+				""", id, coach, client, status, startedAt, completedAt);
+		return id;
+	}
+
+	private UUID insertSetOn(UUID workout) {
+		UUID we = insertWorkoutExercise(workout, BENCH_PRESS, 1);
+		insertSet(we, 1, "WORKING", 10, null);
+		return jdbc.queryForObject("SELECT id FROM workout_set WHERE workout_exercise_id = ?", UUID.class, we);
+	}
+
+	@Test
+	void rejectsStartedAtOnPlannedWorkout() {
+		assertThatThrownBy(() -> insertBookingWithStatus("PLANNED", "2026-11-16T10:00:00Z", null))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsCompletedWorkoutWithoutCompletedAt() {
+		assertThatThrownBy(() -> insertBookingWithStatus("COMPLETED", "2026-11-16T10:00:00Z", null))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsTickedSetWithoutActualReps() {
+		UUID set = insertSetOn(insertBookingWithStatus("PLANNED", null, null));
+		assertThatThrownBy(() -> jdbc.update("UPDATE workout_set SET completed_at = now() WHERE id = ?", set))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsActualValuesOnUntickedSet() {
+		UUID set = insertSetOn(insertBookingWithStatus("PLANNED", null, null));
+		assertThatThrownBy(() -> jdbc.update("UPDATE workout_set SET actual_reps = 8 WHERE id = ?", set))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsActualRpeOffHalfStep() {
+		UUID set = insertSetOn(insertBookingWithStatus("PLANNED", null, null));
+		assertThatThrownBy(() -> jdbc.update(
+				"UPDATE workout_set SET actual_reps = 8, actual_rpe = 7.3, completed_at = now() WHERE id = ?", set))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void acceptsCompletedWorkoutWithTickedSet() {
+		UUID workout = insertBookingWithStatus("COMPLETED", "2026-11-16T10:00:00Z", "2026-11-16T11:00:00Z");
+		UUID set = insertSetOn(workout);
+		jdbc.update("""
+				UPDATE workout_set SET actual_reps = 8, actual_weight_kg = 60.5, actual_rpe = 7.5, completed_at = now()
+				WHERE id = ?
+				""", set);
+		assertThat(jdbc.queryForObject("SELECT actual_reps FROM workout_set WHERE id = ?", Integer.class, set))
+				.isEqualTo(8);
+	}
+
+	private void insertFeedback(UUID workout, int rating) {
+		UUID coach = jdbc.queryForObject("SELECT coach_id FROM workout WHERE id = ?", UUID.class, workout);
+		UUID client = jdbc.queryForObject("SELECT client_id FROM workout WHERE id = ?", UUID.class, workout);
+		jdbc.update("INSERT INTO feedback (workout_id, client_id, coach_id, rating) VALUES (?, ?, ?, ?)",
+				workout, client, coach, rating);
+	}
+
+	@Test
+	void rejectsFeedbackRatingSix() {
+		UUID workout = insertBookingWithStatus("COMPLETED", "2026-11-16T10:00:00Z", "2026-11-16T11:00:00Z");
+		assertThatThrownBy(() -> insertFeedback(workout, 6)).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void rejectsSecondFeedbackForWorkout() {
+		UUID workout = insertBookingWithStatus("COMPLETED", "2026-11-16T10:00:00Z", "2026-11-16T11:00:00Z");
+		insertFeedback(workout, 4);
+		assertThatThrownBy(() -> insertFeedback(workout, 5)).isInstanceOf(DataIntegrityViolationException.class);
+	}
+
 }

@@ -290,7 +290,7 @@ class ScheduledWorkoutTest extends IntegrationTestBase {
 		AppUser coach = coach("c@x.test");
 		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
 		String id = book(coach, client.getId().toString(), library(coach, "W"), "2026-11-04");
-		jdbc.update("UPDATE workout SET status = 'COMPLETED' WHERE id = ?", UUID.fromString(id));
+		jdbc.update("UPDATE workout SET status = 'COMPLETED', started_at = now(), completed_at = now() WHERE id = ?", UUID.fromString(id));
 		send(coach, HttpMethod.PUT, BASE + "/" + id,
 				scheduled("2026-11-06", "Changed", ex(BENCH, "null", set("WORKING", 3)))).andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("WORKOUT_COMPLETED"));
@@ -388,7 +388,7 @@ class ScheduledWorkoutTest extends IntegrationTestBase {
 		AppUser coach = coach("c@x.test");
 		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
 		String id = bookTimedId(coach, client, "18:00", 60);
-		jdbc.update("UPDATE workout SET status = 'COMPLETED' WHERE id = ?", UUID.fromString(id));
+		jdbc.update("UPDATE workout SET status = 'COMPLETED', started_at = now(), completed_at = now() WHERE id = ?", UUID.fromString(id));
 		putTimed(coach, id, "09:00", 30).andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("WORKOUT_COMPLETED"));
 		send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(jsonPath("$.startTime").value("18:00"))

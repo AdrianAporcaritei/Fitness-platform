@@ -67,6 +67,19 @@ public class Workout {
 	@Column(name = "updated_at", nullable = false)
 	private Instant updatedAt;
 
+	@Column(name = "started_at")
+	private Instant startedAt;
+
+	@Column(name = "completed_at")
+	private Instant completedAt;
+
+	@Column(name = "client_notes")
+	private String clientNotes;
+
+	@JdbcTypeCode(SqlTypes.SMALLINT)
+	@Column(name = "perceived_exertion")
+	private Integer perceivedExertion;
+
 	/** Set only on a plan workout (a copy inside a workout plan). Null for library workouts and bookings. */
 	@Column(name = "workout_plan_id")
 	private UUID workoutPlanId;
@@ -177,6 +190,38 @@ public class Workout {
 
 	public void setDayIndex(Integer dayIndex) {
 		this.dayIndex = dayIndex;
+	}
+
+	public Instant getStartedAt() {
+		return startedAt;
+	}
+
+	public void setStartedAt(Instant startedAt) {
+		this.startedAt = startedAt;
+	}
+
+	public Instant getCompletedAt() {
+		return completedAt;
+	}
+
+	public void setCompletedAt(Instant completedAt) {
+		this.completedAt = completedAt;
+	}
+
+	public String getClientNotes() {
+		return clientNotes;
+	}
+
+	public void setClientNotes(String clientNotes) {
+		this.clientNotes = clientNotes;
+	}
+
+	public Integer getPerceivedExertion() {
+		return perceivedExertion;
+	}
+
+	public void setPerceivedExertion(Integer perceivedExertion) {
+		this.perceivedExertion = perceivedExertion;
 	}
 
 	public Instant getUpdatedAt() {

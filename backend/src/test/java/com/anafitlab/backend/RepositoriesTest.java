@@ -36,12 +36,14 @@ import com.anafitlab.backend.profile.repository.HealthNoteRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.TestFixtures;
 import com.anafitlab.backend.workout.entity.Exercise;
+import com.anafitlab.backend.workout.entity.Feedback;
 import com.anafitlab.backend.workout.entity.MuscleGroup;
 import com.anafitlab.backend.workout.entity.SetType;
 import com.anafitlab.backend.workout.entity.Workout;
 import com.anafitlab.backend.workout.entity.WorkoutExercise;
 import com.anafitlab.backend.workout.entity.WorkoutSet;
 import com.anafitlab.backend.workout.repository.ExerciseRepository;
+import com.anafitlab.backend.workout.repository.FeedbackRepository;
 import com.anafitlab.backend.workout.repository.WorkoutRepository;
 
 class RepositoriesTest extends IntegrationTestBase {
@@ -53,6 +55,7 @@ class RepositoriesTest extends IntegrationTestBase {
 	@Autowired RefreshTokenRepository tokens;
 	@Autowired ExerciseRepository exercises;
 	@Autowired WorkoutRepository workouts;
+	@Autowired FeedbackRepository feedbacks;
 	@Autowired TransactionTemplate tx;
 	@Autowired ClientProfileRepository clientProfiles;
 	@Autowired HealthNoteRepository notes;
@@ -215,6 +218,41 @@ class RepositoriesTest extends IntegrationTestBase {
 			assertThat(first.getSets().get(0).getPlannedRpe()).isEqualByComparingTo("7.5");
 			assertThat(first.getSets().get(0).getPlannedWeightKg()).isNull();
 		});
+	}
+
+	@Test
+	void workoutExecutionFieldsAndFeedbackRoundTrip() {
+		AppUser coach = fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach@x.ro");
+		AppUser client = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "client@x.ro");
+		Instant at = Instant.parse("2026-11-16T10:00:00Z");
+		Workout w = new Workout();
+		w.setCoachId(coach.getId());
+		w.setName("Booked");
+		w.setClientId(client.getId());
+		w.setScheduledDate(java.time.LocalDate.parse("2026-11-16"));
+		w.setStatus(com.anafitlab.backend.workout.entity.WorkoutStatus.COMPLETED);
+		w.setStartedAt(at);
+		w.setCompletedAt(at.plusSeconds(3600));
+		w.setClientNotes("felt strong");
+		w.setPerceivedExertion(8);
+		w.getExercises().add(workoutExercise(w, 1, 1));
+		UUID id = workouts.saveAndFlush(w).getId();
+		feedbacks.saveAndFlush(new Feedback(id, client.getId(), coach.getId(), 5, at));
+
+		tx.executeWithoutResult(s -> {
+			Workout loaded = workouts.findById(id).orElseThrow();
+			assertThat(loaded.getStartedAt()).isEqualTo(at);
+			assertThat(loaded.getCompletedAt()).isEqualTo(at.plusSeconds(3600));
+			assertThat(loaded.getClientNotes()).isEqualTo("felt strong");
+			assertThat(loaded.getPerceivedExertion()).isEqualTo(8);
+			WorkoutSet set = loaded.getExercises().get(0).getSets().get(0);
+			assertThat(set.isDone()).isFalse();
+			assertThat(set.getActualReps()).isNull();
+		});
+		assertThat(feedbacks.existsByWorkoutId(id)).isTrue();
+		assertThat(feedbacks.findByWorkoutId(id)).get().extracting(Feedback::getRating).isEqualTo(5);
+		assertThat(feedbacks.findByWorkoutIdIn(List.of(id))).hasSize(1);
+		assertThat(feedbacks.existsByWorkoutId(UUID.randomUUID())).isFalse();
 	}
 
 }
