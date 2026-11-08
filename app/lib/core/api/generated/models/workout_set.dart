@@ -14,6 +14,14 @@ abstract class WorkoutSet with _$WorkoutSet {
   const factory WorkoutSet({
     required SetType setType,
     required int reps,
+
+    /// Reps the client logged; null until the set is ticked.
+    required int? actualReps,
+    required num? actualWeightKg,
+    required num? actualRpe,
+
+    /// When the client ticked the set; null while not done.
+    required DateTime? completedAt,
     num? weightKg,
     num? rpe,
   }) = _WorkoutSet;

@@ -16,6 +16,8 @@ _PlanWorkoutSummary _$PlanWorkoutSummaryFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['scheduledDate'] as String),
       status: WorkoutStatus.fromJson(json['status'] as String),
+      missed: json['missed'] as bool,
+      rating: (json['rating'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$PlanWorkoutSummaryToJson(_PlanWorkoutSummary instance) =>
@@ -26,4 +28,6 @@ Map<String, dynamic> _$PlanWorkoutSummaryToJson(_PlanWorkoutSummary instance) =>
       'exerciseCount': instance.exerciseCount,
       'scheduledDate': instance.scheduledDate?.toIso8601String(),
       'status': instance.status.toJson(),
+      'missed': instance.missed,
+      'rating': instance.rating,
     };

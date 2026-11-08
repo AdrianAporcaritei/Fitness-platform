@@ -41,6 +41,20 @@ abstract class ScheduledWorkout with _$ScheduledWorkout {
 
     /// Position in the plan (0 is the first Monday); null for a plain booking.
     required int? dayIndex,
+    required DateTime? startedAt,
+    required DateTime? completedAt,
+
+    /// The client's skip reason or finishing comment.
+    required String? clientNotes,
+
+    /// The client's perceived exertion, 1-10.
+    required int? perceivedExertion,
+
+    /// The client's rating, 1-5.
+    required int? rating,
+
+    /// True for a PLANNED workout dated before the client's today.
+    required bool missed,
     String? description,
   }) = _ScheduledWorkout;
   

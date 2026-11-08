@@ -22,6 +22,12 @@ abstract class PlanWorkoutSummary with _$PlanWorkoutSummary {
     /// startDate + dayIndex on a client plan; null on a template.
     required DateTime? scheduledDate,
     required WorkoutStatus status,
+
+    /// True for a PLANNED workout dated before the client's today.
+    required bool missed,
+
+    /// The client's rating, 1-5.
+    required int? rating,
   }) = _PlanWorkoutSummary;
   
   factory PlanWorkoutSummary.fromJson(Map<String, Object?> json) => _$PlanWorkoutSummaryFromJson(json);

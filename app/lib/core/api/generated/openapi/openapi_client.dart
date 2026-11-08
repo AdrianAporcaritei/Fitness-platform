@@ -18,6 +18,10 @@ import '../models/client_list_page.dart';
 import '../models/client_list_status.dart';
 import '../models/client_profile.dart';
 import '../models/client_summary.dart';
+import '../models/client_today_response.dart';
+import '../models/client_workout_page.dart';
+import '../models/client_workout_response.dart';
+import '../models/client_workout_set_response.dart';
 import '../models/close_goal_request.dart';
 import '../models/coach_client_response.dart';
 import '../models/coach_link_request.dart';
@@ -28,10 +32,12 @@ import '../models/exercise.dart';
 import '../models/exercise_list_page.dart';
 import '../models/exercise_list_scope.dart';
 import '../models/exercise_request.dart';
+import '../models/finish_workout_request.dart';
 import '../models/goal.dart';
 import '../models/health_note.dart';
 import '../models/invitation_link_response.dart';
 import '../models/invite_preview_response.dart';
+import '../models/log_set_request.dart';
 import '../models/login_request.dart';
 import '../models/logout_request.dart';
 import '../models/move_plan_workout_request.dart';
@@ -40,6 +46,7 @@ import '../models/my_coach_response.dart';
 import '../models/password_reset_confirm_request.dart';
 import '../models/password_reset_request.dart';
 import '../models/plan_workout.dart';
+import '../models/rate_workout_request.dart';
 import '../models/refresh_request.dart';
 import '../models/register_client_request.dart';
 import '../models/register_coach_request.dart';
@@ -48,6 +55,7 @@ import '../models/save_goal_request.dart';
 import '../models/save_health_note_request.dart';
 import '../models/scheduled_workout.dart';
 import '../models/scheduled_workout_request.dart';
+import '../models/skip_workout_request.dart';
 import '../models/token_response.dart';
 import '../models/update_coach_profile_request.dart';
 import '../models/update_me_request.dart';
@@ -485,7 +493,7 @@ abstract class OpenapiClient {
 
   /// Replace the whole scheduled workout (date, name, description, exercises and sets).
   ///
-  /// Only the client's copy changes, never the library workout. A COMPLETED workout can never be modified. startTime and durationMinutes are replaced too (both or neither), the booking must end by 24:00 (ending exactly at 24:00 is allowed), and omitting both makes the workout untimed. Validation errors are VALIDATION_FAILED with REQUIRED (missing partner field), startTime INVALID (bad format), durationMinutes OUT_OF_RANGE (outside 5-600 or ends after 24:00).
+  /// Only the client's copy changes, never the library workout. Only a PLANNED workout can be modified (otherwise 409 WORKOUT_NOT_PLANNED). startTime and durationMinutes are replaced too (both or neither), the booking must end by 24:00 (ending exactly at 24:00 is allowed), and omitting both makes the workout untimed. Validation errors are VALIDATION_FAILED with REQUIRED (missing partner field), startTime INVALID (bad format), durationMinutes OUT_OF_RANGE (outside 5-600 or ends after 24:00).
   @PUT('/coach/scheduled-workouts/{id}')
   Future<ScheduledWorkout> updateScheduledWorkout({
     @Path('id') required String id,
@@ -494,10 +502,95 @@ abstract class OpenapiClient {
 
   /// Permanently delete a scheduled workout.
   ///
-  /// A COMPLETED plain booking can never be deleted. Deleting a plan workout removes it from its client plan; it must be PLANNED.
+  /// Only a PLANNED workout can be deleted (otherwise 409 WORKOUT_NOT_PLANNED). Deleting a plan workout removes it from its client plan.
   @DELETE('/coach/scheduled-workouts/{id}')
   Future<void> deleteScheduledWorkout({
     @Path('id') required String id,
+  });
+
+  /// The client's workouts for today, missed ones and the one in progress.
+  ///
+  /// Today is the client's own date (their time zone). inProgress is the workout being done now, if any; today lists the other workouts dated today; missed lists PLANNED workouts dated before today. canAct is true while the relationship with the coach is ACTIVE.
+  @GET('/me/workouts/today')
+  Future<ClientTodayResponse> getClientToday();
+
+  /// Upcoming workouts of the client.
+  ///
+  /// PLANNED workouts dated today or later, oldest first.
+  @GET('/me/workouts/upcoming')
+  Future<ClientWorkoutPage> listClientUpcoming({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+  });
+
+  /// History of the client's workouts.
+  ///
+  /// COMPLETED and SKIPPED workouts, plus missed PLANNED ones, newest first.
+  @GET('/me/workouts/history')
+  Future<ClientWorkoutPage> listClientHistory({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+  });
+
+  /// One workout of the client, with exercises, sets and the last-time values.
+  ///
+  /// canAct is false when the relationship with the coach is not ACTIVE. Each exercise carries lastTime, the sets of the client's previous completed workout with that exercise, when there is one.
+  @GET('/me/workouts/{id}')
+  Future<ClientWorkoutResponse> getClientWorkout({
+    @Path('id') required String id,
+  });
+
+  /// Start a workout.
+  ///
+  /// PLANNED to IN_PROGRESS. Returns the current content; use its set ids for logging, not those of an earlier preview.
+  @POST('/me/workouts/{id}/start')
+  Future<ClientWorkoutResponse> startClientWorkout({
+    @Path('id') required String id,
+  });
+
+  /// Cancel a started workout.
+  ///
+  /// IN_PROGRESS back to PLANNED. Only allowed while no set is logged.
+  @POST('/me/workouts/{id}/cancel')
+  Future<ClientWorkoutResponse> cancelClientWorkout({
+    @Path('id') required String id,
+  });
+
+  /// Skip a workout.
+  ///
+  /// PLANNED to SKIPPED, with an optional reason (at most 2000 characters, stored in the client notes).
+  @POST('/me/workouts/{id}/skip')
+  Future<ClientWorkoutResponse> skipClientWorkout({
+    @Path('id') required String id,
+    @Body() SkipWorkoutRequest? body,
+  });
+
+  /// Finish a workout.
+  ///
+  /// IN_PROGRESS to COMPLETED. At least one set must be logged. Optionally records perceived exertion (1-10), a rating (1-5) and a comment (at most 2000 characters). The workout can never be modified afterwards.
+  @POST('/me/workouts/{id}/finish')
+  Future<ClientWorkoutResponse> finishClientWorkout({
+    @Path('id') required String id,
+    @Body() FinishWorkoutRequest? body,
+  });
+
+  /// Rate a completed workout.
+  ///
+  /// Only the client rates, once per workout, 1 to 5 stars.
+  @POST('/me/workouts/{id}/feedback')
+  Future<ClientWorkoutResponse> rateClientWorkout({
+    @Path('id') required String id,
+    @Body() required RateWorkoutRequest body,
+  });
+
+  /// Log or untick one set.
+  ///
+  /// Only while the workout is IN_PROGRESS. done = true requires actualReps (0-100); actualWeightKg is 0-1000 and actualRpe 1-10 in steps of 0.5. done = false clears the logged values. Ticking an already ticked set keeps its completion time.
+  @PUT('/me/workouts/{id}/sets/{setId}')
+  Future<ClientWorkoutSetResponse> logClientWorkoutSet({
+    @Path('id') required String id,
+    @Path('setId') required String setId,
+    @Body() required LogSetRequest body,
   });
 
   /// Pause, resume or end the relationship with a client.

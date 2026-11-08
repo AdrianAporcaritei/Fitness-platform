@@ -17,6 +17,16 @@ _PlanWorkout _$PlanWorkoutFromJson(Map<String, dynamic> json) => _PlanWorkout(
   planId: json['planId'] as String,
   planName: json['planName'] as String,
   dayIndex: (json['dayIndex'] as num).toInt(),
+  startedAt: json['startedAt'] == null
+      ? null
+      : DateTime.parse(json['startedAt'] as String),
+  completedAt: json['completedAt'] == null
+      ? null
+      : DateTime.parse(json['completedAt'] as String),
+  clientNotes: json['clientNotes'] as String?,
+  perceivedExertion: (json['perceivedExertion'] as num?)?.toInt(),
+  rating: (json['rating'] as num?)?.toInt(),
+  missed: json['missed'] as bool,
   description: json['description'] as String?,
 );
 
@@ -30,5 +40,11 @@ Map<String, dynamic> _$PlanWorkoutToJson(_PlanWorkout instance) =>
       'planId': instance.planId,
       'planName': instance.planName,
       'dayIndex': instance.dayIndex,
+      'startedAt': instance.startedAt?.toIso8601String(),
+      'completedAt': instance.completedAt?.toIso8601String(),
+      'clientNotes': instance.clientNotes,
+      'perceivedExertion': instance.perceivedExertion,
+      'rating': instance.rating,
+      'missed': instance.missed,
       'description': instance.description,
     };

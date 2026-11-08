@@ -218,7 +218,20 @@ Map<String, dynamic> workoutSetJson({
   int reps = 8,
   num? weightKg = 60,
   num? rpe,
-}) => {'setType': setType, 'reps': reps, 'weightKg': weightKg, 'rpe': rpe};
+  int? actualReps,
+  num? actualWeightKg,
+  num? actualRpe,
+  String? completedAt,
+}) => {
+  'setType': setType,
+  'reps': reps,
+  'weightKg': weightKg,
+  'rpe': rpe,
+  'actualReps': actualReps,
+  'actualWeightKg': actualWeightKg,
+  'actualRpe': actualRpe,
+  'completedAt': completedAt,
+};
 
 Map<String, dynamic> workoutExerciseJson({
   String exerciseId = 'e1',
@@ -298,6 +311,8 @@ Map<String, dynamic> calendarEntryJson({
   String? planId,
   String? planName,
   int? dayIndex,
+  bool missed = false,
+  int? rating,
 }) => {
   'id': id,
   'date': date,
@@ -312,6 +327,8 @@ Map<String, dynamic> calendarEntryJson({
   'planId': planId,
   'planName': planName,
   'dayIndex': dayIndex,
+  'missed': missed,
+  'rating': rating,
 };
 
 Map<String, dynamic> scheduledWorkoutJson({
@@ -333,6 +350,12 @@ Map<String, dynamic> scheduledWorkoutJson({
   String? planId,
   String? planName,
   int? dayIndex,
+  String? startedAt,
+  String? completedAt,
+  String? clientNotes,
+  int? perceivedExertion,
+  int? rating,
+  bool missed = false,
 }) => {
   ...workoutJson(
     id: id,
@@ -354,6 +377,12 @@ Map<String, dynamic> scheduledWorkoutJson({
   'planId': planId,
   'planName': planName,
   'dayIndex': dayIndex,
+  'startedAt': startedAt,
+  'completedAt': completedAt,
+  'clientNotes': clientNotes,
+  'perceivedExertion': perceivedExertion,
+  'rating': rating,
+  'missed': missed,
 };
 
 Map<String, dynamic> planWorkoutSummaryJson({
@@ -363,6 +392,8 @@ Map<String, dynamic> planWorkoutSummaryJson({
   int exerciseCount = 1,
   String? scheduledDate,
   String status = 'PLANNED',
+  bool missed = false,
+  int? rating,
 }) => {
   'id': id,
   'name': name,
@@ -370,6 +401,8 @@ Map<String, dynamic> planWorkoutSummaryJson({
   'exerciseCount': exerciseCount,
   'scheduledDate': scheduledDate,
   'status': status,
+  'missed': missed,
+  'rating': rating,
 };
 
 Map<String, dynamic> workoutPlanJson({
@@ -460,6 +493,12 @@ Map<String, dynamic> planWorkoutJson({
   String planId = 'p1',
   String planName = 'Strength block',
   int dayIndex = 0,
+  String? startedAt,
+  String? completedAt,
+  String? clientNotes,
+  int? perceivedExertion,
+  int? rating,
+  bool missed = false,
 }) => {
   ...workoutJson(
     id: id,
@@ -472,4 +511,171 @@ Map<String, dynamic> planWorkoutJson({
   'planId': planId,
   'planName': planName,
   'dayIndex': dayIndex,
+  'startedAt': startedAt,
+  'completedAt': completedAt,
+  'clientNotes': clientNotes,
+  'perceivedExertion': perceivedExertion,
+  'rating': rating,
+  'missed': missed,
 };
+
+Map<String, dynamic> clientWorkoutSummaryJson({
+  String id = 'w1',
+  String name = 'Push day',
+  String scheduledDate = '2026-11-04',
+  String? startTime,
+  int? durationMinutes,
+  String status = 'PLANNED',
+  bool missed = false,
+  String? planName,
+  int exerciseCount = 1,
+  int setCount = 2,
+  int doneSetCount = 0,
+  int? perceivedExertion,
+  int? rating,
+}) => {
+  'id': id,
+  'name': name,
+  'scheduledDate': scheduledDate,
+  'startTime': startTime,
+  'durationMinutes': durationMinutes,
+  'status': status,
+  'missed': missed,
+  'planName': planName,
+  'exerciseCount': exerciseCount,
+  'setCount': setCount,
+  'doneSetCount': doneSetCount,
+  'perceivedExertion': perceivedExertion,
+  'rating': rating,
+};
+
+Map<String, dynamic> clientTodayJson({
+  Map<String, dynamic>? inProgress,
+  List<Map<String, dynamic>>? today,
+  List<Map<String, dynamic>> missed = const [],
+  bool canAct = true,
+}) => {
+  'inProgress': inProgress,
+  'today': today ?? [clientWorkoutSummaryJson()],
+  'missed': missed,
+  'canAct': canAct,
+};
+
+Map<String, dynamic> clientWorkoutPageJson({
+  List<Map<String, dynamic>>? items,
+  int page = 0,
+  int size = 20,
+  int? totalItems,
+  int totalPages = 1,
+}) {
+  final list = items ?? [clientWorkoutSummaryJson()];
+  return {
+    'items': list,
+    'page': page,
+    'size': size,
+    'totalItems': totalItems ?? list.length,
+    'totalPages': totalPages,
+  };
+}
+
+Map<String, dynamic> clientWorkoutSetJson({
+  String id = 'set1',
+  int setNumber = 1,
+  String setType = 'WORKING',
+  int plannedReps = 8,
+  num? plannedWeightKg = 60,
+  num? plannedRpe,
+  bool done = false,
+  int? actualReps,
+  num? actualWeightKg,
+  num? actualRpe,
+  String? completedAt,
+}) => {
+  'id': id,
+  'setNumber': setNumber,
+  'setType': setType,
+  'plannedReps': plannedReps,
+  'plannedWeightKg': plannedWeightKg,
+  'plannedRpe': plannedRpe,
+  'done': done,
+  'actualReps': actualReps,
+  'actualWeightKg': actualWeightKg,
+  'actualRpe': actualRpe,
+  'completedAt': completedAt,
+};
+
+Map<String, dynamic> clientWorkoutExerciseJson({
+  String id = 'we1',
+  String exerciseId = 'e1',
+  String exerciseName = 'Back Squat',
+  int position = 0,
+  int? supersetGroup,
+  int? restSeconds = 90,
+  String? coachNotes,
+  Map<String, dynamic>? lastTime,
+  List<Map<String, dynamic>>? sets,
+}) => {
+  'id': id,
+  'exerciseId': exerciseId,
+  'exerciseName': exerciseName,
+  'position': position,
+  'supersetGroup': supersetGroup,
+  'restSeconds': restSeconds,
+  'coachNotes': coachNotes,
+  'lastTime': lastTime,
+  'sets':
+      sets ??
+      [
+        clientWorkoutSetJson(id: 'set1', setNumber: 1),
+        clientWorkoutSetJson(id: 'set2', setNumber: 2),
+      ],
+};
+
+Map<String, dynamic> clientWorkoutJson({
+  String id = 'w1',
+  String name = 'Push day',
+  String? description,
+  String scheduledDate = '2026-11-04',
+  String? startTime,
+  int? durationMinutes,
+  String status = 'PLANNED',
+  bool missed = false,
+  String? planName,
+  int doneSetCount = 0,
+  int? perceivedExertion,
+  int? rating,
+  String? startedAt,
+  String? completedAt,
+  String? clientNotes,
+  bool canAct = true,
+  List<Map<String, dynamic>>? exercises,
+}) {
+  final list = exercises ?? [clientWorkoutExerciseJson()];
+  final setCount = list.fold<int>(
+    0,
+    (n, e) => n + (e['sets'] as List<dynamic>).length,
+  );
+  return {
+    ...clientWorkoutSummaryJson(
+      id: id,
+      name: name,
+      scheduledDate: scheduledDate,
+      startTime: startTime,
+      durationMinutes: durationMinutes,
+      status: status,
+      missed: missed,
+      planName: planName,
+      exerciseCount: list.length,
+      setCount: setCount,
+      doneSetCount: doneSetCount,
+      perceivedExertion: perceivedExertion,
+      rating: rating,
+    ),
+    'description': description,
+    'startedAt': startedAt,
+    'completedAt': completedAt,
+    'clientNotes': clientNotes,
+    'canAct': canAct,
+    'exercises': list,
+  };
+}

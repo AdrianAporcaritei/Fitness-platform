@@ -23,6 +23,8 @@ _CalendarEntry _$CalendarEntryFromJson(Map<String, dynamic> json) =>
       planId: json['planId'] as String?,
       planName: json['planName'] as String?,
       dayIndex: (json['dayIndex'] as num?)?.toInt(),
+      missed: json['missed'] as bool,
+      rating: (json['rating'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$CalendarEntryToJson(_CalendarEntry instance) =>
@@ -40,4 +42,6 @@ Map<String, dynamic> _$CalendarEntryToJson(_CalendarEntry instance) =>
       'planId': instance.planId,
       'planName': instance.planName,
       'dayIndex': instance.dayIndex,
+      'missed': instance.missed,
+      'rating': instance.rating,
     };

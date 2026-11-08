@@ -20,6 +20,20 @@ abstract class PlanWorkout with _$PlanWorkout {
     required String planId,
     required String planName,
     required int dayIndex,
+    required DateTime? startedAt,
+    required DateTime? completedAt,
+
+    /// The client's skip reason or finishing comment.
+    required String? clientNotes,
+
+    /// The client's perceived exertion, 1-10.
+    required int? perceivedExertion,
+
+    /// The client's rating, 1-5.
+    required int? rating,
+
+    /// True for a PLANNED workout dated before the client's today.
+    required bool missed,
     String? description,
   }) = _PlanWorkout;
   

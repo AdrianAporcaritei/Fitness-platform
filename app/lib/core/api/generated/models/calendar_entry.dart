@@ -34,6 +34,12 @@ abstract class CalendarEntry with _$CalendarEntry {
 
     /// Position in the plan (0 is the first Monday); null for a plain booking.
     required int? dayIndex,
+
+    /// True for a PLANNED workout dated before the client's today.
+    required bool missed,
+
+    /// The client's rating, 1-5.
+    required int? rating,
   }) = _CalendarEntry;
   
   factory CalendarEntry.fromJson(Map<String, Object?> json) => _$CalendarEntryFromJson(json);

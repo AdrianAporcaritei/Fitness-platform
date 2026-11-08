@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WorkoutSet {
 
- SetType get setType; int get reps; num? get weightKg; num? get rpe;
+ SetType get setType; int get reps;/// Reps the client logged; null until the set is ticked.
+ int? get actualReps; num? get actualWeightKg; num? get actualRpe;/// When the client ticked the set; null while not done.
+ DateTime? get completedAt; num? get weightKg; num? get rpe;
 /// Create a copy of WorkoutSet
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $WorkoutSetCopyWith<WorkoutSet> get copyWith => _$WorkoutSetCopyWithImpl<Workout
 @override
 bool operator ==(Object other) {
   final _this = this as WorkoutSet;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutSet&&(identical(other.setType, _this.setType) || other.setType == _this.setType)&&(identical(other.reps, _this.reps) || other.reps == _this.reps)&&(identical(other.weightKg, _this.weightKg) || other.weightKg == _this.weightKg)&&(identical(other.rpe, _this.rpe) || other.rpe == _this.rpe));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutSet&&(identical(other.setType, _this.setType) || other.setType == _this.setType)&&(identical(other.reps, _this.reps) || other.reps == _this.reps)&&(identical(other.actualReps, _this.actualReps) || other.actualReps == _this.actualReps)&&(identical(other.actualWeightKg, _this.actualWeightKg) || other.actualWeightKg == _this.actualWeightKg)&&(identical(other.actualRpe, _this.actualRpe) || other.actualRpe == _this.actualRpe)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.weightKg, _this.weightKg) || other.weightKg == _this.weightKg)&&(identical(other.rpe, _this.rpe) || other.rpe == _this.rpe));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as WorkoutSet;
-  return Object.hash(runtimeType,_this.setType,_this.reps,_this.weightKg,_this.rpe);
+  return Object.hash(runtimeType,_this.setType,_this.reps,_this.actualReps,_this.actualWeightKg,_this.actualRpe,_this.completedAt,_this.weightKg,_this.rpe);
 }
 
 @override
 String toString() {
   final _this = this as WorkoutSet;
-  return 'WorkoutSet(setType: ${_this.setType}, reps: ${_this.reps}, weightKg: ${_this.weightKg}, rpe: ${_this.rpe})';
+  return 'WorkoutSet(setType: ${_this.setType}, reps: ${_this.reps}, actualReps: ${_this.actualReps}, actualWeightKg: ${_this.actualWeightKg}, actualRpe: ${_this.actualRpe}, completedAt: ${_this.completedAt}, weightKg: ${_this.weightKg}, rpe: ${_this.rpe})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $WorkoutSetCopyWith<$Res>  {
   factory $WorkoutSetCopyWith(WorkoutSet value, $Res Function(WorkoutSet) _then) = _$WorkoutSetCopyWithImpl;
 @useResult
 $Res call({
- SetType setType, int reps, num? weightKg, num? rpe
+ SetType setType, int reps, int? actualReps, num? actualWeightKg, num? actualRpe, DateTime? completedAt, num? weightKg, num? rpe
 });
 
 
@@ -71,11 +73,15 @@ class _$WorkoutSetCopyWithImpl<$Res>
 
 /// Create a copy of WorkoutSet
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? setType = null,Object? reps = null,Object? weightKg = freezed,Object? rpe = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? setType = null,Object? reps = null,Object? actualReps = freezed,Object? actualWeightKg = freezed,Object? actualRpe = freezed,Object? completedAt = freezed,Object? weightKg = freezed,Object? rpe = freezed,}) {
   return _then(WorkoutSet(
 setType: null == setType ? _self.setType : setType // ignore: cast_nullable_to_non_nullable
 as SetType,reps: null == reps ? _self.reps : reps // ignore: cast_nullable_to_non_nullable
-as int,weightKg: freezed == weightKg ? _self.weightKg : weightKg // ignore: cast_nullable_to_non_nullable
+as int,actualReps: freezed == actualReps ? _self.actualReps : actualReps // ignore: cast_nullable_to_non_nullable
+as int?,actualWeightKg: freezed == actualWeightKg ? _self.actualWeightKg : actualWeightKg // ignore: cast_nullable_to_non_nullable
+as num?,actualRpe: freezed == actualRpe ? _self.actualRpe : actualRpe // ignore: cast_nullable_to_non_nullable
+as num?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,weightKg: freezed == weightKg ? _self.weightKg : weightKg // ignore: cast_nullable_to_non_nullable
 as num?,rpe: freezed == rpe ? _self.rpe : rpe // ignore: cast_nullable_to_non_nullable
 as num?,
   ));
@@ -162,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SetType setType,  int reps,  num? weightKg,  num? rpe)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SetType setType,  int reps,  int? actualReps,  num? actualWeightKg,  num? actualRpe,  DateTime? completedAt,  num? weightKg,  num? rpe)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkoutSet() when $default != null:
-return $default(_that.setType,_that.reps,_that.weightKg,_that.rpe);case _:
+return $default(_that.setType,_that.reps,_that.actualReps,_that.actualWeightKg,_that.actualRpe,_that.completedAt,_that.weightKg,_that.rpe);case _:
   return orElse();
 
 }
@@ -183,10 +189,10 @@ return $default(_that.setType,_that.reps,_that.weightKg,_that.rpe);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SetType setType,  int reps,  num? weightKg,  num? rpe)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SetType setType,  int reps,  int? actualReps,  num? actualWeightKg,  num? actualRpe,  DateTime? completedAt,  num? weightKg,  num? rpe)  $default,) {final _that = this;
 switch (_that) {
 case _WorkoutSet():
-return $default(_that.setType,_that.reps,_that.weightKg,_that.rpe);case _:
+return $default(_that.setType,_that.reps,_that.actualReps,_that.actualWeightKg,_that.actualRpe,_that.completedAt,_that.weightKg,_that.rpe);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +209,10 @@ return $default(_that.setType,_that.reps,_that.weightKg,_that.rpe);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SetType setType,  int reps,  num? weightKg,  num? rpe)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SetType setType,  int reps,  int? actualReps,  num? actualWeightKg,  num? actualRpe,  DateTime? completedAt,  num? weightKg,  num? rpe)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkoutSet() when $default != null:
-return $default(_that.setType,_that.reps,_that.weightKg,_that.rpe);case _:
+return $default(_that.setType,_that.reps,_that.actualReps,_that.actualWeightKg,_that.actualRpe,_that.completedAt,_that.weightKg,_that.rpe);case _:
   return null;
 
 }
@@ -218,11 +224,17 @@ return $default(_that.setType,_that.reps,_that.weightKg,_that.rpe);case _:
 @JsonSerializable()
 
 class _WorkoutSet implements WorkoutSet {
-  const _WorkoutSet({required this.setType, required this.reps, this.weightKg, this.rpe});
+  const _WorkoutSet({required this.setType, required this.reps, required this.actualReps, required this.actualWeightKg, required this.actualRpe, required this.completedAt, this.weightKg, this.rpe});
   factory _WorkoutSet.fromJson(Map<String, dynamic> json) => _$WorkoutSetFromJson(json);
 
 @override final  SetType setType;
 @override final  int reps;
+/// Reps the client logged; null until the set is ticked.
+@override final  int? actualReps;
+@override final  num? actualWeightKg;
+@override final  num? actualRpe;
+/// When the client ticked the set; null while not done.
+@override final  DateTime? completedAt;
 @override final  num? weightKg;
 @override final  num? rpe;
 
@@ -239,18 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkoutSet&&(identical(other.setType, setType) || other.setType == setType)&&(identical(other.reps, reps) || other.reps == reps)&&(identical(other.weightKg, weightKg) || other.weightKg == weightKg)&&(identical(other.rpe, rpe) || other.rpe == rpe));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkoutSet&&(identical(other.setType, setType) || other.setType == setType)&&(identical(other.reps, reps) || other.reps == reps)&&(identical(other.actualReps, actualReps) || other.actualReps == actualReps)&&(identical(other.actualWeightKg, actualWeightKg) || other.actualWeightKg == actualWeightKg)&&(identical(other.actualRpe, actualRpe) || other.actualRpe == actualRpe)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.weightKg, weightKg) || other.weightKg == weightKg)&&(identical(other.rpe, rpe) || other.rpe == rpe));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,setType,reps,weightKg,rpe);
+    return Object.hash(runtimeType,setType,reps,actualReps,actualWeightKg,actualRpe,completedAt,weightKg,rpe);
 }
 
 @override
 String toString() {
-    return 'WorkoutSet(setType: $setType, reps: $reps, weightKg: $weightKg, rpe: $rpe)';
+    return 'WorkoutSet(setType: $setType, reps: $reps, actualReps: $actualReps, actualWeightKg: $actualWeightKg, actualRpe: $actualRpe, completedAt: $completedAt, weightKg: $weightKg, rpe: $rpe)';
 }
 
 
@@ -261,7 +273,7 @@ abstract mixin class _$WorkoutSetCopyWith<$Res> implements $WorkoutSetCopyWith<$
   factory _$WorkoutSetCopyWith(_WorkoutSet value, $Res Function(_WorkoutSet) _then) = __$WorkoutSetCopyWithImpl;
 @override @useResult
 $Res call({
- SetType setType, int reps, num? weightKg, num? rpe
+ SetType setType, int reps, int? actualReps, num? actualWeightKg, num? actualRpe, DateTime? completedAt, num? weightKg, num? rpe
 });
 
 
@@ -278,11 +290,15 @@ class __$WorkoutSetCopyWithImpl<$Res>
 
 /// Create a copy of WorkoutSet
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? setType = null,Object? reps = null,Object? weightKg = freezed,Object? rpe = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? setType = null,Object? reps = null,Object? actualReps = freezed,Object? actualWeightKg = freezed,Object? actualRpe = freezed,Object? completedAt = freezed,Object? weightKg = freezed,Object? rpe = freezed,}) {
   return _then(_WorkoutSet(
 setType: null == setType ? _self.setType : setType // ignore: cast_nullable_to_non_nullable
 as SetType,reps: null == reps ? _self.reps : reps // ignore: cast_nullable_to_non_nullable
-as int,weightKg: freezed == weightKg ? _self.weightKg : weightKg // ignore: cast_nullable_to_non_nullable
+as int,actualReps: freezed == actualReps ? _self.actualReps : actualReps // ignore: cast_nullable_to_non_nullable
+as int?,actualWeightKg: freezed == actualWeightKg ? _self.actualWeightKg : actualWeightKg // ignore: cast_nullable_to_non_nullable
+as num?,actualRpe: freezed == actualRpe ? _self.actualRpe : actualRpe // ignore: cast_nullable_to_non_nullable
+as num?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,weightKg: freezed == weightKg ? _self.weightKg : weightKg // ignore: cast_nullable_to_non_nullable
 as num?,rpe: freezed == rpe ? _self.rpe : rpe // ignore: cast_nullable_to_non_nullable
 as num?,
   ));

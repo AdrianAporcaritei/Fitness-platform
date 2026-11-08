@@ -2331,7 +2331,7 @@ paths:
     put:
       operationId: updateScheduledWorkout
       summary: Replace the whole scheduled workout (date, name, description, exercises and sets).
-      description: Only the client's copy changes, never the library workout. A COMPLETED workout can never be modified. startTime and durationMinutes are replaced too (both or neither), the booking must end by 24:00 (ending exactly at 24:00 is allowed), and omitting both makes the workout untimed. Validation errors are VALIDATION_FAILED with REQUIRED (missing partner field), startTime INVALID (bad format), durationMinutes OUT_OF_RANGE (outside 5-600 or ends after 24:00).
+      description: Only the client's copy changes, never the library workout. Only a PLANNED workout can be modified (otherwise 409 WORKOUT_NOT_PLANNED). startTime and durationMinutes are replaced too (both or neither), the booking must end by 24:00 (ending exactly at 24:00 is allowed), and omitting both makes the workout untimed. Validation errors are VALIDATION_FAILED with REQUIRED (missing partner field), startTime INVALID (bad format), durationMinutes OUT_OF_RANGE (outside 5-600 or ends after 24:00).
       tags: [calendar]
       security:
         - bearerAuth: []
@@ -2380,7 +2380,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: WORKOUT_COMPLETED (a COMPLETED plain booking can never be modified), or for a plan workout WORKOUT_NOT_PLANNED (the workout is not PLANNED), PLAN_ENDED (the plan is ended) or PLAN_DAY_FULL (the target day already has 5 plan workouts).
+          description: WORKOUT_NOT_PLANNED (the workout is not PLANNED), or for a plan workout PLAN_ENDED (the plan is ended) or PLAN_DAY_FULL (the target day already has 5 plan workouts).
           content:
             application/problem+json:
               schema:
@@ -2388,7 +2388,7 @@ paths:
     delete:
       operationId: deleteScheduledWorkout
       summary: Permanently delete a scheduled workout.
-      description: A COMPLETED plain booking can never be deleted. Deleting a plan workout removes it from its client plan; it must be PLANNED.
+      description: Only a PLANNED workout can be deleted (otherwise 409 WORKOUT_NOT_PLANNED). Deleting a plan workout removes it from its client plan.
       tags: [calendar]
       security:
         - bearerAuth: []
@@ -2427,7 +2427,520 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: WORKOUT_COMPLETED (a COMPLETED plain booking), or for a plan workout WORKOUT_NOT_PLANNED (the workout is not PLANNED) or PLAN_ENDED (the plan is ended).
+          description: WORKOUT_NOT_PLANNED (the workout is not PLANNED), or for a plan workout PLAN_ENDED (the plan is ended).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/today:
+    get:
+      operationId: getClientToday
+      summary: The client's workouts for today, missed ones and the one in progress.
+      description: Today is the client's own date (their time zone). inProgress is the workout being done now, if any; today lists the other workouts dated today; missed lists PLANNED workouts dated before today. canAct is true while the relationship with the coach is ACTIVE.
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Today's workouts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientTodayResponse'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/upcoming:
+    get:
+      operationId: listClientUpcoming
+      summary: Upcoming workouts of the client.
+      description: PLANNED workouts dated today or later, oldest first.
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: A page of workouts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientWorkoutPage'
+        '400':
+          description: MALFORMED_REQUEST (page or size is not a number) or VALIDATION_FAILED (page below 0, size outside 1-100).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/history:
+    get:
+      operationId: listClientHistory
+      summary: History of the client's workouts.
+      description: COMPLETED and SKIPPED workouts, plus missed PLANNED ones, newest first.
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: A page of workouts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientWorkoutPage'
+        '400':
+          description: MALFORMED_REQUEST (page or size is not a number) or VALIDATION_FAILED (page below 0, size outside 1-100).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/{id}:
+    get:
+      operationId: getClientWorkout
+      summary: One workout of the client, with exercises, sets and the last-time values.
+      description: canAct is false when the relationship with the coach is not ACTIVE. Each exercise carries lastTime, the sets of the client's previous completed workout with that exercise, when there is one.
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientWorkoutResponse'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of the caller).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/{id}/start:
+    post:
+      operationId: startClientWorkout
+      summary: Start a workout.
+      description: PLANNED to IN_PROGRESS. Returns the current content; use its set ids for logging, not those of an earlier preview.
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The updated workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientWorkoutResponse'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of the caller).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE, WORKOUT_STATUS_CONFLICT (the workout is not PLANNED), WORKOUT_NOT_STARTED_YET (dated after the client's today) or ANOTHER_WORKOUT_IN_PROGRESS.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/{id}/cancel:
+    post:
+      operationId: cancelClientWorkout
+      summary: Cancel a started workout.
+      description: IN_PROGRESS back to PLANNED. Only allowed while no set is logged.
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The updated workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientWorkoutResponse'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of the caller).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE, WORKOUT_STATUS_CONFLICT (the workout is not IN_PROGRESS) or SETS_LOGGED (at least one set is ticked).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/{id}/skip:
+    post:
+      operationId: skipClientWorkout
+      summary: Skip a workout.
+      description: PLANNED to SKIPPED, with an optional reason (at most 2000 characters, stored in the client notes).
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkipWorkoutRequest'
+      responses:
+        '200':
+          description: The updated workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientWorkoutResponse'
+        '400':
+          description: Validation failed (VALIDATION_FAILED with field errors) or MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of the caller).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE or WORKOUT_STATUS_CONFLICT (the workout is not PLANNED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/{id}/finish:
+    post:
+      operationId: finishClientWorkout
+      summary: Finish a workout.
+      description: IN_PROGRESS to COMPLETED. At least one set must be logged. Optionally records perceived exertion (1-10), a rating (1-5) and a comment (at most 2000 characters). The workout can never be modified afterwards.
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinishWorkoutRequest'
+      responses:
+        '200':
+          description: The updated workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientWorkoutResponse'
+        '400':
+          description: Validation failed (VALIDATION_FAILED with field errors) or MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of the caller).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE, WORKOUT_STATUS_CONFLICT (the workout is not IN_PROGRESS) or NO_SETS_LOGGED.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/{id}/feedback:
+    post:
+      operationId: rateClientWorkout
+      summary: Rate a completed workout.
+      description: Only the client rates, once per workout, 1 to 5 stars.
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RateWorkoutRequest'
+      responses:
+        '200':
+          description: The updated workout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientWorkoutResponse'
+        '400':
+          description: Validation failed (VALIDATION_FAILED with field errors) or MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of the caller).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE, WORKOUT_STATUS_CONFLICT (the workout is not COMPLETED) or ALREADY_RATED.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/workouts/{id}/sets/{setId}:
+    put:
+      operationId: logClientWorkoutSet
+      summary: Log or untick one set.
+      description: Only while the workout is IN_PROGRESS. done = true requires actualReps (0-100); actualWeightKg is 0-1000 and actualRpe 1-10 in steps of 0.5. done = false clears the logged values. Ticking an already ticked set keeps its completion time.
+      tags: [client-workouts]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: setId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogSetRequest'
+      responses:
+        '200':
+          description: The updated set.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientWorkoutSetResponse'
+        '400':
+          description: Validation failed (VALIDATION_FAILED, e.g. actualReps REQUIRED when done is true, OUT_OF_RANGE) or MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a client (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: WORKOUT_NOT_FOUND (unknown id, or not a workout of the caller) or WORKOUT_SET_NOT_FOUND (the set is not in this workout).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE or WORKOUT_STATUS_CONFLICT (the workout is not IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
           content:
             application/problem+json:
               schema:
@@ -3541,7 +4054,7 @@ components:
             $ref: '#/components/schemas/WorkoutSet'
     WorkoutSet:
       type: object
-      required: [setType, reps]
+      required: [setType, reps, actualReps, actualWeightKg, actualRpe, completedAt]
       properties:
         setType:
           $ref: '#/components/schemas/SetType'
@@ -3552,6 +4065,18 @@ components:
           type: [number, 'null']
         rpe:
           type: [number, 'null']
+        actualReps:
+          type: [integer, 'null']
+          format: int32
+          description: Reps the client logged; null until the set is ticked.
+        actualWeightKg:
+          type: [number, 'null']
+        actualRpe:
+          type: [number, 'null']
+        completedAt:
+          type: [string, 'null']
+          format: date-time
+          description: When the client ticked the set; null while not done.
     WorkoutListItem:
       type: object
       required: [id, name, exerciseCount, updatedAt]
@@ -3576,7 +4101,7 @@ components:
       enum: [ACTIVE, PAUSED]
     CalendarEntry:
       type: object
-      required: [id, date, startTime, durationMinutes, workoutName, clientId, clientFirstName, clientLastName, status, relationshipStatus, planId, planName, dayIndex]
+      required: [id, date, startTime, durationMinutes, workoutName, clientId, clientFirstName, clientLastName, status, relationshipStatus, planId, planName, dayIndex, missed, rating]
       properties:
         id:
           type: string
@@ -3616,6 +4141,13 @@ components:
           type: [integer, 'null']
           format: int32
           description: Position in the plan (0 is the first Monday); null for a plain booking.
+        missed:
+          type: boolean
+          description: True for a PLANNED workout dated before the client's today.
+        rating:
+          type: [integer, 'null']
+          format: int32
+          description: The client's rating, 1-5.
     BookWorkoutRequest:
       type: object
       required: [clientId, workoutId, date]
@@ -3670,7 +4202,7 @@ components:
           description: Duration in minutes (5 to 600). Optional, but only together with startTime; start plus duration must end by 24:00 (ending exactly at 24:00 is allowed, e.g. 23:00 with 60).
     ScheduledWorkout:
       type: object
-      required: [id, name, exercises, createdAt, updatedAt, clientId, clientFirstName, clientLastName, scheduledDate, startTime, durationMinutes, clientTimezone, status, relationshipStatus, planId, planName, dayIndex]
+      required: [id, name, exercises, createdAt, updatedAt, clientId, clientFirstName, clientLastName, scheduledDate, startTime, durationMinutes, clientTimezone, status, relationshipStatus, planId, planName, dayIndex, startedAt, completedAt, clientNotes, perceivedExertion, rating, missed]
       properties:
         id:
           type: string
@@ -3725,6 +4257,26 @@ components:
           type: [integer, 'null']
           format: int32
           description: Position in the plan (0 is the first Monday); null for a plain booking.
+        startedAt:
+          type: [string, 'null']
+          format: date-time
+        completedAt:
+          type: [string, 'null']
+          format: date-time
+        clientNotes:
+          type: [string, 'null']
+          description: The client's skip reason or finishing comment.
+        perceivedExertion:
+          type: [integer, 'null']
+          format: int32
+          description: The client's perceived exertion, 1-10.
+        rating:
+          type: [integer, 'null']
+          format: int32
+          description: The client's rating, 1-5.
+        missed:
+          type: boolean
+          description: True for a PLANNED workout dated before the client's today.
     WorkoutListPage:
       type: object
       required: [items, page, size, totalItems, totalPages]
@@ -3848,7 +4400,7 @@ components:
           type: integer
     PlanWorkoutSummary:
       type: object
-      required: [id, name, dayIndex, exerciseCount, scheduledDate, status]
+      required: [id, name, dayIndex, exerciseCount, scheduledDate, status, missed, rating]
       properties:
         id:
           type: string
@@ -3869,6 +4421,13 @@ components:
           description: startDate + dayIndex on a client plan; null on a template.
         status:
           $ref: '#/components/schemas/WorkoutStatus'
+        missed:
+          type: boolean
+          description: True for a PLANNED workout dated before the client's today.
+        rating:
+          type: [integer, 'null']
+          format: int32
+          description: The client's rating, 1-5.
     WorkoutPlan:
       type: object
       required: [id, name, description, weeks, createdAt, updatedAt, workouts, clientId, clientFirstName, clientLastName, startDate, endDate, status, sourceTemplateId, relationshipStatus]
@@ -3949,7 +4508,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/Workout'
         - type: object
-          required: [planId, planName, dayIndex]
+          required: [planId, planName, dayIndex, startedAt, completedAt, clientNotes, perceivedExertion, rating, missed]
           properties:
             planId:
               type: string
@@ -3960,6 +4519,26 @@ components:
               type: integer
               format: int32
               minimum: 0
+            startedAt:
+              type: [string, 'null']
+              format: date-time
+            completedAt:
+              type: [string, 'null']
+              format: date-time
+            clientNotes:
+              type: [string, 'null']
+              description: The client's skip reason or finishing comment.
+            perceivedExertion:
+              type: [integer, 'null']
+              format: int32
+              description: The client's perceived exertion, 1-10.
+            rating:
+              type: [integer, 'null']
+              format: int32
+              description: The client's rating, 1-5.
+            missed:
+              type: boolean
+              description: True for a PLANNED workout dated before the client's today.
     InvitePreviewResponse:
       type: object
       required: [coachFirstName, coachLastName, valid]
@@ -4473,3 +5052,242 @@ components:
           format: date-time
         user:
           $ref: '#/components/schemas/UserResponse'
+    ClientWorkoutSummary:
+      type: object
+      required: [id, name, scheduledDate, startTime, durationMinutes, status, missed, planName, exerciseCount, setCount, doneSetCount, perceivedExertion, rating]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        scheduledDate:
+          type: string
+          format: date
+        startTime:
+          type: [string, 'null']
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+          description: The start time as HH:mm (24-hour, the client's wall-clock time), or null when untimed.
+        durationMinutes:
+          type: [integer, 'null']
+          format: int32
+          minimum: 5
+          maximum: 600
+        status:
+          $ref: '#/components/schemas/WorkoutStatus'
+        missed:
+          type: boolean
+          description: True for a PLANNED workout dated before the client's today.
+        planName:
+          type: [string, 'null']
+          description: The client plan this workout belongs to; null for a plain booking.
+        exerciseCount:
+          type: integer
+          format: int32
+        setCount:
+          type: integer
+          format: int32
+        doneSetCount:
+          type: integer
+          format: int32
+        perceivedExertion:
+          type: [integer, 'null']
+          format: int32
+        rating:
+          type: [integer, 'null']
+          format: int32
+    ClientTodayResponse:
+      type: object
+      required: [inProgress, today, missed, canAct]
+      properties:
+        inProgress:
+          oneOf:
+            - $ref: '#/components/schemas/ClientWorkoutSummary'
+            - type: 'null'
+        today:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientWorkoutSummary'
+        missed:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientWorkoutSummary'
+        canAct:
+          type: boolean
+          description: True while the relationship with the coach is ACTIVE; drives the home banner.
+    ClientWorkoutPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientWorkoutSummary'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    ClientWorkoutSetResponse:
+      type: object
+      required: [id, setNumber, setType, plannedReps, plannedWeightKg, plannedRpe, done, actualReps, actualWeightKg, actualRpe, completedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        setNumber:
+          type: integer
+          format: int32
+        setType:
+          $ref: '#/components/schemas/SetType'
+        plannedReps:
+          type: integer
+          format: int32
+        plannedWeightKg:
+          type: [number, 'null']
+        plannedRpe:
+          type: [number, 'null']
+        done:
+          type: boolean
+        actualReps:
+          type: [integer, 'null']
+          format: int32
+        actualWeightKg:
+          type: [number, 'null']
+        actualRpe:
+          type: [number, 'null']
+        completedAt:
+          type: [string, 'null']
+          format: date-time
+    LastTimeSet:
+      type: object
+      required: [reps, weightKg, rpe]
+      properties:
+        reps:
+          type: integer
+          format: int32
+        weightKg:
+          type: [number, 'null']
+        rpe:
+          type: [number, 'null']
+    LastTime:
+      type: object
+      required: [date, sets]
+      properties:
+        date:
+          type: string
+          format: date
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/LastTimeSet'
+    ClientWorkoutExerciseResponse:
+      type: object
+      required: [id, exerciseId, exerciseName, position, supersetGroup, restSeconds, coachNotes, lastTime, sets]
+      properties:
+        id:
+          type: string
+          format: uuid
+        exerciseId:
+          type: string
+          format: uuid
+        exerciseName:
+          type: string
+        position:
+          type: integer
+          format: int32
+        supersetGroup:
+          type: [integer, 'null']
+          format: int32
+        restSeconds:
+          type: [integer, 'null']
+          format: int32
+        coachNotes:
+          type: [string, 'null']
+        lastTime:
+          oneOf:
+            - $ref: '#/components/schemas/LastTime'
+            - type: 'null'
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientWorkoutSetResponse'
+    ClientWorkoutResponse:
+      allOf:
+        - $ref: '#/components/schemas/ClientWorkoutSummary'
+        - type: object
+          required: [description, startedAt, completedAt, clientNotes, canAct, exercises]
+          properties:
+            description:
+              type: [string, 'null']
+            startedAt:
+              type: [string, 'null']
+              format: date-time
+            completedAt:
+              type: [string, 'null']
+              format: date-time
+            clientNotes:
+              type: [string, 'null']
+            canAct:
+              type: boolean
+              description: True while the relationship with the coach is ACTIVE.
+            exercises:
+              type: array
+              items:
+                $ref: '#/components/schemas/ClientWorkoutExerciseResponse'
+    SkipWorkoutRequest:
+      type: object
+      properties:
+        reason:
+          type: [string, 'null']
+          maxLength: 2000
+    LogSetRequest:
+      type: object
+      required: [done]
+      properties:
+        done:
+          type: boolean
+        actualReps:
+          type: [integer, 'null']
+          format: int32
+          minimum: 0
+          maximum: 100
+          description: Required when done is true.
+        actualWeightKg:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1000
+        actualRpe:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 10
+          description: In steps of 0.5.
+    FinishWorkoutRequest:
+      type: object
+      properties:
+        perceivedExertion:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          maximum: 10
+        rating:
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+          maximum: 5
+        comment:
+          type: [string, 'null']
+          maxLength: 2000
+    RateWorkoutRequest:
+      type: object
+      required: [rating]
+      properties:
+        rating:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 5
