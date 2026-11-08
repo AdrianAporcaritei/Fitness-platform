@@ -12,24 +12,39 @@ void _today(FakeApi api, Map<String, dynamic> body) {
   api.on('GET', '/me/workouts/today', (_) => FakeResponse.json(200, body));
 }
 
+/// The workout page the home page navigates to loads its workout.
+void _detail(FakeApi api, String id) {
+  api.on(
+    'GET',
+    '/me/workouts/$id',
+    (_) => FakeResponse.json(
+      200,
+      clientWorkoutJson(id: id, status: 'IN_PROGRESS'),
+    ),
+  );
+}
+
 void main() {
   testWidgets('showsInProgressFirst', (t) async {
     await pumpClientApp(
       t,
       location: '/home',
-      setup: (api) => _today(
-        api,
-        clientTodayJson(
-          inProgress: clientWorkoutSummaryJson(
-            id: 'w9',
-            name: 'Leg day',
-            status: 'IN_PROGRESS',
-            setCount: 12,
-            doneSetCount: 3,
+      setup: (api) {
+        _detail(api, 'w9');
+        _today(
+          api,
+          clientTodayJson(
+            inProgress: clientWorkoutSummaryJson(
+              id: 'w9',
+              name: 'Leg day',
+              status: 'IN_PROGRESS',
+              setCount: 12,
+              doneSetCount: 3,
+            ),
+            today: [clientWorkoutSummaryJson(id: 'w1', name: 'Push day')],
           ),
-          today: [clientWorkoutSummaryJson(id: 'w1', name: 'Push day')],
-        ),
-      ),
+        );
+      },
     );
     expect(find.text('In progress'), findsWidgets);
     expect(find.text('3/12 sets'), findsOneWidget);
@@ -49,6 +64,7 @@ void main() {
       location: '/home',
       setup: (api) {
         _today(api, clientTodayJson());
+        _detail(api, 'w1');
         api.on(
           'POST',
           '/me/workouts/w1/start',
@@ -126,6 +142,7 @@ void main() {
             ],
           ),
         );
+        _detail(api, 'w3');
         api.on(
           'POST',
           '/me/workouts/w3/start',

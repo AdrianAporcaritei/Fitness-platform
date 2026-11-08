@@ -20,6 +20,12 @@ void _profileRoutes(FakeApi api) {
     '/me/workouts/today',
     (_) => FakeResponse.json(200, clientTodayJson(today: [])),
   );
+  // ... and the workout page its workout.
+  api.on(
+    'GET',
+    '/me/workouts/w1',
+    (_) => FakeResponse.json(200, clientWorkoutJson()),
+  );
 }
 
 Future<FakeApi> _pumpClient(

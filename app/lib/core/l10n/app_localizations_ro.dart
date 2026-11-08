@@ -1709,4 +1709,54 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get workoutStatusMissed => 'Ratat';
+
+  @override
+  String get clientFinish => 'Finalizează';
+
+  @override
+  String get clientCancelWorkout => 'Anulează antrenamentul';
+
+  @override
+  String clientRest(int seconds) {
+    return 'Pauză $seconds s';
+  }
+
+  @override
+  String clientLastTime(String sets) {
+    return 'Data trecută: $sets';
+  }
+
+  @override
+  String get clientEffort => 'Cât de greu a fost? (1–10)';
+
+  @override
+  String get clientRating => 'Evaluează antrenamentul';
+
+  @override
+  String get clientComment => 'Notă pentru coach (opțional)';
+
+  @override
+  String get clientFinishNoSets =>
+      'Nu ai bifat niciun set. Vrei să omiți antrenamentul?';
+
+  @override
+  String get clientRate => 'Evaluează';
+
+  @override
+  String get resultsNotDone => 'Neefectuat';
+
+  @override
+  String get resultsSkipReason => 'Motivul omiterii';
+
+  @override
+  String get resultsNote => 'Nota clientului';
+
+  @override
+  String resultsEffort(int value) {
+    return 'Efort $value/10';
+  }
+
+  @override
+  String get clientFutureWorkout =>
+      'Poți începe acest antrenament în ziua lui.';
 }

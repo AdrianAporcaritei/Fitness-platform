@@ -699,5 +699,22 @@
   "clientHistory": "History",
   "clientSkipTitle": "Skip this workout?",
   "clientSkipReason": "Reason (optional)",
-  "workoutStatusMissed": "Missed"
+  "workoutStatusMissed": "Missed",
+  "clientFinish": "Finish",
+  "clientCancelWorkout": "Cancel workout",
+  "clientRest": "Rest {seconds} s",
+  "@clientRest": {"placeholders": {"seconds": {"type": "int"}}},
+  "clientLastTime": "Last time: {sets}",
+  "@clientLastTime": {"placeholders": {"sets": {"type": "String"}}},
+  "clientEffort": "How hard was it? (1–10)",
+  "clientRating": "Rate this workout",
+  "clientComment": "Note for your coach (optional)",
+  "clientFinishNoSets": "You haven't ticked any set. Skip the workout instead?",
+  "clientRate": "Rate",
+  "resultsNotDone": "Not done",
+  "resultsSkipReason": "Skip reason",
+  "resultsNote": "Client note",
+  "resultsEffort": "Effort {value}/10",
+  "@resultsEffort": {"placeholders": {"value": {"type": "int"}}},
+  "clientFutureWorkout": "You can start this workout on its day."
 }

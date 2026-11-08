@@ -3139,6 +3139,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Missed'**
   String get workoutStatusMissed;
+
+  /// No description provided for @clientFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get clientFinish;
+
+  /// No description provided for @clientCancelWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel workout'**
+  String get clientCancelWorkout;
+
+  /// No description provided for @clientRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest {seconds} s'**
+  String clientRest(int seconds);
+
+  /// No description provided for @clientLastTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time: {sets}'**
+  String clientLastTime(String sets);
+
+  /// No description provided for @clientEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'How hard was it? (1–10)'**
+  String get clientEffort;
+
+  /// No description provided for @clientRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this workout'**
+  String get clientRating;
+
+  /// No description provided for @clientComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for your coach (optional)'**
+  String get clientComment;
+
+  /// No description provided for @clientFinishNoSets.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t ticked any set. Skip the workout instead?'**
+  String get clientFinishNoSets;
+
+  /// No description provided for @clientRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get clientRate;
+
+  /// No description provided for @resultsNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get resultsNotDone;
+
+  /// No description provided for @resultsSkipReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip reason'**
+  String get resultsSkipReason;
+
+  /// No description provided for @resultsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Client note'**
+  String get resultsNote;
+
+  /// No description provided for @resultsEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {value}/10'**
+  String resultsEffort(int value);
+
+  /// No description provided for @clientFutureWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start this workout on its day.'**
+  String get clientFutureWorkout;
 }
 
 class _AppLocalizationsDelegate

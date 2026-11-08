@@ -63,7 +63,18 @@ void _lists(
 
 void main() {
   testWidgets('upcomingTabDefault', (t) async {
-    final api = await pumpClientApp(t, location: '/workouts', setup: _lists);
+    final api = await pumpClientApp(
+      t,
+      location: '/workouts',
+      setup: (api) {
+        _lists(api);
+        api.on(
+          'GET',
+          '/me/workouts/u1',
+          (_) => FakeResponse.json(200, clientWorkoutJson(id: 'u1')),
+        );
+      },
+    );
     expect(find.text('Next up'), findsOneWidget);
     expect(find.text('Done one'), findsNothing);
     expect(api.count('GET', '/me/workouts/history'), 0);

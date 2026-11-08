@@ -101,6 +101,11 @@ Future<FakeApi> _pumpSignedIn(
   );
   api.on(
     'GET',
+    '/me/workouts/w1',
+    (_) => FakeResponse.json(200, clientWorkoutJson()),
+  );
+  api.on(
+    'GET',
     '/coach/calendar',
     (_) => FakeResponse.json(200, [calendarEntryJson()]),
   );

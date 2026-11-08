@@ -11,7 +11,7 @@ import '../../features/auth/verify_email/verify_email_page.dart';
 import '../../features/client/client_shell.dart';
 import '../../features/client/home/client_home_page.dart';
 import '../../features/client/workouts/client_workouts_page.dart';
-import '../../features/client/workouts/workouts_placeholder.dart';
+import '../../features/client/workouts/client_workout_page.dart';
 import '../../features/client_profile/client_own_profile_page.dart';
 import '../../features/client_profile/client_profile_page.dart';
 import '../../features/coach/clients/clients_page.dart';
@@ -33,7 +33,7 @@ import '../../features/coach/workouts/plans/plan_list_query.dart';
 import '../../features/coach/workouts/plans/plan_page.dart';
 import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
-import '../api/generated/export.dart';
+import '../api/generated/export.dart' hide ClientWorkoutPage;
 import '../auth/auth_controller.dart';
 import '../time.dart';
 import 'splash_page.dart';
@@ -276,7 +276,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: ':id',
-                builder: (_, _) => const ClientWorkoutsPlaceholder(),
+                builder: (_, s) =>
+                    ClientWorkoutPage(id: s.pathParameters['id']!),
               ),
             ],
           ),

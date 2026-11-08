@@ -616,5 +616,19 @@
   "clientHistory": "Istoric",
   "clientSkipTitle": "Omiți acest antrenament?",
   "clientSkipReason": "Motiv (opțional)",
-  "workoutStatusMissed": "Ratat"
+  "workoutStatusMissed": "Ratat",
+  "clientFinish": "Finalizează",
+  "clientCancelWorkout": "Anulează antrenamentul",
+  "clientRest": "Pauză {seconds} s",
+  "clientLastTime": "Data trecută: {sets}",
+  "clientEffort": "Cât de greu a fost? (1–10)",
+  "clientRating": "Evaluează antrenamentul",
+  "clientComment": "Notă pentru coach (opțional)",
+  "clientFinishNoSets": "Nu ai bifat niciun set. Vrei să omiți antrenamentul?",
+  "clientRate": "Evaluează",
+  "resultsNotDone": "Neefectuat",
+  "resultsSkipReason": "Motivul omiterii",
+  "resultsNote": "Nota clientului",
+  "resultsEffort": "Efort {value}/10",
+  "clientFutureWorkout": "Poți începe acest antrenament în ziua lui."
 }

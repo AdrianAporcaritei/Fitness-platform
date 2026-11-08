@@ -1692,4 +1692,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workoutStatusMissed => 'Missed';
+
+  @override
+  String get clientFinish => 'Finish';
+
+  @override
+  String get clientCancelWorkout => 'Cancel workout';
+
+  @override
+  String clientRest(int seconds) {
+    return 'Rest $seconds s';
+  }
+
+  @override
+  String clientLastTime(String sets) {
+    return 'Last time: $sets';
+  }
+
+  @override
+  String get clientEffort => 'How hard was it? (1–10)';
+
+  @override
+  String get clientRating => 'Rate this workout';
+
+  @override
+  String get clientComment => 'Note for your coach (optional)';
+
+  @override
+  String get clientFinishNoSets =>
+      'You haven\'t ticked any set. Skip the workout instead?';
+
+  @override
+  String get clientRate => 'Rate';
+
+  @override
+  String get resultsNotDone => 'Not done';
+
+  @override
+  String get resultsSkipReason => 'Skip reason';
+
+  @override
+  String get resultsNote => 'Client note';
+
+  @override
+  String resultsEffort(int value) {
+    return 'Effort $value/10';
+  }
+
+  @override
+  String get clientFutureWorkout => 'You can start this workout on its day.';
 }
