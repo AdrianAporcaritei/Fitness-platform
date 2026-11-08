@@ -7,6 +7,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/pending_email_banner.dart';
 import '../coach/shell/coach_shell.dart';
 
@@ -46,6 +47,12 @@ class ClientShell extends ConsumerWidget {
         Expanded(child: child),
       ],
     );
+    final signOut = IconButton(
+      tooltip: l.signOut,
+      onPressed: () => ref.read(authControllerProvider.notifier).logout(),
+      color: AppTokens.textMuted,
+      icon: const Icon(Icons.logout, size: 20),
+    );
     void go(int i) => context.go(_paths[i]);
 
     return LayoutBuilder(
@@ -60,6 +67,15 @@ class ClientShell extends ConsumerWidget {
                   labelType: NavigationRailLabelType.all,
                   selectedIndex: _selected,
                   onDestinationSelected: go,
+                  trailing: Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: signOut,
+                      ),
+                    ),
+                  ),
                   destinations: [
                     NavigationRailDestination(
                       icon: const Icon(Icons.home_outlined),
@@ -84,7 +100,13 @@ class ClientShell extends ConsumerWidget {
           );
         }
         return Scaffold(
-          body: SafeArea(bottom: false, child: content),
+          appBar: AppBar(
+            backgroundColor: AppTokens.surface,
+            surfaceTintColor: Colors.transparent,
+            title: const AppLogo(size: 28),
+            actions: [signOut, const SizedBox(width: 4)],
+          ),
+          body: SafeArea(top: false, bottom: false, child: content),
           bottomNavigationBar: NavigationBar(
             backgroundColor: AppTokens.surface,
             selectedIndex: _selected,

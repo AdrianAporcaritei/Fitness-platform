@@ -107,4 +107,18 @@ void main() {
     await _pumpClient(t, status: 'PENDING');
     expect(find.text('Resend'), findsOneWidget);
   });
+
+  for (final wide in [false, true]) {
+    testWidgets(wide ? 'signOutOnWide' : 'signOutOnNarrow', (t) async {
+      final api = await _pumpClient(
+        t,
+        size: wide ? const Size(1280, 900) : const Size(600, 900),
+      );
+      api.on('POST', '/auth/logout', (_) => FakeResponse.empty(204));
+      await t.tap(find.byTooltip('Sign out'));
+      await t.pumpAndSettle();
+      expect(api.count('POST', '/auth/logout'), 1);
+      expect(currentLocation(t), startsWith('/login'));
+    });
+  }
 }

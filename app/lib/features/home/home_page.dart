@@ -10,8 +10,8 @@ import '../../core/routing/router.dart';
 import '../../core/widgets/pending_email_banner.dart';
 import '../client_profile/client_profile_repository.dart';
 
-/// Placeholder home for admins (and, until the workouts home exists, clients): greeting, role,
-/// email-confirmation banner, sign out. Coaches land on the client list.
+/// Placeholder home for admins (and, until the workouts home exists,
+/// clients): greeting, role, email-confirmation banner, sign out. Coaches land on the client list.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key, this.showBanner = true});
 
