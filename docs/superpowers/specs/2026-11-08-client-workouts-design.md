@@ -108,7 +108,7 @@ All under `/api/v1`, defined in `docs/api/openapi.yaml` before implementation. `
 
 | Method + path | Body | Response |
 |---|---|---|
-| `GET /me/workouts/today` | – | `ClientTodayResponse {inProgress?, today[], missed[]}` (items `ClientWorkoutSummary`) |
+| `GET /me/workouts/today` | – | `ClientTodayResponse {inProgress?, today[], missed[], canAct}` (items `ClientWorkoutSummary`) |
 | `GET /me/workouts/upcoming?page&size` | – | page of `ClientWorkoutSummary`, `scheduled_date > today`, by date, time |
 | `GET /me/workouts/history?page&size` | – | page of `ClientWorkoutSummary`, `COMPLETED` / `SKIPPED`, newest first (`completed_at` or `updated_at`, then date) |
 | `GET /me/workouts/{id}` | – | `ClientWorkoutResponse` |
@@ -149,7 +149,7 @@ Any other status → `WORKOUT_STATUS_CONFLICT`. Order of checks: ownership (404)
 ### 5.2 Reads
 
 - **Today:** in-progress workout (any date), workouts with `scheduled_date = today`, missed = `PLANNED` with `today − 14 ≤ scheduled_date < today`. Ordered by date, then `start_time` (nulls last), then `created_at`.
-- **missed** is computed per response from `ClientToday` (client endpoints) and from the client's timezone (coach endpoints; `CalendarEntry` already carries `clientTimezone`).
+- **missed** is computed per response with `ClientToday` (client's timezone), for client and coach endpoints alike (coach lists: one lookup per distinct client).
 - **Last time:** per exercise in the workout, the ticked sets of the client's most recent `COMPLETED` workout (other than this one) containing that `exercise_id`, ordered by `completed_at` desc; one query for all exercises of the workout.
 - Client reads work for any relationship status (W9); only `ENDED`/`PAUSED` block actions.
 
