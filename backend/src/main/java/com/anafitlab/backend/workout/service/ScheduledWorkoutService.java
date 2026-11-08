@@ -26,6 +26,8 @@ import com.anafitlab.backend.workout.dto.WorkoutResponse;
 import com.anafitlab.backend.workout.entity.Exercise;
 import com.anafitlab.backend.workout.entity.Workout;
 import com.anafitlab.backend.workout.entity.WorkoutPlan;
+import com.anafitlab.backend.profile.service.ClientToday;
+import com.anafitlab.backend.workout.repository.FeedbackRepository;
 import com.anafitlab.backend.workout.repository.WorkoutPlanRepository;
 import com.anafitlab.backend.workout.repository.WorkoutRepository;
 import com.anafitlab.backend.workout.repository.WorkoutRepository.DatedWorkoutRef;
@@ -57,9 +59,13 @@ public class ScheduledWorkoutService {
 
 	private final Clock clock;
 
+	private final FeedbackRepository feedback;
+
+	private final ClientToday clientToday;
+
 	ScheduledWorkoutService(WorkoutRepository workouts, WorkoutContent content, WorkoutContentValidator validator,
 			ClientAccessPolicy policy, AppUserRepository users, WorkoutPlanService plans,
-			WorkoutPlanRepository planRepository, Clock clock) {
+			WorkoutPlanRepository planRepository, Clock clock, FeedbackRepository feedback, ClientToday clientToday) {
 		this.workouts = workouts;
 		this.content = content;
 		this.validator = validator;
@@ -68,6 +74,8 @@ public class ScheduledWorkoutService {
 		this.plans = plans;
 		this.planRepository = planRepository;
 		this.clock = clock;
+		this.feedback = feedback;
+		this.clientToday = clientToday;
 	}
 
 	@Transactional
@@ -199,7 +207,11 @@ public class ScheduledWorkoutService {
 				base.createdAt(), base.updatedAt(), workout.getClientId(), client.getFirstName(),
 				client.getLastName(), workout.getScheduledDate(), workout.getStatus(), relationship,
 				BookingTimes.format(workout.getStartTime()), workout.getDurationMinutes(), client.getTimezone(),
-				workout.getWorkoutPlanId(), planName, workout.getDayIndex());
+				workout.getWorkoutPlanId(), planName, workout.getDayIndex(), workout.getStartedAt(),
+				workout.getCompletedAt(), workout.getClientNotes(), workout.getPerceivedExertion(),
+				feedback.findByWorkoutId(workout.getId()).map(f -> (int) f.getRating()).orElse(null),
+				WorkoutTransitions.missed(workout.getStatus(), workout.getScheduledDate(),
+						clientToday.of(workout.getClientId())));
 	}
 
 	private static void applyTime(Workout workout, Optional<BookingTime> time) {

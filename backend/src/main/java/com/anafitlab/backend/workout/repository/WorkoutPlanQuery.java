@@ -35,7 +35,7 @@ public class WorkoutPlanQuery {
 	}
 
 	public record PlanWorkoutRow(UUID id, String name, int dayIndex, int exerciseCount, LocalDate scheduledDate,
-			WorkoutStatus status) {
+			WorkoutStatus status, UUID clientId, Integer rating) {
 	}
 
 	/**
@@ -91,14 +91,15 @@ public class WorkoutPlanQuery {
 
 	public List<PlanWorkoutRow> workouts(UUID planId) {
 		return jdbc.query(
-				"SELECT w.id, w.name, w.day_index, w.scheduled_date, w.status,"
+				"SELECT w.id, w.name, w.day_index, w.scheduled_date, w.status, w.client_id, f.rating,"
 						+ " (SELECT count(*) FROM workout_exercise we WHERE we.workout_id = w.id) AS exercise_count"
-						+ " FROM workout w WHERE w.workout_plan_id = :planId ORDER BY w.day_index, w.created_at, w.id",
+						+ " FROM workout w LEFT JOIN feedback f ON f.workout_id = w.id WHERE w.workout_plan_id = :planId ORDER BY w.day_index, w.created_at, w.id",
 				new MapSqlParameterSource("planId", planId),
 				(rs, n) -> new PlanWorkoutRow(rs.getObject("id", UUID.class), rs.getString("name"),
 						rs.getInt("day_index"), rs.getInt("exercise_count"),
 						rs.getObject("scheduled_date", LocalDate.class),
-						WorkoutStatus.valueOf(rs.getString("status"))));
+						WorkoutStatus.valueOf(rs.getString("status")), rs.getObject("client_id", UUID.class),
+						rs.getObject("rating", Integer.class)));
 	}
 
 }

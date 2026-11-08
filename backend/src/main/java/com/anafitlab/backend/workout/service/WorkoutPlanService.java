@@ -2,8 +2,11 @@ package com.anafitlab.backend.workout.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -15,6 +18,7 @@ import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.repository.AppUserRepository;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
+import com.anafitlab.backend.profile.service.ClientToday;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.workout.dto.PlanWorkoutSummary;
@@ -47,8 +51,11 @@ public class WorkoutPlanService {
 
 	private final ClientAccessPolicy access;
 
+	private final ClientToday clientToday;
+
 	WorkoutPlanService(WorkoutPlanRepository plans, WorkoutRepository workouts, WorkoutPlanQuery query, Clock clock,
-			AppUserRepository users, ClientAccessPolicy access) {
+			AppUserRepository users, ClientAccessPolicy access, ClientToday clientToday) {
+		this.clientToday = clientToday;
 		this.users = users;
 		this.access = access;
 		this.plans = plans;
@@ -238,9 +245,12 @@ public class WorkoutPlanService {
 	}
 
 	WorkoutPlanResponse response(WorkoutPlan plan) {
+		Map<UUID, LocalDate> todays = new HashMap<>();
 		List<PlanWorkoutSummary> items = query.workouts(plan.getId()).stream()
 			.map(r -> new PlanWorkoutSummary(r.id(), r.name(), r.dayIndex(), r.exerciseCount(), r.scheduledDate(),
-					r.status()))
+					r.status(), r.clientId() != null && WorkoutTransitions.missed(r.status(), r.scheduledDate(),
+							todays.computeIfAbsent(r.clientId(), clientToday::of)),
+					r.rating()))
 			.toList();
 		String firstName = null;
 		String lastName = null;

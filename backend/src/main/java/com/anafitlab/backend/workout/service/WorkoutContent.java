@@ -112,7 +112,8 @@ public class WorkoutContent {
 		List<WorkoutExerciseResponse> items = workout.getExercises().stream().map(we -> {
 			Exercise e = details.get(we.getExerciseId());
 			List<WorkoutSetResponse> sets = we.getSets().stream()
-				.map(s -> new WorkoutSetResponse(s.getSetType(), s.getPlannedReps(), s.getPlannedWeightKg(), s.getPlannedRpe()))
+				.map(s -> new WorkoutSetResponse(s.getSetType(), s.getPlannedReps(), s.getPlannedWeightKg(), s.getPlannedRpe(),
+					s.getActualReps(), s.getActualWeightKg(), s.getActualRpe(), s.getCompletedAt()))
 				.toList();
 			return new WorkoutExerciseResponse(we.getExerciseId(), e.getName(), e.getPrimaryMuscleGroup(),
 					e.getEquipment(), e.isGlobal() ? ExerciseScope.GLOBAL : ExerciseScope.MINE,

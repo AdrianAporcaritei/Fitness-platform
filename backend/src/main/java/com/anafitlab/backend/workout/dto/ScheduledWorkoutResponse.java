@@ -12,6 +12,8 @@ public record ScheduledWorkoutResponse(UUID id, String name, String description,
 		List<WorkoutExerciseResponse> exercises, Instant createdAt, Instant updatedAt, UUID clientId,
 		String clientFirstName, String clientLastName, LocalDate scheduledDate, WorkoutStatus status,
 		RelationshipStatus relationshipStatus, String startTime, Integer durationMinutes,
-		String clientTimezone, UUID planId, String planName, Integer dayIndex) {
+		String clientTimezone, UUID planId, String planName, Integer dayIndex,
+		Instant startedAt, Instant completedAt, String clientNotes, Integer perceivedExertion, Integer rating,
+		boolean missed) {
 
 }

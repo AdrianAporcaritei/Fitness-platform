@@ -23,6 +23,8 @@ import com.anafitlab.backend.workout.entity.Exercise;
 import com.anafitlab.backend.workout.entity.Workout;
 import com.anafitlab.backend.workout.entity.WorkoutPlan;
 import com.anafitlab.backend.workout.entity.WorkoutStatus;
+import com.anafitlab.backend.profile.service.ClientToday;
+import com.anafitlab.backend.workout.repository.FeedbackRepository;
 import com.anafitlab.backend.workout.repository.WorkoutPlanRepository;
 import com.anafitlab.backend.workout.repository.WorkoutRepository;
 import com.anafitlab.backend.workout.util.PlanDays;
@@ -43,14 +45,20 @@ public class PlanWorkoutService {
 
 	private final Clock clock;
 
+	private final FeedbackRepository feedback;
+
+	private final ClientToday clientToday;
+
 	PlanWorkoutService(WorkoutPlanService plans, WorkoutPlanRepository planRepository, WorkoutRepository workouts, WorkoutContent content,
-			WorkoutContentValidator validator, Clock clock) {
+			WorkoutContentValidator validator, Clock clock, FeedbackRepository feedback, ClientToday clientToday) {
 		this.plans = plans;
 		this.planRepository = planRepository;
 		this.workouts = workouts;
 		this.content = content;
 		this.validator = validator;
 		this.clock = clock;
+		this.feedback = feedback;
+		this.clientToday = clientToday;
 	}
 
 	@Transactional
@@ -141,8 +149,15 @@ public class PlanWorkoutService {
 
 	private PlanWorkoutResponse toResponse(WorkoutPlan plan, Workout workout, Map<UUID, Exercise> visible) {
 		WorkoutResponse base = WorkoutContent.toResponse(workout, visible);
+		UUID clientId = workout.getClientId();
+		boolean missed = clientId != null
+				&& WorkoutTransitions.missed(workout.getStatus(), workout.getScheduledDate(), clientToday.of(clientId));
+		Integer rating = clientId == null ? null
+				: feedback.findByWorkoutId(workout.getId()).map(f -> (int) f.getRating()).orElse(null);
 		return new PlanWorkoutResponse(base.id(), base.name(), base.description(), base.exercises(),
-				base.createdAt(), base.updatedAt(), plan.getId(), plan.getName(), workout.getDayIndex());
+				base.createdAt(), base.updatedAt(), plan.getId(), plan.getName(), workout.getDayIndex(),
+				workout.getStartedAt(), workout.getCompletedAt(), workout.getClientNotes(),
+				workout.getPerceivedExertion(), rating, missed);
 	}
 
 	private Instant now() {
