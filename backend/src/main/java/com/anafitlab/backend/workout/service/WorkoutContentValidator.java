@@ -26,6 +26,11 @@ public class WorkoutContentValidator {
 
 	private static final BigDecimal TWO = BigDecimal.valueOf(2);
 
+	/** RPE goes in steps of 0.5 (the 1-10 range is Bean Validation); null is fine. */
+	public static boolean isRpeStep(BigDecimal rpe) {
+		return rpe == null || rpe.multiply(TWO).remainder(BigDecimal.ONE).signum() == 0;
+	}
+
 	/** Cheap shape checks, run before any lookup so an oversized request never reaches the database. */
 	public void checkExerciseCount(WorkoutRequest request) {
 		int size = request.exercises().size();
@@ -57,8 +62,7 @@ public class WorkoutContentValidator {
 				errors.add(new FieldViolation(path + ".exerciseId", "EXERCISE_NOT_AVAILABLE"));
 			}
 			for (int j = 0; j < sets.size(); j++) {
-				BigDecimal rpe = sets.get(j).rpe();
-				if (rpe != null && rpe.multiply(TWO).remainder(BigDecimal.ONE).signum() != 0) {
+				if (!isRpeStep(sets.get(j).rpe())) {
 					errors.add(new FieldViolation(path + ".sets[" + j + "].rpe", "OUT_OF_RANGE"));
 				}
 			}

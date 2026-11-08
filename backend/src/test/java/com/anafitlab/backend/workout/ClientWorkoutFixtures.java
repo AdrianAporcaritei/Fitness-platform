@@ -3,13 +3,17 @@ package com.anafitlab.backend.workout;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import com.anafitlab.backend.auth.entity.AppUser;
@@ -55,6 +59,32 @@ abstract class ClientWorkoutFixtures extends IntegrationTestBase {
 
 	ResultActions getOk(AppUser actor, String path) throws Exception {
 		return get(actor, path).andExpect(status().isOk());
+	}
+
+	/** Any request as the actor; json may be null (no body). */
+	ResultActions send(AppUser actor, HttpMethod method, String path, String json) throws Exception {
+		MockHttpServletRequestBuilder request = MockMvcRequestBuilders.request(method, path)
+			.header(HttpHeaders.AUTHORIZATION, fixtures.bearer(actor));
+		if (json != null) {
+			request.contentType(MediaType.APPLICATION_JSON).content(json);
+		}
+		return mockMvc.perform(request);
+	}
+
+	/** POST /me/workouts/{id}/{action} as the client. */
+	ResultActions act(UUID id, String action, String json) throws Exception {
+		return send(client, HttpMethod.POST, "/api/v1/me/workouts/" + id + "/" + action, json);
+	}
+
+	/** PUT /me/workouts/{id}/sets/{setId} as the client. */
+	ResultActions logSet(UUID id, UUID setId, String json) throws Exception {
+		return send(client, HttpMethod.PUT, "/api/v1/me/workouts/" + id + "/sets/" + setId, json);
+	}
+
+	/** The workout's set ids, by exercise position then set number. */
+	List<UUID> setIds(UUID workoutId) {
+		return jdbc.queryForList("SELECT s.id FROM workout_set s JOIN workout_exercise we ON we.id = s.workout_exercise_id"
+				+ " WHERE we.workout_id = ? ORDER BY we.position, s.set_number", UUID.class, workoutId);
 	}
 
 	/** A dated PLANNED workout of the client with one exercise (BENCH) of two sets. */

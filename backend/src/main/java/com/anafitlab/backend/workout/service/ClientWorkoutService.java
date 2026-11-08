@@ -30,6 +30,7 @@ import com.anafitlab.backend.workout.entity.Feedback;
 import com.anafitlab.backend.workout.entity.Workout;
 import com.anafitlab.backend.workout.entity.WorkoutPlan;
 import com.anafitlab.backend.workout.entity.WorkoutExercise;
+import com.anafitlab.backend.workout.entity.WorkoutSet;
 import com.anafitlab.backend.workout.repository.ClientWorkoutQuery;
 import com.anafitlab.backend.workout.repository.ExerciseRepository;
 import com.anafitlab.backend.workout.repository.FeedbackRepository;
@@ -116,10 +117,7 @@ public class ClientWorkoutService {
 		Map<UUID, LastTime> lastTimes = query.lastTime(workout.getClientId(), workout.getId(), exerciseIds);
 
 		List<ClientWorkoutExerciseResponse> items = workout.getExercises().stream().map(we -> {
-			List<ClientWorkoutSetResponse> sets = we.getSets().stream()
-				.map(s -> new ClientWorkoutSetResponse(s.getId(), s.getSetNumber(), s.getSetType(),
-						s.getPlannedReps(), s.getPlannedWeightKg(), s.getPlannedRpe(), s.isDone(),
-						s.getActualReps(), s.getActualWeightKg(), s.getActualRpe(), s.getCompletedAt()))
+			List<ClientWorkoutSetResponse> sets = we.getSets().stream().map(ClientWorkoutService::toSetResponse)
 				.toList();
 			return new ClientWorkoutExerciseResponse(we.getId(), we.getExerciseId(),
 					details.get(we.getExerciseId()).getName(), we.getPosition(), we.getSupersetGroup(),
@@ -139,7 +137,13 @@ public class ClientWorkoutService {
 				canAct, items);
 	}
 
-	private static ApiException notFound() {
+	static ClientWorkoutSetResponse toSetResponse(WorkoutSet s) {
+		return new ClientWorkoutSetResponse(s.getId(), s.getSetNumber(), s.getSetType(), s.getPlannedReps(),
+				s.getPlannedWeightKg(), s.getPlannedRpe(), s.isDone(), s.getActualReps(), s.getActualWeightKg(),
+				s.getActualRpe(), s.getCompletedAt());
+	}
+
+	static ApiException notFound() {
 		return new ApiException(HttpStatus.NOT_FOUND, "WORKOUT_NOT_FOUND");
 	}
 
