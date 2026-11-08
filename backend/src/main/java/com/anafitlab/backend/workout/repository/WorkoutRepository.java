@@ -27,6 +27,14 @@ public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 			+ " AND w.clientId IS NULL AND w.workoutPlanId IS NULL")
 	Optional<Workout> findLibraryForUpdate(@Param("id") UUID id, @Param("coachId") UUID coachId);
 
+	/** A dated workout of the client (a booking or client-plan workout); empty for anyone else's or a library one. */
+	Optional<Workout> findByIdAndClientId(UUID id, UUID clientId);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<Workout> findForUpdateByIdAndClientId(UUID id, UUID clientId);
+
+	boolean existsByClientIdAndStatus(UUID clientId, WorkoutStatus status);
+
 	Optional<Workout> findByIdAndCoachIdAndClientIdIsNotNull(UUID id, UUID coachId);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
