@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.14)
+# Domain Model – Fitness Platform (v0.15)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.14 – actualizat după deciziile din secțiunea 9 (ultimele: #37, ora antrenamentelor programate; #38, planurile de antrenament; #39, planurile atribuite clienților). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.15 – actualizat după deciziile din secțiunea 9 (ultimele: #38, planurile de antrenament; #39, planurile atribuite clienților; #40, antrenamentele clientului). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -486,7 +486,8 @@ Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor 
 | completed_at | timestamptz, null | |
 
 ### 7.1 Regula de imutabilitate
-- Un `workout` cu `status = COMPLETED` (împreună cu `workout_exercise` și `workout_set` aferente) **nu mai poate fi modificat** de coach sau client. Se impune în service layer și se acoperă cu teste.
+- Un `workout` cu `status = COMPLETED` sau `SKIPPED` (împreună cu `workout_exercise` și `workout_set` aferente) **nu mai poate fi modificat** de coach sau client (excepție: clientul poate adăuga o singură dată evaluarea cu stele unui antrenament `COMPLETED`, în `feedback`). Se impune în service layer și se acoperă cu teste.
+- Coach-ul modifică, mută și șterge doar antrenamente `PLANNED` (programări și antrenamente din plan); din `IN_PROGRESS` antrenamentul îi aparține clientului (decizia #40).
 - Editările unui plan activ se aplică doar antrenamentelor `PLANNED` / viitoare.
 - Astfel istoricul rămâne fidel pentru calculul progresului.
 
@@ -515,7 +516,7 @@ Exercițiile se șterg doar *soft* (`deleted_at`), ca istoricul antrenamentelor 
 | comment | text, null | opțional |
 | created_at | timestamptz | |
 
-Se poate crea doar după ce antrenamentul este `COMPLETED`.
+Se poate crea doar după ce antrenamentul este `COMPLETED`: la finalizare sau ulterior, o singură dată (decizia #40). În 3c `comment` nu se folosește: comentariul clientului de la finalizare se salvează în `workout.client_notes`.
 
 ### message  *(mesagerie client–coach)*
 Mesajele aparțin relației `coach_client`; dacă relația se încheie și clientul își schimbă coach-ul, noua relație începe o conversație nouă.
@@ -672,6 +673,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 37 | Ora antrenamentelor programate (slice 3b-cal-2) | O programare poate avea opțional ora de început și durata (ambele sau niciuna; implicit „oricând în ziua respectivă”). Ora este ora locală a clientului (wall-clock), stocată ca `time` fără fus orar, ca și `scheduled_date`; regula „timestamp-uri `timestamptz` în UTC” se aplică momentelor în care se întâmplă ceva (`created_at`, `completed_at`). Durata 5–600 min, fără trecere peste miezul nopții; suprapunerile sunt permise. Săptămâna devine grilă pe ore (care se deschide la 06:00, derulare 00–24), luna afișează ora pe etichete; ora se setează din dialogul de programare și din antet, fără drag & drop. Ședințele cu coach-ul rămân programări (`appointment`, slice 8) și vor folosi aceeași grilă. Înlocuiește regula „doar ziua” din #36 |
 | 38 | Planurile de antrenament (slice 3b-2) | Fila „Planuri” în secțiunea Antrenamente. Un plan (nume, descriere opțională, 1–52 săptămâni) este o grilă săptămâni × zile; o zi are 0–5 antrenamente, stocate ca `workout` cu `workout_plan_id` + `day_index`. Adăugarea într-o zi copiază un antrenament din bibliotecă; copia se editează cu același editor, fără să schimbe biblioteca. Mutare prin „Mută în…” (fără drag & drop); săptămâni: adaugă, duplică (la final), șterge (următoarele se mută). Fiecare acțiune se salvează imediat. Planul poate fi duplicat și șters (definitiv, cu copiile lui). În 3b-2 planurile sunt doar șabloane; `client_id`, `is_template`, `source_template_id`, `status` și datele vin în 3b-3 |
 | 39 | Planurile clienților (slice 3b-3) | „Atribuie clientului" (doar pe șabloane, client `ACTIVE`, început într-o zi de luni) face o copie profundă datată: `workout_plan` cu `client_id`, `source_template_id`, `start_date`, `status = ACTIVE`; antrenamentele primesc `client_id` + `scheduled_date = start_date + day_index`, `PLANNED`. Șablon = `client_id IS NULL` (fără `is_template`); `end_date` se calculează. Planuri suprapuse permise (avertisment în interfață). Copia se editează ca un șablon, cu datele sincron; doar antrenamentele `PLANNED` se modifică. „Schimbă începutul" și ștergerea doar cât timp totul e `PLANNED`; „Încheie" șterge `PLANNED` de azi înainte (fusul clientului), `status = ENDED` + `ended_at`, doar citire. În calendar antrenamentele din plan se comportă ca programările (mutare doar în intervalul planului, actualizează `day_index`; ștergerea le scoate din plan). Modificările șablonului nu ajung la copii. Totul în fila „Planuri” (Șabloane / Clienți). Acces după #31. Clientul își vede planul în 3c |
+| 40 | Antrenamentele clientului (slice 3c) | Clientul își loghează antrenamentele **live**: pornește un antrenament `PLANNED` cu data de azi sau din trecut (fusul clientului; cele viitoare doar se văd), bifează fiecare set cu valorile reale (repetări, kg, RPE, precompletate din plan; fiecare bifă se salvează imediat) și poate lăsa seturi nebifate; nu adaugă seturi sau exerciții și nu înlocuiește exerciții. Cel mult un antrenament `IN_PROGRESS` per client; „Anulează" îl readuce la `PLANNED` doar cât timp nu e bifat niciun set. „Finalizează" cere cel puțin un set bifat și cere opțional efortul (1–10, `perceived_exertion`), stelele (1–5, `feedback`) și un comentariu (`client_notes`); stelele se pot da și ulterior, o singură dată. „Omite" (motiv opțional în `client_notes`) face antrenamentul `SKIPPED`, final ca `COMPLETED`. Un antrenament `PLANNED` din trecut apare ca **ratat** (calculat, nu stocat). Doar relația `ACTIVE` permite acțiunile clientului; la `PAUSED` / `ENDED` clientul își vede antrenamentele doar pentru citire. Coach-ul modifică doar antrenamentele `PLANNED` (și la programări) și vede rezultatele în calendar și în planul clientului (stare, ratat, stele, planificat vs. realizat). La logare clientul vede notele coach-ului, pauza ca text și „Data trecută" (valorile din ultimul antrenament finalizat cu același exercițiu). Aplicația clientului: Acasă („Azi”), Antrenamente (Viitoare / Istoric), Profil. Fără cronometru de pauză și fără notificări (slice 8) |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
@@ -705,7 +707,7 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
    - 3b-cal-2: ora și durata opționale ale programărilor; săptămâna ca grilă pe ore
    - 3b-2: `workout_plan` (planuri-șablon: grilă săptămâni × zile cu copii ale antrenamentelor din bibliotecă)
    - 3b-3: atribuirea planului la client (copie profundă) și editarea copiei; antrenamentele datate apar în același calendar
-   - 3c: antrenamentele clientului (logare seturi, finalizare/omitere, `feedback`)
+   - 3c: antrenamentele clientului (logare live a seturilor, finalizare/omitere, `feedback`; decizia #40)
 4. `message` (WebSocket) + ștergerea contului (8.2)
 5. `food`, `food_product`, `barcode` (+ import extern), `recipe`, `recipe_ingredient`
 6. `meal_plan`, `meal_plan_day`, `meal`, `meal_recipe`, `meal_recipe_ingredient`, `food_diary`, `food_diary_entry`
