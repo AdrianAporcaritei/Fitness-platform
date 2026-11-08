@@ -36,16 +36,16 @@ Future<FakeApi> _pumpHome(
 }
 
 void main() {
-  testWidgets('active client: greeting, role, no banner', (t) async {
-    await _pumpHome(t, userJson(role: 'CLIENT', status: 'ACTIVE'));
+  testWidgets('active admin: greeting, role, no banner', (t) async {
+    await _pumpHome(t, userJson(role: 'ADMIN', status: 'ACTIVE'));
     expect(find.text('Hello, Ana'), findsOneWidget);
-    expect(find.text('Client'), findsOneWidget);
+    expect(find.text('Admin'), findsOneWidget);
     expect(find.text('Resend'), findsNothing);
   });
 
-  testWidgets('pending client: banner with the email', (t) async {
-    await _pumpHome(t, userJson(role: 'CLIENT', status: 'PENDING'));
-    expect(find.text('Client'), findsOneWidget);
+  testWidgets('pending admin: banner with the email', (t) async {
+    await _pumpHome(t, userJson(role: 'ADMIN', status: 'PENDING'));
+    expect(find.text('Admin'), findsOneWidget);
     expect(
       find.text('Confirm your email – we sent a link to ana@example.ro'),
       findsOneWidget,
@@ -81,60 +81,12 @@ void main() {
   });
 
   testWidgets('sign out goes to login and revokes the token', (t) async {
-    final api = await _pumpHome(t, userJson(status: 'ACTIVE'));
+    final api = await _pumpHome(t, userJson(role: 'ADMIN', status: 'ACTIVE'));
     api.on('POST', '/auth/logout', (_) => FakeResponse.empty(204));
     await t.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
     await t.pumpAndSettle();
     expect(currentLocation(t), startsWith('/login'));
     expect(api.count('POST', '/auth/logout'), 1);
-  });
-
-  testWidgets('client home shows Complete your profile until it exists', (
-    t,
-  ) async {
-    await _pumpHome(t, userJson(role: 'CLIENT', status: 'ACTIVE'));
-    expect(find.text('Complete your profile'), findsOneWidget);
-    expect(find.text('My profile'), findsNothing);
-    await t.tap(find.widgetWithText(FilledButton, 'Complete profile'));
-    await t.pumpAndSettle();
-    expect(currentLocation(t), '/profile');
-  });
-
-  testWidgets('client home shows My profile link once completed', (t) async {
-    await _pumpHome(
-      t,
-      userJson(role: 'CLIENT', status: 'ACTIVE'),
-      profile: clientProfileJson(),
-    );
-    expect(find.text('My profile'), findsOneWidget);
-    expect(find.text('Complete your profile'), findsNothing);
-  });
-
-  testWidgets('client home shows My profile when the profile fails to load', (
-    t,
-  ) async {
-    final api = FakeApi();
-    final store = MemoryTokenStore();
-    await store.write('r1', testNow.add(const Duration(days: 10)));
-    api.on(
-      'POST',
-      '/auth/refresh',
-      (_) => FakeResponse.json(
-        200,
-        tokenJson(
-          now: testNow,
-          user: userJson(role: 'CLIENT', status: 'ACTIVE'),
-        ),
-      ),
-    );
-    api.on(
-      'GET',
-      '/clients/11111111-1111-1111-1111-111111111111/profile',
-      (_) => FakeResponse.problem(500, 'INTERNAL_ERROR'),
-    );
-    await pumpApp(t, api: api, store: store, initialLocation: '/home');
-    expect(find.text('My profile'), findsOneWidget);
-    expect(find.text('Complete your profile'), findsNothing);
   });
 
   testWidgets('admin home shows neither', (t) async {

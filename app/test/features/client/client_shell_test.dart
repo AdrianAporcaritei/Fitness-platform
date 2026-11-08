@@ -14,6 +14,12 @@ void _profileRoutes(FakeApi api) {
   api.on('GET', own, (_) => FakeResponse.json(200, clientSummaryJson()));
   api.on('GET', '$own/health-notes', (_) => FakeResponse.json(200, <Object>[]));
   api.on('GET', '$own/goals', (_) => FakeResponse.json(200, <Object>[]));
+  // Home loads today's workouts.
+  api.on(
+    'GET',
+    '/me/workouts/today',
+    (_) => FakeResponse.json(200, clientTodayJson(today: [])),
+  );
 }
 
 Future<FakeApi> _pumpClient(

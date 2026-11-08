@@ -62,8 +62,26 @@ class FakeApi implements HttpClientAdapter {
     }
     // A client landing on /home loads their own profile for the home card
     // (the fixture user's id); tests that care register their own handler.
-    _handlers['GET /clients/11111111-1111-1111-1111-111111111111/profile'] =
-        (_) => FakeResponse.problem(404, 'CLIENT_PROFILE_NOT_FOUND');
+    _handlers['GET /clients/11111111-1111-1111-1111-111111111111/profile'] = (
+      _,
+    ) => FakeResponse.problem(404, 'CLIENT_PROFILE_NOT_FOUND');
+    // ... and the client home loads today's workouts (nothing planned).
+    _handlers['GET /me/workouts/today'] = (_) => FakeResponse.json(200, {
+      'inProgress': null,
+      'today': <Object>[],
+      'missed': <Object>[],
+      'canAct': true,
+    });
+    // ... and /workouts its (empty) lists.
+    for (final list in ['upcoming', 'history']) {
+      _handlers['GET /me/workouts/$list'] = (_) => FakeResponse.json(200, {
+        'items': <Object>[],
+        'page': 0,
+        'size': 20,
+        'totalItems': 0,
+        'totalPages': 0,
+      });
+    }
   }
 
   /// Every request that had no handler, e.g. `GET /me`.

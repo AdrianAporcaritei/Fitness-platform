@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
 import 'package:ana_fit_lab/core/auth/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -115,7 +116,7 @@ void main() {
     await _fillAndSubmit(t);
     await t.pumpAndSettle();
     expect(currentLocation(t), '/home');
-    expect(find.text('Hello, Ana'), findsOneWidget);
+    expect(find.byType(ClientHomePage), findsOneWidget);
   });
 
   testWidgets('from=/home is honoured', (t) async {

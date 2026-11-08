@@ -1628,4 +1628,85 @@ class AppLocalizationsRo extends AppLocalizations {
   String bookingFromPlan(String name) {
     return 'Din planul $name';
   }
+
+  @override
+  String get error_WORKOUT_SET_NOT_FOUND => 'Seria nu a fost găsită.';
+
+  @override
+  String get error_RELATIONSHIP_NOT_ACTIVE =>
+      'Colaborarea cu antrenorul nu este activă, deci acest antrenament nu poate fi modificat acum.';
+
+  @override
+  String get error_WORKOUT_STATUS_CONFLICT =>
+      'Acțiunea nu este posibilă în starea actuală a antrenamentului. Reîncarcă și încearcă din nou.';
+
+  @override
+  String get error_WORKOUT_NOT_STARTED_YET =>
+      'Acest antrenament este programat pentru o zi viitoare.';
+
+  @override
+  String get error_ANOTHER_WORKOUT_IN_PROGRESS =>
+      'Ai deja un antrenament în desfășurare. Termină-l sau anulează-l mai întâi.';
+
+  @override
+  String get error_SETS_LOGGED =>
+      'Ai înregistrat deja serii, deci antrenamentul nu mai poate fi anulat. Termină-l în schimb.';
+
+  @override
+  String get error_NO_SETS_LOGGED =>
+      'Înregistrează cel puțin o serie înainte de a termina antrenamentul.';
+
+  @override
+  String get error_ALREADY_RATED => 'Ai evaluat deja acest antrenament.';
+
+  @override
+  String get clientHomeInProgress => 'În desfășurare';
+
+  @override
+  String get clientContinue => 'Continuă';
+
+  @override
+  String clientSetsProgress(int done, int total) {
+    return '$done/$total seturi';
+  }
+
+  @override
+  String get clientToday => 'Azi';
+
+  @override
+  String get clientMissed => 'Ratat';
+
+  @override
+  String get clientStart => 'Începe';
+
+  @override
+  String get clientDoItNow => 'Fă-l acum';
+
+  @override
+  String get clientSkip => 'Omite';
+
+  @override
+  String get clientView => 'Vezi';
+
+  @override
+  String get clientNothingToday => 'Niciun antrenament azi. Odihnește-te!';
+
+  @override
+  String get clientNotActiveBanner =>
+      'Colaborarea cu coach-ul este pusă pe pauză sau încheiată, deci antrenamentele sunt doar pentru vizualizare.';
+
+  @override
+  String get clientUpcoming => 'Viitoare';
+
+  @override
+  String get clientHistory => 'Istoric';
+
+  @override
+  String get clientSkipTitle => 'Omiți acest antrenament?';
+
+  @override
+  String get clientSkipReason => 'Motiv (opțional)';
+
+  @override
+  String get workoutStatusMissed => 'Ratat';
 }

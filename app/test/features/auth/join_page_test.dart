@@ -1,3 +1,4 @@
+import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
 import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:ana_fit_lab/core/locale/browser_time_zone.dart';
 import 'package:flutter/material.dart';
@@ -196,7 +197,6 @@ void main() {
     await pumpApp(t, api: api, initialLocation: '/join/abc');
     await _fillAndSubmit(t);
     expect(currentLocation(t), '/home');
-    expect(find.text('Hello, Ana'), findsOneWidget);
-    expect(find.text('Client'), findsOneWidget);
+    expect(find.byType(ClientHomePage), findsOneWidget);
   });
 }

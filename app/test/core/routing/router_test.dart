@@ -126,7 +126,7 @@ void main() {
       testWidgets('signed in at $path -> /home', (t) async {
         await _pumpSignedIn(t, path);
         expect(currentLocation(t), '/home');
-        expect(find.byType(HomePage), findsOneWidget);
+        expect(find.byType(ClientHomePage), findsOneWidget);
       });
     }
 
@@ -511,7 +511,7 @@ void main() {
       refresh.complete(FakeResponse.json(200, tokenJson(now: testNow)));
       await settleAuth(t);
       expect(currentLocation(t), '/home');
-      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(ClientHomePage), findsOneWidget);
     });
 
     testWidgets('unreachable start shows retry; retry recovers', (t) async {

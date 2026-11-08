@@ -10,6 +10,7 @@ import '../../features/auth/register_coach/register_coach_page.dart';
 import '../../features/auth/verify_email/verify_email_page.dart';
 import '../../features/client/client_shell.dart';
 import '../../features/client/home/client_home_page.dart';
+import '../../features/client/workouts/client_workouts_page.dart';
 import '../../features/client/workouts/workouts_placeholder.dart';
 import '../../features/client_profile/client_own_profile_page.dart';
 import '../../features/client_profile/client_profile_page.dart';
@@ -269,7 +270,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.workouts,
-            builder: (_, _) => const ClientWorkoutsPlaceholder(),
+            builder: (_, s) => ClientWorkoutsPage(
+              history: s.uri.queryParameters['tab'] == 'history',
+            ),
             routes: [
               GoRoute(
                 path: ':id',

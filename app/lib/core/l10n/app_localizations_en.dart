@@ -1611,4 +1611,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String bookingFromPlan(String name) {
     return 'From plan $name';
   }
+
+  @override
+  String get error_WORKOUT_SET_NOT_FOUND => 'Set not found.';
+
+  @override
+  String get error_RELATIONSHIP_NOT_ACTIVE =>
+      'Your coaching relationship is not active, so this workout can\'t be changed right now.';
+
+  @override
+  String get error_WORKOUT_STATUS_CONFLICT =>
+      'This isn\'t possible for the workout in its current state. Refresh and try again.';
+
+  @override
+  String get error_WORKOUT_NOT_STARTED_YET =>
+      'This workout is scheduled for a later day.';
+
+  @override
+  String get error_ANOTHER_WORKOUT_IN_PROGRESS =>
+      'You already have a workout in progress. Finish or cancel it first.';
+
+  @override
+  String get error_SETS_LOGGED =>
+      'You already logged sets, so the workout can\'t be cancelled. Finish it instead.';
+
+  @override
+  String get error_NO_SETS_LOGGED =>
+      'Log at least one set before finishing the workout.';
+
+  @override
+  String get error_ALREADY_RATED => 'You already rated this workout.';
+
+  @override
+  String get clientHomeInProgress => 'In progress';
+
+  @override
+  String get clientContinue => 'Continue';
+
+  @override
+  String clientSetsProgress(int done, int total) {
+    return '$done/$total sets';
+  }
+
+  @override
+  String get clientToday => 'Today';
+
+  @override
+  String get clientMissed => 'Missed';
+
+  @override
+  String get clientStart => 'Start';
+
+  @override
+  String get clientDoItNow => 'Do it now';
+
+  @override
+  String get clientSkip => 'Skip';
+
+  @override
+  String get clientView => 'View';
+
+  @override
+  String get clientNothingToday => 'No workout today. Rest well!';
+
+  @override
+  String get clientNotActiveBanner =>
+      'Your coaching is paused or ended, so your workouts are view-only.';
+
+  @override
+  String get clientUpcoming => 'Upcoming';
+
+  @override
+  String get clientHistory => 'History';
+
+  @override
+  String get clientSkipTitle => 'Skip this workout?';
+
+  @override
+  String get clientSkipReason => 'Reason (optional)';
+
+  @override
+  String get workoutStatusMissed => 'Missed';
 }

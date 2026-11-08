@@ -2995,6 +2995,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From plan {name}'**
   String bookingFromPlan(String name);
+
+  /// No description provided for @error_WORKOUT_SET_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Set not found.'**
+  String get error_WORKOUT_SET_NOT_FOUND;
+
+  /// No description provided for @error_RELATIONSHIP_NOT_ACTIVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coaching relationship is not active, so this workout can\'t be changed right now.'**
+  String get error_RELATIONSHIP_NOT_ACTIVE;
+
+  /// No description provided for @error_WORKOUT_STATUS_CONFLICT.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t possible for the workout in its current state. Refresh and try again.'**
+  String get error_WORKOUT_STATUS_CONFLICT;
+
+  /// No description provided for @error_WORKOUT_NOT_STARTED_YET.
+  ///
+  /// In en, this message translates to:
+  /// **'This workout is scheduled for a later day.'**
+  String get error_WORKOUT_NOT_STARTED_YET;
+
+  /// No description provided for @error_ANOTHER_WORKOUT_IN_PROGRESS.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a workout in progress. Finish or cancel it first.'**
+  String get error_ANOTHER_WORKOUT_IN_PROGRESS;
+
+  /// No description provided for @error_SETS_LOGGED.
+  ///
+  /// In en, this message translates to:
+  /// **'You already logged sets, so the workout can\'t be cancelled. Finish it instead.'**
+  String get error_SETS_LOGGED;
+
+  /// No description provided for @error_NO_SETS_LOGGED.
+  ///
+  /// In en, this message translates to:
+  /// **'Log at least one set before finishing the workout.'**
+  String get error_NO_SETS_LOGGED;
+
+  /// No description provided for @error_ALREADY_RATED.
+  ///
+  /// In en, this message translates to:
+  /// **'You already rated this workout.'**
+  String get error_ALREADY_RATED;
+
+  /// No description provided for @clientHomeInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get clientHomeInProgress;
+
+  /// No description provided for @clientContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get clientContinue;
+
+  /// No description provided for @clientSetsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} sets'**
+  String clientSetsProgress(int done, int total);
+
+  /// No description provided for @clientToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get clientToday;
+
+  /// No description provided for @clientMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get clientMissed;
+
+  /// No description provided for @clientStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get clientStart;
+
+  /// No description provided for @clientDoItNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it now'**
+  String get clientDoItNow;
+
+  /// No description provided for @clientSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get clientSkip;
+
+  /// No description provided for @clientView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get clientView;
+
+  /// No description provided for @clientNothingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No workout today. Rest well!'**
+  String get clientNothingToday;
+
+  /// No description provided for @clientNotActiveBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coaching is paused or ended, so your workouts are view-only.'**
+  String get clientNotActiveBanner;
+
+  /// No description provided for @clientUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get clientUpcoming;
+
+  /// No description provided for @clientHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get clientHistory;
+
+  /// No description provided for @clientSkipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this workout?'**
+  String get clientSkipTitle;
+
+  /// No description provided for @clientSkipReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get clientSkipReason;
+
+  /// No description provided for @workoutStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get workoutStatusMissed;
 }
 
 class _AppLocalizationsDelegate
