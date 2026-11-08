@@ -626,6 +626,24 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get navComingSoon;
 
+  /// No description provided for @clientNavHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get clientNavHome;
+
+  /// No description provided for @clientNavWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get clientNavWorkouts;
+
+  /// No description provided for @clientNavProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get clientNavProfile;
+
   /// No description provided for @openMenu.
   ///
   /// In en, this message translates to:
@@ -1591,12 +1609,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My profile'**
   String get homeMyProfile;
-
-  /// No description provided for @profileBackHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get profileBackHome;
 
   /// No description provided for @muscle_CHEST.
   ///

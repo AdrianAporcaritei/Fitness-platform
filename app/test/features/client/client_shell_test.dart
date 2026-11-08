@@ -1,0 +1,110 @@
+import 'package:ana_fit_lab/core/auth/token_store.dart';
+import 'package:ana_fit_lab/features/client/client_shell.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/app_container.dart';
+import '../../support/fake_api.dart';
+import '../../support/fixtures.dart';
+import '../../support/test_app.dart';
+
+/// What the profile page loads for the fixture client.
+void _profileRoutes(FakeApi api) {
+  const own = '/clients/11111111-1111-1111-1111-111111111111';
+  api.on('GET', own, (_) => FakeResponse.json(200, clientSummaryJson()));
+  api.on('GET', '$own/health-notes', (_) => FakeResponse.json(200, <Object>[]));
+  api.on('GET', '$own/goals', (_) => FakeResponse.json(200, <Object>[]));
+}
+
+Future<FakeApi> _pumpClient(
+  WidgetTester t, {
+  String location = '/home',
+  Size size = const Size(1280, 900),
+  String status = 'ACTIVE',
+  String locale = 'en',
+}) async {
+  final api = FakeApi();
+  _profileRoutes(api);
+  final store = MemoryTokenStore();
+  await store.write('r1', testNow.add(const Duration(days: 10)));
+  api.on(
+    'POST',
+    '/auth/refresh',
+    (_) => FakeResponse.json(
+      200,
+      tokenJson(
+        now: testNow,
+        user: userJson(role: 'CLIENT', status: status, locale: locale),
+      ),
+    ),
+  );
+  await pumpApp(t, api: api, store: store, initialLocation: location);
+  t.view.physicalSize = size;
+  await t.pumpAndSettle();
+  return api;
+}
+
+void main() {
+  testWidgets('bottomBarOnNarrow', (t) async {
+    await _pumpClient(t, size: const Size(600, 900));
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+    for (final l in ['Home', 'Workouts', 'Profile']) {
+      expect(
+        find.descendant(of: find.byType(NavigationBar), matching: find.text(l)),
+        findsOneWidget,
+        reason: l,
+      );
+    }
+  });
+
+  testWidgets('railOnWide', (t) async {
+    await _pumpClient(t);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('breakpoint is the coach one', (t) async {
+    expect(clientShellBreakpoint, 840.0);
+  });
+
+  testWidgets('tapsNavigate', (t) async {
+    await _pumpClient(t, size: const Size(600, 900));
+    Future<void> tapNav(String label) async {
+      await t.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(label),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    await tapNav('Workouts');
+    expect(currentLocation(t), '/workouts');
+    await tapNav('Profile');
+    expect(currentLocation(t), '/profile');
+    await tapNav('Home');
+    expect(currentLocation(t), '/home');
+  });
+
+  testWidgets('workout detail highlights Workouts', (t) async {
+    await _pumpClient(t, location: '/workouts/w1', size: const Size(600, 900));
+    expect(
+      t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      1,
+    );
+  });
+
+  testWidgets('Romanian labels', (t) async {
+    await _pumpClient(t, locale: 'ro');
+    for (final l in ['Acasă', 'Antrenamente', 'Profil']) {
+      expect(find.text(l), findsWidgets, reason: l);
+    }
+  });
+
+  testWidgets('pending client sees the email banner', (t) async {
+    await _pumpClient(t, status: 'PENDING');
+    expect(find.text('Resend'), findsOneWidget);
+  });
+}

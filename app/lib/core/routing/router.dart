@@ -8,6 +8,9 @@ import '../../features/auth/password_reset/forgot_password_page.dart';
 import '../../features/auth/password_reset/reset_password_page.dart';
 import '../../features/auth/register_coach/register_coach_page.dart';
 import '../../features/auth/verify_email/verify_email_page.dart';
+import '../../features/client/client_shell.dart';
+import '../../features/client/home/client_home_page.dart';
+import '../../features/client/workouts/workouts_placeholder.dart';
 import '../../features/client_profile/client_own_profile_page.dart';
 import '../../features/client_profile/client_profile_page.dart';
 import '../../features/coach/clients/clients_page.dart';
@@ -45,6 +48,9 @@ abstract final class Routes {
   static const resetPassword = '/reset-password';
   static const home = '/home';
   static const profile = '/profile';
+  static const workouts = '/workouts';
+  static String workout(String id) => '$workouts/$id';
+  static const workoutsHistory = '/workouts?tab=history';
   static const coachClients = '/coach/clients';
   static const coachWorkouts = '/coach/workouts';
   static const coachWorkoutLibrary = '/coach/workouts/library';
@@ -83,6 +89,7 @@ const _signedOutOnly = {Routes.login, Routes.register, Routes.forgotPassword};
 const _signedInOnly = {
   Routes.home,
   Routes.profile,
+  Routes.workouts,
   Routes.coachClients,
   Routes.coachWorkouts,
 };
@@ -96,9 +103,11 @@ const _known = {
   Routes.resetPassword,
   Routes.home,
   Routes.profile,
+  Routes.workouts,
   Routes.coachClients,
   Routes.coachWorkouts,
 };
+final _clientWorkoutPath = RegExp(r'^/workouts/[^/]+$');
 final _joinPath = RegExp(r'^/join/[^/]+$');
 final _coachClientPath = RegExp(r'^/coach/clients/[^/]+$');
 final _workoutPath = RegExp(r'^/coach/workouts/library(/new|/[^/]+)?$');
@@ -128,6 +137,7 @@ String? safeFrom(String? from) {
 String? authRedirect(AuthState auth, Uri uri) {
   final path = uri.path;
   final isClientPage = _coachClientPath.hasMatch(path);
+  final isWorkoutDetail = _clientWorkoutPath.hasMatch(path);
   final isExercisePage =
       _exercisePath.hasMatch(path) ||
       _workoutPath.hasMatch(path) ||
@@ -137,6 +147,7 @@ String? authRedirect(AuthState auth, Uri uri) {
       _known.contains(path) ||
       _joinPath.hasMatch(path) ||
       isClientPage ||
+      isWorkoutDetail ||
       isExercisePage;
   if (!known) return Routes.root;
 
@@ -166,7 +177,10 @@ String? authRedirect(AuthState auth, Uri uri) {
     return Routes.coachWorkoutLibrary;
   }
   if (!signedIn &&
-      (_signedInOnly.contains(path) || isClientPage || isExercisePage)) {
+      (_signedInOnly.contains(path) ||
+          isClientPage ||
+          isWorkoutDetail ||
+          isExercisePage)) {
     return Routes.loginFrom(uri.toString());
   }
   if (auth is SignedIn) {
@@ -179,6 +193,11 @@ String? authRedirect(AuthState auth, Uri uri) {
       return Routes.home;
     }
     if (!isCoach && path.startsWith('/coach/')) return Routes.home;
+    // The client's own workouts: coaches go to their area, admins home.
+    if (auth.user.role != UserResponseRole.client &&
+        (path == Routes.workouts || isWorkoutDetail)) {
+      return isCoach ? Routes.coachClients : Routes.home;
+    }
   }
   return null;
 }
@@ -227,10 +246,42 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) =>
             ResetPasswordPage(token: s.uri.queryParameters['token']),
       ),
-      GoRoute(path: Routes.home, builder: (_, _) => const HomePage()),
-      GoRoute(
-        path: Routes.profile,
-        builder: (_, _) => const ClientOwnProfilePage(),
+      // The client's pages share one shell. The guard keeps coaches off
+      // `/profile` and `/workouts`, so only clients and the admin's `/home`
+      // get here; the admin's home has no shell.
+      ShellRoute(
+        builder: (context, s, child) {
+          final auth = ref.read(authControllerProvider);
+          if (auth is SignedIn && auth.user.role == UserResponseRole.client) {
+            return ClientShell(location: s.uri.path, child: child);
+          }
+          return child;
+        },
+        routes: [
+          GoRoute(
+            path: Routes.home,
+            builder: (_, _) {
+              final auth = ref.read(authControllerProvider);
+              final isClient =
+                  auth is SignedIn && auth.user.role == UserResponseRole.client;
+              return isClient ? const ClientHomePage() : const HomePage();
+            },
+          ),
+          GoRoute(
+            path: Routes.workouts,
+            builder: (_, _) => const ClientWorkoutsPlaceholder(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, _) => const ClientWorkoutsPlaceholder(),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: Routes.profile,
+            builder: (_, _) => const ClientOwnProfilePage(),
+          ),
+        ],
       ),
       ShellRoute(
         builder: (_, s, child) =>

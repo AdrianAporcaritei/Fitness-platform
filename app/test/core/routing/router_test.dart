@@ -5,6 +5,8 @@ import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:ana_fit_lab/core/routing/router.dart';
 import 'package:ana_fit_lab/features/coach/clients/clients_page.dart';
 import 'package:ana_fit_lab/features/auth/login/login_page.dart';
+import 'package:ana_fit_lab/features/client/client_shell.dart';
+import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
 import 'package:ana_fit_lab/features/home/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +41,7 @@ Future<FakeApi> _pumpSignedIn(
   WidgetTester t,
   String location, {
   String role = 'CLIENT',
+  void Function(FakeApi api)? setup,
 }) async {
   final api = FakeApi();
   api.on(
@@ -101,6 +104,7 @@ Future<FakeApi> _pumpSignedIn(
     '/coach/calendar',
     (_) => FakeResponse.json(200, [calendarEntryJson()]),
   );
+  setup?.call(api);
   await pumpApp(
     t,
     api: api,
@@ -237,6 +241,92 @@ void main() {
       expect(currentLocation(t), '/login?from=%2Fhome');
       // Created once: auth changes refresh it, never rebuild it.
       expect(appContainer(t).read(routerProvider), same(router));
+    });
+  });
+
+  group('client area', () {
+    testWidgets('clientHomeInShell', (t) async {
+      await _pumpSignedIn(t, '/home');
+      expect(find.byType(ClientShell), findsOneWidget);
+      expect(find.byType(ClientHomePage), findsOneWidget);
+    });
+
+    testWidgets('profile sits inside the shell', (t) async {
+      await _pumpSignedIn(
+        t,
+        '/profile',
+        setup: (api) {
+          const own = '/clients/11111111-1111-1111-1111-111111111111';
+          api.on(
+            'GET',
+            own,
+            (_) => FakeResponse.json(200, clientSummaryJson()),
+          );
+          api.on(
+            'GET',
+            '$own/health-notes',
+            (_) => FakeResponse.json(200, <Object>[]),
+          );
+          api.on(
+            'GET',
+            '$own/goals',
+            (_) => FakeResponse.json(200, <Object>[]),
+          );
+        },
+      );
+      expect(find.byType(ClientShell), findsOneWidget);
+    });
+
+    for (final path in ['/workouts', '/workouts/w1']) {
+      testWidgets('client can open $path', (t) async {
+        await _pumpSignedIn(t, path);
+        expect(currentLocation(t), path);
+        expect(find.byType(ClientShell), findsOneWidget);
+      });
+    }
+
+    testWidgets('history tab keeps its query', (t) async {
+      await _pumpSignedIn(t, '/workouts?tab=history');
+      expect(currentLocation(t), '/workouts?tab=history');
+    });
+
+    testWidgets('unknown paths under workouts go to the start', (t) async {
+      await _pumpSignedIn(t, '/workouts/a/b');
+      expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('adminKeepsPlaceholderHome', (t) async {
+      await _pumpSignedIn(t, '/home', role: 'ADMIN');
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(ClientShell), findsNothing);
+    });
+
+    for (final role in ['COACH', 'ADMIN']) {
+      testWidgets('coachRedirectedFromWorkouts ($role)', (t) async {
+        await _pumpSignedIn(t, '/workouts', role: role);
+        expect(
+          currentLocation(t),
+          role == 'COACH' ? '/coach/clients' : '/home',
+        );
+      });
+
+      testWidgets('$role at /workouts/w1 is redirected', (t) async {
+        await _pumpSignedIn(t, '/workouts/w1', role: role);
+        expect(
+          currentLocation(t),
+          role == 'COACH' ? '/coach/clients' : '/home',
+        );
+      });
+    }
+
+    testWidgets('signedOutWorkoutsGoesToLogin', (t) async {
+      await pumpApp(t, initialLocation: '/workouts');
+      expect(currentLocation(t), '/login?from=%2Fworkouts');
+    });
+
+    testWidgets('signed-out workout detail goes to login', (t) async {
+      await pumpApp(t, initialLocation: '/workouts/w1');
+      expect(currentLocation(t), '/login?from=%2Fworkouts%2Fw1');
     });
   });
 

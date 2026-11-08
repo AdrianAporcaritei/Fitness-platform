@@ -291,6 +291,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navComingSoon => 'Coming soon';
 
   @override
+  String get clientNavHome => 'Home';
+
+  @override
+  String get clientNavWorkouts => 'Workouts';
+
+  @override
+  String get clientNavProfile => 'Profile';
+
+  @override
   String get openMenu => 'Open menu';
 
   @override
@@ -818,9 +827,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeMyProfile => 'My profile';
-
-  @override
-  String get profileBackHome => 'Home';
 
   @override
   String get muscle_CHEST => 'Chest';

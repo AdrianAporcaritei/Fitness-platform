@@ -293,6 +293,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get navComingSoon => 'În curând';
 
   @override
+  String get clientNavHome => 'Acasă';
+
+  @override
+  String get clientNavWorkouts => 'Antrenamente';
+
+  @override
+  String get clientNavProfile => 'Profil';
+
+  @override
   String get openMenu => 'Deschide meniul';
 
   @override
@@ -821,9 +830,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get homeMyProfile => 'Profilul meu';
-
-  @override
-  String get profileBackHome => 'Acasă';
 
   @override
   String get muscle_CHEST => 'Piept';

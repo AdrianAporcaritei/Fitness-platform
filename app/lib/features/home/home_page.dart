@@ -10,10 +10,13 @@ import '../../core/routing/router.dart';
 import '../../core/widgets/pending_email_banner.dart';
 import '../client_profile/client_profile_repository.dart';
 
-/// Placeholder home for clients and admins: greeting, role,
+/// Placeholder home for admins (and, until the workouts home exists, clients): greeting, role,
 /// email-confirmation banner, sign out. Coaches land on the client list.
 class HomePage extends ConsumerWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.showBanner = true});
+
+  /// False inside [ClientShell], which shows the banner itself.
+  final bool showBanner;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,7 +43,8 @@ class HomePage extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (user.status == UserResponseStatus.pending) ...[
+                  if (showBanner &&
+                      user.status == UserResponseStatus.pending) ...[
                     PendingEmailBanner(email: user.email),
                     const SizedBox(height: 24),
                   ],

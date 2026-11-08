@@ -124,13 +124,6 @@ void main() {
     );
   });
 
-  testWidgets('the back button returns home', (t) async {
-    await _openOwn(t, goals: []);
-    await t.tap(find.text('Home'));
-    await t.pumpAndSettle();
-    expect(currentLocation(t), '/home');
-  });
-
   testWidgets('client can add a goal and close a goal set by the coach', (
     t,
   ) async {
