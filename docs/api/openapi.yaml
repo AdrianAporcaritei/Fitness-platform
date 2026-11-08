@@ -2463,7 +2463,7 @@ paths:
     get:
       operationId: listClientUpcoming
       summary: Upcoming workouts of the client.
-      description: PLANNED workouts dated after today (today's are in /me/workouts/today), soonest first: date, then start time (no time last).
+      description: PLANNED workouts dated after today (today's are in /me/workouts/today), soonest first, by date then start time (no time last).
       tags: [client-workouts]
       security:
         - bearerAuth: []

@@ -510,13 +510,13 @@ abstract class OpenapiClient {
 
   /// The client's workouts for today, missed ones and the one in progress.
   ///
-  /// Today is the client's own date (their time zone). inProgress is the workout being done now, if any; today lists the other workouts dated today; missed lists PLANNED workouts dated before today. canAct is true while the relationship with the coach is ACTIVE.
+  /// Today is the client's own date (their time zone). inProgress is the workout being done now, if any; today lists the workouts dated today except the one in progress, which appears only as inProgress; missed lists PLANNED workouts dated in the 14 days before today. canAct is true while the relationship with the coach is ACTIVE.
   @GET('/me/workouts/today')
   Future<ClientTodayResponse> getClientToday();
 
   /// Upcoming workouts of the client.
   ///
-  /// PLANNED workouts dated today or later, oldest first.
+  /// PLANNED workouts dated after today (today's are in /me/workouts/today), soonest first, by date then start time (no time last).
   @GET('/me/workouts/upcoming')
   Future<ClientWorkoutPage> listClientUpcoming({
     @Query('page') int? page = 0,
@@ -525,7 +525,7 @@ abstract class OpenapiClient {
 
   /// History of the client's workouts.
   ///
-  /// COMPLETED and SKIPPED workouts, plus missed PLANNED ones, newest first.
+  /// COMPLETED and SKIPPED workouts, newest first (completion or skip time, then date).
   @GET('/me/workouts/history')
   Future<ClientWorkoutPage> listClientHistory({
     @Query('page') int? page = 0,
