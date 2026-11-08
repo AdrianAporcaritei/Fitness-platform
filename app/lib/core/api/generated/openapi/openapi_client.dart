@@ -510,7 +510,7 @@ abstract class OpenapiClient {
 
   /// The client's workouts for today, missed ones and the one in progress.
   ///
-  /// Today is the client's own date (their time zone). inProgress is the workout being done now, if any; today lists the workouts dated today except the one in progress, which appears only as inProgress; missed lists PLANNED workouts dated in the 14 days before today. canAct is true while the relationship with the coach is ACTIVE.
+  /// Today is the client's own date (their time zone). inProgress is the client's in-progress workout with their current coach. today lists the workouts dated today except the one in progress, which appears only as inProgress; missed lists PLANNED workouts dated in the 14 days before today. canAct is true while the relationship with the coach is ACTIVE.
   @GET('/me/workouts/today')
   Future<ClientTodayResponse> getClientToday();
 

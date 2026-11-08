@@ -49,10 +49,14 @@ public class ClientWorkoutQuery {
 		this.jdbc = jdbc;
 	}
 
-	/** The workout being done now, whatever its date. */
-	public Optional<ClientWorkoutSummary> inProgress(UUID clientId, LocalDate today) {
-		return jdbc.query(SELECT + OWN + " AND w.status = 'IN_PROGRESS'" + BY_DAY + " LIMIT 1",
-				new MapSqlParameterSource("clientId", clientId), mapper(today)).stream().findFirst();
+	/**
+	 * The workout being done now with the client's current coach, whatever its date. An earlier coach's
+	 * in-progress workout stays frozen and is not listed.
+	 */
+	public Optional<ClientWorkoutSummary> inProgress(UUID clientId, UUID coachId, LocalDate today) {
+		return jdbc.query(SELECT + OWN + " AND w.coach_id = :coachId AND w.status = 'IN_PROGRESS'" + BY_DAY
+				+ " LIMIT 1", new MapSqlParameterSource("clientId", clientId).addValue("coachId", coachId),
+				mapper(today)).stream().findFirst();
 	}
 
 	/** The workouts dated that day, except the one in progress (it is listed on its own). */

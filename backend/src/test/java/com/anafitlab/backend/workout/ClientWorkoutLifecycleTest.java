@@ -314,6 +314,23 @@ class ClientWorkoutLifecycleTest extends ClientWorkoutFixtures {
 	}
 
 	@Test
+	void previousCoachInProgressDoesNotBlock() throws Exception {
+		UUID old = workout(client, "Old coach", "2026-01-15", null);
+		act(old, "start", null).andExpect(status().isOk());
+		AppUser next = switchCoach();
+		UUID current = workoutOf(next, "New coach", "2026-01-15");
+
+		act(current, "start", null).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+		getOk(client, ME + old)
+			.andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+			.andExpect(jsonPath("$.canAct").value(false));
+		expectCode(act(old, "finish", null), 409, "RELATIONSHIP_NOT_ACTIVE");
+		// The new coach's in-progress workout still counts for the one-at-a-time rule.
+		UUID second = workoutOf(next, "Second", "2026-01-15");
+		expectCode(act(second, "start", null), 409, "ANOTHER_WORKOUT_IN_PROGRESS");
+	}
+
+	@Test
 	void coachDeleteWaitsForClientStart() throws Exception {
 		UUID id = workout(client, "Push", "2026-01-15", null);
 		AtomicInteger coachStatus = new AtomicInteger();

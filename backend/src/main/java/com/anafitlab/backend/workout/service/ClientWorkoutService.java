@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -24,6 +25,7 @@ import com.anafitlab.backend.workout.dto.ClientWorkoutExerciseResponse;
 import com.anafitlab.backend.workout.dto.ClientWorkoutPage;
 import com.anafitlab.backend.workout.dto.ClientWorkoutResponse;
 import com.anafitlab.backend.workout.dto.ClientWorkoutSetResponse;
+import com.anafitlab.backend.workout.dto.ClientWorkoutSummary;
 import com.anafitlab.backend.workout.dto.LastTime;
 import com.anafitlab.backend.workout.entity.Exercise;
 import com.anafitlab.backend.workout.entity.Feedback;
@@ -74,10 +76,12 @@ public class ClientWorkoutService {
 	@Transactional(readOnly = true)
 	public ClientTodayResponse today(CurrentUser client) {
 		LocalDate today = clientToday.of(client.id());
-		boolean canAct = links.findCurrentByClientId(client.id())
-			.map(link -> link.getStatus() == RelationshipStatus.ACTIVE)
-			.orElse(false);
-		return new ClientTodayResponse(query.inProgress(client.id(), today).orElse(null),
+		Optional<CoachClient> link = links.findCurrentByClientId(client.id());
+		boolean canAct = link.map(l -> l.getStatus() == RelationshipStatus.ACTIVE).orElse(false);
+		// Only the current coach's in-progress workout counts; with no current coach there is none.
+		ClientWorkoutSummary inProgress = link.flatMap(l -> query.inProgress(client.id(), l.getCoachId(), today))
+			.orElse(null);
+		return new ClientTodayResponse(inProgress,
 				query.onDate(client.id(), today, today),
 				query.missed(client.id(), today.minusDays(MISSED_DAYS), today), canAct);
 	}

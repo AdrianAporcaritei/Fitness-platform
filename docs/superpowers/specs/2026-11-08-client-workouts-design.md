@@ -144,6 +144,8 @@ Every action: load the workout with `SELECT … FOR UPDATE` by `id` and `client_
 | `IN_PROGRESS` | finish | `COMPLETED` | ≥ 1 ticked set else `NO_SETS_LOGGED`; `completed_at = now`, `perceived_exertion`, `client_notes = comment`; `rating` → `feedback` row |
 | `COMPLETED` | feedback | (same) | no feedback yet else `ALREADY_RATED` |
 
+One `IN_PROGRESS` per client counts only workouts of the client's current coach; an earlier coach's in-progress workout stays frozen (readable, in no list).
+
 Any other status → `WORKOUT_STATUS_CONFLICT`. Order of checks: ownership (404), relationship (`RELATIONSHIP_NOT_ACTIVE`), status, then the action's own checks. Pure transition rules live in a small helper with unit tests.
 
 ### 5.2 Reads

@@ -60,6 +60,27 @@ class ClientWorkoutListTest extends ClientWorkoutFixtures {
 	}
 
 	@Test
+	void todayIgnoresPreviousCoachInProgress() throws Exception {
+		UUID old = workout(client, "Old coach", "2026-01-14", null, "IN_PROGRESS",
+				Instant.parse("2026-01-14T18:00:00Z"), BENCH);
+		getOk(client, ME + "/today").andExpect(jsonPath("$.inProgress.id").value(old.toString()));
+
+		AppUser next = switchCoach();
+		getOk(client, ME + "/today").andExpect(jsonPath("$.inProgress").value(org.hamcrest.Matchers.nullValue()));
+		UUID current = workoutOf(next, "New coach", "2026-01-15");
+		getOk(client, ME + "/today").andExpect(jsonPath("$.today[*].id", contains(current.toString())));
+
+		act(current, "start", null).andExpect(status().isOk());
+		getOk(client, ME + "/today")
+			.andExpect(jsonPath("$.inProgress.id").value(current.toString()))
+			.andExpect(jsonPath("$.today", empty()));
+
+		// With no current coach at all there is no in-progress workout.
+		jdbc.update("UPDATE coach_client SET status = 'ENDED' WHERE client_id = ?", client.getId());
+		getOk(client, ME + "/today").andExpect(jsonPath("$.inProgress").value(org.hamcrest.Matchers.nullValue()));
+	}
+
+	@Test
 	void missedWindowIs14Days() throws Exception {
 		UUID in = workout(client, "In", "2026-01-01", null);
 		workout(client, "Out", "2025-12-31", null);

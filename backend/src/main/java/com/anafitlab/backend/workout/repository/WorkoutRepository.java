@@ -33,7 +33,7 @@ public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Workout> findForUpdateByIdAndClientId(UUID id, UUID clientId);
 
-	boolean existsByClientIdAndStatus(UUID clientId, WorkoutStatus status);
+	boolean existsByClientIdAndCoachIdAndStatus(UUID clientId, UUID coachId, WorkoutStatus status);
 
 	Optional<Workout> findByIdAndCoachIdAndClientIdIsNotNull(UUID id, UUID coachId);
 

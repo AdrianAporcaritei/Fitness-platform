@@ -61,6 +61,21 @@ abstract class ClientWorkoutFixtures extends IntegrationTestBase {
 		return get(actor, path).andExpect(status().isOk());
 	}
 
+	/** Ends the client's link with {@code coach} and links them ACTIVE to a new coach, returned. */
+	AppUser switchCoach() {
+		jdbc.update("UPDATE coach_client SET status = 'ENDED' WHERE client_id = ?", client.getId());
+		AppUser next = fixtures.user(Role.COACH, UserStatus.ACTIVE, "next@x.test");
+		fixtures.link(next, client, RelationshipStatus.ACTIVE);
+		return next;
+	}
+
+	/** A dated PLANNED workout of the client from the given coach (BENCH, two sets). */
+	UUID workoutOf(AppUser from, String name, String date) {
+		UUID id = workout(client, name, date, null);
+		jdbc.update("UPDATE workout SET coach_id = ? WHERE id = ?", from.getId(), id);
+		return id;
+	}
+
 	/** Any request as the actor; json may be null (no body). */
 	ResultActions send(AppUser actor, HttpMethod method, String path, String json) throws Exception {
 		MockHttpServletRequestBuilder request = MockMvcRequestBuilders.request(method, path)

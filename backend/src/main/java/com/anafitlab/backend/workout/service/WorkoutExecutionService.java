@@ -68,7 +68,10 @@ public class WorkoutExecutionService {
 		Workout workout = locked.workout();
 		LocalDate today = clientToday.of(client.id());
 		requireDue(workout, today);
-		if (workouts.existsByClientIdAndStatus(client.id(), WorkoutStatus.IN_PROGRESS)) {
+		// One in progress per client, counting only the current coach's workouts (the link is locked and is this
+		// workout's coach); an earlier coach's in-progress workout stays frozen and blocks nothing.
+		if (workouts.existsByClientIdAndCoachIdAndStatus(client.id(), workout.getCoachId(),
+				WorkoutStatus.IN_PROGRESS)) {
 			throw conflict("ANOTHER_WORKOUT_IN_PROGRESS");
 		}
 		workout.setStatus(locked.next());
