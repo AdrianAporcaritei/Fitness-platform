@@ -273,4 +273,55 @@ void main() {
     );
     expect(find.text('Niciun antrenament azi. Odihnește-te!'), findsOneWidget);
   });
+
+  const own = '/clients/11111111-1111-1111-1111-111111111111/profile';
+
+  testWidgets('shows Complete your profile until it exists', (t) async {
+    await pumpClientApp(
+      t,
+      location: '/home',
+      setup: (api) {
+        _today(api, clientTodayJson(today: []));
+        const c = '/clients/11111111-1111-1111-1111-111111111111';
+        api.on('GET', c, (_) => FakeResponse.json(200, clientSummaryJson()));
+        api.on(
+          'GET',
+          '$c/health-notes',
+          (_) => FakeResponse.json(200, <Object>[]),
+        );
+        api.on('GET', '$c/goals', (_) => FakeResponse.json(200, <Object>[]));
+      },
+    );
+    expect(find.text('Complete your profile'), findsOneWidget);
+    expect(find.text('My profile'), findsNothing);
+    await t.tap(find.widgetWithText(FilledButton, 'Complete profile'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/profile');
+  });
+
+  testWidgets('shows My profile link once completed', (t) async {
+    await pumpClientApp(
+      t,
+      location: '/home',
+      setup: (api) {
+        _today(api, clientTodayJson(today: []));
+        api.on('GET', own, (_) => FakeResponse.json(200, clientProfileJson()));
+      },
+    );
+    expect(find.text('My profile'), findsOneWidget);
+    expect(find.text('Complete your profile'), findsNothing);
+  });
+
+  testWidgets('shows My profile when the profile fails to load', (t) async {
+    await pumpClientApp(
+      t,
+      location: '/home',
+      setup: (api) {
+        _today(api, clientTodayJson(today: []));
+        api.on('GET', own, (_) => FakeResponse.problem(500, 'INTERNAL_ERROR'));
+      },
+    );
+    expect(find.text('My profile'), findsOneWidget);
+    expect(find.text('Complete your profile'), findsNothing);
+  });
 }

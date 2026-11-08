@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
+import 'package:ana_fit_lab/core/auth/auth_controller.dart';
 import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -180,6 +181,9 @@ void main() {
         await _fillReset(t);
         expect(currentLocation(t), '/home');
         expect(find.byType(ClientHomePage), findsOneWidget);
+        final auth = appContainer(t).read(authControllerProvider);
+        expect(auth, isA<SignedIn>());
+        expect((auth as SignedIn).user.firstName, 'Maria');
         expect((await store.read())!.token, 'refresh-new');
       },
     );

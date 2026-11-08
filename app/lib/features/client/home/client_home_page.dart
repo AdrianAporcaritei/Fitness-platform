@@ -10,7 +10,9 @@ import '../../../core/routing/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/notice_banner.dart';
 import '../../coach/workouts/list_page_parts.dart';
+import '../../../core/auth/auth_controller.dart';
 import '../client_workouts_repository.dart';
+import 'profile_entry.dart';
 import '../workouts/client_workout_card.dart';
 import '../workouts/skip_dialog.dart';
 
@@ -64,6 +66,8 @@ class _ClientHomePageState extends ConsumerState<ClientHomePage> {
     final l = AppLocalizations.of(context);
     final result = ref.watch(clientTodayProvider);
     final today = result.value;
+    final auth = ref.watch(authControllerProvider);
+    final userId = auth is SignedIn ? auth.user.id : null;
     return LayoutBuilder(
       builder: (context, constraints) {
         final gutter = constraints.maxWidth < listNarrowBreakpoint
@@ -72,6 +76,10 @@ class _ClientHomePageState extends ConsumerState<ClientHomePage> {
         return ListView(
           padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 32),
           children: [
+            if (userId != null) ...[
+              ProfileEntry(clientId: userId),
+              const SizedBox(height: 8),
+            ],
             if (today != null)
               ..._content(l, today)
             else if (result.hasError)
