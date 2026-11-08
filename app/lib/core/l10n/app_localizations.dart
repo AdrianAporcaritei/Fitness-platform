@@ -2645,7 +2645,7 @@ abstract class AppLocalizations {
   /// No description provided for @error_WORKOUT_NOT_PLANNED.
   ///
   /// In en, this message translates to:
-  /// **'This workout has already been done or skipped and can\'t be changed.'**
+  /// **'The client already started or finished this workout, so it can\'t be changed.'**
   String get error_WORKOUT_NOT_PLANNED;
 
   /// No description provided for @error_PLAN_NOT_TEMPLATE.
@@ -2755,12 +2755,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skipped'**
   String get workoutStatusSkipped;
-
-  /// No description provided for @error_WORKOUT_COMPLETED.
-  ///
-  /// In en, this message translates to:
-  /// **'This workout is completed and can\'t be changed.'**
-  String get error_WORKOUT_COMPLETED;
 
   /// No description provided for @calendarBook.
   ///

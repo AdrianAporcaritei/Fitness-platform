@@ -568,17 +568,15 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     });
   }
 
-  /// Handles the booking-only failures of a save or delete: completed
-  /// meanwhile (reload, now read-only) or gone (back to the calendar).
+  /// Handles the booking-only failures of a save or delete: started or
+  /// finished meanwhile (reload, now read-only) or gone (back to the calendar).
   bool _bookingFailed(
     BookingTarget target,
     ApiError e,
     AppLocalizations l,
     ScaffoldMessengerState messenger,
   ) {
-    if (e.code == 'WORKOUT_COMPLETED' ||
-        e.code == 'PLAN_ENDED' ||
-        e.code == 'WORKOUT_NOT_PLANNED') {
+    if (e.code == 'PLAN_ENDED' || e.code == 'WORKOUT_NOT_PLANNED') {
       _snack(messenger, errorMessage(l, e));
       _resync = true;
       ref.invalidate(scheduledWorkoutProvider(target.id));

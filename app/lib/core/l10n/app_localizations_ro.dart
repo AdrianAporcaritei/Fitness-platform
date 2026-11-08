@@ -1429,7 +1429,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get error_WORKOUT_NOT_PLANNED =>
-      'Antrenamentul a fost deja efectuat sau omis și nu mai poate fi modificat.';
+      'Clientul a început sau a terminat deja acest antrenament, deci nu mai poate fi modificat.';
 
   @override
   String get error_PLAN_NOT_TEMPLATE =>
@@ -1489,10 +1489,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get workoutStatusSkipped => 'Omis';
-
-  @override
-  String get error_WORKOUT_COMPLETED =>
-      'Antrenamentul este finalizat și nu mai poate fi modificat.';
 
   @override
   String get calendarBook => 'Programează antrenament';

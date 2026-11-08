@@ -295,15 +295,15 @@ class ClientPlanCalendarTest extends IntegrationTestBase {
 	}
 
 	@Test
-	void plainSkippedBookingStaysEditable() throws Exception {
+	void plainSkippedBookingIsLocked() throws Exception {
 		clientPlan(1);
 		String booking = book("2026-11-17");
 		jdbc.update("UPDATE workout SET status = 'SKIPPED' WHERE id = ?::uuid", booking);
 		send(coach, HttpMethod.PUT, BOOKINGS + "/" + booking, scheduled("2026-12-30", "Moved", 3, null, null))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.scheduledDate").value("2026-12-30"))
-			.andExpect(jsonPath("$.planId").doesNotExist());
-		send(coach, HttpMethod.DELETE, BOOKINGS + "/" + booking, null).andExpect(status().isNoContent());
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_PLANNED"));
+		send(coach, HttpMethod.DELETE, BOOKINGS + "/" + booking, null).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_PLANNED"));
 	}
 
 }

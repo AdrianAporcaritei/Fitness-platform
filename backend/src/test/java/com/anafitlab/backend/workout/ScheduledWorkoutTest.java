@@ -286,6 +286,25 @@ class ScheduledWorkoutTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void coachCannotChangeStartedBooking() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		for (String state : new String[] { "IN_PROGRESS", "SKIPPED", "COMPLETED" }) {
+			String id = book(coach, client.getId().toString(), library(coach, "W"), "2026-11-04");
+			jdbc.update("UPDATE workout SET status = ?, started_at = CASE WHEN ? = 'SKIPPED' THEN NULL ELSE now() END,"
+					+ " completed_at = CASE WHEN ? = 'COMPLETED' THEN now() ELSE NULL END WHERE id = ?",
+					state, state, state, UUID.fromString(id));
+			send(coach, HttpMethod.PUT, BASE + "/" + id,
+					scheduled("2026-11-06", "Changed", ex(BENCH, "null", set("WORKING", 3)))).andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("WORKOUT_NOT_PLANNED"));
+			send(coach, HttpMethod.DELETE, BASE + "/" + id, null).andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("WORKOUT_NOT_PLANNED"));
+			send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("W")).andExpect(jsonPath("$.status").value(state));
+		}
+	}
+
+	@Test
 	void completedIsImmutable() throws Exception {
 		AppUser coach = coach("c@x.test");
 		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
@@ -293,9 +312,9 @@ class ScheduledWorkoutTest extends IntegrationTestBase {
 		jdbc.update("UPDATE workout SET status = 'COMPLETED', started_at = now(), completed_at = now() WHERE id = ?", UUID.fromString(id));
 		send(coach, HttpMethod.PUT, BASE + "/" + id,
 				scheduled("2026-11-06", "Changed", ex(BENCH, "null", set("WORKING", 3)))).andExpect(status().isConflict())
-			.andExpect(jsonPath("$.code").value("WORKOUT_COMPLETED"));
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_PLANNED"));
 		send(coach, HttpMethod.DELETE, BASE + "/" + id, null).andExpect(status().isConflict())
-			.andExpect(jsonPath("$.code").value("WORKOUT_COMPLETED"));
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_PLANNED"));
 		send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(status().isOk())
 			.andExpect(jsonPath("$.name").value("W"))
 			.andExpect(jsonPath("$.scheduledDate").value("2026-11-04"))
@@ -390,7 +409,7 @@ class ScheduledWorkoutTest extends IntegrationTestBase {
 		String id = bookTimedId(coach, client, "18:00", 60);
 		jdbc.update("UPDATE workout SET status = 'COMPLETED', started_at = now(), completed_at = now() WHERE id = ?", UUID.fromString(id));
 		putTimed(coach, id, "09:00", 30).andExpect(status().isConflict())
-			.andExpect(jsonPath("$.code").value("WORKOUT_COMPLETED"));
+			.andExpect(jsonPath("$.code").value("WORKOUT_NOT_PLANNED"));
 		send(coach, HttpMethod.GET, BASE + "/" + id, null).andExpect(jsonPath("$.startTime").value("18:00"))
 			.andExpect(jsonPath("$.durationMinutes").value(60));
 	}

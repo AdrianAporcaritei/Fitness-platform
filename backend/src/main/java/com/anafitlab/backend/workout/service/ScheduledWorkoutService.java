@@ -26,7 +26,6 @@ import com.anafitlab.backend.workout.dto.WorkoutResponse;
 import com.anafitlab.backend.workout.entity.Exercise;
 import com.anafitlab.backend.workout.entity.Workout;
 import com.anafitlab.backend.workout.entity.WorkoutPlan;
-import com.anafitlab.backend.workout.entity.WorkoutStatus;
 import com.anafitlab.backend.workout.repository.WorkoutPlanRepository;
 import com.anafitlab.backend.workout.repository.WorkoutRepository;
 import com.anafitlab.backend.workout.repository.WorkoutRepository.DatedWorkoutRef;
@@ -179,16 +178,14 @@ public class ScheduledWorkoutService {
 		return workout;
 	}
 
-	/** Locks the booking, then checks write access (ACTIVE client), then that it is not COMPLETED. */
+	/** Locks the booking, then checks write access (ACTIVE client), then that it is still PLANNED. */
 	private Workout loadEditable(CurrentUser coach, UUID id) {
 		Workout workout = workouts.findForUpdateByIdAndCoachIdAndClientIdIsNotNull(id, coach.id())
 			.orElseThrow(ScheduledWorkoutService::notFound);
 		if (!policy.canWrite(coach, workout.getClientId())) {
 			throw notFound();
 		}
-		if (workout.getStatus() == WorkoutStatus.COMPLETED) {
-			throw new ApiException(HttpStatus.CONFLICT, "WORKOUT_COMPLETED");
-		}
+		PlanWorkoutService.requirePlanned(workout);
 		return workout;
 	}
 

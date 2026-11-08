@@ -265,7 +265,7 @@ void main() {
     _expectReadOnly(t);
   });
 
-  testWidgets('409 WORKOUT_COMPLETED on save reloads the booking', (t) async {
+  testWidgets('409 WORKOUT_NOT_PLANNED on save reloads the booking', (t) async {
     var completed = false;
     late FakeApi api;
     api = await pumpCoach(
@@ -283,7 +283,7 @@ void main() {
         _emptyCalendar(a);
         a.on('PUT', _api, (_) {
           completed = true;
-          return FakeResponse.problem(409, 'WORKOUT_COMPLETED');
+          return FakeResponse.problem(409, 'WORKOUT_NOT_PLANNED');
         });
       },
     );
@@ -292,7 +292,7 @@ void main() {
     await t.pump();
     await _save(t);
     expect(
-      find.text("This workout is completed and can't be changed."),
+      find.text("The client already started or finished this workout, so it can't be changed."),
       findsOneWidget,
     );
     expect(_gets(api), 2);
@@ -633,7 +633,7 @@ void main() {
       );
       expect(
         find.text(
-          "This workout has already been done or skipped and can't be changed.",
+          "The client already started or finished this workout, so it can't be changed.",
         ),
         findsOneWidget,
       );

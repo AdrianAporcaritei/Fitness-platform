@@ -1415,7 +1415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_WORKOUT_NOT_PLANNED =>
-      'This workout has already been done or skipped and can\'t be changed.';
+      'The client already started or finished this workout, so it can\'t be changed.';
 
   @override
   String get error_PLAN_NOT_TEMPLATE =>
@@ -1473,10 +1473,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workoutStatusSkipped => 'Skipped';
-
-  @override
-  String get error_WORKOUT_COMPLETED =>
-      'This workout is completed and can\'t be changed.';
 
   @override
   String get calendarBook => 'Book workout';

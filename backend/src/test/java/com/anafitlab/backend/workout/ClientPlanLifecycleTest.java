@@ -192,6 +192,32 @@ class ClientPlanLifecycleTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void endPlanKeepsInProgressWorkout() throws Exception {
+		String plan = clientPlan(1, 0, 1);
+		clock.set(Instant.parse("2026-11-16T10:00:00Z"));
+		String started = workoutOn(plan, 0);
+		jdbc.update("UPDATE workout SET status = 'IN_PROGRESS', started_at = now() WHERE id = ?::uuid", started);
+		// day 1 is PLANNED on 17 Nov; move it to today so only its status protects it.
+		jdbc.update("UPDATE workout SET scheduled_date = DATE '2026-11-16' WHERE id = ?::uuid", workoutOn(plan, 1));
+
+		send(coach, HttpMethod.POST, PLANS + "/" + plan + "/end", null).andExpect(status().isOk());
+
+		List<Map<String, Object>> left = jdbc.queryForList("SELECT id::text AS id, status FROM workout WHERE workout_plan_id = ?::uuid", plan);
+		assertEquals(1, left.size());
+		assertEquals(started, left.get(0).get("id"));
+		assertEquals("IN_PROGRESS", left.get(0).get("status"));
+	}
+
+	@Test
+	void changeStartRefusedWithSkippedWorkout() throws Exception {
+		String plan = clientPlan(1, 0, 1);
+		jdbc.update("UPDATE workout SET status = 'SKIPPED' WHERE id = ?::uuid", workoutOn(plan, 0));
+		send(coach, HttpMethod.POST, PLANS + "/" + plan + "/start", "{\"startDate\":\"2026-12-07\"}")
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("PLAN_HAS_HISTORY"));
+	}
+
+	@Test
 	void deleteClientPlan() throws Exception {
 		String plan = clientPlan(1, 0, 1);
 		send(coach, HttpMethod.DELETE, PLANS + "/" + plan, null).andExpect(status().isNoContent());
