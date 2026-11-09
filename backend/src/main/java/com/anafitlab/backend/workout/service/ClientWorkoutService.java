@@ -81,9 +81,12 @@ public class ClientWorkoutService {
 		// Only the current coach's in-progress workout counts; with no current coach there is none.
 		ClientWorkoutSummary inProgress = link.flatMap(l -> query.inProgress(client.id(), l.getCoachId(), today))
 			.orElse(null);
+		// An earlier coach's workouts are frozen, so today and missed list only the current coach's (no Start or
+		// Skip that would answer RELATIONSHIP_NOT_ACTIVE). With no current coach (canAct false) all are listed.
+		UUID coachId = link.map(CoachClient::getCoachId).orElse(null);
 		return new ClientTodayResponse(inProgress,
-				query.onDate(client.id(), today, today),
-				query.missed(client.id(), today.minusDays(MISSED_DAYS), today), canAct);
+				query.onDate(client.id(), coachId, today, today),
+				query.missed(client.id(), coachId, today.minusDays(MISSED_DAYS), today), canAct);
 	}
 
 	@Transactional(readOnly = true)

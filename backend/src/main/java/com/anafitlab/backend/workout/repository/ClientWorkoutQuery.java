@@ -59,18 +59,31 @@ public class ClientWorkoutQuery {
 				mapper(today)).stream().findFirst();
 	}
 
-	/** The workouts dated that day, except the one in progress (it is listed on its own). */
-	public List<ClientWorkoutSummary> onDate(UUID clientId, LocalDate date, LocalDate today) {
-		return jdbc.query(SELECT + OWN + " AND w.scheduled_date = :date AND w.status <> 'IN_PROGRESS'" + BY_DAY,
-				new MapSqlParameterSource("clientId", clientId).addValue("date", date), mapper(today));
+	/**
+	 * The workouts dated that day, except the one in progress (it is listed on its own). With a coach, only that
+	 * coach's workouts; with {@code coachId} null, all of the client's.
+	 */
+	public List<ClientWorkoutSummary> onDate(UUID clientId, UUID coachId, LocalDate date, LocalDate today) {
+		return jdbc.query(SELECT + OWN + ofCoach(coachId) + " AND w.scheduled_date = :date"
+				+ " AND w.status <> 'IN_PROGRESS'" + BY_DAY,
+				new MapSqlParameterSource("clientId", clientId).addValue("coachId", coachId).addValue("date", date),
+				mapper(today));
 	}
 
-	/** PLANNED workouts dated from {@code from} up to the day before {@code today}. */
-	public List<ClientWorkoutSummary> missed(UUID clientId, LocalDate from, LocalDate today) {
-		return jdbc.query(SELECT + OWN + " AND w.status = 'PLANNED' AND w.scheduled_date >= :from"
+	/**
+	 * PLANNED workouts dated from {@code from} up to the day before {@code today}. With a coach, only that coach's
+	 * workouts; with {@code coachId} null, all of the client's.
+	 */
+	public List<ClientWorkoutSummary> missed(UUID clientId, UUID coachId, LocalDate from, LocalDate today) {
+		return jdbc.query(SELECT + OWN + ofCoach(coachId) + " AND w.status = 'PLANNED' AND w.scheduled_date >= :from"
 				+ " AND w.scheduled_date < :today" + BY_DAY,
-				new MapSqlParameterSource("clientId", clientId).addValue("from", from).addValue("today", today),
+				new MapSqlParameterSource("clientId", clientId).addValue("coachId", coachId).addValue("from", from)
+					.addValue("today", today),
 				mapper(today));
+	}
+
+	private static String ofCoach(UUID coachId) {
+		return coachId == null ? "" : " AND w.coach_id = :coachId";
 	}
 
 	/** PLANNED workouts dated after today. */

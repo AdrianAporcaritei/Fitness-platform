@@ -1,6 +1,7 @@
 package com.anafitlab.backend.workout;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -78,6 +79,31 @@ class ClientWorkoutListTest extends ClientWorkoutFixtures {
 		// With no current coach at all there is no in-progress workout.
 		jdbc.update("UPDATE coach_client SET status = 'ENDED' WHERE client_id = ?", client.getId());
 		getOk(client, ME + "/today").andExpect(jsonPath("$.inProgress").value(org.hamcrest.Matchers.nullValue()));
+	}
+
+	@Test
+	void todayAndMissedListOnlyCurrentCoachWorkouts() throws Exception {
+		UUID oldToday = workout(client, "Old today", "2026-01-15", null);
+		UUID oldMissed = workout(client, "Old missed", "2026-01-12", null);
+		UUID oldUpcoming = workout(client, "Old upcoming", "2026-01-20", null);
+		AppUser next = switchCoach();
+		UUID current = workoutOf(next, "New today", "2026-01-15");
+		UUID currentMissed = workoutOf(next, "New missed", "2026-01-13");
+
+		// The earlier coach's work is frozen: Home offers no Start / Skip on it, so it is not listed there.
+		getOk(client, ME + "/today")
+			.andExpect(jsonPath("$.canAct").value(true))
+			.andExpect(jsonPath("$.today[*].id", contains(current.toString())))
+			.andExpect(jsonPath("$.missed[*].id", contains(currentMissed.toString())));
+		// Upcoming still shows it, read-only.
+		getOk(client, ME + "/upcoming").andExpect(jsonPath("$.items[*].id", contains(oldUpcoming.toString())));
+
+		// With no current coach nothing can be acted on, and Home lists every workout read-only as before.
+		jdbc.update("UPDATE coach_client SET status = 'ENDED' WHERE client_id = ?", client.getId());
+		getOk(client, ME + "/today")
+			.andExpect(jsonPath("$.canAct").value(false))
+			.andExpect(jsonPath("$.today[*].id", containsInAnyOrder(oldToday.toString(), current.toString())))
+			.andExpect(jsonPath("$.missed[*].id", contains(oldMissed.toString(), currentMissed.toString())));
 	}
 
 	@Test

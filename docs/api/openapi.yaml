@@ -2436,7 +2436,7 @@ paths:
     get:
       operationId: getClientToday
       summary: The client's workouts for today, missed ones and the one in progress.
-      description: Today is the client's own date (their time zone). inProgress is the client's in-progress workout with their current coach. today lists the workouts dated today except the one in progress, which appears only as inProgress; missed lists PLANNED workouts dated in the 14 days before today. canAct is true while the relationship with the coach is ACTIVE.
+      description: Today is the client's own date (their time zone). inProgress is the client's in-progress workout with their current coach. today lists the workouts dated today except the one in progress, which appears only as inProgress; missed lists PLANNED workouts dated in the 14 days before today. While the client has a current coach (ACTIVE or PAUSED), today and missed hold only that coach's workouts (an earlier coach's work is frozen; it still shows in upcoming and history); with no current coach they hold all of the client's workouts, read-only. canAct is true while the relationship with the coach is ACTIVE.
       tags: [client-workouts]
       security:
         - bearerAuth: []
