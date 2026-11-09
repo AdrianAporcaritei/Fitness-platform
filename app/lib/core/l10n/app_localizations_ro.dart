@@ -299,6 +299,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get clientNavWorkouts => 'Antrenamente';
 
   @override
+  String get clientNavProgress => 'Progres';
+
+  @override
+  String get progressTitle => 'Progres';
+
+  @override
   String get clientNavProfile => 'Profil';
 
   @override
@@ -641,6 +647,9 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_GOAL_CLOSED =>
       'Acest obiectiv este deja închis și nu mai poate fi modificat.';
+
+  @override
+  String get error_MEASUREMENT_NOT_FOUND => 'Măsurătoarea nu a fost găsită.';
 
   @override
   String get error_OUT_OF_RANGE =>

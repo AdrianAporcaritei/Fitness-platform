@@ -297,6 +297,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientNavWorkouts => 'Workouts';
 
   @override
+  String get clientNavProgress => 'Progress';
+
+  @override
+  String get progressTitle => 'Progress';
+
+  @override
   String get clientNavProfile => 'Profile';
 
   @override
@@ -638,6 +644,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_GOAL_CLOSED =>
       'This goal is already closed and can\'t be changed.';
+
+  @override
+  String get error_MEASUREMENT_NOT_FOUND => 'Measurement not found.';
 
   @override
   String get error_OUT_OF_RANGE => 'This value is out of the allowed range.';

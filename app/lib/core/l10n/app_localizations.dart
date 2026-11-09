@@ -638,6 +638,18 @@ abstract class AppLocalizations {
   /// **'Workouts'**
   String get clientNavWorkouts;
 
+  /// No description provided for @clientNavProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get clientNavProgress;
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressTitle;
+
   /// No description provided for @clientNavProfile.
   ///
   /// In en, this message translates to:
@@ -1255,6 +1267,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This goal is already closed and can\'t be changed.'**
   String get error_GOAL_CLOSED;
+
+  /// No description provided for @error_MEASUREMENT_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement not found.'**
+  String get error_MEASUREMENT_NOT_FOUND;
 
   /// No description provided for @error_OUT_OF_RANGE.
   ///

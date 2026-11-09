@@ -324,6 +324,11 @@ void main() {
       });
     }
 
+    testWidgets('coachCannotOpenClientProgressRoute', (t) async {
+      await _pumpSignedIn(t, '/progress', role: 'COACH');
+      expect(currentLocation(t), '/coach/clients');
+    });
+
     testWidgets('signedOutWorkoutsGoesToLogin', (t) async {
       await pumpApp(t, initialLocation: '/workouts');
       expect(currentLocation(t), '/login?from=%2Fworkouts');
