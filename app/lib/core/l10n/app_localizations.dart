@@ -800,6 +800,36 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get progressDelete;
 
+  /// No description provided for @progressCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressCardTitle;
+
+  /// No description provided for @progressView.
+  ///
+  /// In en, this message translates to:
+  /// **'View progress'**
+  String get progressView;
+
+  /// No description provided for @progressLatestWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} · {date}'**
+  String progressLatestWeight(String value, String date);
+
+  /// No description provided for @progressSinceFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} since {date}'**
+  String progressSinceFirst(String change, String date);
+
+  /// No description provided for @progressLastEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Last measurement: {date}'**
+  String progressLastEntry(String date);
+
   /// No description provided for @progressDeleteConfirm.
   ///
   /// In en, this message translates to:

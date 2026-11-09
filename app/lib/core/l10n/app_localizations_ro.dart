@@ -384,6 +384,27 @@ class AppLocalizationsRo extends AppLocalizations {
   String get progressDelete => 'Șterge';
 
   @override
+  String get progressCardTitle => 'Progres';
+
+  @override
+  String get progressView => 'Vezi progresul';
+
+  @override
+  String progressLatestWeight(String value, String date) {
+    return '$value · $date';
+  }
+
+  @override
+  String progressSinceFirst(String change, String date) {
+    return '$change din $date';
+  }
+
+  @override
+  String progressLastEntry(String date) {
+    return 'Ultima măsurătoare: $date';
+  }
+
+  @override
   String get progressDeleteConfirm => 'Ștergi această măsurătoare?';
 
   @override

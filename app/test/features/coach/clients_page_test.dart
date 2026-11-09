@@ -299,6 +299,11 @@ void main() {
             '/clients/$id/goals',
             (_) => FakeResponse.json(200, <Object>[]),
           );
+          api.on(
+            'GET',
+            '/clients/$id/measurements',
+            (_) => FakeResponse.json(200, measurementListJson([])),
+          );
         }
       }
 

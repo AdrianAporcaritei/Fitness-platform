@@ -52,12 +52,26 @@ Future<FakeApi> _openOwn(
     (_) => FakeResponse.json(200, <Object>[]),
   );
   api.on('GET', '/clients/$_id/goals', (_) => FakeResponse.json(200, goals));
+  api.on(
+    'GET',
+    '/clients/$_id/measurements',
+    (_) => FakeResponse.json(200, measurementListJson([])),
+  );
   more?.call(api);
   await pumpApp(t, api: api, store: store, initialLocation: '/profile');
   return api;
 }
 
 void main() {
+  testWidgets('ownProfileShowsProgressCard', (t) async {
+    await _openOwn(t, goals: []);
+    expect(find.text('No measurements yet'), findsOneWidget);
+    await t.ensureVisible(find.text('View progress'));
+    await t.tap(find.text('View progress'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/progress');
+  });
+
   testWidgets('client form hides the BMR formula field', (t) async {
     await _openOwn(t, goals: []);
     expect(currentLocation(t), '/profile');

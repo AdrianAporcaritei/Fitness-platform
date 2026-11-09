@@ -382,6 +382,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressDelete => 'Delete';
 
   @override
+  String get progressCardTitle => 'Progress';
+
+  @override
+  String get progressView => 'View progress';
+
+  @override
+  String progressLatestWeight(String value, String date) {
+    return '$value · $date';
+  }
+
+  @override
+  String progressSinceFirst(String change, String date) {
+    return '$change since $date';
+  }
+
+  @override
+  String progressLastEntry(String date) {
+    return 'Last measurement: $date';
+  }
+
+  @override
   String get progressDeleteConfirm => 'Delete this measurement?';
 
   @override

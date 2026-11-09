@@ -277,6 +277,11 @@ void main() {
             '$own/goals',
             (_) => FakeResponse.json(200, <Object>[]),
           );
+          api.on(
+            'GET',
+            '$own/measurements',
+            (_) => FakeResponse.json(200, measurementListJson([])),
+          );
         },
       );
       expect(find.byType(ClientShell), findsOneWidget);
