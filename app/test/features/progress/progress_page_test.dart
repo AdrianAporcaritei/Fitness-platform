@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:ana_fit_lab/features/client_profile/client_profile_page.dart';
+import 'package:ana_fit_lab/features/progress/progress_metrics.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,9 +20,47 @@ ChoiceChip _chip(WidgetTester t, String label) =>
 void main() {
   testWidgets('emptyState', (t) async {
     await openProgress(t);
+    await t.tap(find.text('All'));
+    await t.pumpAndSettle();
     expect(find.text('No measurements yet'), findsOneWidget);
+    expect(find.text('No measurements in this period'), findsNothing);
     expect(find.text('Add measurement'), findsOneWidget);
     expect(find.byType(LineChart), findsNothing);
+  });
+
+  testWidgets('emptyRangeSaysPeriod', (t) async {
+    await openProgress(t);
+    expect(find.text('No measurements in this period'), findsOneWidget);
+    await t.tap(find.text('3M'));
+    await t.pumpAndSettle();
+    expect(find.text('No measurements in this period'), findsOneWidget);
+    expect(find.text('No measurements yet'), findsNothing);
+  });
+
+  testWidgets('rangeChangeKeepsChips', (t) async {
+    final held = Completer<FakeResponse>();
+    await openProgress(
+      t,
+      list: (r) => r.queryParameters['from'] == '2025-10-11'
+          ? held.future
+          : FakeResponse.json(200, measurementListJson([measurementJson()])),
+    );
+    await t.tap(find.text('1Y'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 50));
+    expect(find.widgetWithText(ChoiceChip, 'Weight'), findsOneWidget);
+    expect(find.byType(SegmentedButton<ProgressRange>), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    held.complete(
+      FakeResponse.json(
+        200,
+        measurementListJson([measurementJson(weightKg: 70)]),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.text('70 kg'), findsWidgets);
   });
 
   testWidgets('addHiddenWithoutWrite', (t) async {
@@ -201,7 +242,7 @@ void main() {
     await t.pumpAndSettle();
     expect(api.count('DELETE', '/clients/c1/measurements/m1'), 1);
     expect(listQueries(api), hasLength(2));
-    expect(find.text('No measurements yet'), findsOneWidget);
+    expect(find.text('No measurements in this period'), findsOneWidget);
   });
 
   testWidgets('deleteFailureShowsSnackbar', (t) async {

@@ -311,6 +311,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get progressEmpty => 'Nicio măsurătoare încă';
 
   @override
+  String get progressEmptyRange => 'Nicio măsurătoare în această perioadă';
+
+  @override
   String get progressNeedTwo => 'Adaugă încă o măsurătoare ca să vezi graficul';
 
   @override

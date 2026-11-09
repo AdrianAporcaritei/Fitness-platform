@@ -662,6 +662,12 @@ abstract class AppLocalizations {
   /// **'No measurements yet'**
   String get progressEmpty;
 
+  /// No description provided for @progressEmptyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements in this period'**
+  String get progressEmptyRange;
+
   /// No description provided for @progressNeedTwo.
   ///
   /// In en, this message translates to:

@@ -63,6 +63,17 @@ void main() {
     expect(api.count('POST', '/clients/c1/measurements'), 0);
   });
 
+  testWidgets('nonFiniteAndExponentRejected', (t) async {
+    final api = await openProgress(t);
+    await _openAdd(t);
+    for (final text in ['Infinity', 'NaN', '1e3']) {
+      await t.enterText(_field('Weight (kg)'), text);
+      await _save(t);
+      expect(find.text('Enter a number'), findsOneWidget, reason: text);
+    }
+    expect(api.count('POST', '/clients/c1/measurements'), 0);
+  });
+
   testWidgets('noFutureDates', (t) async {
     await openProgress(t);
     await _openAdd(t);

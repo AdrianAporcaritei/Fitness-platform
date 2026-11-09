@@ -309,6 +309,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressEmpty => 'No measurements yet';
 
   @override
+  String get progressEmptyRange => 'No measurements in this period';
+
+  @override
   String get progressNeedTwo => 'Add one more measurement to see a chart';
 
   @override

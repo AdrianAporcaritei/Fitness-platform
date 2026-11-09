@@ -34,6 +34,9 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
   /// The metric the user chose; ignored while it has no data in the range.
   ProgressMetric? _picked;
 
+  /// The last list loaded, kept on screen while another range loads.
+  _Shown? _last;
+
   ({String clientId, ProgressRange range}) get _key =>
       (clientId: widget.clientId, range: _range);
 
@@ -77,6 +80,16 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
         ref.watch(clientSummaryProvider(widget.clientId)).value?.canWrite ??
         false;
     final measurements = ref.watch(measurementsProvider(_key));
+    final loaded = measurements.value;
+    if (loaded != null) {
+      _last = (clientId: widget.clientId, range: _range, items: loaded);
+    }
+    final last = _last;
+    final shown = loaded != null
+        ? _last
+        : measurements.isLoading && last?.clientId == widget.clientId
+        ? last
+        : null;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -132,13 +145,21 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                 ),
                 const SizedBox(height: 16),
                 ...switch (measurements) {
-                  AsyncValue(:final value?) when value.isEmpty => [
-                    Text(
-                      l.progressEmpty,
-                      style: const TextStyle(color: AppTokens.textMuted),
-                    ),
+                  _ when shown != null => [
+                    if (loaded == null) ...[
+                      const LinearProgressIndicator(minHeight: 2),
+                      const SizedBox(height: 14),
+                    ],
+                    if (shown.items.isEmpty)
+                      Text(
+                        shown.range == ProgressRange.all
+                            ? l.progressEmpty
+                            : l.progressEmptyRange,
+                        style: const TextStyle(color: AppTokens.textMuted),
+                      )
+                    else
+                      ..._chart(l, shown.items, shown.range),
                   ],
-                  AsyncValue(:final value?) => _chart(l, value),
                   AsyncValue(:final error?) => [
                     _LoadError(
                       error: error is ApiError
@@ -156,7 +177,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                 },
               ],
             ),
-            if (measurements.value case final items? when items.isNotEmpty) ...[
+            if (shown?.items case final items? when items.isNotEmpty) ...[
               const SizedBox(height: 16),
               _Card(
                 children: [
@@ -180,7 +201,11 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
   }
 
   /// Metric chips, summary and chart for a non-empty list.
-  List<Widget> _chart(AppLocalizations l, List<Measurement> items) {
+  List<Widget> _chart(
+    AppLocalizations l,
+    List<Measurement> items,
+    ProgressRange range,
+  ) {
     final withData = {
       for (final m in ProgressMetric.values)
         if (items.any((i) => m.valueOf(i) != null)) m,
@@ -223,7 +248,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
         Text(
           l.progressChangeInRange(
             formatChange(number, change, metric),
-            rangeWords(l, _range),
+            rangeWords(l, range),
           ),
           style: const TextStyle(color: AppTokens.textMuted),
         ),
@@ -241,6 +266,12 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
     ];
   }
 }
+
+typedef _Shown = ({
+  String clientId,
+  ProgressRange range,
+  List<Measurement> items,
+});
 
 class _Card extends StatelessWidget {
   const _Card({required this.children});

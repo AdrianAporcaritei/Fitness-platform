@@ -129,6 +129,7 @@
   "progressTitle": "Progres",
   "progressAdd": "Adaugă măsurătoare",
   "progressEmpty": "Nicio măsurătoare încă",
+  "progressEmptyRange": "Nicio măsurătoare în această perioadă",
   "progressNeedTwo": "Adaugă încă o măsurătoare ca să vezi graficul",
   "progressMetricWeight": "Greutate",
   "progressMetricBodyFat": "Grăsime corporală",
