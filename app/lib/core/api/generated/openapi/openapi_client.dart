@@ -732,11 +732,11 @@ abstract class OpenapiClient {
   ///
   /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. Newest first (`measuredOn` desc, then `createdAt` desc). Entries recorded by a previous coach stay visible to the current one.
   ///
-  /// [from] - Only entries with `measuredOn` on or after this date.
+  /// [from] - Only entries with `measuredOn` on or after this date, as yyyy-MM-dd.
   @GET('/clients/{clientId}/measurements')
   Future<MeasurementList> listMeasurements({
     @Path('clientId') required String clientId,
-    @Query('from') DateTime? from,
+    @Query('from') String? from,
   });
 
   /// Add a measurement.

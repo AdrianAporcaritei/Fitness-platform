@@ -2273,10 +2273,10 @@ class _OpenapiClient implements OpenapiClient {
   @override
   Future<MeasurementList> listMeasurements({
     required String clientId,
-    DateTime? from,
+    String? from,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'from': from?.toIso8601String()};
+    final queryParameters = <String, dynamic>{r'from': from};
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;

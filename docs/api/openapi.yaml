@@ -3705,10 +3705,10 @@ paths:
         - name: from
           in: query
           required: false
-          description: Only entries with `measuredOn` on or after this date.
+          description: Only entries with `measuredOn` on or after this date, as yyyy-MM-dd.
           schema:
             type: string
-            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
       responses:
         '200':
           description: The measurements.
@@ -3716,6 +3716,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MeasurementList'
+        '400':
+          description: MALFORMED_REQUEST (`from` is not a yyyy-MM-dd date or clientId is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '401':
           description: Not authenticated.
           content:
