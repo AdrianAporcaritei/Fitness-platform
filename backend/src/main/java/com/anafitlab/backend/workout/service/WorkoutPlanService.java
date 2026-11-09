@@ -123,6 +123,8 @@ public class WorkoutPlanService {
 			if (!access.canWrite(coach, plan.getClientId())) {
 				throw notFound();
 			}
+			// Lock order plan -> workouts: a client's start in flight commits before the check below reads it.
+			workouts.lockByWorkoutPlanId(plan.getId());
 			if (workouts.existsByWorkoutPlanIdAndStatusNot(plan.getId(), WorkoutStatus.PLANNED)) {
 				throw new ApiException(HttpStatus.CONFLICT, "PLAN_HAS_HISTORY");
 			}
@@ -188,10 +190,14 @@ public class WorkoutPlanService {
 			throw new ApiException(HttpStatus.CONFLICT, "PLAN_LAST_WEEK");
 		}
 		int first = PlanDays.firstDay(week);
-		// Checked before any write: the week's workouts would be deleted and later ones shifted.
-		if (!plan.isTemplate() && workouts.existsByWorkoutPlanIdAndDayIndexGreaterThanEqualAndStatusNot(plan.getId(),
-				first, WorkoutStatus.PLANNED)) {
-			throw new ApiException(HttpStatus.CONFLICT, "WORKOUT_NOT_PLANNED");
+		// Checked before any write: the week's workouts would be deleted and later ones shifted. The workout rows
+		// are locked first (plan -> workouts) so a client's start in flight commits before the check reads it.
+		if (!plan.isTemplate()) {
+			workouts.lockByWorkoutPlanId(plan.getId());
+			if (workouts.existsByWorkoutPlanIdAndDayIndexGreaterThanEqualAndStatusNot(plan.getId(), first,
+					WorkoutStatus.PLANNED)) {
+				throw new ApiException(HttpStatus.CONFLICT, "WORKOUT_NOT_PLANNED");
+			}
 		}
 		// Save the plan first: the bulk queries below clear the persistence context and detach it.
 		plan.setWeeks(plan.getWeeks() - 1);

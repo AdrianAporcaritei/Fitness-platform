@@ -105,6 +105,7 @@ public class ClientPlanService {
 	@Transactional
 	public WorkoutPlanResponse changeStart(CurrentUser coach, UUID id, ChangePlanStartRequest request) {
 		WorkoutPlan plan = plans.loadClientPlanForWrite(coach, id);
+		workouts.lockByWorkoutPlanId(plan.getId());
 		if (workouts.existsByWorkoutPlanIdAndStatusNot(plan.getId(), WorkoutStatus.PLANNED)) {
 			throw new ApiException(HttpStatus.CONFLICT, "PLAN_HAS_HISTORY");
 		}

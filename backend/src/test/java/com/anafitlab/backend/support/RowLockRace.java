@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.fail;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -52,6 +54,41 @@ public final class RowLockRace {
 		}
 	}
 
+	/**
+	 * Runs several contenders at once behind a row lock: all of them must block on it, then the lock is released
+	 * (nothing changed) so they proceed concurrently.
+	 * @return what each contender threw, in order (null for one that succeeded)
+	 */
+	public static List<Throwable> runAll(DataSource dataSource, String lockSql, Object id, Runnable... contenders)
+			throws Exception {
+		JdbcTemplate monitor = new JdbcTemplate(dataSource);
+		ExecutorService pool = Executors.newFixedThreadPool(contenders.length);
+		try (Connection holder = dataSource.getConnection()) {
+			holder.setAutoCommit(false);
+			execute(holder, lockSql, id);
+			List<Future<?>> results = new ArrayList<>();
+			for (Runnable contender : contenders) {
+				results.add(pool.submit(contender));
+			}
+			awaitBlockedOnLock(monitor, results);
+			holder.commit();
+			List<Throwable> outcomes = new ArrayList<>();
+			for (Future<?> result : results) {
+				try {
+					result.get(30, TimeUnit.SECONDS);
+					outcomes.add(null);
+				}
+				catch (ExecutionException e) {
+					outcomes.add(e.getCause());
+				}
+			}
+			return outcomes;
+		}
+		finally {
+			pool.shutdownNow();
+		}
+	}
+
 	private static void execute(Connection connection, String sql, Object id) throws Exception {
 		try (PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setObject(1, id);
@@ -60,15 +97,19 @@ public final class RowLockRace {
 	}
 
 	private static void awaitBlockedOnLock(JdbcTemplate monitor, Future<?> contender) throws Exception {
+		awaitBlockedOnLock(monitor, List.of(contender));
+	}
+
+	private static void awaitBlockedOnLock(JdbcTemplate monitor, List<Future<?>> contenders) throws Exception {
 		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
 		while (System.nanoTime() < deadline) {
 			Integer waiting = monitor.queryForObject(
 					"SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'",
 					Integer.class);
-			if (waiting != null && waiting > 0) {
+			if (waiting != null && waiting >= contenders.size()) {
 				return;
 			}
-			if (contender.isDone()) {
+			if (contenders.stream().anyMatch(Future::isDone)) {
 				fail("contender finished without waiting for the row lock");
 			}
 			Thread.sleep(20);

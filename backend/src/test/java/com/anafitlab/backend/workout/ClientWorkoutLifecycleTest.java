@@ -356,6 +356,40 @@ class ClientWorkoutLifecycleTest extends ClientWorkoutFixtures {
 		assertThat(setIds(id)).hasSize(2);
 	}
 
+	@Test
+	void parallelStartsLetOnlyOneThrough() throws Exception {
+		UUID first = workout(client, "First", "2026-01-15", null);
+		UUID second = workout(client, "Second", "2026-01-15", null);
+		List<AtomicInteger> statuses = List.of(new AtomicInteger(), new AtomicInteger());
+		List<AtomicReference<String>> bodies = List.of(new AtomicReference<>(), new AtomicReference<>());
+		List<UUID> ids = List.of(first, second);
+		Runnable[] starts = new Runnable[2];
+		for (int i = 0; i < 2; i++) {
+			int n = i;
+			starts[i] = () -> {
+				try {
+					var response = act(ids.get(n), "start", null).andReturn().getResponse();
+					statuses.get(n).set(response.getStatus());
+					bodies.get(n).set(response.getContentAsString());
+				}
+				catch (Exception e) {
+					throw new IllegalStateException(e);
+				}
+			};
+		}
+
+		// Both starts queue up behind the client's relationship row, then run at the same time.
+		List<Throwable> outcomes = RowLockRace.runAll(dataSource,
+				"SELECT 1 FROM coach_client WHERE client_id = ? FOR UPDATE", client.getId(), starts);
+
+		assertThat(outcomes).containsOnlyNulls();
+		assertThat(List.of(statuses.get(0).get(), statuses.get(1).get())).containsExactlyInAnyOrder(200, 409);
+		int loser = statuses.get(0).get() == 409 ? 0 : 1;
+		assertThat(bodies.get(loser).get()).contains("ANOTHER_WORKOUT_IN_PROGRESS");
+		assertThat(statusOf(ids.get(loser))).isEqualTo("PLANNED");
+		assertThat(statusOf(ids.get(1 - loser))).isEqualTo("IN_PROGRESS");
+	}
+
 	private void relationship(RelationshipStatus target) throws Exception {
 		send(coach, HttpMethod.PATCH, "/api/v1/coach/clients/" + client.getId() + "/relationship",
 				"{\"status\":\"" + target.name() + "\"}").andExpect(status().isOk());

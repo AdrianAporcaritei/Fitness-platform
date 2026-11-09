@@ -2,6 +2,8 @@ package com.anafitlab.backend.workout;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -9,6 +11,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +22,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -27,6 +34,7 @@ import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
+import com.anafitlab.backend.support.RowLockRace;
 import com.anafitlab.backend.support.TestFixtures;
 import com.jayway.jsonpath.JsonPath;
 
@@ -52,6 +60,9 @@ class ClientPlanLifecycleTest extends IntegrationTestBase {
 
 	@Autowired
 	JdbcTemplate jdbc;
+
+	@Autowired
+	DataSource dataSource;
 
 	private AppUser coach;
 
@@ -198,7 +209,8 @@ class ClientPlanLifecycleTest extends IntegrationTestBase {
 		String started = workoutOn(plan, 0);
 		jdbc.update("UPDATE workout SET status = 'IN_PROGRESS', started_at = now() WHERE id = ?::uuid", started);
 		// day 1 is PLANNED on 17 Nov; move it to today so only its status protects it.
-		jdbc.update("UPDATE workout SET scheduled_date = DATE '2026-11-16' WHERE id = ?::uuid", workoutOn(plan, 1));
+		String plannedToday = workoutOn(plan, 1);
+		jdbc.update("UPDATE workout SET scheduled_date = DATE '2026-11-16' WHERE id = ?::uuid", plannedToday);
 
 		send(coach, HttpMethod.POST, PLANS + "/" + plan + "/end", null).andExpect(status().isOk());
 
@@ -206,6 +218,84 @@ class ClientPlanLifecycleTest extends IntegrationTestBase {
 		assertEquals(1, left.size());
 		assertEquals(started, left.get(0).get("id"));
 		assertEquals("IN_PROGRESS", left.get(0).get("status"));
+		assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM workout WHERE id = ?::uuid", Integer.class,
+				plannedToday));
+	}
+
+	@Test
+	void changeStartWaitsForClientStart() throws Exception {
+		String plan = clientPlan(1, 0, 1);
+		String started = workoutOn(plan, 0);
+
+		MockHttpServletResponse coachResponse = raceClientStart(started,
+				() -> send(coach, HttpMethod.POST, PLANS + "/" + plan + "/start", "{\"startDate\":\"2026-11-23\"}"));
+
+		assertEquals(409, coachResponse.getStatus());
+		assertTrue(coachResponse.getContentAsString().contains("PLAN_HAS_HISTORY"));
+		Map<String, Object> row = jdbc.queryForMap("SELECT status, scheduled_date::text AS date FROM workout"
+				+ " WHERE id = ?::uuid", started);
+		assertEquals("IN_PROGRESS", row.get("status"));
+		assertEquals(START, row.get("date"));
+	}
+
+	@Test
+	void deletePlanWaitsForClientStart() throws Exception {
+		String plan = clientPlan(1, 0, 1);
+		String started = workoutOn(plan, 0);
+
+		MockHttpServletResponse coachResponse = raceClientStart(started,
+				() -> send(coach, HttpMethod.DELETE, PLANS + "/" + plan, null));
+
+		assertEquals(409, coachResponse.getStatus());
+		assertTrue(coachResponse.getContentAsString().contains("PLAN_HAS_HISTORY"));
+		assertEquals("IN_PROGRESS", jdbc.queryForObject("SELECT status FROM workout WHERE id = ?::uuid",
+				String.class, started));
+		assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM workout_set s JOIN workout_exercise we"
+				+ " ON we.id = s.workout_exercise_id WHERE we.workout_id = ?::uuid", Integer.class, started));
+	}
+
+	@Test
+	void deleteWeekWaitsForClientStart() throws Exception {
+		String plan = clientPlan(2, 0, 7);
+		String started = workoutOn(plan, 0);
+
+		MockHttpServletResponse coachResponse = raceClientStart(started,
+				() -> send(coach, HttpMethod.DELETE, PLANS + "/" + plan + "/weeks/1", null));
+
+		assertEquals(409, coachResponse.getStatus());
+		assertTrue(coachResponse.getContentAsString().contains("WORKOUT_NOT_PLANNED"));
+		Map<String, Object> row = jdbc.queryForMap("SELECT status, day_index FROM workout WHERE id = ?::uuid",
+				started);
+		assertEquals("IN_PROGRESS", row.get("status"));
+		assertEquals(0, row.get("day_index"));
+		assertEquals(2, rows(plan).size());
+	}
+
+	/** Coach action that may fail with an exception (MockMvc). */
+	private interface CoachCall {
+
+		ResultActions perform() throws Exception;
+
+	}
+
+	/**
+	 * The client's start holds the workout row while the coach's call runs; the start then commits. Returns the
+	 * coach's response.
+	 */
+	private MockHttpServletResponse raceClientStart(String workoutId, CoachCall coachCall) throws Exception {
+		AtomicReference<MockHttpServletResponse> response = new AtomicReference<>();
+		Throwable outcome = RowLockRace.run(dataSource, "SELECT 1 FROM workout WHERE id = ? FOR UPDATE",
+				"UPDATE workout SET status = 'IN_PROGRESS', started_at = now() WHERE id = ?",
+				UUID.fromString(workoutId), () -> {
+					try {
+						response.set(coachCall.perform().andReturn().getResponse());
+					}
+					catch (Exception e) {
+						throw new IllegalStateException(e);
+					}
+				});
+		assertNull(outcome);
+		return response.get();
 	}
 
 	@Test

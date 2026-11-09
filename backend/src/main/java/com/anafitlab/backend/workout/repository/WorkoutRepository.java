@@ -84,6 +84,14 @@ public interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 	boolean existsByWorkoutPlanIdAndDayIndexGreaterThanEqualAndStatusNot(UUID planId, int dayIndex,
 			WorkoutStatus status);
 
+	/**
+	 * Locks every workout row of the plan (in id order). A coach write that checks the statuses and then bulk
+	 * updates or deletes the plan's workouts takes this first, so a client's start that holds a row commits before
+	 * the check reads it.
+	 */
+	@Query(value = "SELECT id FROM workout WHERE workout_plan_id = :planId ORDER BY id FOR UPDATE", nativeQuery = true)
+	List<UUID> lockByWorkoutPlanId(@Param("planId") UUID planId);
+
 	/** True when a workout of the plan has a status other than the given one. */
 	boolean existsByWorkoutPlanIdAndStatusNot(UUID planId, WorkoutStatus status);
 
