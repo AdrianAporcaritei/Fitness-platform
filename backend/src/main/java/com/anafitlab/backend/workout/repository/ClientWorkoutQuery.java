@@ -86,19 +86,22 @@ public class ClientWorkoutQuery {
 		return coachId == null ? "" : " AND w.coach_id = :coachId";
 	}
 
-	/** PLANNED workouts dated after today. */
-	public ClientWorkoutPage upcoming(UUID clientId, LocalDate today, int page, int size) {
-		return page(clientId, today, page, size, " AND w.status = 'PLANNED' AND w.scheduled_date > :today", BY_DAY);
+	/** PLANNED workouts dated after today. With a coach, only that coach's; with {@code coachId} null, all. */
+	public ClientWorkoutPage upcoming(UUID clientId, UUID coachId, LocalDate today, int page, int size) {
+		return page(clientId, coachId, today, page, size, " AND w.status = 'PLANNED' AND w.scheduled_date > :today", BY_DAY);
 	}
 
-	/** COMPLETED and SKIPPED workouts, newest first. */
-	public ClientWorkoutPage history(UUID clientId, LocalDate today, int page, int size) {
-		return page(clientId, today, page, size, " AND w.status IN ('COMPLETED', 'SKIPPED')",
+	/** COMPLETED and SKIPPED workouts, newest first. With a coach, only that coach's; with {@code coachId} null, all. */
+	public ClientWorkoutPage history(UUID clientId, UUID coachId, LocalDate today, int page, int size) {
+		return page(clientId, coachId, today, page, size, " AND w.status IN ('COMPLETED', 'SKIPPED')",
 				" ORDER BY coalesce(w.completed_at, w.updated_at) DESC, w.scheduled_date DESC, w.id");
 	}
 
-	private ClientWorkoutPage page(UUID clientId, LocalDate today, int page, int size, String filter, String order) {
-		MapSqlParameterSource params = new MapSqlParameterSource("clientId", clientId).addValue("today", today);
+	private ClientWorkoutPage page(UUID clientId, UUID coachId, LocalDate today, int page, int size, String filter,
+			String order) {
+		filter = ofCoach(coachId) + filter;
+		MapSqlParameterSource params = new MapSqlParameterSource("clientId", clientId).addValue("coachId", coachId)
+			.addValue("today", today);
 		Long total = jdbc.queryForObject("SELECT count(*) FROM workout w" + OWN + filter, params, Long.class);
 		params.addValue("limit", size).addValue("offset", (long) page * size);
 		List<ClientWorkoutSummary> items = jdbc.query(SELECT + OWN + filter + order + " LIMIT :limit OFFSET :offset",

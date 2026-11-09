@@ -2463,7 +2463,7 @@ paths:
     get:
       operationId: listClientUpcoming
       summary: Upcoming workouts of the client.
-      description: PLANNED workouts dated after today (today's are in /me/workouts/today), soonest first, by date then start time (no time last).
+      description: PLANNED workouts dated after today (today's are in /me/workouts/today), soonest first, by date then start time (no time last). Only the current coach's workouts; with no current coach, all of them.
       tags: [client-workouts]
       security:
         - bearerAuth: []
@@ -2512,7 +2512,7 @@ paths:
     get:
       operationId: listClientHistory
       summary: History of the client's workouts.
-      description: COMPLETED and SKIPPED workouts, newest first (completion or skip time, then date).
+      description: COMPLETED and SKIPPED workouts, newest first (completion or skip time, then date). Only the current coach's workouts; with no current coach, all of them.
       tags: [client-workouts]
       security:
         - bearerAuth: []

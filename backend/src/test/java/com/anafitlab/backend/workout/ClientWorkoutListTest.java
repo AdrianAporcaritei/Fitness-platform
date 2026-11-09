@@ -85,7 +85,6 @@ class ClientWorkoutListTest extends ClientWorkoutFixtures {
 	void todayAndMissedListOnlyCurrentCoachWorkouts() throws Exception {
 		UUID oldToday = workout(client, "Old today", "2026-01-15", null);
 		UUID oldMissed = workout(client, "Old missed", "2026-01-12", null);
-		UUID oldUpcoming = workout(client, "Old upcoming", "2026-01-20", null);
 		AppUser next = switchCoach();
 		UUID current = workoutOf(next, "New today", "2026-01-15");
 		UUID currentMissed = workoutOf(next, "New missed", "2026-01-13");
@@ -95,8 +94,6 @@ class ClientWorkoutListTest extends ClientWorkoutFixtures {
 			.andExpect(jsonPath("$.canAct").value(true))
 			.andExpect(jsonPath("$.today[*].id", contains(current.toString())))
 			.andExpect(jsonPath("$.missed[*].id", contains(currentMissed.toString())));
-		// Upcoming still shows it, read-only.
-		getOk(client, ME + "/upcoming").andExpect(jsonPath("$.items[*].id", contains(oldUpcoming.toString())));
 
 		// With no current coach nothing can be acted on, and Home lists every workout read-only as before.
 		jdbc.update("UPDATE coach_client SET status = 'ENDED' WHERE client_id = ?", client.getId());
@@ -104,6 +101,35 @@ class ClientWorkoutListTest extends ClientWorkoutFixtures {
 			.andExpect(jsonPath("$.canAct").value(false))
 			.andExpect(jsonPath("$.today[*].id", containsInAnyOrder(oldToday.toString(), current.toString())))
 			.andExpect(jsonPath("$.missed[*].id", contains(oldMissed.toString(), currentMissed.toString())));
+	}
+
+	@Test
+	void upcomingAndHistoryListOnlyCurrentCoachWorkouts() throws Exception {
+		UUID oldUpcoming = workout(client, "Old upcoming", "2026-01-20", null);
+		UUID oldDone = workout(client, "Old done", "2026-01-05", null, "COMPLETED", Instant.parse("2026-01-05T10:00:00Z"), BENCH);
+		UUID oldSkipped = workout(client, "Old skipped", "2026-01-06", null, "SKIPPED", null, BENCH);
+		AppUser next = switchCoach();
+		UUID newUpcoming = workoutOf(next, "New upcoming", "2026-01-21");
+		UUID newDone = workout(client, "New done", "2026-01-12", null, "COMPLETED", Instant.parse("2026-01-12T10:00:00Z"), BENCH);
+		UUID newSkipped = workout(client, "New skipped", "2026-01-13", null, "SKIPPED", null, BENCH);
+		jdbc.update("UPDATE workout SET coach_id = ? WHERE id IN (?, ?)", next.getId(), newDone, newSkipped);
+
+		getOk(client, ME + "/upcoming")
+			.andExpect(jsonPath("$.items[*].id", contains(newUpcoming.toString())))
+			.andExpect(jsonPath("$.totalItems").value(1));
+		getOk(client, ME + "/history")
+			.andExpect(jsonPath("$.items[*].id", containsInAnyOrder(newDone.toString(), newSkipped.toString())))
+			.andExpect(jsonPath("$.totalItems").value(2));
+
+		// With no current coach every workout is listed read-only.
+		jdbc.update("UPDATE coach_client SET status = 'ENDED' WHERE client_id = ?", client.getId());
+		getOk(client, ME + "/upcoming")
+			.andExpect(jsonPath("$.items[*].id", containsInAnyOrder(oldUpcoming.toString(), newUpcoming.toString())))
+			.andExpect(jsonPath("$.totalItems").value(2));
+		getOk(client, ME + "/history")
+			.andExpect(jsonPath("$.items[*].id", containsInAnyOrder(oldDone.toString(), oldSkipped.toString(),
+					newDone.toString(), newSkipped.toString())))
+			.andExpect(jsonPath("$.totalItems").value(4));
 	}
 
 	@Test

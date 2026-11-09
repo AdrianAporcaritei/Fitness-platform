@@ -516,7 +516,7 @@ abstract class OpenapiClient {
 
   /// Upcoming workouts of the client.
   ///
-  /// PLANNED workouts dated after today (today's are in /me/workouts/today), soonest first, by date then start time (no time last).
+  /// PLANNED workouts dated after today (today's are in /me/workouts/today), soonest first, by date then start time (no time last). Only the current coach's workouts; with no current coach, all of them.
   @GET('/me/workouts/upcoming')
   Future<ClientWorkoutPage> listClientUpcoming({
     @Query('page') int? page = 0,
@@ -525,7 +525,7 @@ abstract class OpenapiClient {
 
   /// History of the client's workouts.
   ///
-  /// COMPLETED and SKIPPED workouts, newest first (completion or skip time, then date).
+  /// COMPLETED and SKIPPED workouts, newest first (completion or skip time, then date). Only the current coach's workouts; with no current coach, all of them.
   @GET('/me/workouts/history')
   Future<ClientWorkoutPage> listClientHistory({
     @Query('page') int? page = 0,

@@ -89,14 +89,19 @@ public class ClientWorkoutService {
 				query.missed(client.id(), coachId, today.minusDays(MISSED_DAYS), today), canAct);
 	}
 
+	/** The current coach's id, or null with no current coach (then every workout is listed, read-only). */
+	private UUID currentCoachId(CurrentUser client) {
+		return links.findCurrentByClientId(client.id()).map(CoachClient::getCoachId).orElse(null);
+	}
+
 	@Transactional(readOnly = true)
 	public ClientWorkoutPage upcoming(CurrentUser client, int page, int size) {
-		return query.upcoming(client.id(), clientToday.of(client.id()), page, size);
+		return query.upcoming(client.id(), currentCoachId(client), clientToday.of(client.id()), page, size);
 	}
 
 	@Transactional(readOnly = true)
 	public ClientWorkoutPage history(CurrentUser client, int page, int size) {
-		return query.history(client.id(), clientToday.of(client.id()), page, size);
+		return query.history(client.id(), currentCoachId(client), clientToday.of(client.id()), page, size);
 	}
 
 	@Transactional(readOnly = true)
