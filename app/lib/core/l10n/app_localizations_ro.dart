@@ -305,6 +305,106 @@ class AppLocalizationsRo extends AppLocalizations {
   String get progressTitle => 'Progres';
 
   @override
+  String get progressAdd => 'Adaugă măsurătoare';
+
+  @override
+  String get progressEmpty => 'Nicio măsurătoare încă';
+
+  @override
+  String get progressNeedTwo => 'Adaugă încă o măsurătoare ca să vezi graficul';
+
+  @override
+  String get progressMetricWeight => 'Greutate';
+
+  @override
+  String get progressMetricBodyFat => 'Grăsime corporală';
+
+  @override
+  String get progressMetricWaist => 'Talie';
+
+  @override
+  String get progressMetricHips => 'Șolduri';
+
+  @override
+  String get progressMetricChest => 'Piept';
+
+  @override
+  String get progressMetricArm => 'Braț';
+
+  @override
+  String get progressMetricThigh => 'Coapsă';
+
+  @override
+  String get progressRange3m => '3L';
+
+  @override
+  String get progressRange6m => '6L';
+
+  @override
+  String get progressRange1y => '1A';
+
+  @override
+  String get progressRangeAll => 'Tot';
+
+  @override
+  String progressChangeInRange(String change, String range) {
+    return '$change în $range';
+  }
+
+  @override
+  String get progressRangeWords3m => '3 luni';
+
+  @override
+  String get progressRangeWords6m => '6 luni';
+
+  @override
+  String get progressRangeWords1y => '1 an';
+
+  @override
+  String get progressRangeWordsAll => 'total';
+
+  @override
+  String progressBy(String name) {
+    return 'de $name';
+  }
+
+  @override
+  String get progressByYou => 'de tine';
+
+  @override
+  String get progressByDeleted => 'de un cont șters';
+
+  @override
+  String get progressEdit => 'Editează';
+
+  @override
+  String get progressDelete => 'Șterge';
+
+  @override
+  String get progressDeleteConfirm => 'Ștergi această măsurătoare?';
+
+  @override
+  String get measurementDate => 'Data';
+
+  @override
+  String get measurementWeight => 'Greutate (kg)';
+
+  @override
+  String get measurementBodyFat => 'Grăsime corporală (%)';
+
+  @override
+  String get measurementCircumferences => 'Circumferințe (cm)';
+
+  @override
+  String get measurementNotes => 'Note';
+
+  @override
+  String get measurementNeedValue => 'Introdu cel puțin o valoare';
+
+  @override
+  String get measurementInvalidNumber => 'Introdu un număr';
+
+  @override
   String get clientNavProfile => 'Profil';
 
   @override

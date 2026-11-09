@@ -650,6 +650,198 @@ abstract class AppLocalizations {
   /// **'Progress'**
   String get progressTitle;
 
+  /// No description provided for @progressAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add measurement'**
+  String get progressAdd;
+
+  /// No description provided for @progressEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements yet'**
+  String get progressEmpty;
+
+  /// No description provided for @progressNeedTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one more measurement to see a chart'**
+  String get progressNeedTwo;
+
+  /// No description provided for @progressMetricWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get progressMetricWeight;
+
+  /// No description provided for @progressMetricBodyFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat'**
+  String get progressMetricBodyFat;
+
+  /// No description provided for @progressMetricWaist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get progressMetricWaist;
+
+  /// No description provided for @progressMetricHips.
+  ///
+  /// In en, this message translates to:
+  /// **'Hips'**
+  String get progressMetricHips;
+
+  /// No description provided for @progressMetricChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get progressMetricChest;
+
+  /// No description provided for @progressMetricArm.
+  ///
+  /// In en, this message translates to:
+  /// **'Arm'**
+  String get progressMetricArm;
+
+  /// No description provided for @progressMetricThigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Thigh'**
+  String get progressMetricThigh;
+
+  /// No description provided for @progressRange3m.
+  ///
+  /// In en, this message translates to:
+  /// **'3M'**
+  String get progressRange3m;
+
+  /// No description provided for @progressRange6m.
+  ///
+  /// In en, this message translates to:
+  /// **'6M'**
+  String get progressRange6m;
+
+  /// No description provided for @progressRange1y.
+  ///
+  /// In en, this message translates to:
+  /// **'1Y'**
+  String get progressRange1y;
+
+  /// No description provided for @progressRangeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get progressRangeAll;
+
+  /// No description provided for @progressChangeInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} in {range}'**
+  String progressChangeInRange(String change, String range);
+
+  /// No description provided for @progressRangeWords3m.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get progressRangeWords3m;
+
+  /// No description provided for @progressRangeWords6m.
+  ///
+  /// In en, this message translates to:
+  /// **'6 months'**
+  String get progressRangeWords6m;
+
+  /// No description provided for @progressRangeWords1y.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get progressRangeWords1y;
+
+  /// No description provided for @progressRangeWordsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'total'**
+  String get progressRangeWordsAll;
+
+  /// No description provided for @progressBy.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String progressBy(String name);
+
+  /// No description provided for @progressByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'by you'**
+  String get progressByYou;
+
+  /// No description provided for @progressByDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'by a deleted account'**
+  String get progressByDeleted;
+
+  /// No description provided for @progressEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get progressEdit;
+
+  /// No description provided for @progressDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get progressDelete;
+
+  /// No description provided for @progressDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this measurement?'**
+  String get progressDeleteConfirm;
+
+  /// No description provided for @measurementDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get measurementDate;
+
+  /// No description provided for @measurementWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get measurementWeight;
+
+  /// No description provided for @measurementBodyFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat (%)'**
+  String get measurementBodyFat;
+
+  /// No description provided for @measurementCircumferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Circumferences (cm)'**
+  String get measurementCircumferences;
+
+  /// No description provided for @measurementNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get measurementNotes;
+
+  /// No description provided for @measurementNeedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one value'**
+  String get measurementNeedValue;
+
+  /// No description provided for @measurementInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get measurementInvalidNumber;
+
   /// No description provided for @clientNavProfile.
   ///
   /// In en, this message translates to:

@@ -170,7 +170,7 @@ Map<String, dynamic> measurementJson({
   double? armCm,
   double? thighCm,
   String? notes,
-  Map<String, dynamic>? recordedBy,
+  Object? recordedBy = const _Default(),
   String createdAt = '2026-11-02T08:00:00Z',
   bool canEdit = true,
 }) => {
@@ -184,7 +184,7 @@ Map<String, dynamic> measurementJson({
   'armCm': armCm,
   'thighCm': thighCm,
   'notes': notes,
-  'recordedBy': recordedBy ?? authorJson(),
+  'recordedBy': recordedBy is _Default ? authorJson() : recordedBy,
   'createdAt': createdAt,
   'updatedAt': createdAt,
   'canEdit': canEdit,

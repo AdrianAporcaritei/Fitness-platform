@@ -8,6 +8,7 @@ import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/time.dart';
+import '../../core/util/decimal.dart';
 import '../../core/widgets/form_error_banner.dart';
 import 'client_profile_repository.dart';
 import 'profile_labels.dart';
@@ -38,10 +39,6 @@ bool birthDateAccepted(DateTime birth, DateTime now) {
   final day = DateTime(birth.year, birth.month, birth.day);
   return !day.isBefore(bounds.earliest) && !day.isAfter(bounds.latest);
 }
-
-/// "172.5" or "172,5" as a number; null when it is not one.
-double? parseDecimal(String text) =>
-    double.tryParse(text.trim().replaceAll(',', '.'));
 
 /// Create or edit a client's profile. The BMR formula is only offered when
 /// [isCoach]; the dialog is the only place that sends it.

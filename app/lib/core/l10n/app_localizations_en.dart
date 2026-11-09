@@ -303,6 +303,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressTitle => 'Progress';
 
   @override
+  String get progressAdd => 'Add measurement';
+
+  @override
+  String get progressEmpty => 'No measurements yet';
+
+  @override
+  String get progressNeedTwo => 'Add one more measurement to see a chart';
+
+  @override
+  String get progressMetricWeight => 'Weight';
+
+  @override
+  String get progressMetricBodyFat => 'Body fat';
+
+  @override
+  String get progressMetricWaist => 'Waist';
+
+  @override
+  String get progressMetricHips => 'Hips';
+
+  @override
+  String get progressMetricChest => 'Chest';
+
+  @override
+  String get progressMetricArm => 'Arm';
+
+  @override
+  String get progressMetricThigh => 'Thigh';
+
+  @override
+  String get progressRange3m => '3M';
+
+  @override
+  String get progressRange6m => '6M';
+
+  @override
+  String get progressRange1y => '1Y';
+
+  @override
+  String get progressRangeAll => 'All';
+
+  @override
+  String progressChangeInRange(String change, String range) {
+    return '$change in $range';
+  }
+
+  @override
+  String get progressRangeWords3m => '3 months';
+
+  @override
+  String get progressRangeWords6m => '6 months';
+
+  @override
+  String get progressRangeWords1y => '1 year';
+
+  @override
+  String get progressRangeWordsAll => 'total';
+
+  @override
+  String progressBy(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String get progressByYou => 'by you';
+
+  @override
+  String get progressByDeleted => 'by a deleted account';
+
+  @override
+  String get progressEdit => 'Edit';
+
+  @override
+  String get progressDelete => 'Delete';
+
+  @override
+  String get progressDeleteConfirm => 'Delete this measurement?';
+
+  @override
+  String get measurementDate => 'Date';
+
+  @override
+  String get measurementWeight => 'Weight (kg)';
+
+  @override
+  String get measurementBodyFat => 'Body fat (%)';
+
+  @override
+  String get measurementCircumferences => 'Circumferences (cm)';
+
+  @override
+  String get measurementNotes => 'Notes';
+
+  @override
+  String get measurementNeedValue => 'Enter at least one value';
+
+  @override
+  String get measurementInvalidNumber => 'Enter a number';
+
+  @override
   String get clientNavProfile => 'Profile';
 
   @override
