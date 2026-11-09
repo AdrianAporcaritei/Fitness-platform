@@ -4508,7 +4508,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/Workout'
         - type: object
-          required: [planId, planName, dayIndex, startedAt, completedAt, clientNotes, perceivedExertion, rating, missed]
+          required: [planId, planName, dayIndex, status, startedAt, completedAt, clientNotes, perceivedExertion, rating, missed]
           properties:
             planId:
               type: string
@@ -4519,6 +4519,8 @@ components:
               type: integer
               format: int32
               minimum: 0
+            status:
+              $ref: '#/components/schemas/WorkoutStatus'
             startedAt:
               type: [string, 'null']
               format: date-time

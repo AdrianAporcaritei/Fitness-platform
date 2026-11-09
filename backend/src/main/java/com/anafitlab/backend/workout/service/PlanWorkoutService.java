@@ -157,7 +157,7 @@ public class PlanWorkoutService {
 		return new PlanWorkoutResponse(base.id(), base.name(), base.description(), base.exercises(),
 				base.createdAt(), base.updatedAt(), plan.getId(), plan.getName(), workout.getDayIndex(),
 				workout.getStartedAt(), workout.getCompletedAt(), workout.getClientNotes(),
-				workout.getPerceivedExertion(), rating, missed);
+				workout.getPerceivedExertion(), rating, missed, workout.getStatus());
 	}
 
 	private Instant now() {

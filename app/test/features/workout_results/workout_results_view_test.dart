@@ -46,6 +46,7 @@ void main() {
   testWidgets('plannedVsActual', (t) async {
     final planWorkout = PlanWorkout.fromJson(
       planWorkoutJson(
+        status: 'IN_PROGRESS',
         exercises: [
           workoutExerciseJson(
             name: 'Bench Press',
@@ -64,10 +65,7 @@ void main() {
         ],
       ),
     );
-    final results = WorkoutResults.fromPlan(
-      planWorkout,
-      status: WorkoutStatus.inProgress,
-    );
+    final results = WorkoutResults.fromPlan(planWorkout);
     expect(results.status, WorkoutStatus.inProgress);
 
     await pumpWidgetInApp(t, WorkoutResultsView(results: results));

@@ -566,6 +566,8 @@
   },
   "bookingDeleted": "Programare ștearsă.",
   "bookingCompletedBanner": "Antrenamentele finalizate nu mai pot fi modificate.",
+  "bookingSkippedBanner": "Clientul a omis acest antrenament.",
+  "bookingInProgressBanner": "Clientul face acest antrenament acum.",
   "bookingPausedBanner": "Clientul este în pauză: programarea poate fi doar vizualizată.",
   "bookingGone": "Această programare nu mai poate fi editată.",
   "bookingChangeDate": "Schimbă data",

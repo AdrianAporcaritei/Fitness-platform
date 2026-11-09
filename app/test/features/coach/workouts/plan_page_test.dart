@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:ana_fit_lab/core/widgets/star_rating.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -512,6 +513,39 @@ void main() {
         findsOneWidget,
       );
       expect(menu('pw1'), findsOneWidget);
+    });
+
+    testWidgets('planCardMissedAndStars', (t) async {
+      await _pump(
+        t,
+        plan: clientPlan(
+          workouts: [
+            planWorkoutSummaryJson(
+              id: 'pw1',
+              name: 'Upper A',
+              dayIndex: 9,
+              scheduledDate: '2026-11-25',
+              missed: true,
+            ),
+            planWorkoutSummaryJson(
+              id: 'pw2',
+              name: 'Lower B',
+              status: 'COMPLETED',
+              scheduledDate: '2026-11-16',
+              rating: 5,
+            ),
+          ],
+        ),
+      );
+      Finder inCard(String id, Finder what) =>
+          find.descendant(of: find.byKey(Key('plan-card-$id')), matching: what);
+      expect(inCard('pw1', find.text('Missed')), findsOneWidget);
+      expect(inCard('pw1', find.byType(StarRating)), findsNothing);
+      expect(inCard('pw2', find.text('Missed')), findsNothing);
+      expect(
+        t.widget<StarRating>(inCard('pw2', find.byType(StarRating))).value,
+        5,
+      );
     });
 
     testWidgets('narrow layout has dated headers too', (t) async {

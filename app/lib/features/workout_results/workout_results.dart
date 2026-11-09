@@ -90,13 +90,8 @@ class WorkoutResults {
     exercises: _coachExercises(w.exercises),
   );
 
-  /// [PlanWorkout] carries no status, so the caller passes it (e.g. from the
-  /// plan's `PlanWorkoutSummary`).
-  factory WorkoutResults.fromPlan(
-    PlanWorkout w, {
-    required WorkoutStatus status,
-  }) => WorkoutResults(
-    status: status,
+  factory WorkoutResults.fromPlan(PlanWorkout w) => WorkoutResults(
+    status: w.status,
     perceivedExertion: w.perceivedExertion,
     clientNotes: w.clientNotes,
     rating: w.rating,

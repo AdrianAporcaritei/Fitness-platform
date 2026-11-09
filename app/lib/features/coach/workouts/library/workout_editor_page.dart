@@ -12,6 +12,8 @@ import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/web/leave_warning.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
+import '../../../workout_results/workout_results.dart';
+import '../../../workout_results/workout_results_view.dart';
 import '../calendar/booking_header.dart';
 import '../calendar/calendar_dates.dart';
 import '../calendar/calendar_layout.dart';
@@ -163,10 +165,27 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
 
   bool get _locked => _saving || _busy;
 
-  /// A booking that cannot change (completed, or the client is paused).
+  /// A booking that cannot change (the client started it, or is paused) or a
+  /// plan workout the client started.
   bool get _readOnly {
     final booking = _booking;
-    return booking != null && bookingReadOnly(booking, plan: _plan);
+    if (booking != null) return bookingReadOnly(booking, plan: _plan);
+    return _results != null;
+  }
+
+  /// What the client did, for a booking or plan workout that is not `PLANNED`
+  /// any more; null while the coach can still edit it.
+  WorkoutResults? get _results {
+    final booking = _booking;
+    if (booking != null) {
+      return bookingReadOnlyReasonKind(booking, _plan) == BookingLock.notPlanned
+          ? WorkoutResults.fromScheduled(booking)
+          : null;
+    }
+    final plan = _planWorkout;
+    return plan == null || plan.status == WorkoutStatus.planned
+        ? null
+        : WorkoutResults.fromPlan(plan);
   }
 
   // -------------------------------------------------------- unsaved changes
@@ -650,7 +669,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           onBack: _back,
           onDuplicate: null,
           onDelete: null,
-          onSave: _locked ? null : _save,
+          onSave: _locked || _readOnly ? null : _save,
         ),
       ),
       if (plan != null)
@@ -781,6 +800,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       calendarTarget: target is BookingTarget ? target.back : null,
     );
     final readOnly = _readOnly;
+    final results = _results;
     _reportChanges();
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -840,18 +860,23 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
-                    child: _body(
-                      context,
-                      draft,
-                      wide: wide,
-                      readOnly: readOnly,
-                      padding: EdgeInsets.fromLTRB(
-                        gutter,
-                        8,
-                        wide ? 16 : gutter,
-                        24,
-                      ),
-                    ),
+                    child: results != null
+                        ? ListView(
+                            padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 24),
+                            children: [WorkoutResultsView(results: results)],
+                          )
+                        : _body(
+                            context,
+                            draft,
+                            wide: wide,
+                            readOnly: readOnly,
+                            padding: EdgeInsets.fromLTRB(
+                              gutter,
+                              8,
+                              wide ? 16 : gutter,
+                              24,
+                            ),
+                          ),
                   ),
                   if (wide && !readOnly)
                     Padding(

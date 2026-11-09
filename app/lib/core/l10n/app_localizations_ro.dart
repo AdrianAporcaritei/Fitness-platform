@@ -1569,6 +1569,12 @@ class AppLocalizationsRo extends AppLocalizations {
       'Antrenamentele finalizate nu mai pot fi modificate.';
 
   @override
+  String get bookingSkippedBanner => 'Clientul a omis acest antrenament.';
+
+  @override
+  String get bookingInProgressBanner => 'Clientul face acest antrenament acum.';
+
+  @override
   String get bookingPausedBanner =>
       'Clientul este în pauză: programarea poate fi doar vizualizată.';
 

@@ -1552,6 +1552,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingCompletedBanner => 'Completed workouts can\'t be changed.';
 
   @override
+  String get bookingSkippedBanner => 'The client skipped this workout.';
+
+  @override
+  String get bookingInProgressBanner => 'The client is doing this workout now.';
+
+  @override
   String get bookingPausedBanner =>
       'This client is paused: the booking is read-only.';
 

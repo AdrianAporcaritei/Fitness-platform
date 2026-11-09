@@ -101,12 +101,13 @@ class CoachSeesResultsTest extends ClientWorkoutFixtures {
 			.andExpect(jsonPath("$.workouts[?(@.id=='" + later + "')].missed").value(false));
 
 		getOk(coach, "/api/v1/coach/workout-plans/" + plan + "/workouts/" + done)
-			.andExpect(jsonPath("$.status").doesNotExist())
+			.andExpect(jsonPath("$.status").value("COMPLETED"))
 			.andExpect(jsonPath("$.rating").value(3))
 			.andExpect(jsonPath("$.completedAt").value("2026-01-15T10:00:00Z"))
 			.andExpect(jsonPath("$.exercises[0].sets[0].actualReps").value(10));
 		getOk(coach, "/api/v1/coach/workout-plans/" + plan + "/workouts/" + missed)
-			.andExpect(jsonPath("$.missed").value(true));
+			.andExpect(jsonPath("$.missed").value(true))
+			.andExpect(jsonPath("$.status").value("PLANNED"));
 	}
 
 	@Test

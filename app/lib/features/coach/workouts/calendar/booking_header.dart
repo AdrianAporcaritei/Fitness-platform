@@ -32,23 +32,22 @@ Workout bookingWorkout(ScheduledWorkout b) => Workout(
   updatedAt: b.updatedAt,
 );
 
-/// The coach cannot change [b]: a completed workout never changes, a paused
-/// client's data is read-only.
-/// A plan workout is also locked once its plan has ended or it is not
-/// `PLANNED` any more ([plan] is its plan, when loaded).
+/// The coach cannot change [b]: once the client has started it (it is not
+/// `PLANNED` any more) it is theirs, and a paused client's data is read-only.
+/// A plan workout is also locked once its plan has ended ([plan] is its plan,
+/// when loaded).
 bool bookingReadOnly(ScheduledWorkout b, {WorkoutPlan? plan}) =>
     bookingReadOnlyReasonKind(b, plan) != null;
 
-enum BookingLock { completed, paused, planEnded, notPlanned }
+enum BookingLock { paused, planEnded, notPlanned }
 
 BookingLock? bookingReadOnlyReasonKind(ScheduledWorkout b, WorkoutPlan? plan) {
-  if (b.status == WorkoutStatus.completed) return BookingLock.completed;
+  if (b.status != WorkoutStatus.planned) return BookingLock.notPlanned;
   if (b.relationshipStatus == CurrentRelationshipStatus.paused) {
     return BookingLock.paused;
   }
-  if (b.planId != null) {
-    if (plan?.status == WorkoutPlanStatus.ended) return BookingLock.planEnded;
-    if (b.status != WorkoutStatus.planned) return BookingLock.notPlanned;
+  if (b.planId != null && plan?.status == WorkoutPlanStatus.ended) {
+    return BookingLock.planEnded;
   }
   return null;
 }
@@ -59,10 +58,13 @@ String? bookingReadOnlyReason(
   ScheduledWorkout b, {
   WorkoutPlan? plan,
 }) => switch (bookingReadOnlyReasonKind(b, plan)) {
-  BookingLock.completed => l.bookingCompletedBanner,
   BookingLock.paused => l.bookingPausedBanner,
   BookingLock.planEnded => l.planEndedBanner,
-  BookingLock.notPlanned => l.error_WORKOUT_NOT_PLANNED,
+  BookingLock.notPlanned => switch (b.status) {
+    WorkoutStatus.completed => l.bookingCompletedBanner,
+    WorkoutStatus.skipped => l.bookingSkippedBanner,
+    _ => l.bookingInProgressBanner,
+  },
   null => null,
 };
 

@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'workout_exercise.dart';
+import 'workout_status.dart';
 
 part 'plan_workout.freezed.dart';
 part 'plan_workout.g.dart';
@@ -20,6 +21,7 @@ abstract class PlanWorkout with _$PlanWorkout {
     required String planId,
     required String planName,
     required int dayIndex,
+    required WorkoutStatus status,
     required DateTime? startedAt,
     required DateTime? completedAt,
 

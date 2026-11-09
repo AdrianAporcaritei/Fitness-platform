@@ -1,4 +1,5 @@
 import 'package:ana_fit_lab/core/theme/tokens.dart';
+import 'package:ana_fit_lab/core/widgets/star_rating.dart';
 import 'package:ana_fit_lab/features/coach/workouts/calendar/booking_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -180,6 +181,73 @@ void main() {
       ),
     );
     expect(sem.label, contains('Completed'));
+  });
+
+  testWidgets('missedTileStyle', (t) async {
+    await _pump(
+      t,
+      entries: [
+        calendarEntryJson(id: 'm1', workoutName: 'Missed one', missed: true),
+        calendarEntryJson(id: 'p1', workoutName: 'Plain one'),
+      ],
+    );
+    Finder tile(String name) => find.ancestor(
+      of: find.textContaining(name),
+      matching: find.byType(BookingTile),
+    );
+    expect(
+      find.descendant(
+        of: tile('Missed one').first,
+        matching: find.byTooltip('Missed'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: tile('Plain one').first,
+        matching: find.byTooltip('Missed'),
+      ),
+      findsNothing,
+    );
+    final missedBox = t.widget<Material>(
+      find
+          .descendant(
+            of: tile('Missed one').first,
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(
+      (missedBox.shape as RoundedRectangleBorder).side.color,
+      AppTokens.accent,
+    );
+  });
+
+  testWidgets('completedTileShowsStars', (t) async {
+    await _pump(
+      t,
+      entries: [
+        calendarEntryJson(
+          id: 'r1',
+          workoutName: 'Rated one',
+          status: 'COMPLETED',
+          rating: 4,
+        ),
+        calendarEntryJson(id: 'p1', workoutName: 'Plain one'),
+      ],
+    );
+    Finder stars(String name) => find.descendant(
+      of: find
+          .ancestor(
+            of: find.textContaining(name),
+            matching: find.byType(BookingTile),
+          )
+          .first,
+      matching: find.byType(StarRating),
+    );
+    expect(stars('Rated one'), findsOneWidget);
+    expect(t.widget<StarRating>(stars('Rated one')).value, 4);
+    expect(stars('Plain one'), findsNothing);
   });
 
   testWidgets('an untimed completed booking shows its icon in the chip', (

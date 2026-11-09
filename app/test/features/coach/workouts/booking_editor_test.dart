@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ana_fit_lab/core/widgets/star_rating.dart';
+import 'package:ana_fit_lab/features/workout_results/workout_results_view.dart';
+
 import '../../../support/fake_api.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/test_app.dart';
@@ -23,7 +26,14 @@ Map<String, dynamic> _json({
   String? planId,
   String? planName,
   int? dayIndex,
+  int? rating,
+  int? perceivedExertion,
+  String? clientNotes,
+  List<Map<String, dynamic>>? exercises,
 }) => scheduledWorkoutJson(
+  rating: rating,
+  perceivedExertion: perceivedExertion,
+  clientNotes: clientNotes,
   planId: planId,
   planName: planName,
   dayIndex: dayIndex,
@@ -37,9 +47,11 @@ Map<String, dynamic> _json({
   startTime: startTime,
   durationMinutes: durationMinutes,
   clientTimezone: clientTimezone,
-  exercises: [
-    workoutExerciseJson(sets: [workoutSetJson(), workoutSetJson(rpe: 8)]),
-  ],
+  exercises:
+      exercises ??
+      [
+        workoutExerciseJson(sets: [workoutSetJson(), workoutSetJson(rpe: 8)]),
+      ],
 );
 
 Future<FakeApi> _pump(
@@ -154,6 +166,17 @@ Future<void> _closeTimeSheet(WidgetTester t) async {
 
 int _gets(FakeApi api) => api.count('GET', _api);
 
+/// A booking the client started or finished: the results, no form, no actions.
+void expectResultsOnly() {
+  expect(find.byType(WorkoutResultsView), findsOneWidget);
+  expect(find.byType(TextField), findsNothing);
+  expect(find.text('Save'), findsNothing);
+  expect(find.text('Delete booking'), findsNothing);
+  expect(find.byTooltip('Change date'), findsNothing);
+  expect(find.byKey(const ValueKey('exercise-picker')), findsNothing);
+  expect(find.text('Add set'), findsNothing);
+}
+
 void _expectReadOnly(WidgetTester t) {
   expect(find.text('Save'), findsNothing);
   expect(find.text('Delete booking'), findsNothing);
@@ -246,14 +269,73 @@ void main() {
     );
   });
 
-  testWidgets('a completed booking is read-only', (t) async {
-    final api = await _pump(t, booking: _json(status: 'COMPLETED'));
+  testWidgets('completedBookingShowsResults', (t) async {
+    final api = await _pump(
+      t,
+      booking: _json(
+        status: 'COMPLETED',
+        rating: 4,
+        perceivedExertion: 7,
+        clientNotes: 'Felt strong',
+        exercises: [
+          workoutExerciseJson(
+            sets: [
+              workoutSetJson(
+                actualReps: 9,
+                actualWeightKg: 62.5,
+                completedAt: '2026-11-04T10:00:00Z',
+              ),
+              workoutSetJson(),
+            ],
+          ),
+        ],
+      ),
+    );
     expect(find.text("Completed workouts can't be changed."), findsOneWidget);
-    _expectReadOnly(t);
+    expectResultsOnly();
+    expect(find.text('Felt strong'), findsOneWidget);
+    expect(find.text('Effort 7/10'), findsOneWidget);
+    expect(find.text('9 × 62.5 kg'), findsOneWidget);
+    expect(find.text('Not done'), findsOneWidget);
+    expect(t.widget<StarRating>(find.byType(StarRating)).value, 4);
     await _back(t);
     expect(find.text(_discard), findsNothing);
     expect(currentLocation(t), _calendar);
     expect(api.count('PUT', _api), 0);
+  });
+
+  testWidgets('skippedBookingShowsReason', (t) async {
+    await _pump(
+      t,
+      booking: _json(status: 'SKIPPED', clientNotes: 'Was ill'),
+    );
+    expect(find.text('The client skipped this workout.'), findsOneWidget);
+    expectResultsOnly();
+    expect(find.text('Skip reason'), findsOneWidget);
+    expect(find.text('Was ill'), findsOneWidget);
+  });
+
+  testWidgets('inProgressBookingShowsLoggedSets', (t) async {
+    await _pump(
+      t,
+      booking: _json(
+        status: 'IN_PROGRESS',
+        exercises: [
+          workoutExerciseJson(
+            sets: [
+              workoutSetJson(
+                actualReps: 8,
+                actualWeightKg: 65,
+                completedAt: '2026-11-04T10:00:00Z',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    expect(find.text('The client is doing this workout now.'), findsOneWidget);
+    expectResultsOnly();
+    expect(find.text('8 × 65 kg'), findsOneWidget);
   });
 
   testWidgets('a paused client\'s booking is read-only', (t) async {
@@ -265,7 +347,7 @@ void main() {
     _expectReadOnly(t);
   });
 
-  testWidgets('409 WORKOUT_NOT_PLANNED on save reloads the booking', (t) async {
+  testWidgets('staleEditorShowsNotPlanned', (t) async {
     var completed = false;
     late FakeApi api;
     api = await pumpCoach(
@@ -292,12 +374,14 @@ void main() {
     await t.pump();
     await _save(t);
     expect(
-      find.text("The client already started or finished this workout, so it can't be changed."),
+      find.text(
+        "The client already started or finished this workout, so it can't be changed.",
+      ),
       findsOneWidget,
     );
     expect(_gets(api), 2);
     expect(find.text("Completed workouts can't be changed."), findsOneWidget);
-    _expectReadOnly(t);
+    expectResultsOnly();
     await _back(t);
     expect(find.text(_discard), findsNothing);
   });
@@ -490,7 +574,7 @@ void main() {
       );
       expect(find.text('18:00–19:00'), findsOneWidget);
       expect(find.byTooltip('Time'), findsNothing);
-      _expectReadOnly(t);
+      expectResultsOnly();
     });
 
     testWidgets('another client timezone is noted', (t) async {
@@ -621,7 +705,7 @@ void main() {
       expect(api.count('PUT', _api), 0);
     });
 
-    testWidgets('a skipped plan workout is read-only', (t) async {
+    testWidgets('a skipped plan workout shows its results', (t) async {
       await _pump(
         t,
         booking: _json(
@@ -631,13 +715,8 @@ void main() {
           status: 'SKIPPED',
         ),
       );
-      expect(
-        find.text(
-          "The client already started or finished this workout, so it can't be changed.",
-        ),
-        findsOneWidget,
-      );
-      _expectReadOnly(t);
+      expect(find.text('The client skipped this workout.'), findsOneWidget);
+      expectResultsOnly();
     });
 
     testWidgets('a plan that cannot load keeps the editor editable', (t) async {

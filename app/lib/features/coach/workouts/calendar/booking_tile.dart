@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/star_rating.dart';
 import 'calendar_layout.dart';
 
 /// One booking. [compact] is the chip ("Maria · Legs", "18:00 Maria · Legs"
@@ -34,12 +35,15 @@ class BookingTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context).textTheme;
     final paused = entry.relationshipStatus == CurrentRelationshipStatus.paused;
+    final missed = entry.missed;
     final statusLabel = switch (entry.status) {
       WorkoutStatus.inProgress => l.workoutStatusInProgress,
       WorkoutStatus.completed => l.workoutStatusCompleted,
       WorkoutStatus.skipped => l.workoutStatusSkipped,
+      _ when missed => l.workoutStatusMissed,
       _ => null,
     };
+    final rating = entry.rating;
     final radius = BorderRadius.circular(AppTokens.radiusSmall);
 
     final start = parseHhMm(entry.startTime);
@@ -51,7 +55,7 @@ class BookingTile extends StatelessWidget {
         context,
         range: timeRange(start, minutes),
         height: blockHeight!,
-        paused: paused,
+        paused: paused || missed,
       );
     }
 
@@ -61,7 +65,7 @@ class BookingTile extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 2),
         child: Material(
           color: AppTokens.surface3,
-          borderRadius: radius,
+          shape: _shape(radius, missed),
           child: InkWell(
             borderRadius: radius,
             onTap: onTap,
@@ -77,10 +81,16 @@ class BookingTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.bodySmall?.copyWith(
-                        color: paused ? AppTokens.textSubtle : AppTokens.text,
+                        color: paused || missed
+                            ? AppTokens.textSubtle
+                            : AppTokens.text,
                       ),
                     ),
                   ),
+                  if (rating != null) ...[
+                    const SizedBox(width: 3),
+                    StarRating(value: rating, size: 10),
+                  ],
                 ],
               ),
             ),
@@ -92,11 +102,8 @@ class BookingTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: AppTokens.surface2,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: const BorderSide(color: AppTokens.border),
-        ),
+        color: missed ? AppTokens.surface3 : AppTokens.surface2,
+        shape: _shape(radius, missed, plain: AppTokens.border),
         child: InkWell(
           borderRadius: radius,
           onTap: onTap,
@@ -121,7 +128,7 @@ class BookingTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.bodySmall?.copyWith(color: AppTokens.textMuted),
                 ),
-                if (statusLabel != null || paused)
+                if (statusLabel != null || paused || rating != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Wrap(
@@ -135,6 +142,7 @@ class BookingTile extends StatelessWidget {
                                 ? AppTokens.success
                                 : AppTokens.accent,
                           ),
+                        if (rating != null) StarRating(value: rating, size: 12),
                         if (paused)
                           _Badge(l.calendarPaused, AppTokens.textMuted),
                       ],
@@ -170,6 +178,11 @@ List<Widget> _statusIcons(BuildContext context, CalendarEntry entry) {
         Icons.skip_next,
         l.workoutStatusSkipped,
         AppTokens.textMuted,
+      ),
+      _ when entry.missed => (
+        Icons.warning_amber_rounded,
+        l.workoutStatusMissed,
+        AppTokens.accent,
       ),
       _ => (Icons.circle, '', AppTokens.textMuted),
     },
@@ -219,6 +232,17 @@ List<Widget> _planIcon(BuildContext context, CalendarEntry entry) {
   ];
 }
 
+/// A missed tile gets a warning outline; otherwise [plain] (none for chips).
+ShapeBorder _shape(BorderRadius radius, bool missed, {Color? plain}) =>
+    RoundedRectangleBorder(
+      borderRadius: radius,
+      side: missed
+          ? const BorderSide(color: AppTokens.accent)
+          : plain == null
+          ? BorderSide.none
+          : BorderSide(color: plain),
+    );
+
 extension on BookingTile {
   /// A block of the hour grid: time range, workout, client; from 44 px up the
   /// status badges too. Anything that does not fit is clipped.
@@ -231,6 +255,8 @@ extension on BookingTile {
     final theme = Theme.of(context).textTheme;
     final radius = BorderRadius.circular(AppTokens.radiusSmall);
     final tall = height >= 44;
+    final missed = entry.missed;
+    final rating = entry.rating;
     final muted = paused ? AppTokens.textSubtle : AppTokens.text;
     final small = theme.bodySmall?.copyWith(fontSize: 11, height: 1.2);
     final Widget content = height < 36
@@ -289,16 +315,14 @@ extension on BookingTile {
                   overflow: TextOverflow.ellipsis,
                   style: small?.copyWith(color: AppTokens.textMuted),
                 ),
+              if (tall && rating != null) StarRating(value: rating, size: 11),
             ],
           );
     return Padding(
       padding: const EdgeInsets.all(1),
       child: Material(
         color: AppTokens.surface2,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: const BorderSide(color: AppTokens.border),
-        ),
+        shape: _shape(radius, missed, plain: AppTokens.border),
         child: InkWell(
           borderRadius: radius,
           onTap: onTap,

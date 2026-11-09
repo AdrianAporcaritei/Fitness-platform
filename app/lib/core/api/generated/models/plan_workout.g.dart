@@ -17,6 +17,7 @@ _PlanWorkout _$PlanWorkoutFromJson(Map<String, dynamic> json) => _PlanWorkout(
   planId: json['planId'] as String,
   planName: json['planName'] as String,
   dayIndex: (json['dayIndex'] as num).toInt(),
+  status: WorkoutStatus.fromJson(json['status'] as String),
   startedAt: json['startedAt'] == null
       ? null
       : DateTime.parse(json['startedAt'] as String),
@@ -40,6 +41,7 @@ Map<String, dynamic> _$PlanWorkoutToJson(_PlanWorkout instance) =>
       'planId': instance.planId,
       'planName': instance.planName,
       'dayIndex': instance.dayIndex,
+      'status': instance.status.toJson(),
       'startedAt': instance.startedAt?.toIso8601String(),
       'completedAt': instance.completedAt?.toIso8601String(),
       'clientNotes': instance.clientNotes,

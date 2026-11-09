@@ -649,6 +649,8 @@
   },
   "bookingDeleted": "Booking deleted.",
   "bookingCompletedBanner": "Completed workouts can't be changed.",
+  "bookingSkippedBanner": "The client skipped this workout.",
+  "bookingInProgressBanner": "The client is doing this workout now.",
   "bookingPausedBanner": "This client is paused: the booking is read-only.",
   "bookingGone": "This booking can no longer be edited.",
   "bookingChangeDate": "Change date",

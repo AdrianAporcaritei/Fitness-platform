@@ -2894,6 +2894,18 @@ abstract class AppLocalizations {
   /// **'Completed workouts can\'t be changed.'**
   String get bookingCompletedBanner;
 
+  /// No description provided for @bookingSkippedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'The client skipped this workout.'**
+  String get bookingSkippedBanner;
+
+  /// No description provided for @bookingInProgressBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'The client is doing this workout now.'**
+  String get bookingInProgressBanner;
+
   /// No description provided for @bookingPausedBanner.
   ///
   /// In en, this message translates to:

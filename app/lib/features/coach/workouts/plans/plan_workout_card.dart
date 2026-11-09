@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/star_rating.dart';
 
 /// A compact card for a workout on a plan day: name, exercise count and a menu
 /// (Edit, Move to…, Remove). Tapping it opens the workout.
@@ -32,9 +33,11 @@ class PlanWorkoutCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final radius = BorderRadius.circular(AppTokens.radius);
     return Material(
-      color: AppTokens.surface,
+      color: workout.missed ? AppTokens.surface3 : AppTokens.surface,
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: AppTokens.border),
+        side: BorderSide(
+          color: workout.missed ? AppTokens.accent : AppTokens.border,
+        ),
         borderRadius: radius,
       ),
       child: InkWell(
@@ -68,6 +71,27 @@ class PlanWorkoutCard extends StatelessWidget {
                         color: AppTokens.textMuted,
                       ),
                     ),
+                    if (workout.missed || workout.rating != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Wrap(
+                          spacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (workout.missed)
+                              Text(
+                                l.workoutStatusMissed,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTokens.accent,
+                                ),
+                              ),
+                            if (workout.rating != null)
+                              StarRating(value: workout.rating, size: 12),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
