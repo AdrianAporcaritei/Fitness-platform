@@ -1,0 +1,291 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'measurement_list.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$MeasurementList {
+
+ List<Measurement> get items;
+/// Create a copy of MeasurementList
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$MeasurementListCopyWith<MeasurementList> get copyWith => _$MeasurementListCopyWithImpl<MeasurementList>(this as MeasurementList, _$identity);
+
+  /// Serializes this MeasurementList to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as MeasurementList;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeasurementList&&const DeepCollectionEquality().equals(other.items, _this.items));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as MeasurementList;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items));
+}
+
+@override
+String toString() {
+  final _this = this as MeasurementList;
+  return 'MeasurementList(items: ${_this.items})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $MeasurementListCopyWith<$Res>  {
+  factory $MeasurementListCopyWith(MeasurementList value, $Res Function(MeasurementList) _then) = _$MeasurementListCopyWithImpl;
+@useResult
+$Res call({
+ List<Measurement> items
+});
+
+
+
+
+}
+/// @nodoc
+class _$MeasurementListCopyWithImpl<$Res>
+    implements $MeasurementListCopyWith<$Res> {
+  _$MeasurementListCopyWithImpl(this._self, this._then);
+
+  final MeasurementList _self;
+  final $Res Function(MeasurementList) _then;
+
+/// Create a copy of MeasurementList
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,}) {
+  return _then(MeasurementList(
+items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as List<Measurement>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [MeasurementList].
+extension MeasurementListPatterns on MeasurementList {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MeasurementList value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _MeasurementList() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MeasurementList value)  $default,){
+final _that = this;
+switch (_that) {
+case _MeasurementList():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MeasurementList value)?  $default,){
+final _that = this;
+switch (_that) {
+case _MeasurementList() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Measurement> items)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _MeasurementList() when $default != null:
+return $default(_that.items);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Measurement> items)  $default,) {final _that = this;
+switch (_that) {
+case _MeasurementList():
+return $default(_that.items);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Measurement> items)?  $default,) {final _that = this;
+switch (_that) {
+case _MeasurementList() when $default != null:
+return $default(_that.items);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _MeasurementList implements MeasurementList {
+  const _MeasurementList({required  List<Measurement> items}): _items = items;
+  factory _MeasurementList.fromJson(Map<String, dynamic> json) => _$MeasurementListFromJson(json);
+
+ final  List<Measurement> _items;
+@override List<Measurement> get items {
+  if (_items is EqualUnmodifiableListView) return _items;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_items);
+}
+
+
+/// Create a copy of MeasurementList
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$MeasurementListCopyWith<_MeasurementList> get copyWith => __$MeasurementListCopyWithImpl<_MeasurementList>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$MeasurementListToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeasurementList&&const DeepCollectionEquality().equals(other.items, _items));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items));
+}
+
+@override
+String toString() {
+    return 'MeasurementList(items: $items)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$MeasurementListCopyWith<$Res> implements $MeasurementListCopyWith<$Res> {
+  factory _$MeasurementListCopyWith(_MeasurementList value, $Res Function(_MeasurementList) _then) = __$MeasurementListCopyWithImpl;
+@override @useResult
+$Res call({
+ List<Measurement> items
+});
+
+
+
+
+}
+/// @nodoc
+class __$MeasurementListCopyWithImpl<$Res>
+    implements _$MeasurementListCopyWith<$Res> {
+  __$MeasurementListCopyWithImpl(this._self, this._then);
+
+  final _MeasurementList _self;
+  final $Res Function(_MeasurementList) _then;
+
+/// Create a copy of MeasurementList
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,}) {
+  return _then(_MeasurementList(
+items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as List<Measurement>,
+  ));
+}
+
+
+}
+
+// dart format on

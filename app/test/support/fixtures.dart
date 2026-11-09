@@ -159,6 +159,41 @@ Map<String, dynamic> goalJson({
   'canChangeStatus': canChangeStatus,
 };
 
+Map<String, dynamic> measurementJson({
+  String id = 'm1',
+  String measuredOn = '2026-11-02',
+  double? weightKg = 72.4,
+  double? bodyFatPct,
+  double? waistCm,
+  double? hipsCm,
+  double? chestCm,
+  double? armCm,
+  double? thighCm,
+  String? notes,
+  Map<String, dynamic>? recordedBy,
+  String createdAt = '2026-11-02T08:00:00Z',
+  bool canEdit = true,
+}) => {
+  'id': id,
+  'measuredOn': measuredOn,
+  'weightKg': weightKg,
+  'bodyFatPct': bodyFatPct,
+  'waistCm': waistCm,
+  'hipsCm': hipsCm,
+  'chestCm': chestCm,
+  'armCm': armCm,
+  'thighCm': thighCm,
+  'notes': notes,
+  'recordedBy': recordedBy ?? authorJson(),
+  'createdAt': createdAt,
+  'updatedAt': createdAt,
+  'canEdit': canEdit,
+};
+
+Map<String, dynamic> measurementListJson(List<Map<String, dynamic>> items) => {
+  'items': items,
+};
+
 /// Marks "argument not given" so an explicit null can be passed.
 class _Default {
   const _Default();

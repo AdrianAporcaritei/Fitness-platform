@@ -3685,6 +3685,198 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/measurements:
+    get:
+      operationId: listMeasurements
+      tags: [progress]
+      summary: The client's body measurements.
+      description: >
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship. Newest first (`measuredOn` desc,
+        then `createdAt` desc). Entries recorded by a previous coach stay visible to the current one.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          required: false
+          description: Only entries with `measuredOn` on or after this date.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The measurements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeasurementList'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createMeasurement
+      tags: [progress]
+      summary: Add a measurement.
+      description: >
+        Callable by the client (always, for their own record) or a coach with an ACTIVE relationship. The caller
+        becomes the author (`recordedBy`). At least one of the seven values must be set.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeasurementRequest'
+      responses:
+        '201':
+          description: The measurement was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Measurement'
+        '400':
+          description: >
+            Validation failed (VALIDATION_FAILED: OUT_OF_RANGE on a value; REQUIRED on `values` when no number is set or on `measuredOn`; IN_FUTURE on `measuredOn` after the client's today; TOO_LONG on `notes`) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, including a PAUSED coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/measurements/{id}:
+    put:
+      operationId: updateMeasurement
+      tags: [progress]
+      summary: Replace a measurement (author only).
+      description: >
+        Full replacement of the request fields; omitted or null values are cleared. Order of checks: write access,
+        existence, author.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeasurementRequest'
+      responses:
+        '200':
+          description: The updated measurement.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Measurement'
+        '400':
+          description: >
+            Validation failed (VALIDATION_FAILED: OUT_OF_RANGE on a value; REQUIRED on `values` when no number is set or on `measuredOn`; IN_FUTURE on `measuredOn` after the client's today; TOO_LONG on `notes`) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: NOT_AUTHOR (the caller did not record this measurement, or its author was deleted).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEASUREMENT_NOT_FOUND (unknown id or another client's measurement).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteMeasurement
+      tags: [progress]
+      summary: Delete a measurement (author only).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: The measurement was deleted.
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: NOT_AUTHOR (the caller did not record this measurement, or its author was deleted).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEASUREMENT_NOT_FOUND (unknown id or another client's measurement).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -4894,6 +5086,127 @@ components:
       properties:
         status:
           $ref: '#/components/schemas/GoalStatus'
+    MeasurementRequest:
+      type: object
+      required: [measuredOn]
+      description: >
+        At least one of the seven values must be set. Rounded server-side (weight 2 decimals, others 1).
+      properties:
+        measuredOn:
+          type: string
+          format: date
+          description: Not after the client's today.
+        weightKg:
+          oneOf:
+            - type: number
+              minimum: 20
+              maximum: 400
+            - type: 'null'
+        bodyFatPct:
+          oneOf:
+            - type: number
+              minimum: 2
+              maximum: 70
+            - type: 'null'
+        waistCm:
+          oneOf:
+            - type: number
+              minimum: 10
+              maximum: 300
+            - type: 'null'
+        hipsCm:
+          oneOf:
+            - type: number
+              minimum: 10
+              maximum: 300
+            - type: 'null'
+        chestCm:
+          oneOf:
+            - type: number
+              minimum: 10
+              maximum: 300
+            - type: 'null'
+        armCm:
+          oneOf:
+            - type: number
+              minimum: 10
+              maximum: 300
+            - type: 'null'
+        thighCm:
+          oneOf:
+            - type: number
+              minimum: 10
+              maximum: 300
+            - type: 'null'
+        notes:
+          oneOf:
+            - type: string
+              maxLength: 1000
+            - type: 'null'
+          description: Trimmed; blank is stored as null.
+    Measurement:
+      type: object
+      required: [id, measuredOn, weightKg, bodyFatPct, waistCm, hipsCm, chestCm, armCm, thighCm, notes, recordedBy, createdAt, updatedAt, canEdit]
+      properties:
+        id:
+          type: string
+          format: uuid
+        measuredOn:
+          type: string
+          format: date
+        weightKg:
+          oneOf:
+            - type: number
+            - type: 'null'
+        bodyFatPct:
+          oneOf:
+            - type: number
+            - type: 'null'
+        waistCm:
+          oneOf:
+            - type: number
+            - type: 'null'
+        hipsCm:
+          oneOf:
+            - type: number
+            - type: 'null'
+        chestCm:
+          oneOf:
+            - type: number
+            - type: 'null'
+        armCm:
+          oneOf:
+            - type: number
+            - type: 'null'
+        thighCm:
+          oneOf:
+            - type: number
+            - type: 'null'
+        notes:
+          oneOf:
+            - type: string
+            - type: 'null'
+        recordedBy:
+          oneOf:
+            - $ref: '#/components/schemas/Author'
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        canEdit:
+          type: boolean
+          description: The caller recorded the entry and has write access.
+    MeasurementList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Measurement'
     Problem:
       type: object
       required: [type, title, status, code]
