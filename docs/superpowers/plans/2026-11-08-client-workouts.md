@@ -227,5 +227,13 @@
 
 ### Task 11: Verification
 
-- [ ] Run backend, app and the full test suites; the user checks the flows in the browser (client: start, tick, fail a tick offline, finish with / without stars, rate later, skip, missed; coach: calendar statuses, results view, stale editor; paused client view-only).
-- [ ] Append "Verification (date)" notes to this plan, commit `docs: client workouts verification notes`; delete `.superpowers/sdd/2026-11-08-client-workouts` if used; merge only with the user's consent.
+- [x] Run backend, app and the full test suites; the user checks the flows in the browser (client: start, tick, fail a tick offline, finish with / without stars, rate later, skip, missed; coach: calendar statuses, results view, stale editor; paused client view-only).
+- [x] Append "Verification (date)" notes to this plan, commit `docs: client workouts verification notes`; delete `.superpowers/sdd/2026-11-08-client-workouts` if used; merge only with the user's consent.
+
+## Verification (2026-11-09)
+
+- Backend `./mvnw test`: 570 tests, 0 failures (Testcontainers, Postgres 17). App `flutter analyze` clean, `flutter test` 706 passed.
+- Final whole-branch review: two Important findings fixed and re-reviewed — coach plan change-start / delete plan / delete week now lock the plan's workouts before the status check (83ed89e, race tests for all three plus a parallel-start test); client Home `today` / `missed` list only the current coach's workouts (d6e807a).
+- Browser check by the user: client logging (start, tick sets, finish) and the coach's calendar / results views confirmed working.
+- Open for the user: whether Upcoming / History should also hide an earlier coach's workouts (now read-only there); adding the "earlier coach's IN_PROGRESS stays frozen" rule to domain-model decision #40.
+- Deferred minors (not blocking): a failed action's 409 does not refresh the lists; missed outline shares the in-progress accent colour; hour-grid block not muted when missed; invalid decimal input ("62..5") saves null; maxLength counts graphemes vs the server's UTF-16.
