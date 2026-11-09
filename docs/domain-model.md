@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.16)
+# Domain Model – Fitness Platform (v0.17)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.16 – actualizat după deciziile din secțiunea 9 (ultimele: #38, planurile de antrenament; #39, planurile atribuite clienților; #40, antrenamentele clientului). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.17 – actualizat după deciziile din secțiunea 9 (ultimele: #39, planurile atribuite clienților; #40, antrenamentele clientului; #41, progresul clientului). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -175,14 +175,18 @@ Câmp de informații generale utile antrenorului. **Nu** se colectează date med
 |---|---|---|
 | id | uuid PK | |
 | client_id | uuid FK | |
-| measured_at | timestamptz | |
-| weight_kg | numeric(5,2), null | |
-| body_fat_pct | numeric(4,1), null | necesar pentru formulele Katch-McArdle / Cunningham |
-| circumferences | jsonb, null | `{waist, hips, chest, arm, thigh}` în cm |
-| notes | text, null | |
+| measured_on | date | ziua măsurătorii (fără oră, ca `scheduled_date`); nu poate fi după ziua de azi a clientului |
+| weight_kg | numeric(5,2), null | 20–400 |
+| body_fat_pct | numeric(4,1), null | 2–70; necesar pentru formulele Katch-McArdle / Cunningham |
+| waist_cm, hips_cm, chest_cm, arm_cm, thigh_cm | numeric(4,1), null | circumferințe în cm, 10–300 (decizia #41, în loc de `jsonb`) |
+| notes | varchar(1000), null | |
+| recorded_by | uuid, null FK → app_user | cine a înregistrat-o (clientul sau coach-ul); `null` dacă autorul și-a șters contul |
+| created_at, updated_at | timestamptz | |
+
+**Reguli (decizia #41):** cel puțin o valoare numerică (doar o notă nu ajunge). Clientul și coach-ul cu relație `ACTIVE` adaugă măsurători; doar autorul o modifică sau o șterge. Mai multe măsurători în aceeași zi sunt permise.
 
 ### progress_photo
-Pozele de progres sunt stocate în storage extern; în DB rămâne doar referința. Se șterg definitiv odată cu contul (vezi 8.2).
+**Neconstruit deocamdată:** pozele au fost scoase din slice-ul 2b (decizia #41). Pozele de progres sunt stocate în storage extern; în DB rămâne doar referința. Se șterg definitiv odată cu contul (vezi 8.2).
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
@@ -674,6 +678,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 38 | Planurile de antrenament (slice 3b-2) | Fila „Planuri” în secțiunea Antrenamente. Un plan (nume, descriere opțională, 1–52 săptămâni) este o grilă săptămâni × zile; o zi are 0–5 antrenamente, stocate ca `workout` cu `workout_plan_id` + `day_index`. Adăugarea într-o zi copiază un antrenament din bibliotecă; copia se editează cu același editor, fără să schimbe biblioteca. Mutare prin „Mută în…” (fără drag & drop); săptămâni: adaugă, duplică (la final), șterge (următoarele se mută). Fiecare acțiune se salvează imediat. Planul poate fi duplicat și șters (definitiv, cu copiile lui). În 3b-2 planurile sunt doar șabloane; `client_id`, `is_template`, `source_template_id`, `status` și datele vin în 3b-3 |
 | 39 | Planurile clienților (slice 3b-3) | „Atribuie clientului" (doar pe șabloane, client `ACTIVE`, început într-o zi de luni) face o copie profundă datată: `workout_plan` cu `client_id`, `source_template_id`, `start_date`, `status = ACTIVE`; antrenamentele primesc `client_id` + `scheduled_date = start_date + day_index`, `PLANNED`. Șablon = `client_id IS NULL` (fără `is_template`); `end_date` se calculează. Planuri suprapuse permise (avertisment în interfață). Copia se editează ca un șablon, cu datele sincron; doar antrenamentele `PLANNED` se modifică. „Schimbă începutul" și ștergerea doar cât timp totul e `PLANNED`; „Încheie" șterge `PLANNED` de azi înainte (fusul clientului), `status = ENDED` + `ended_at`, doar citire. În calendar antrenamentele din plan se comportă ca programările (mutare doar în intervalul planului, actualizează `day_index`; ștergerea le scoate din plan). Modificările șablonului nu ajung la copii. Totul în fila „Planuri” (Șabloane / Clienți). Acces după #31. Clientul își vede planul în 3c |
 | 40 | Antrenamentele clientului (slice 3c) | Clientul își loghează antrenamentele **live**: pornește un antrenament `PLANNED` cu data de azi sau din trecut (fusul clientului; cele viitoare doar se văd), bifează fiecare set cu valorile reale (repetări, kg, RPE, precompletate din plan; fiecare bifă se salvează imediat) și poate lăsa seturi nebifate; nu adaugă seturi sau exerciții și nu înlocuiește exerciții. Cel mult un antrenament `IN_PROGRESS` per client; „Anulează" îl readuce la `PLANNED` doar cât timp nu e bifat niciun set. „Finalizează" cere cel puțin un set bifat și cere opțional efortul (1–10, `perceived_exertion`), stelele (1–5, `feedback`) și un comentariu (`client_notes`); stelele se pot da și ulterior, o singură dată. „Omite" (motiv opțional în `client_notes`) face antrenamentul `SKIPPED`, final ca `COMPLETED`. Un antrenament `PLANNED` din trecut apare ca **ratat** (calculat, nu stocat). Doar relația `ACTIVE` permite acțiunile clientului; la `PAUSED` / `ENDED` clientul își vede antrenamentele doar pentru citire. Coach-ul modifică doar antrenamentele `PLANNED` (și la programări) și vede rezultatele în calendar și în planul clientului (stare, ratat, stele, planificat vs. realizat). La logare clientul vede notele coach-ului, pauza ca text și „Data trecută" (valorile din ultimul antrenament finalizat cu același exercițiu). Aplicația clientului: Acasă („Azi”), Antrenamente (Viitoare / Istoric), Profil. **După schimbarea coach-ului** clientul vede în Acasă, Viitoare și Istoric doar antrenamentele coach-ului curent; un antrenament `IN_PROGRESS` rămas de la coach-ul anterior rămâne înghețat (doar citire, deschis doar prin link, în nicio listă) și nu blochează pornirea altuia. Fără coach curent (relația `ENDED`), clientul își vede toate antrenamentele, doar pentru citire. Fără cronometru de pauză și fără notificări (slice 8) |
+| 41 | Progresul clientului (slice 2b) | Măsurători fără poze (pozele și MinIO rămân neconstruite). Clientul și coach-ul cu relație `ACTIVE` adaugă măsurători (greutate, procent de grăsime, circumferințele talie / șolduri / piept / braț / coapsă, notă; cel puțin o valoare); doar autorul modifică sau șterge, iar intrările unui coach care nu mai e cel curent rămân doar pentru citire. Clientul își adaugă măsurători și fără coach. Măsurătoarea are doar ziua (`measured_on`, implicit azi în fusul clientului, nu în viitor); circumferințele sunt coloane separate, nu `jsonb`. Acces după #31 (coach-ul nou vede tot istoricul). Aceeași pagină „Progres” pentru coach și client: grafic pe metrică (3 luni / 6 luni / 1 an / tot), schimbarea pe interval și istoricul; un card de progres pe pagina de profil și „Progres” în meniul clientului |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
