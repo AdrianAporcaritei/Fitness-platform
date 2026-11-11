@@ -1,5 +1,6 @@
 package com.anafitlab.backend.profile;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -336,18 +338,18 @@ class HealthNotesTest extends IntegrationTestBase {
 		int before = auditRows.all().size();
 		list(coach, client.getId()).andExpect(status().isOk());
 		List<AuditRow> rows = auditRows.all();
-		org.assertj.core.api.Assertions.assertThat(rows).hasSize(before + 1);
+		assertThat(rows).hasSize(before + 1);
 		AuditRow row = rows.stream().filter(r -> r.action().equals("ACCESS_MEDICAL_INFO")).findFirst().orElseThrow();
-		org.assertj.core.api.Assertions.assertThat(row.action()).isEqualTo("ACCESS_MEDICAL_INFO");
-		org.assertj.core.api.Assertions.assertThat(row.entityType()).isEqualTo("medical_info");
-		org.assertj.core.api.Assertions.assertThat(row.entityId()).isNull();
-		org.assertj.core.api.Assertions.assertThat(row.actorUserId()).isEqualTo(coach.getId());
-		org.assertj.core.api.Assertions.assertThat(row.subjectUserId()).isEqualTo(client.getId());
-		org.assertj.core.api.Assertions.assertThat(row.details()).isEqualTo(Map.of("count", 2));
-		org.assertj.core.api.Assertions.assertThat(row.ip()).isEqualTo("127.0.0.1");
+		assertThat(row.action()).isEqualTo("ACCESS_MEDICAL_INFO");
+		assertThat(row.entityType()).isEqualTo("medical_info");
+		assertThat(row.entityId()).isNull();
+		assertThat(row.actorUserId()).isEqualTo(coach.getId());
+		assertThat(row.subjectUserId()).isEqualTo(client.getId());
+		assertThat(row.details()).isEqualTo(Map.of("count", 2));
+		assertThat(row.ip()).isEqualTo("127.0.0.1");
 		changeStatus(link, RelationshipStatus.PAUSED);
 		list(coach, client.getId()).andExpect(status().isOk());
-		org.assertj.core.api.Assertions.assertThat(auditRows.all()).hasSize(before + 2);
+		assertThat(auditRows.all()).hasSize(before + 2);
 	}
 
 	@Test
@@ -355,7 +357,7 @@ class HealthNotesTest extends IntegrationTestBase {
 		AppUser client = client("cl@x.test");
 		createId(client, client.getId(), "one");
 		list(client, client.getId()).andExpect(status().isOk());
-		org.assertj.core.api.Assertions.assertThat(auditRows.all())
+		assertThat(auditRows.all())
 			.noneMatch(r -> r.action().equals("ACCESS_MEDICAL_INFO"));
 	}
 
@@ -366,7 +368,7 @@ class HealthNotesTest extends IntegrationTestBase {
 		CoachClient link = fixtures.link(coach, client, RelationshipStatus.ACTIVE);
 		changeStatus(link, RelationshipStatus.ENDED);
 		list(coach, client.getId()).andExpect(status().isNotFound());
-		org.assertj.core.api.Assertions.assertThat(auditRows.all()).isEmpty();
+		assertThat(auditRows.all()).isEmpty();
 	}
 
 	@Test
@@ -375,30 +377,30 @@ class HealthNotesTest extends IntegrationTestBase {
 		AppUser client = client("cl@x.test");
 		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
 		String id = createId(coach, client.getId(), "Knee");
-		clock.advance(java.time.Duration.ofSeconds(1));
+		clock.advance(Duration.ofSeconds(1));
 		replace(coach, client.getId(), id, json("INJURY", "Changed", "2025-06-01")).andExpect(status().isOk());
-		clock.advance(java.time.Duration.ofSeconds(1));
+		clock.advance(Duration.ofSeconds(1));
 		setActive(client, client.getId(), id, false).andExpect(status().isOk());
-		clock.advance(java.time.Duration.ofSeconds(1));
+		clock.advance(Duration.ofSeconds(1));
 		setActive(client, client.getId(), id, false).andExpect(status().isOk());
 		List<AuditRow> rows = auditRows.all();
-		org.assertj.core.api.Assertions.assertThat(rows).hasSize(4);
-		org.assertj.core.api.Assertions.assertThat(rows).allSatisfy(r -> {
-			org.assertj.core.api.Assertions.assertThat(r.entityType()).isEqualTo("medical_info");
-			org.assertj.core.api.Assertions.assertThat(r.entityId()).isEqualTo(UUID.fromString(id));
-			org.assertj.core.api.Assertions.assertThat(r.subjectUserId()).isEqualTo(client.getId());
+		assertThat(rows).hasSize(4);
+		assertThat(rows).allSatisfy(r -> {
+			assertThat(r.entityType()).isEqualTo("medical_info");
+			assertThat(r.entityId()).isEqualTo(UUID.fromString(id));
+			assertThat(r.subjectUserId()).isEqualTo(client.getId());
 		});
-		org.assertj.core.api.Assertions.assertThat(rows.get(0).action()).isEqualTo("CREATE");
-		org.assertj.core.api.Assertions.assertThat(rows.get(0).details()).isNull();
-		org.assertj.core.api.Assertions.assertThat(rows.get(0).actorUserId()).isEqualTo(coach.getId());
-		org.assertj.core.api.Assertions.assertThat(rows.get(1).action()).isEqualTo("UPDATE");
-		org.assertj.core.api.Assertions.assertThat(rows.get(1).details()).isEqualTo(Map.of("fields", List.of("description")));
-		org.assertj.core.api.Assertions.assertThat(rows.get(1).actorUserId()).isEqualTo(coach.getId());
-		org.assertj.core.api.Assertions.assertThat(rows.get(2).action()).isEqualTo("UPDATE");
-		org.assertj.core.api.Assertions.assertThat(rows.get(2).details()).isEqualTo(Map.of("fields", List.of("active")));
-		org.assertj.core.api.Assertions.assertThat(rows.get(2).actorUserId()).isEqualTo(client.getId());
-		org.assertj.core.api.Assertions.assertThat(rows.get(3).details()).isEqualTo(Map.of("fields", List.of()));
-		org.assertj.core.api.Assertions.assertThat(rows.get(3).actorUserId()).isEqualTo(client.getId());
+		assertThat(rows.get(0).action()).isEqualTo("CREATE");
+		assertThat(rows.get(0).details()).isNull();
+		assertThat(rows.get(0).actorUserId()).isEqualTo(coach.getId());
+		assertThat(rows.get(1).action()).isEqualTo("UPDATE");
+		assertThat(rows.get(1).details()).isEqualTo(Map.of("fields", List.of("description")));
+		assertThat(rows.get(1).actorUserId()).isEqualTo(coach.getId());
+		assertThat(rows.get(2).action()).isEqualTo("UPDATE");
+		assertThat(rows.get(2).details()).isEqualTo(Map.of("fields", List.of("active")));
+		assertThat(rows.get(2).actorUserId()).isEqualTo(client.getId());
+		assertThat(rows.get(3).details()).isEqualTo(Map.of("fields", List.of()));
+		assertThat(rows.get(3).actorUserId()).isEqualTo(client.getId());
 	}
 
 	@Test
@@ -409,7 +411,7 @@ class HealthNotesTest extends IntegrationTestBase {
 		String id = createId(client, client.getId(), "Knee");
 		int before = auditRows.all().size();
 		replace(coach, client.getId(), id, json("INJURY", "Changed", null)).andExpect(status().isForbidden());
-		org.assertj.core.api.Assertions.assertThat(auditRows.all()).hasSize(before);
+		assertThat(auditRows.all()).hasSize(before);
 	}
 
 }

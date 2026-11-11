@@ -137,6 +137,25 @@ class RelationshipsTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void coachEndingTheRelationshipIsAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		UUID linkId = jdbc.queryForObject("SELECT id FROM coach_client WHERE client_id = ?", UUID.class,
+				client.getId());
+		setStatus(coach, client.getId(), "ENDED").andExpect(status().isOk());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(1);
+		AuditRow row = rows.get(0);
+		assertThat(row.action()).isEqualTo("UPDATE");
+		assertThat(row.entityType()).isEqualTo("coach_client");
+		assertThat(row.entityId()).isEqualTo(linkId);
+		assertThat(row.actorUserId()).isEqualTo(coach.getId());
+		assertThat(row.subjectUserId()).isEqualTo(client.getId());
+		assertThat(row.details()).isEqualTo(Map.of("from", "ACTIVE", "to", "ENDED"));
+	}
+
+	@Test
 	void invalidTransition() throws Exception {
 		AppUser coach = coach("c@x.test");
 		AppUser client = client("cl@x.test");

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -75,7 +76,7 @@ class AuditLogTest extends IntegrationTestBase {
 		assertThat(row.entityType()).isEqualTo("goal");
 		assertThat(row.entityId()).isEqualTo(goal);
 		assertThat(row.subjectUserId()).isEqualTo(actor.getId());
-		assertThat(row.details()).isEqualTo(java.util.Map.of("fields", List.of("status")));
+		assertThat(row.details()).isEqualTo(Map.of("fields", List.of("status")));
 		assertThat(row.occurredAt()).isEqualTo(TestSupportConfig.START);
 		assertThat(row.ip()).isNull();
 	}

@@ -41,7 +41,11 @@ public class AuditLog {
 		writer.insert(actorId, event, currentIp(), clock.instant());
 	}
 
-	/** Own transaction, for events with no business change to join (failed login). A failure is logged and swallowed. */
+	/**
+	 * Own transaction, for events with no business change to join (failed login). A failure is logged and swallowed.
+	 * Runs on a separate connection, so it cannot see the caller's uncommitted rows, would block on rows the caller
+	 * has locked, and must not be called while the caller's transaction holds a connection (pool starvation).
+	 */
 	public void recordIndependently(UUID actorId, AuditEvent event) {
 		try {
 			String ip = currentIp();
@@ -49,7 +53,7 @@ public class AuditLog {
 			independent.executeWithoutResult(status -> writer.insert(actorId, event, ip, occurredAt));
 		}
 		catch (RuntimeException e) {
-			log.warn("Audit write failed: {} {}", event.action(), event.entityType());
+			log.warn("Audit write failed: {} {} ({})", event.action(), event.entityType(), e.getClass().getSimpleName());
 		}
 	}
 

@@ -28,7 +28,6 @@ import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.support.AuditRows;
 import com.anafitlab.backend.support.AuditRows.AuditRow;
-import java.time.Duration;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.TestFixtures;
@@ -245,6 +244,13 @@ class ClientProfileTest extends IntegrationTestBase {
 		assertThat(rows.get(1).action()).isEqualTo("UPDATE");
 		assertThat(rows.get(1).actorUserId()).isEqualTo(coach.getId());
 		assertThat(rows.get(1).details()).isEqualTo(Map.of("fields", List.of("heightCm", "activityLevel")));
+	}
+
+	@Test
+	void rejectedProfileSaveIsNotAudited() throws Exception {
+		AppUser client = client("cl@x.test");
+		save(client, client.getId(), body("1990-05-20", "999", "")).andExpect(status().isBadRequest());
+		assertThat(auditRows.all()).isEmpty();
 	}
 
 }
