@@ -2,6 +2,7 @@ package com.anafitlab.backend.client.service;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,10 @@ import com.anafitlab.backend.client.entity.CoachProfile;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.client.repository.CoachProfileRepository;
+import com.anafitlab.backend.common.audit.AuditAction;
+import com.anafitlab.backend.common.audit.AuditEntityType;
+import com.anafitlab.backend.common.audit.AuditEvent;
+import com.anafitlab.backend.common.audit.AuditLog;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.security.CurrentUser;
 
@@ -28,12 +33,15 @@ public class RelationshipService {
 	private final CoachProfileRepository profiles;
 	private final Clock clock;
 
+	private final AuditLog audit;
+
 	RelationshipService(CoachClientRepository links, AppUserRepository users, CoachProfileRepository profiles,
-			Clock clock) {
+			Clock clock, AuditLog audit) {
 		this.links = links;
 		this.users = users;
 		this.profiles = profiles;
 		this.clock = clock;
+		this.audit = audit;
 	}
 
 	@Transactional
@@ -41,7 +49,9 @@ public class RelationshipService {
 		CoachClient link = links.findCurrentByCoachIdAndClientIdForUpdate(coach.id(), clientId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLIENT_NOT_FOUND"));
 		RelationshipTransitions.require(link.getStatus(), target);
+		RelationshipStatus from = link.getStatus();
 		end(link, target);
+		recordChange(coach.id(), link, from, target);
 		AppUser client = users.findById(clientId)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLIENT_NOT_FOUND"));
 		return toResponse(links.save(link), client);
@@ -64,8 +74,15 @@ public class RelationshipService {
 		CoachClient link = links.findCurrentByClientIdForUpdate(client.id())
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NO_COACH"));
 		RelationshipTransitions.require(link.getStatus(), RelationshipStatus.ENDED);
+		RelationshipStatus from = link.getStatus();
 		end(link, RelationshipStatus.ENDED);
 		links.save(link);
+		recordChange(client.id(), link, from, RelationshipStatus.ENDED);
+	}
+
+	private void recordChange(UUID actorId, CoachClient link, RelationshipStatus from, RelationshipStatus to) {
+		audit.record(actorId, AuditEvent.of(AuditAction.UPDATE, AuditEntityType.COACH_CLIENT, link.getId(),
+				link.getClientId(), Map.of("from", from.name(), "to", to.name())));
 	}
 
 	private CoachClient currentLink(CurrentUser client) {

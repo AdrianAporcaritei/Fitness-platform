@@ -32,6 +32,8 @@ import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.common.mail.OutgoingEmail;
+import com.anafitlab.backend.support.AuditRows;
+import com.anafitlab.backend.support.AuditRows.AuditRow;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.RecordingEmailSender;
@@ -58,6 +60,9 @@ class CoachSignupAndLoginTest extends IntegrationTestBase {
 
 	@Autowired
 	JsonMapper json;
+
+	@Autowired
+	AuditRows auditRows;
 
 	private MockHttpServletRequestBuilder signup(String email, String password, String locale, String timezone,
 			String ip) throws Exception {
@@ -161,6 +166,75 @@ class CoachSignupAndLoginTest extends IntegrationTestBase {
 		mockMvc.perform(login("coach@x.test", TestFixtures.PASSWORD))
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.code").value("ACCOUNT_SUSPENDED"));
+	}
+
+	@Test
+	void loginIsAudited() throws Exception {
+		AppUser user = fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach@x.test");
+		mockMvc.perform(login("coach@x.test", TestFixtures.PASSWORD)).andExpect(status().isOk());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(1);
+		AuditRow row = rows.get(0);
+		assertThat(row.action()).isEqualTo("LOGIN");
+		assertThat(row.entityType()).isEqualTo("app_user");
+		assertThat(row.actorUserId()).isEqualTo(user.getId());
+		assertThat(row.subjectUserId()).isEqualTo(user.getId());
+		assertThat(row.entityId()).isEqualTo(user.getId());
+		assertThat(row.details()).isNull();
+	}
+
+	@Test
+	void badPasswordLoginIsAudited() throws Exception {
+		AppUser user = fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach@x.test");
+		mockMvc.perform(login("coach@x.test", "wrong-password-1")).andExpect(status().isUnauthorized());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(1);
+		AuditRow row = rows.get(0);
+		assertThat(row.action()).isEqualTo("LOGIN_FAILED");
+		assertThat(row.entityType()).isEqualTo("app_user");
+		assertThat(row.actorUserId()).isNull();
+		assertThat(row.subjectUserId()).isEqualTo(user.getId());
+		assertThat(row.entityId()).isEqualTo(user.getId());
+		assertThat(row.details()).isEqualTo(Map.of("reason", "INVALID_CREDENTIALS"));
+	}
+
+	@Test
+	void suspendedLoginIsAudited() throws Exception {
+		AppUser user = fixtures.user(Role.COACH, UserStatus.SUSPENDED, "coach@x.test");
+		mockMvc.perform(login("coach@x.test", TestFixtures.PASSWORD)).andExpect(status().isForbidden());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(1);
+		AuditRow row = rows.get(0);
+		assertThat(row.action()).isEqualTo("LOGIN_FAILED");
+		assertThat(row.actorUserId()).isNull();
+		assertThat(row.subjectUserId()).isEqualTo(user.getId());
+		assertThat(row.entityId()).isEqualTo(user.getId());
+		assertThat(row.details()).isEqualTo(Map.of("reason", "ACCOUNT_SUSPENDED"));
+	}
+
+	@Test
+	void unknownEmailLoginStoresNoEmail() throws Exception {
+		mockMvc.perform(login("nobody@example.com", "wrong-password-1")).andExpect(status().isUnauthorized());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(1);
+		AuditRow row = rows.get(0);
+		assertThat(row.action()).isEqualTo("LOGIN_FAILED");
+		assertThat(row.actorUserId()).isNull();
+		assertThat(row.subjectUserId()).isNull();
+		assertThat(row.entityId()).isNull();
+		assertThat(row.details()).isEqualTo(Map.of("reason", "INVALID_CREDENTIALS"));
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE details::text ILIKE '%nobody%'",
+				Integer.class)).isZero();
+	}
+
+	@Test
+	void rateLimitedLoginIsNotAudited() throws Exception {
+		fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach@x.test");
+		for (int i = 0; i < 5; i++) {
+			mockMvc.perform(login("coach@x.test", "wrong-password-1")).andExpect(status().isUnauthorized());
+		}
+		mockMvc.perform(login("coach@x.test", "wrong-password-1")).andExpect(status().isTooManyRequests());
+		assertThat(auditRows.all()).hasSize(5).allSatisfy(r -> assertThat(r.action()).isEqualTo("LOGIN_FAILED"));
 	}
 
 	@Test

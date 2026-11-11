@@ -2,6 +2,8 @@ package com.anafitlab.backend.auth.service;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,6 +22,10 @@ import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.auth.repository.AppUserRepository;
 import com.anafitlab.backend.client.entity.CoachProfile;
 import com.anafitlab.backend.client.repository.CoachProfileRepository;
+import com.anafitlab.backend.common.audit.AuditAction;
+import com.anafitlab.backend.common.audit.AuditEntityType;
+import com.anafitlab.backend.common.audit.AuditEvent;
+import com.anafitlab.backend.common.audit.AuditLog;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.RateLimitedException;
 import com.anafitlab.backend.common.ratelimit.RateLimitProperties;
@@ -45,13 +51,14 @@ public class AuthService {
 	private final PasswordEncoder passwordEncoder;
 	private final RefreshTokenService refreshTokens;
 	private final Clock clock;
+	private final AuditLog audit;
 
 	/** Verified against when the email is unknown, so both failures cost the same time. */
 	private final String dummyHash;
 
 	AuthService(RateLimiter rateLimiter, RateLimitProperties limits, UserRegistrar registrar, CoachProfileRepository coachProfiles,
 			ActionTokenService actionTokens, AccountEmails emails, SessionFactory sessions, AppUserRepository users,
-			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, Clock clock) {
+			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, Clock clock, AuditLog audit) {
 		this.rateLimiter = rateLimiter;
 		this.limits = limits;
 		this.registrar = registrar;
@@ -63,6 +70,7 @@ public class AuthService {
 		this.passwordEncoder = passwordEncoder;
 		this.refreshTokens = refreshTokens;
 		this.clock = clock;
+		this.audit = audit;
 		this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
 	}
 
@@ -96,15 +104,26 @@ public class AuthService {
 		String hash = user != null ? user.getPasswordHash() : dummyHash;
 		boolean matches = passwordEncoder.matches(request.password(), hash);
 		if (user == null || !matches) {
+			recordFailure(user, "INVALID_CREDENTIALS");
 			throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS");
 		}
 		rateLimiter.refund(LOGIN_EMAIL_BUCKET, email);
 		rateLimiter.refund(LOGIN_IP_BUCKET, ip);
 		if (user.getStatus() == UserStatus.SUSPENDED) {
+			recordFailure(user, "ACCOUNT_SUSPENDED");
 			throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_SUSPENDED");
 		}
 		user.setLastLoginAt(clock.instant());
+		audit.record(user.getId(),
+				AuditEvent.of(AuditAction.LOGIN, AuditEntityType.APP_USER, user.getId(), user.getId(), null));
 		return sessions.create(user);
+	}
+
+	/** Independent of the request transaction, which rolls back on the 401/403. Never stores the email. */
+	private void recordFailure(AppUser user, String reason) {
+		UUID id = user == null ? null : user.getId();
+		audit.recordIndependently(null,
+				AuditEvent.of(AuditAction.LOGIN_FAILED, AuditEntityType.APP_USER, id, id, Map.of("reason", reason)));
 	}
 
 	/** Not transactional itself: the rotation transaction must commit its revocations even on 401/403. */

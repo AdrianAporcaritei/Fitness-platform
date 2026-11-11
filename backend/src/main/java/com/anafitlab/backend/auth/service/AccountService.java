@@ -1,6 +1,8 @@
 package com.anafitlab.backend.auth.service;
 
 import java.time.Clock;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +17,10 @@ import com.anafitlab.backend.auth.entity.ActionTokenPurpose;
 import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.auth.repository.AppUserRepository;
+import com.anafitlab.backend.common.audit.AuditAction;
+import com.anafitlab.backend.common.audit.AuditEntityType;
+import com.anafitlab.backend.common.audit.AuditEvent;
+import com.anafitlab.backend.common.audit.AuditLog;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.ratelimit.RateLimitProperties;
 import com.anafitlab.backend.common.ratelimit.RateLimiter;
@@ -33,10 +39,12 @@ public class AccountService {
 	private final RefreshTokenService refreshTokens;
 	private final SessionFactory sessions;
 	private final Clock clock;
+	private final AuditLog audit;
 
 	AccountService(CurrentUserAccounts accounts, ActionTokenService actionTokens, AppUserRepository users,
 			AccountEmails emails, RateLimiter rateLimiter, RateLimitProperties limits,
-			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, SessionFactory sessions, Clock clock) {
+			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, SessionFactory sessions, Clock clock,
+			AuditLog audit) {
 		this.accounts = accounts;
 		this.actionTokens = actionTokens;
 		this.users = users;
@@ -47,6 +55,7 @@ public class AccountService {
 		this.refreshTokens = refreshTokens;
 		this.sessions = sessions;
 		this.clock = clock;
+		this.audit = audit;
 	}
 
 	@Transactional(readOnly = true)
@@ -129,6 +138,7 @@ public class AccountService {
 			user.setStatus(UserStatus.ACTIVE);
 		}
 		users.saveAndFlush(user);
+		recordPasswordChange(user, "RESET");
 		refreshTokens.revokeAllForUser(user.getId());
 		return sessions.create(user);
 	}
@@ -143,7 +153,13 @@ public class AccountService {
 		rateLimiter.refund(AuthService.LOGIN_EMAIL_BUCKET, user.getEmail());
 		user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
 		users.saveAndFlush(user);
+		recordPasswordChange(user, "CHANGE");
 		refreshTokens.revokeAllExceptFamilyOf(user.getId(), request.refreshToken());
+	}
+
+	private void recordPasswordChange(AppUser user, String kind) {
+		audit.record(user.getId(), AuditEvent.of(AuditAction.UPDATE, AuditEntityType.APP_USER, user.getId(),
+				user.getId(), Map.of("fields", List.of("password"), "kind", kind)));
 	}
 
 }
