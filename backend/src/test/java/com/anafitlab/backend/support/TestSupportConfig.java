@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 
 @TestConfiguration(proxyBeanMethods = false)
-@Import(TestFixtures.class)
+@Import({TestFixtures.class, AuditRows.class})
 public class TestSupportConfig {
 
 	public static final Instant START = Instant.parse("2026-01-15T10:00:00Z");

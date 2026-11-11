@@ -250,6 +250,23 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT recorded_by FROM progress_measurement", UUID.class)).isNull();
 	}
 
+	@Test
+	void auditLogRejectsUnknownAction() {
+		assertThatThrownBy(() -> insertAudit("EXPORT", "goal")).isInstanceOf(DataIntegrityViolationException.class)
+			.hasMessageContaining("ck_audit_action");
+	}
+
+	@Test
+	void auditLogRejectsUnknownEntityType() {
+		assertThatThrownBy(() -> insertAudit("CREATE", "workout")).isInstanceOf(DataIntegrityViolationException.class)
+			.hasMessageContaining("ck_audit_entity_type");
+	}
+
+	private void insertAudit(String action, String entityType) {
+		jdbc.update("INSERT INTO audit_log (action, entity_type, occurred_at) VALUES (?, ?, now())", action,
+				entityType);
+	}
+
 	private void insertExercise(String primary, String secondary, String equipment, UUID ownerId) {
 		jdbc.update("""
 				INSERT INTO exercise (name, primary_muscle_group, secondary_muscle_groups, equipment, owner_id)
