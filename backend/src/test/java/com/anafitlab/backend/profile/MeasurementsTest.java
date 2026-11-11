@@ -1,5 +1,6 @@
 package com.anafitlab.backend.profile;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -11,6 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +32,8 @@ import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
+import com.anafitlab.backend.support.AuditRows;
+import com.anafitlab.backend.support.AuditRows.AuditRow;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.TestFixtures;
@@ -39,6 +44,9 @@ class MeasurementsTest extends IntegrationTestBase {
 
 	@Autowired
 	MockMvc mockMvc;
+
+	@Autowired
+	AuditRows auditRows;
 
 	@Autowired
 	TestFixtures fixtures;
@@ -311,6 +319,58 @@ class MeasurementsTest extends IntegrationTestBase {
 		String id = createId(client, client.getId(), day("2026-11-09", "70"));
 		remove(client, client.getId(), id).andExpect(status().isNoContent());
 		list(client, client.getId()).andExpect(jsonPath("$.items", hasSize(0)));
+	}
+
+	@Test
+	void measurementChangesAreAudited() throws Exception {
+		AppUser client = client("cl@x.test");
+		String id = createId(client, client.getId(), day("2026-11-09", "72.4"));
+		testClock.advance(Duration.ofSeconds(1));
+		replace(client, client.getId(), id,
+				"{\"measuredOn\":\"2026-11-09\",\"weightKg\":73,\"notes\":\"after lunch\"}")
+			.andExpect(status().isOk());
+		testClock.advance(Duration.ofSeconds(1));
+		remove(client, client.getId(), id).andExpect(status().isNoContent());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(3);
+		assertThat(rows).allSatisfy(r -> {
+			assertThat(r.entityType()).isEqualTo("progress_measurement");
+			assertThat(r.entityId()).isEqualTo(UUID.fromString(id));
+			assertThat(r.actorUserId()).isEqualTo(client.getId());
+			assertThat(r.subjectUserId()).isEqualTo(client.getId());
+		});
+		assertThat(rows.get(0).action()).isEqualTo("CREATE");
+		assertThat(rows.get(0).details()).isNull();
+		assertThat(rows.get(1).action()).isEqualTo("UPDATE");
+		assertThat(rows.get(1).details()).isEqualTo(Map.of("fields", List.of("weightKg", "notes")));
+		assertThat(rows.get(2).action()).isEqualTo("DELETE");
+		assertThat(rows.get(2).details()).isNull();
+	}
+
+	@Test
+	void unchangedUpdateLogsEmptyFields() throws Exception {
+		AppUser client = client("cl@x.test");
+		String id = createId(client, client.getId(), day("2026-11-09", "72.4"));
+		testClock.advance(Duration.ofSeconds(1));
+		replace(client, client.getId(), id, day("2026-11-09", "72.40")).andExpect(status().isOk());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(2);
+		assertThat(rows.get(1).action()).isEqualTo("UPDATE");
+		assertThat(rows.get(1).details()).isEqualTo(Map.of("fields", List.of()));
+	}
+
+	@Test
+	void rejectedWritesAreNotAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		CoachClient link = fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = createId(client, client.getId(), day("2026-11-09", "70"));
+		int before = auditRows.all().size();
+		create(client, client.getId(), day("2026-11-09", "400.5")).andExpect(status().isBadRequest());
+		replace(coach, client.getId(), id, day("2026-11-09", "75")).andExpect(status().isForbidden());
+		changeStatus(link, RelationshipStatus.PAUSED);
+		create(coach, client.getId(), day("2026-11-09", "71")).andExpect(status().isNotFound());
+		assertThat(auditRows.all()).hasSize(before);
 	}
 
 }

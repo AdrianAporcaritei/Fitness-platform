@@ -11,6 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
+import com.anafitlab.backend.common.audit.AuditEntityType;
+import com.anafitlab.backend.common.audit.AuditEvent;
+import com.anafitlab.backend.common.audit.AuditLog;
+import com.anafitlab.backend.common.audit.ChangedFields;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.error.FieldValidationException.FieldViolation;
@@ -29,13 +33,15 @@ public class MeasurementService {
 	private final ProgressMeasurementRepository measurements;
 	private final AuthorLookup authors;
 	private final ClientToday clientToday;
+	private final AuditLog audit;
 
 	MeasurementService(ClientAccessPolicy policy, ProgressMeasurementRepository measurements, AuthorLookup authors,
-			ClientToday clientToday) {
+			ClientToday clientToday, AuditLog audit) {
 		this.policy = policy;
 		this.measurements = measurements;
 		this.authors = authors;
 		this.clientToday = clientToday;
+		this.audit = audit;
 	}
 
 	/** Newest day first, then newest entry first; {@code from} (nullable) is inclusive. */
@@ -61,7 +67,9 @@ public class MeasurementService {
 		measurement.setClientId(clientId);
 		measurement.setRecordedBy(current.id());
 		apply(measurement, request);
-		return respond(measurements.saveAndFlush(measurement), current);
+		ProgressMeasurement saved = measurements.saveAndFlush(measurement);
+		audit.record(current.id(), AuditEvent.created(AuditEntityType.PROGRESS_MEASUREMENT, saved.getId(), clientId));
+		return respond(saved, current);
 	}
 
 	/** Full replacement; author only. */
@@ -70,14 +78,31 @@ public class MeasurementService {
 		policy.requireWriteAccess(current, clientId);
 		ProgressMeasurement measurement = findOwned(current, clientId, id);
 		validate(clientId, request);
+		List<String> changed = ChangedFields.start()
+			.compare("measuredOn", measurement.getMeasuredOn(), request.measuredOn())
+			.compare("weightKg", measurement.getWeightKg(), request.weightKg())
+			.compare("bodyFatPct", measurement.getBodyFatPct(), request.bodyFatPct())
+			.compare("waistCm", measurement.getWaistCm(), request.waistCm())
+			.compare("hipsCm", measurement.getHipsCm(), request.hipsCm())
+			.compare("chestCm", measurement.getChestCm(), request.chestCm())
+			.compare("armCm", measurement.getArmCm(), request.armCm())
+			.compare("thighCm", measurement.getThighCm(), request.thighCm())
+			.compare("notes", measurement.getNotes(), request.notes())
+			.names();
 		apply(measurement, request);
-		return respond(measurements.saveAndFlush(measurement), current);
+		ProgressMeasurement saved = measurements.saveAndFlush(measurement);
+		audit.record(current.id(),
+				AuditEvent.updated(AuditEntityType.PROGRESS_MEASUREMENT, saved.getId(), clientId, changed));
+		return respond(saved, current);
 	}
 
 	@Transactional
 	public void delete(CurrentUser current, UUID clientId, UUID id) {
 		policy.requireWriteAccess(current, clientId);
-		measurements.delete(findOwned(current, clientId, id));
+		ProgressMeasurement measurement = findOwned(current, clientId, id);
+		measurements.delete(measurement);
+		audit.record(current.id(),
+				AuditEvent.deleted(AuditEntityType.PROGRESS_MEASUREMENT, measurement.getId(), clientId));
 	}
 
 	/** Unknown id or another client's measurement is 404; someone else's entry is 403. */

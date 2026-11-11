@@ -1,14 +1,18 @@
 package com.anafitlab.backend.profile;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -22,6 +26,9 @@ import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
+import com.anafitlab.backend.support.AuditRows;
+import com.anafitlab.backend.support.AuditRows.AuditRow;
+import java.time.Duration;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.TestFixtures;
@@ -33,6 +40,9 @@ class ClientProfileTest extends IntegrationTestBase {
 
 	@Autowired
 	MockMvc mockMvc;
+
+	@Autowired
+	AuditRows auditRows;
 
 	@Autowired
 	TestFixtures fixtures;
@@ -211,6 +221,30 @@ class ClientProfileTest extends IntegrationTestBase {
 		AppUser client = client("cl@x.test");
 		clock.set(Instant.parse("2026-01-15T23:30:00Z"));
 		save(client, client.getId(), body("2012-01-16", "170", "")).andExpect(status().isCreated());
+	}
+
+	@Test
+	void profileSavesAreAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		save(client, client.getId(), valid("")).andExpect(status().isCreated());
+		clock.advance(Duration.ofSeconds(1));
+		save(coach, client.getId(), body("1990-05-20", "172", "").replace("MODERATE", "ACTIVE"))
+			.andExpect(status().isOk());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(2);
+		assertThat(rows).allSatisfy(r -> {
+			assertThat(r.entityType()).isEqualTo("client_profile");
+			assertThat(r.entityId()).isEqualTo(client.getId());
+			assertThat(r.subjectUserId()).isEqualTo(client.getId());
+		});
+		assertThat(rows.get(0).action()).isEqualTo("CREATE");
+		assertThat(rows.get(0).actorUserId()).isEqualTo(client.getId());
+		assertThat(rows.get(0).details()).isNull();
+		assertThat(rows.get(1).action()).isEqualTo("UPDATE");
+		assertThat(rows.get(1).actorUserId()).isEqualTo(coach.getId());
+		assertThat(rows.get(1).details()).isEqualTo(Map.of("fields", List.of("heightCm", "activityLevel")));
 	}
 
 }

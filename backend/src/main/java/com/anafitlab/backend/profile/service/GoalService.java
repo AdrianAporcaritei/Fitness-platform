@@ -16,6 +16,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
+import com.anafitlab.backend.common.audit.AuditEntityType;
+import com.anafitlab.backend.common.audit.AuditEvent;
+import com.anafitlab.backend.common.audit.AuditLog;
+import com.anafitlab.backend.common.audit.ChangedFields;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.error.FieldValidationException.FieldViolation;
@@ -41,12 +45,15 @@ public class GoalService {
 	private final GoalRepository goals;
 	private final AuthorLookup authors;
 	private final Clock clock;
+	private final AuditLog audit;
 
-	GoalService(ClientAccessPolicy policy, GoalRepository goals, AuthorLookup authors, Clock clock) {
+	GoalService(ClientAccessPolicy policy, GoalRepository goals, AuthorLookup authors, Clock clock,
+			AuditLog audit) {
 		this.policy = policy;
 		this.goals = goals;
 		this.authors = authors;
 		this.clock = clock;
+		this.audit = audit;
 	}
 
 	/** ACTIVE goals first (newest {@code createdAt} first), then closed goals (newest {@code closedAt} first). */
@@ -79,7 +86,9 @@ public class GoalService {
 		goal.setStatus(GoalStatus.ACTIVE);
 		goal.setSetBy(current.id());
 		apply(goal, request);
-		return respond(goals.saveAndFlush(goal), current);
+		Goal saved = goals.saveAndFlush(goal);
+		audit.record(current.id(), AuditEvent.created(AuditEntityType.GOAL, saved.getId(), clientId));
+		return respond(saved, current);
 	}
 
 	/** Full replacement of the create fields; author only, ACTIVE goals only. */
@@ -92,8 +101,18 @@ public class GoalService {
 		}
 		request = rounded(request);
 		validate(request);
+		List<String> changed = ChangedFields.start()
+			.compare("type", goal.getType(), request.type())
+			.compare("description", goal.getDescription(), normalized(request.description()))
+			.compare("startValue", goal.getStartValue(), request.startValue())
+			.compare("targetValue", goal.getTargetValue(), request.targetValue())
+			.compare("unit", goal.getUnit(), request.unit())
+			.compare("targetDate", goal.getTargetDate(), request.targetDate())
+			.names();
 		apply(goal, request);
-		return respond(goals.saveAndFlush(goal), current);
+		Goal saved = goals.saveAndFlush(goal);
+		audit.record(current.id(), AuditEvent.updated(AuditEntityType.GOAL, saved.getId(), clientId, changed));
+		return respond(saved, current);
 	}
 
 	@Transactional
@@ -105,7 +124,10 @@ public class GoalService {
 		}
 		goal.setStatus(status);
 		goal.setClosedAt(Instant.now(clock));
-		return respond(goals.saveAndFlush(goal), current);
+		Goal saved = goals.saveAndFlush(goal);
+		audit.record(current.id(),
+				AuditEvent.updated(AuditEntityType.GOAL, saved.getId(), clientId, List.of("status")));
+		return respond(saved, current);
 	}
 
 	/** Unknown id or another client's goal is 404; an already closed goal is 409. */

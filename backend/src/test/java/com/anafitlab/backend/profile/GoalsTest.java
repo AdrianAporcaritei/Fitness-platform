@@ -1,5 +1,6 @@
 package com.anafitlab.backend.profile;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -9,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -25,6 +28,8 @@ import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
+import com.anafitlab.backend.support.AuditRows;
+import com.anafitlab.backend.support.AuditRows.AuditRow;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.TestFixtures;
@@ -35,6 +40,9 @@ class GoalsTest extends IntegrationTestBase {
 
 	@Autowired
 	MockMvc mockMvc;
+
+	@Autowired
+	AuditRows auditRows;
 
 	@Autowired
 	TestFixtures fixtures;
@@ -403,6 +411,34 @@ class GoalsTest extends IntegrationTestBase {
 		list(admin, client.getId()).andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
 		create(admin, client.getId(), simple("MAINTENANCE")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void goalChangesAreAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = JsonPath.read(create(coach, client.getId(), measured("WEIGHT_LOSS", "90", "80", "KG"))
+			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+		testClock.advance(Duration.ofSeconds(1));
+		replace(coach, client.getId(), id, measured("WEIGHT_LOSS", "90.00", "75", "KG")).andExpect(status().isOk());
+		testClock.advance(Duration.ofSeconds(1));
+		close(client, client.getId(), id, "ACHIEVED").andExpect(status().isOk());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(3);
+		assertThat(rows).allSatisfy(r -> {
+			assertThat(r.entityType()).isEqualTo("goal");
+			assertThat(r.entityId()).isEqualTo(UUID.fromString(id));
+			assertThat(r.subjectUserId()).isEqualTo(client.getId());
+		});
+		assertThat(rows.get(0).action()).isEqualTo("CREATE");
+		assertThat(rows.get(0).actorUserId()).isEqualTo(coach.getId());
+		assertThat(rows.get(0).details()).isNull();
+		assertThat(rows.get(1).action()).isEqualTo("UPDATE");
+		assertThat(rows.get(1).details()).isEqualTo(Map.of("fields", List.of("targetValue")));
+		assertThat(rows.get(2).action()).isEqualTo("UPDATE");
+		assertThat(rows.get(2).actorUserId()).isEqualTo(client.getId());
+		assertThat(rows.get(2).details()).isEqualTo(Map.of("fields", List.of("status")));
 	}
 
 }

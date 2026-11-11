@@ -13,6 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
+import com.anafitlab.backend.common.audit.AuditEntityType;
+import com.anafitlab.backend.common.audit.AuditEvent;
+import com.anafitlab.backend.common.audit.AuditLog;
+import com.anafitlab.backend.common.audit.ChangedFields;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.error.FieldValidationException.FieldViolation;
@@ -39,11 +43,14 @@ public class ClientProfileService {
 	private final ClientAccessPolicy policy;
 	private final ClientProfileRepository profiles;
 	private final ClientToday today;
+	private final AuditLog audit;
 
-	ClientProfileService(ClientAccessPolicy policy, ClientProfileRepository profiles, ClientToday today) {
+	ClientProfileService(ClientAccessPolicy policy, ClientProfileRepository profiles, ClientToday today,
+			AuditLog audit) {
 		this.policy = policy;
 		this.profiles = profiles;
 		this.today = today;
+		this.audit = audit;
 	}
 
 	@Transactional(readOnly = true)
@@ -69,13 +76,24 @@ public class ClientProfileService {
 			profile = new ClientProfile();
 			profile.setUserId(clientId);
 		}
+		List<String> changed = created ? List.of() : ChangedFields.start()
+			.compare("birthDate", profile.getBirthDate(), request.birthDate())
+			.compare("sex", profile.getSex(), request.sex())
+			.compare("heightCm", profile.getHeightCm(), height)
+			.compare("activityLevel", profile.getActivityLevel(), request.activityLevel())
+			.compare("dietaryPreference", profile.getDietaryPreference(), request.dietaryPreference())
+			.compare("bmrFormula", profile.getBmrFormula(), formula)
+			.names();
 		profile.setBirthDate(request.birthDate());
 		profile.setSex(request.sex());
 		profile.setHeightCm(height);
 		profile.setActivityLevel(request.activityLevel());
 		profile.setDietaryPreference(request.dietaryPreference());
 		profile.setBmrFormula(formula);
-		return new SaveResult(ClientProfileResponse.from(profiles.saveAndFlush(profile)), created);
+		ClientProfile saved = profiles.saveAndFlush(profile);
+		audit.record(current.id(), created ? AuditEvent.created(AuditEntityType.CLIENT_PROFILE, clientId, clientId)
+				: AuditEvent.updated(AuditEntityType.CLIENT_PROFILE, clientId, clientId, changed));
+		return new SaveResult(ClientProfileResponse.from(saved), created);
 	}
 
 	/** {@code height} is the rounded value that will be stored; {@code today} is the client's own date. */
