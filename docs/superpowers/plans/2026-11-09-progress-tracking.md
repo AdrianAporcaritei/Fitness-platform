@@ -153,3 +153,9 @@
 
 - [ ] Run backend, app and the full suites; the user checks in the browser: as the client add weekly weigh-ins (one back-dated, one with a decimal comma in RO), check the chart, metric chips and ranges, edit and delete own entries; as the coach add one, the client sees "by …"; pause the relationship → coach read-only; 390 px layout.
 - [ ] Append "Verification (date)" notes to this plan, commit `docs: progress tracking verification notes`; delete `.superpowers/sdd/2026-11-09-progress-tracking` if used; merge only with the user's consent.
+
+## Verification (2026-11-12)
+
+- Backend 622 tests and app 754 tests green on master after the 2b + 2c merge (bff2c50); `flutter analyze` clean.
+- The user checked the progress pages in the browser (client weigh-ins incl. back-dated and decimal comma in RO, chart chips and ranges, edit/delete own entries, coach entry shown "by …", paused coach read-only, 390 px layout): looks good.
+- Follow-up from the check: body composition values (fat mass kg, muscle mass %, muscle mass kg) added as decision #43, merged in c5f4c3a.
