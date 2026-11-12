@@ -271,6 +271,26 @@ class MeasurementsTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void bodyCompositionIsStoredAndReturned() throws Exception {
+		AppUser client = client("cl@x.test");
+		String id = createId(client, client.getId(),
+				"{\"measuredOn\":\"2026-11-09\",\"fatMassKg\":14.26,\"musclePct\":41.2,\"muscleMassKg\":30.5}");
+		list(client, client.getId()).andExpect(status().isOk())
+			.andExpect(jsonPath("$.items[0].id").value(id))
+			.andExpect(jsonPath("$.items[0].fatMassKg").value(14.3))
+			.andExpect(jsonPath("$.items[0].musclePct").value(41.2))
+			.andExpect(jsonPath("$.items[0].muscleMassKg").value(30.5))
+			.andExpect(jsonPath("$.items[0].weightKg").value(nullValue()));
+		testClock.advance(Duration.ofSeconds(1));
+		replace(client, client.getId(), id,
+				"{\"measuredOn\":\"2026-11-09\",\"fatMassKg\":14.3,\"musclePct\":41.2,\"muscleMassKg\":31}")
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.muscleMassKg").value(31.0));
+		AuditRow update = auditRows.all().stream().filter(r -> r.action().equals("UPDATE")).findFirst().orElseThrow();
+		assertThat(update.details()).isEqualTo(Map.of("fields", List.of("muscleMassKg")));
+	}
+
+	@Test
 	void validation() throws Exception {
 		AppUser client = client("cl@x.test");
 		UUID id = client.getId();
@@ -279,7 +299,9 @@ class MeasurementsTest extends IntegrationTestBase {
 		expectField(create(client, id, "{\"weightKg\":70}"), "measuredOn", "REQUIRED");
 		String[][] bounds = { { "weightKg", "19.9" }, { "weightKg", "400.1" }, { "bodyFatPct", "1.9" },
 				{ "bodyFatPct", "70.1" }, { "waistCm", "9.9" }, { "waistCm", "300.1" }, { "hipsCm", "9.9" },
-				{ "chestCm", "300.1" }, { "armCm", "9.9" }, { "thighCm", "300.1" } };
+				{ "chestCm", "300.1" }, { "armCm", "9.9" }, { "thighCm", "300.1" }, { "fatMassKg", "0.9" },
+				{ "fatMassKg", "300.1" }, { "musclePct", "9.9" }, { "musclePct", "90.1" }, { "muscleMassKg", "4.9" },
+				{ "muscleMassKg", "250.1" } };
 		for (String[] bound : bounds) {
 			expectField(create(client, id, "{\"measuredOn\":\"2026-11-09\",\"" + bound[0] + "\":" + bound[1] + "}"),
 					bound[0], "OUT_OF_RANGE");

@@ -82,6 +82,9 @@ public class MeasurementService {
 			.compare("measuredOn", measurement.getMeasuredOn(), request.measuredOn())
 			.compare("weightKg", measurement.getWeightKg(), request.weightKg())
 			.compare("bodyFatPct", measurement.getBodyFatPct(), request.bodyFatPct())
+			.compare("fatMassKg", measurement.getFatMassKg(), request.fatMassKg())
+			.compare("musclePct", measurement.getMusclePct(), request.musclePct())
+			.compare("muscleMassKg", measurement.getMuscleMassKg(), request.muscleMassKg())
 			.compare("waistCm", measurement.getWaistCm(), request.waistCm())
 			.compare("hipsCm", measurement.getHipsCm(), request.hipsCm())
 			.compare("chestCm", measurement.getChestCm(), request.chestCm())
@@ -128,6 +131,9 @@ public class MeasurementService {
 		m.setMeasuredOn(request.measuredOn());
 		m.setWeightKg(request.weightKg());
 		m.setBodyFatPct(request.bodyFatPct());
+		m.setFatMassKg(request.fatMassKg());
+		m.setMusclePct(request.musclePct());
+		m.setMuscleMassKg(request.muscleMassKg());
 		m.setWaistCm(request.waistCm());
 		m.setHipsCm(request.hipsCm());
 		m.setChestCm(request.chestCm());
