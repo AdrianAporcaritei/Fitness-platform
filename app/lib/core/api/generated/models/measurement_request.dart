@@ -7,7 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'measurement_request.freezed.dart';
 part 'measurement_request.g.dart';
 
-/// At least one of the seven values must be set. Rounded server-side (weight 2 decimals, others 1).
+/// At least one of the ten values must be set. Rounded server-side (weight 2 decimals, others 1).
 ///
 @Freezed()
 abstract class MeasurementRequest with _$MeasurementRequest {
@@ -16,6 +16,9 @@ abstract class MeasurementRequest with _$MeasurementRequest {
     required DateTime measuredOn,
     num? weightKg,
     num? bodyFatPct,
+    num? fatMassKg,
+    num? musclePct,
+    num? muscleMassKg,
     num? waistCm,
     num? hipsCm,
     num? chestCm,

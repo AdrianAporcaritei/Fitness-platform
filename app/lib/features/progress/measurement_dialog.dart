@@ -46,6 +46,9 @@ class _MeasurementDialogState extends ConsumerState<MeasurementDialog> {
   static const _apiField = {
     ProgressMetric.weight: 'weightKg',
     ProgressMetric.bodyFat: 'bodyFatPct',
+    ProgressMetric.fatMass: 'fatMassKg',
+    ProgressMetric.musclePct: 'musclePct',
+    ProgressMetric.muscleMass: 'muscleMassKg',
     ProgressMetric.waist: 'waistCm',
     ProgressMetric.hips: 'hipsCm',
     ProgressMetric.chest: 'chestCm',
@@ -140,6 +143,9 @@ class _MeasurementDialogState extends ConsumerState<MeasurementDialog> {
       measuredOn: _date,
       weightKg: _value(ProgressMetric.weight),
       bodyFatPct: _value(ProgressMetric.bodyFat),
+      fatMassKg: _value(ProgressMetric.fatMass),
+      musclePct: _value(ProgressMetric.musclePct),
+      muscleMassKg: _value(ProgressMetric.muscleMass),
       waistCm: _value(ProgressMetric.waist),
       hipsCm: _value(ProgressMetric.hips),
       chestCm: _value(ProgressMetric.chest),
@@ -252,8 +258,30 @@ class _MeasurementDialogState extends ConsumerState<MeasurementDialog> {
                 ),
                 const SizedBox(height: 16),
                 _numberField(l, ProgressMetric.weight, l.measurementWeight),
-                const SizedBox(height: 16),
-                _numberField(l, ProgressMetric.bodyFat, l.measurementBodyFat),
+                const SizedBox(height: 20),
+                Text(
+                  l.measurementBodyComposition,
+                  style: const TextStyle(
+                    color: AppTokens.textMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 16,
+                  children: [
+                    for (final (metric, label) in [
+                      (ProgressMetric.bodyFat, l.measurementBodyFat),
+                      (ProgressMetric.fatMass, l.measurementFatMass),
+                      (ProgressMetric.musclePct, l.measurementMusclePct),
+                      (ProgressMetric.muscleMass, l.measurementMuscleMass),
+                    ])
+                      SizedBox(
+                        width: 200,
+                        child: _numberField(l, metric, label),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 20),
                 Text(
                   l.measurementCircumferences,

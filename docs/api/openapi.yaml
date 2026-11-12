@@ -5096,7 +5096,7 @@ components:
       type: object
       required: [measuredOn]
       description: >
-        At least one of the seven values must be set. Rounded server-side (weight 2 decimals, others 1).
+        At least one of the ten values must be set. Rounded server-side (weight 2 decimals, others 1).
       properties:
         measuredOn:
           type: string
@@ -5113,6 +5113,24 @@ components:
             - type: number
               minimum: 2
               maximum: 70
+            - type: 'null'
+        fatMassKg:
+          oneOf:
+            - type: number
+              minimum: 1
+              maximum: 300
+            - type: 'null'
+        musclePct:
+          oneOf:
+            - type: number
+              minimum: 10
+              maximum: 90
+            - type: 'null'
+        muscleMassKg:
+          oneOf:
+            - type: number
+              minimum: 5
+              maximum: 250
             - type: 'null'
         waistCm:
           oneOf:
@@ -5152,7 +5170,7 @@ components:
           description: Trimmed; blank is stored as null.
     Measurement:
       type: object
-      required: [id, measuredOn, weightKg, bodyFatPct, waistCm, hipsCm, chestCm, armCm, thighCm, notes, recordedBy, createdAt, updatedAt, canEdit]
+      required: [id, measuredOn, weightKg, bodyFatPct, fatMassKg, musclePct, muscleMassKg, waistCm, hipsCm, chestCm, armCm, thighCm, notes, recordedBy, createdAt, updatedAt, canEdit]
       properties:
         id:
           type: string
@@ -5165,6 +5183,18 @@ components:
             - type: number
             - type: 'null'
         bodyFatPct:
+          oneOf:
+            - type: number
+            - type: 'null'
+        fatMassKg:
+          oneOf:
+            - type: number
+            - type: 'null'
+        musclePct:
+          oneOf:
+            - type: number
+            - type: 'null'
+        muscleMassKg:
           oneOf:
             - type: number
             - type: 'null'

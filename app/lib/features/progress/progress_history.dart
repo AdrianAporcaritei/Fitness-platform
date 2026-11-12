@@ -86,13 +86,17 @@ class _HistoryRow extends StatefulWidget {
 class _HistoryRowState extends State<_HistoryRow> {
   bool _noteExpanded = false;
 
-  /// "72.4 kg · 18.5 % · Waist 80 cm": weight and body fat without a label.
+  /// "72.4 kg · 18.5 % · Muscle mass 30.5 kg · Waist 80 cm": weight and body
+  /// fat without a label; both muscle values as "Muscle mass", the unit tells
+  /// them apart.
   String _values(AppLocalizations l, NumberFormat number) => [
     for (final metric in ProgressMetric.values)
       if (metric.valueOf(widget.m) case final v?)
         switch (metric) {
           ProgressMetric.weight ||
           ProgressMetric.bodyFat => formatValue(number, v, metric),
+          ProgressMetric.musclePct || ProgressMetric.muscleMass =>
+            '${l.progressHistoryMuscle} ${formatValue(number, v, metric)}',
           _ => '${metricLabel(l, metric)} ${formatValue(number, v, metric)}',
         },
   ].join(' · ');

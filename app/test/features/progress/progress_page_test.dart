@@ -333,4 +333,41 @@ void main() {
     expect(find.text('Add measurement'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_back), findsNothing);
   });
+
+  testWidgets('historyShowsBodyComposition', (t) async {
+    await openProgress(
+      t,
+      items: [
+        measurementJson(
+          weightKg: 72.4,
+          bodyFatPct: 18.5,
+          fatMassKg: 13.4,
+          musclePct: 41.2,
+          muscleMassKg: 30.5,
+        ),
+      ],
+    );
+    expect(
+      find.text(
+        '72.4 kg · 18.5 % · Fat mass 13.4 kg · Muscle mass 41.2 % · Muscle mass 30.5 kg',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('chartOffersBodyCompositionMetrics', (t) async {
+    await openProgress(
+      t,
+      items: [
+        measurementJson(id: 'm2', measuredOn: '2026-10-05', muscleMassKg: 31),
+        measurementJson(id: 'm1', measuredOn: '2026-09-01', weightKg: 74),
+      ],
+    );
+    expect(find.widgetWithText(ChoiceChip, 'Fat mass'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Muscle mass (%)'), findsOneWidget);
+    await t.tap(find.widgetWithText(ChoiceChip, 'Muscle mass (kg)'));
+    await t.pumpAndSettle();
+    expect(_chip(t, 'Muscle mass (kg)').selected, isTrue);
+    expect(find.text('31 kg'), findsOneWidget);
+  });
 }

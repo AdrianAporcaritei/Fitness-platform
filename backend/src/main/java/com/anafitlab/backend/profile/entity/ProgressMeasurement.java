@@ -33,6 +33,15 @@ public class ProgressMeasurement {
 	@Column(name = "body_fat_pct")
 	private BigDecimal bodyFatPct;
 
+	@Column(name = "fat_mass_kg")
+	private BigDecimal fatMassKg;
+
+	@Column(name = "muscle_mass_pct")
+	private BigDecimal musclePct;
+
+	@Column(name = "muscle_mass_kg")
+	private BigDecimal muscleMassKg;
+
 	@Column(name = "waist_cm")
 	private BigDecimal waistCm;
 
@@ -96,6 +105,30 @@ public class ProgressMeasurement {
 
 	public void setBodyFatPct(BigDecimal bodyFatPct) {
 		this.bodyFatPct = bodyFatPct;
+	}
+
+	public BigDecimal getFatMassKg() {
+		return fatMassKg;
+	}
+
+	public void setFatMassKg(BigDecimal fatMassKg) {
+		this.fatMassKg = fatMassKg;
+	}
+
+	public BigDecimal getMusclePct() {
+		return musclePct;
+	}
+
+	public void setMusclePct(BigDecimal musclePct) {
+		this.musclePct = musclePct;
+	}
+
+	public BigDecimal getMuscleMassKg() {
+		return muscleMassKg;
+	}
+
+	public void setMuscleMassKg(BigDecimal muscleMassKg) {
+		this.muscleMassKg = muscleMassKg;
 	}
 
 	public BigDecimal getWaistCm() {

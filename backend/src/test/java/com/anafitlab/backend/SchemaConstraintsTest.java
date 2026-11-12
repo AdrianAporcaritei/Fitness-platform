@@ -228,6 +228,37 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM progress_measurement", Integer.class)).isEqualTo(6);
 	}
 
+	private void insertComposition(UUID client, String fatKg, String musclePct, String muscleKg) {
+		jdbc.update("""
+				INSERT INTO progress_measurement (client_id, measured_on, fat_mass_kg, muscle_mass_pct, muscle_mass_kg, recorded_by)
+				VALUES (?, DATE '2026-11-03', ?::numeric, ?::numeric, ?::numeric, ?)
+				""", client, fatKg, musclePct, muscleKg, client);
+	}
+
+	@Test
+	void bodyCompositionRanges() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertComposition(client, "0.9", null, null))
+				.hasMessageContaining("ck_measurement_fat_mass");
+		assertThatThrownBy(() -> insertComposition(client, "300.1", null, null))
+				.hasMessageContaining("ck_measurement_fat_mass");
+		assertThatThrownBy(() -> insertComposition(client, null, "9.9", null))
+				.hasMessageContaining("ck_measurement_muscle_pct");
+		assertThatThrownBy(() -> insertComposition(client, null, "90.1", null))
+				.hasMessageContaining("ck_measurement_muscle_pct");
+		assertThatThrownBy(() -> insertComposition(client, null, null, "4.9"))
+				.hasMessageContaining("ck_measurement_muscle_mass");
+		assertThatThrownBy(() -> insertComposition(client, null, null, "250.1"))
+				.hasMessageContaining("ck_measurement_muscle_mass");
+		insertComposition(client, "1", null, null);
+		insertComposition(client, "300", null, null);
+		insertComposition(client, null, "10", null);
+		insertComposition(client, null, "90", null);
+		insertComposition(client, null, null, "5");
+		insertComposition(client, null, null, "250");
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM progress_measurement", Integer.class)).isEqualTo(6);
+	}
+
 	@Test
 	void measurementCascadesWithClient() {
 		UUID client = insertUser("cl@x.ro", "CLIENT");

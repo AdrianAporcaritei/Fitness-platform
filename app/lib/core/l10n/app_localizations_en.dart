@@ -321,6 +321,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressMetricBodyFat => 'Body fat';
 
   @override
+  String get progressMetricFatMass => 'Fat mass';
+
+  @override
+  String get progressMetricMusclePct => 'Muscle mass (%)';
+
+  @override
+  String get progressMetricMuscleMass => 'Muscle mass (kg)';
+
+  @override
+  String get progressHistoryMuscle => 'Muscle mass';
+
+  @override
   String get progressMetricWaist => 'Waist';
 
   @override
@@ -413,6 +425,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get measurementBodyFat => 'Body fat (%)';
+
+  @override
+  String get measurementBodyComposition => 'Body composition';
+
+  @override
+  String get measurementFatMass => 'Fat mass (kg)';
+
+  @override
+  String get measurementMusclePct => 'Muscle mass (%)';
+
+  @override
+  String get measurementMuscleMass => 'Muscle mass (kg)';
 
   @override
   String get measurementCircumferences => 'Circumferences (cm)';

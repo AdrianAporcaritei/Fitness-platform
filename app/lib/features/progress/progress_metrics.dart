@@ -25,10 +25,13 @@ enum ProgressRange {
   }
 }
 
-/// The seven values a measurement can carry.
+/// The ten values a measurement can carry, in display order.
 enum ProgressMetric {
   weight('kg'),
   bodyFat('%'),
+  fatMass('kg'),
+  musclePct('%'),
+  muscleMass('kg'),
   waist('cm'),
   hips('cm'),
   chest('cm'),
@@ -42,6 +45,9 @@ enum ProgressMetric {
   double? valueOf(Measurement m) => switch (this) {
     weight => m.weightKg,
     bodyFat => m.bodyFatPct,
+    fatMass => m.fatMassKg,
+    musclePct => m.musclePct,
+    muscleMass => m.muscleMassKg,
     waist => m.waistCm,
     hips => m.hipsCm,
     chest => m.chestCm,
