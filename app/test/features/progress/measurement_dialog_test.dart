@@ -194,4 +194,25 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('bodyCompositionSaves', (t) async {
+    Map<String, dynamic>? sent;
+    await openProgress(
+      t,
+      more: (api) => api.on('POST', '/clients/c1/measurements', (r) {
+        sent = _json(r.data);
+        return FakeResponse.json(201, measurementJson());
+      }),
+    );
+    await _openAdd(t);
+    await t.enterText(_field('Fat mass (kg)'), '14,3');
+    await t.enterText(_field('Muscle mass (%)'), '41.2');
+    await t.enterText(_field('Muscle mass (kg)'), '30,5');
+    await _save(t);
+    expect(sent!['fatMassKg'], 14.3);
+    expect(sent!['musclePct'], 41.2);
+    expect(sent!['muscleMassKg'], 30.5);
+    expect(sent!['weightKg'], isNull);
+    expect(find.byType(Dialog), findsNothing);
+  });
 }

@@ -323,6 +323,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get progressMetricBodyFat => 'Grăsime corporală';
 
   @override
+  String get progressMetricFatMass => 'Masă grasă';
+
+  @override
+  String get progressMetricMusclePct => 'Masă musculară (%)';
+
+  @override
+  String get progressMetricMuscleMass => 'Masă musculară (kg)';
+
+  @override
+  String get progressHistoryMuscle => 'Masă musculară';
+
+  @override
   String get progressMetricWaist => 'Talie';
 
   @override
@@ -415,6 +427,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get measurementBodyFat => 'Grăsime corporală (%)';
+
+  @override
+  String get measurementBodyComposition => 'Compoziție corporală';
+
+  @override
+  String get measurementFatMass => 'Masă grasă (kg)';
+
+  @override
+  String get measurementMusclePct => 'Masă musculară (%)';
+
+  @override
+  String get measurementMuscleMass => 'Masă musculară (kg)';
 
   @override
   String get measurementCircumferences => 'Circumferințe (cm)';

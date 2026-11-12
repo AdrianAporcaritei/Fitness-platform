@@ -63,6 +63,9 @@ void main() {
     expect(ProgressMetric.weight.unit, 'kg');
     expect(ProgressMetric.bodyFat.unit, '%');
     expect(ProgressMetric.thigh.unit, 'cm');
+    expect(ProgressMetric.fatMass.unit, 'kg');
+    expect(ProgressMetric.musclePct.unit, '%');
+    expect(ProgressMetric.muscleMass.unit, 'kg');
   });
 
   test('rangeFrom', () {

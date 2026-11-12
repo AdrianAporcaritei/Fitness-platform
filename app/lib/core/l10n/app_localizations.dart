@@ -686,6 +686,30 @@ abstract class AppLocalizations {
   /// **'Body fat'**
   String get progressMetricBodyFat;
 
+  /// No description provided for @progressMetricFatMass.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat mass'**
+  String get progressMetricFatMass;
+
+  /// No description provided for @progressMetricMusclePct.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle mass (%)'**
+  String get progressMetricMusclePct;
+
+  /// No description provided for @progressMetricMuscleMass.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle mass (kg)'**
+  String get progressMetricMuscleMass;
+
+  /// No description provided for @progressHistoryMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle mass'**
+  String get progressHistoryMuscle;
+
   /// No description provided for @progressMetricWaist.
   ///
   /// In en, this message translates to:
@@ -853,6 +877,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Body fat (%)'**
   String get measurementBodyFat;
+
+  /// No description provided for @measurementBodyComposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Body composition'**
+  String get measurementBodyComposition;
+
+  /// No description provided for @measurementFatMass.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat mass (kg)'**
+  String get measurementFatMass;
+
+  /// No description provided for @measurementMusclePct.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle mass (%)'**
+  String get measurementMusclePct;
+
+  /// No description provided for @measurementMuscleMass.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle mass (kg)'**
+  String get measurementMuscleMass;
 
   /// No description provided for @measurementCircumferences.
   ///

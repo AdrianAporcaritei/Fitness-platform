@@ -7,6 +7,9 @@ import 'progress_metrics.dart';
 String metricLabel(AppLocalizations l, ProgressMetric m) => switch (m) {
   ProgressMetric.weight => l.progressMetricWeight,
   ProgressMetric.bodyFat => l.progressMetricBodyFat,
+  ProgressMetric.fatMass => l.progressMetricFatMass,
+  ProgressMetric.musclePct => l.progressMetricMusclePct,
+  ProgressMetric.muscleMass => l.progressMetricMuscleMass,
   ProgressMetric.waist => l.progressMetricWaist,
   ProgressMetric.hips => l.progressMetricHips,
   ProgressMetric.chest => l.progressMetricChest,
