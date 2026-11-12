@@ -8,10 +8,10 @@ import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/time.dart';
+import '../../core/util/decimal.dart';
 import '../../core/widgets/form_error_banner.dart';
 import 'client_profile_repository.dart';
 import 'date_picker_form_field.dart';
-import 'profile_form_dialog.dart' show parseDecimal;
 import 'profile_labels.dart';
 import 'server_errors.dart';
 

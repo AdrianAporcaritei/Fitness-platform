@@ -7,7 +7,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import javax.sql.DataSource;
@@ -29,7 +31,10 @@ import com.anafitlab.backend.client.repository.CoachProfileRepository;
 import com.anafitlab.backend.client.service.RelationshipService;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.support.AuditRows;
+import com.anafitlab.backend.support.AuditRows.AuditRow;
 import com.anafitlab.backend.support.IntegrationTestBase;
+import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.RowLockRace;
 import com.anafitlab.backend.support.TestFixtures;
 
@@ -52,6 +57,12 @@ class RelationshipsTest extends IntegrationTestBase {
 
 	@Autowired
 	DataSource dataSource;
+
+	@Autowired
+	AuditRows auditRows;
+
+	@Autowired
+	MutableClock testClock;
 
 	private static final String LOCK_LINK = "SELECT 1 FROM coach_client WHERE id = ? FOR UPDATE";
 
@@ -91,6 +102,57 @@ class RelationshipsTest extends IntegrationTestBase {
 				client.getId())).isNotNull();
 		setStatus(coach, client.getId(), "ACTIVE").andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
+	}
+
+	@Test
+	void statusChangesAreAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		UUID linkId = jdbc.queryForObject("SELECT id FROM coach_client WHERE client_id = ?", UUID.class,
+				client.getId());
+		setStatus(coach, client.getId(), "PAUSED").andExpect(status().isOk());
+		testClock.advance(Duration.ofSeconds(1));
+		setStatus(coach, client.getId(), "ACTIVE").andExpect(status().isOk());
+		testClock.advance(Duration.ofSeconds(1));
+		setStatus(coach, client.getId(), "PAUSED").andExpect(status().isOk());
+		testClock.advance(Duration.ofSeconds(1));
+		mockMvc.perform(delete("/api/v1/me/coach").header(HttpHeaders.AUTHORIZATION, fixtures.bearer(client)))
+			.andExpect(status().isNoContent());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(4);
+		assertThat(rows).allSatisfy(r -> {
+			assertThat(r.action()).isEqualTo("UPDATE");
+			assertThat(r.entityType()).isEqualTo("coach_client");
+			assertThat(r.entityId()).isEqualTo(linkId);
+			assertThat(r.subjectUserId()).isEqualTo(client.getId());
+		});
+		assertThat(rows.get(0).actorUserId()).isEqualTo(coach.getId());
+		assertThat(rows.get(0).details()).isEqualTo(Map.of("from", "ACTIVE", "to", "PAUSED"));
+		assertThat(rows.get(1).actorUserId()).isEqualTo(coach.getId());
+		assertThat(rows.get(1).details()).isEqualTo(Map.of("from", "PAUSED", "to", "ACTIVE"));
+		assertThat(rows.get(2).details()).isEqualTo(Map.of("from", "ACTIVE", "to", "PAUSED"));
+		assertThat(rows.get(3).actorUserId()).isEqualTo(client.getId());
+		assertThat(rows.get(3).details()).isEqualTo(Map.of("from", "PAUSED", "to", "ENDED"));
+	}
+
+	@Test
+	void coachEndingTheRelationshipIsAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		UUID linkId = jdbc.queryForObject("SELECT id FROM coach_client WHERE client_id = ?", UUID.class,
+				client.getId());
+		setStatus(coach, client.getId(), "ENDED").andExpect(status().isOk());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(1);
+		AuditRow row = rows.get(0);
+		assertThat(row.action()).isEqualTo("UPDATE");
+		assertThat(row.entityType()).isEqualTo("coach_client");
+		assertThat(row.entityId()).isEqualTo(linkId);
+		assertThat(row.actorUserId()).isEqualTo(coach.getId());
+		assertThat(row.subjectUserId()).isEqualTo(client.getId());
+		assertThat(row.details()).isEqualTo(Map.of("from", "ACTIVE", "to", "ENDED"));
 	}
 
 	@Test

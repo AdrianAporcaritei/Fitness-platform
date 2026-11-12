@@ -40,6 +40,9 @@ import '../models/invite_preview_response.dart';
 import '../models/log_set_request.dart';
 import '../models/login_request.dart';
 import '../models/logout_request.dart';
+import '../models/measurement.dart';
+import '../models/measurement_list.dart';
+import '../models/measurement_request.dart';
 import '../models/move_plan_workout_request.dart';
 import '../models/muscle_group.dart';
 import '../models/my_coach_response.dart';
@@ -723,5 +726,42 @@ abstract class OpenapiClient {
     @Path('clientId') required String clientId,
     @Path('id') required String id,
     @Body() required CloseGoalRequest body,
+  });
+
+  /// The client's body measurements.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. Newest first (`measuredOn` desc, then `createdAt` desc). Entries recorded by a previous coach stay visible to the current one.
+  ///
+  /// [from] - Only entries with `measuredOn` on or after this date, as yyyy-MM-dd.
+  @GET('/clients/{clientId}/measurements')
+  Future<MeasurementList> listMeasurements({
+    @Path('clientId') required String clientId,
+    @Query('from') String? from,
+  });
+
+  /// Add a measurement.
+  ///
+  /// Callable by the client (always, for their own record) or a coach with an ACTIVE relationship. The caller becomes the author (`recordedBy`). At least one of the seven values must be set.
+  @POST('/clients/{clientId}/measurements')
+  Future<Measurement> createMeasurement({
+    @Path('clientId') required String clientId,
+    @Body() required MeasurementRequest body,
+  });
+
+  /// Replace a measurement (author only).
+  ///
+  /// Full replacement of the request fields; omitted or null values are cleared. Order of checks: write access, existence, author.
+  @PUT('/clients/{clientId}/measurements/{id}')
+  Future<Measurement> updateMeasurement({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required MeasurementRequest body,
+  });
+
+  /// Delete a measurement (author only).
+  @DELETE('/clients/{clientId}/measurements/{id}')
+  Future<void> deleteMeasurement({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
   });
 }

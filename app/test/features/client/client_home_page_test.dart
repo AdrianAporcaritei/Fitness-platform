@@ -307,6 +307,11 @@ void main() {
           (_) => FakeResponse.json(200, <Object>[]),
         );
         api.on('GET', '$c/goals', (_) => FakeResponse.json(200, <Object>[]));
+        api.on(
+          'GET',
+          '$c/measurements',
+          (_) => FakeResponse.json(200, measurementListJson([])),
+        );
       },
     );
     expect(find.text('Complete your profile'), findsOneWidget);

@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.sql.Timestamp;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -19,8 +20,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
+import com.anafitlab.backend.support.AuditRows;
+import com.anafitlab.backend.support.AuditRows.AuditRow;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.RecordingEmailSender;
@@ -50,6 +54,9 @@ class PasswordResetTest extends IntegrationTestBase {
 
 	@Autowired
 	RecordingEmailSender emails;
+
+	@Autowired
+	AuditRows auditRows;
 
 	private ResultActions postJson(String path, Map<String, String> body) throws Exception {
 		return mockMvc.perform(post("/api/v1" + path).contentType(MediaType.APPLICATION_JSON)
@@ -253,6 +260,41 @@ class PasswordResetTest extends IntegrationTestBase {
 		login(EMAIL, TestFixtures.PASSWORD).andExpect(status().isUnauthorized());
 		refresh(a.get("refreshToken").asString()).andExpect(status().isOk());
 		refresh(b.get("refreshToken").asString()).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void passwordChangeIsAudited() throws Exception {
+		AppUser user = fixtures.user(Role.COACH, UserStatus.ACTIVE, EMAIL);
+		JsonNode a = session(EMAIL);
+		changePassword(a, "wrong-password-1", NEW_PASSWORD, a.get("refreshToken").asString())
+				.andExpect(status().isBadRequest());
+		assertThat(updateRows()).isEmpty();
+		changePassword(a, TestFixtures.PASSWORD, NEW_PASSWORD, a.get("refreshToken").asString())
+				.andExpect(status().isNoContent());
+		assertPasswordUpdate(user, "CHANGE");
+	}
+
+	@Test
+	void resetIsAudited() throws Exception {
+		AppUser user = fixtures.user(Role.COACH, UserStatus.ACTIVE, EMAIL);
+		requestReset(EMAIL).andExpect(status().isAccepted());
+		confirm(resetToken(EMAIL), NEW_PASSWORD).andExpect(status().isOk());
+		assertPasswordUpdate(user, "RESET");
+	}
+
+	private List<AuditRow> updateRows() {
+		return auditRows.all().stream().filter(r -> r.action().equals("UPDATE")).toList();
+	}
+
+	private void assertPasswordUpdate(AppUser user, String kind) {
+		List<AuditRow> rows = updateRows();
+		assertThat(rows).hasSize(1);
+		AuditRow row = rows.get(0);
+		assertThat(row.entityType()).isEqualTo("app_user");
+		assertThat(row.actorUserId()).isEqualTo(user.getId());
+		assertThat(row.subjectUserId()).isEqualTo(user.getId());
+		assertThat(row.entityId()).isEqualTo(user.getId());
+		assertThat(row.details()).isEqualTo(Map.of("fields", List.of("password"), "kind", kind));
 	}
 
 	@Test

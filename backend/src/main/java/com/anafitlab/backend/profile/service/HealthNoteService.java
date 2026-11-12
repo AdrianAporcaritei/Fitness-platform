@@ -10,9 +10,17 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
+import com.anafitlab.backend.common.audit.AuditAction;
+import com.anafitlab.backend.common.audit.AuditEntityType;
+import com.anafitlab.backend.common.audit.AuditEvent;
+import com.anafitlab.backend.common.audit.AuditLog;
+import com.anafitlab.backend.common.audit.ChangedFields;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.error.FieldValidationException.FieldViolation;
@@ -32,18 +40,34 @@ public class HealthNoteService {
 	private final HealthNoteRepository notes;
 	private final AuthorLookup authors;
 	private final ClientToday today;
+	private final AuditLog audit;
+	private final TransactionTemplate readOnly;
 
 	HealthNoteService(ClientAccessPolicy policy, HealthNoteRepository notes, AuthorLookup authors,
-			ClientToday today) {
+			ClientToday today, AuditLog audit, PlatformTransactionManager transactionManager) {
 		this.policy = policy;
 		this.notes = notes;
 		this.authors = authors;
 		this.today = today;
+		this.audit = audit;
+		this.readOnly = new TransactionTemplate(transactionManager);
+		this.readOnly.setReadOnly(true);
 	}
 
-	/** Active notes first, then inactive; each group newest {@code updatedAt} first. */
-	@Transactional(readOnly = true)
+	/**
+	 * Active notes first, then inactive; each group newest {@code updatedAt} first. Not transactional itself: the
+	 * read runs in a read-only {@link TransactionTemplate} and the coach's access is audited after it has ended.
+	 */
 	public List<HealthNoteResponse> list(CurrentUser current, UUID clientId) {
+		List<HealthNoteResponse> response = readOnly.execute(status -> read(current, clientId));
+		if (current.role() == Role.COACH) {
+			audit.recordIndependently(current.id(), AuditEvent.of(AuditAction.ACCESS_MEDICAL_INFO,
+					AuditEntityType.MEDICAL_INFO, null, clientId, Map.of("count", response.size())));
+		}
+		return response;
+	}
+
+	private List<HealthNoteResponse> read(CurrentUser current, UUID clientId) {
 		policy.requireReadAccess(current, clientId);
 		boolean canWrite = policy.canWrite(current, clientId);
 		List<HealthNote> found = notes.findByClientId(clientId)
@@ -66,7 +90,9 @@ public class HealthNoteService {
 		note.setActive(true);
 		note.setCreatedBy(current.id());
 		apply(note, request);
-		return respond(notes.saveAndFlush(note), current);
+		HealthNote saved = notes.saveAndFlush(note);
+		audit.record(current.id(), AuditEvent.created(AuditEntityType.MEDICAL_INFO, saved.getId(), clientId));
+		return respond(saved, current);
 	}
 
 	/** Full replacement of type, description and sinceDate; author only. */
@@ -78,16 +104,26 @@ public class HealthNoteService {
 			throw new ApiException(HttpStatus.FORBIDDEN, "NOT_AUTHOR");
 		}
 		validate(clientId, request);
+		List<String> changed = ChangedFields.start()
+			.compare("type", note.getType(), request.type())
+			.compare("description", note.getDescription(), request.description().trim())
+			.compare("sinceDate", note.getSinceDate(), request.sinceDate())
+			.names();
 		apply(note, request);
-		return respond(notes.saveAndFlush(note), current);
+		HealthNote saved = notes.saveAndFlush(note);
+		audit.record(current.id(), AuditEvent.updated(AuditEntityType.MEDICAL_INFO, saved.getId(), clientId, changed));
+		return respond(saved, current);
 	}
 
 	@Transactional
 	public HealthNoteResponse setActive(CurrentUser current, UUID clientId, UUID id, boolean active) {
 		policy.requireWriteAccess(current, clientId);
 		HealthNote note = find(clientId, id);
+		List<String> changed = ChangedFields.start().compare("active", note.isActive(), active).names();
 		note.setActive(active);
-		return respond(notes.saveAndFlush(note), current);
+		HealthNote saved = notes.saveAndFlush(note);
+		audit.record(current.id(), AuditEvent.updated(AuditEntityType.MEDICAL_INFO, saved.getId(), clientId, changed));
+		return respond(saved, current);
 	}
 
 	private HealthNote find(UUID clientId, UUID id) {

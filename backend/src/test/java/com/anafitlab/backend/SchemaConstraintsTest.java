@@ -190,6 +190,83 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT set_by FROM goal", UUID.class)).isNull();
 	}
 
+	private void insertMeasurement(UUID client, UUID author, String weight, String bodyFat, String waist, String notes) {
+		jdbc.update("""
+				INSERT INTO progress_measurement (client_id, measured_on, weight_kg, body_fat_pct, waist_cm, notes, recorded_by)
+				VALUES (?, DATE '2026-11-03', ?::numeric, ?::numeric, ?::numeric, ?, ?)
+				""", client, weight, bodyFat, waist, notes, author);
+	}
+
+	@Test
+	void measurementNeedsAValue() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertMeasurement(client, client, null, null, null, "only a note"))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ck_measurement_has_value");
+	}
+
+	@Test
+	void measurementRanges() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertMeasurement(client, client, "19.99", null, null, null))
+				.hasMessageContaining("ck_measurement_weight");
+		assertThatThrownBy(() -> insertMeasurement(client, client, "400.01", null, null, null))
+				.hasMessageContaining("ck_measurement_weight");
+		assertThatThrownBy(() -> insertMeasurement(client, client, null, "1.9", null, null))
+				.hasMessageContaining("ck_measurement_body_fat");
+		assertThatThrownBy(() -> insertMeasurement(client, client, null, "70.1", null, null))
+				.hasMessageContaining("ck_measurement_body_fat");
+		assertThatThrownBy(() -> insertMeasurement(client, client, null, null, "9.9", null))
+				.hasMessageContaining("ck_measurement_waist");
+		assertThatThrownBy(() -> insertMeasurement(client, client, null, null, "300.1", null))
+				.hasMessageContaining("ck_measurement_waist");
+		insertMeasurement(client, client, "20", null, null, null);
+		insertMeasurement(client, client, "400", null, null, null);
+		insertMeasurement(client, client, null, "2", null, null);
+		insertMeasurement(client, client, null, "70", null, null);
+		insertMeasurement(client, client, null, null, "10", null);
+		insertMeasurement(client, client, null, null, "300", null);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM progress_measurement", Integer.class)).isEqualTo(6);
+	}
+
+	@Test
+	void measurementCascadesWithClient() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		insertMeasurement(client, client, "72.4", null, null, null);
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", client);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM progress_measurement", Integer.class)).isZero();
+	}
+
+	@Test
+	void measurementAuthorSetNull() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		insertMeasurement(client, coach, "72.4", null, null, null);
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", coach);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM progress_measurement", Integer.class)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT recorded_by FROM progress_measurement", UUID.class)).isNull();
+	}
+
+	@Test
+	void auditLogRejectsUnknownAction() {
+		assertThatThrownBy(() -> insertAudit("EXPORT", "goal")).isInstanceOf(DataIntegrityViolationException.class)
+			.hasMessageContaining("ck_audit_action");
+	}
+
+	@Test
+	void auditLogRejectsUnknownEntityType() {
+		assertThatThrownBy(() -> insertAudit("CREATE", "workout")).isInstanceOf(DataIntegrityViolationException.class)
+			.hasMessageContaining("ck_audit_entity_type");
+	}
+
+	private void insertAudit(String action, String entityType) {
+		jdbc.update("INSERT INTO audit_log (action, entity_type, occurred_at) VALUES (?, ?, now())", action,
+				entityType);
+	}
+
 	private void insertExercise(String primary, String secondary, String equipment, UUID ownerId) {
 		jdbc.update("""
 				INSERT INTO exercise (name, primary_muscle_group, secondary_muscle_groups, equipment, owner_id)

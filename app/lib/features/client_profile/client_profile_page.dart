@@ -9,6 +9,7 @@ import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
 import '../../core/theme/tokens.dart';
+import '../progress/progress_card.dart';
 import 'client_profile_repository.dart';
 import 'goals_section.dart';
 import 'health_notes_section.dart';
@@ -66,6 +67,11 @@ class ClientProfilePage extends ConsumerWidget {
                   canWrite: value.canWrite,
                 ),
                 GoalsSection(clientId: clientId, canWrite: value.canWrite),
+                ProgressCard(
+                  clientId: clientId,
+                  canWrite: value.canWrite,
+                  isOwn: !isCoach,
+                ),
               ],
               AsyncValue(:final error?) => [
                 _LoadError(

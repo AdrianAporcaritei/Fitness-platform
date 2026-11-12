@@ -14,6 +14,12 @@ void _profileRoutes(FakeApi api) {
   api.on('GET', own, (_) => FakeResponse.json(200, clientSummaryJson()));
   api.on('GET', '$own/health-notes', (_) => FakeResponse.json(200, <Object>[]));
   api.on('GET', '$own/goals', (_) => FakeResponse.json(200, <Object>[]));
+  // ... and the progress page its measurements.
+  api.on(
+    'GET',
+    '$own/measurements',
+    (_) => FakeResponse.json(200, measurementListJson([])),
+  );
   // Home loads today's workouts.
   api.on(
     'GET',
@@ -61,7 +67,7 @@ void main() {
     await _pumpClient(t, size: const Size(600, 900));
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
-    for (final l in ['Home', 'Workouts', 'Profile']) {
+    for (final l in ['Home', 'Workouts', 'Progress', 'Profile']) {
       expect(
         find.descendant(of: find.byType(NavigationBar), matching: find.text(l)),
         findsOneWidget,
@@ -94,10 +100,33 @@ void main() {
 
     await tapNav('Workouts');
     expect(currentLocation(t), '/workouts');
+    await tapNav('Progress');
+    expect(currentLocation(t), '/progress');
     await tapNav('Profile');
     expect(currentLocation(t), '/profile');
     await tapNav('Home');
     expect(currentLocation(t), '/home');
+  });
+
+  testWidgets('progressDestination', (t) async {
+    await _pumpClient(t, size: const Size(600, 900));
+    final labels = t
+        .widgetList<NavigationDestination>(find.byType(NavigationDestination))
+        .map((d) => d.label)
+        .toList();
+    expect(labels, ['Home', 'Workouts', 'Progress', 'Profile']);
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Progress'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/progress');
+    expect(
+      t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      2,
+    );
   });
 
   testWidgets('workout detail highlights Workouts', (t) async {
@@ -110,7 +139,7 @@ void main() {
 
   testWidgets('Romanian labels', (t) async {
     await _pumpClient(t, locale: 'ro');
-    for (final l in ['Acasă', 'Antrenamente', 'Profil']) {
+    for (final l in ['Acasă', 'Antrenamente', 'Progres', 'Profil']) {
       expect(find.text(l), findsWidgets, reason: l);
     }
   });

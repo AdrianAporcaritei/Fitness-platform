@@ -33,6 +33,7 @@ import '../../features/coach/workouts/plans/plan_list_query.dart';
 import '../../features/coach/workouts/plans/plan_page.dart';
 import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/progress/progress_page.dart';
 import '../api/generated/export.dart' hide ClientWorkoutPage;
 import '../auth/auth_controller.dart';
 import '../time.dart';
@@ -50,6 +51,7 @@ abstract final class Routes {
   static const home = '/home';
   static const profile = '/profile';
   static const workouts = '/workouts';
+  static const progress = '/progress';
   static String workout(String id) => '$workouts/$id';
   static const workoutsHistory = '/workouts?tab=history';
   static const coachClients = '/coach/clients';
@@ -80,6 +82,8 @@ abstract final class Routes {
   static String coachExerciseEdit(String id) => '$coachExercises/$id/edit';
 
   static String coachClient(String id) => '$coachClients/$id';
+  static String coachClientProgress(String clientId) =>
+      '${coachClient(clientId)}/progress';
 
   /// `/login?from=<location>`, the target after sign-in.
   static String loginFrom(String from) =>
@@ -91,6 +95,7 @@ const _signedInOnly = {
   Routes.home,
   Routes.profile,
   Routes.workouts,
+  Routes.progress,
   Routes.coachClients,
   Routes.coachWorkouts,
 };
@@ -105,12 +110,13 @@ const _known = {
   Routes.home,
   Routes.profile,
   Routes.workouts,
+  Routes.progress,
   Routes.coachClients,
   Routes.coachWorkouts,
 };
 final _clientWorkoutPath = RegExp(r'^/workouts/[^/]+$');
 final _joinPath = RegExp(r'^/join/[^/]+$');
-final _coachClientPath = RegExp(r'^/coach/clients/[^/]+$');
+final _coachClientPath = RegExp(r'^/coach/clients/[^/]+(/progress)?$');
 final _workoutPath = RegExp(r'^/coach/workouts/library(/new|/[^/]+)?$');
 final _calendarPath = RegExp(r'^/coach/workouts/calendar(/[^/]+)?$');
 final _planPath = RegExp(r'^/coach/workouts/plans(/[^/]+(/workouts/[^/]+)?)?$');
@@ -196,7 +202,9 @@ String? authRedirect(AuthState auth, Uri uri) {
     if (!isCoach && path.startsWith('/coach/')) return Routes.home;
     // The client's own workouts: coaches go to their area, admins home.
     if (auth.user.role != UserResponseRole.client &&
-        (path == Routes.workouts || isWorkoutDetail)) {
+        (path == Routes.workouts ||
+            path == Routes.progress ||
+            isWorkoutDetail)) {
       return isCoach ? Routes.coachClients : Routes.home;
     }
   }
@@ -282,6 +290,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(
+            path: Routes.progress,
+            builder: (_, _) {
+              final auth = ref.read(authControllerProvider);
+              return auth is SignedIn
+                  ? ProgressPage(clientId: auth.user.id)
+                  : const SizedBox.shrink();
+            },
+          ),
+          GoRoute(
             path: Routes.profile,
             builder: (_, _) => const ClientOwnProfilePage(),
           ),
@@ -300,6 +317,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '${Routes.coachClients}/:clientId',
             builder: (_, s) =>
                 ClientProfilePage(clientId: s.pathParameters['clientId']!),
+            routes: [
+              GoRoute(
+                path: 'progress',
+                builder: (_, s) =>
+                    ProgressPage(clientId: s.pathParameters['clientId']!),
+              ),
+            ],
           ),
           // The guard sends this to the workouts tab; the route only has to exist.
           GoRoute(

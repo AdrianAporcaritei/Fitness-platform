@@ -2,7 +2,9 @@ package com.anafitlab.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,10 +31,12 @@ import com.anafitlab.backend.profile.entity.GoalType;
 import com.anafitlab.backend.profile.entity.GoalUnit;
 import com.anafitlab.backend.profile.entity.HealthNote;
 import com.anafitlab.backend.profile.entity.HealthNoteType;
+import com.anafitlab.backend.profile.entity.ProgressMeasurement;
 import com.anafitlab.backend.profile.entity.Sex;
 import com.anafitlab.backend.profile.repository.ClientProfileRepository;
 import com.anafitlab.backend.profile.repository.GoalRepository;
 import com.anafitlab.backend.profile.repository.HealthNoteRepository;
+import com.anafitlab.backend.profile.repository.ProgressMeasurementRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.TestFixtures;
 import com.anafitlab.backend.workout.entity.Exercise;
@@ -60,6 +64,8 @@ class RepositoriesTest extends IntegrationTestBase {
 	@Autowired ClientProfileRepository clientProfiles;
 	@Autowired HealthNoteRepository notes;
 	@Autowired GoalRepository goals;
+	@Autowired ProgressMeasurementRepository measurements;
+	@Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
 
 	@Test
 	void userQueriesAndCurrentLinks() {
@@ -253,6 +259,33 @@ class RepositoriesTest extends IntegrationTestBase {
 		assertThat(feedbacks.findByWorkoutId(id)).get().extracting(Feedback::getRating).isEqualTo(5);
 		assertThat(feedbacks.findByWorkoutIdIn(List.of(id))).hasSize(1);
 		assertThat(feedbacks.existsByWorkoutId(UUID.randomUUID())).isFalse();
+	}
+
+	private UUID measurement(UUID client, LocalDate day, String weight, String createdAt) {
+		ProgressMeasurement m = new ProgressMeasurement();
+		m.setClientId(client);
+		m.setRecordedBy(client);
+		m.setMeasuredOn(day);
+		m.setWeightKg(new BigDecimal(weight));
+		UUID id = measurements.saveAndFlush(m).getId();
+		jdbc.update("UPDATE progress_measurement SET created_at = ?::timestamptz WHERE id = ?", createdAt, id);
+		return id;
+	}
+
+	@Test
+	void measurementsOrderedAndFiltered() {
+		AppUser client = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "client@x.ro");
+		UUID id = client.getId();
+		UUID nov1 = measurement(id, LocalDate.of(2026, 11, 1), "80.0", "2026-11-01T08:00:00Z");
+		UUID older = measurement(id, LocalDate.of(2026, 11, 3), "79.0", "2026-11-03T08:00:00Z");
+		UUID newer = measurement(id, LocalDate.of(2026, 11, 3), "78.5", "2026-11-03T18:00:00Z");
+
+		assertThat(measurements.findByClientIdOrderByMeasuredOnDescCreatedAtDesc(id))
+				.extracting(ProgressMeasurement::getId).containsExactly(newer, older, nov1);
+		assertThat(measurements.findByClientIdAndMeasuredOnGreaterThanEqualOrderByMeasuredOnDescCreatedAtDesc(id,
+				LocalDate.of(2026, 11, 2))).extracting(ProgressMeasurement::getId).containsExactly(newer, older);
+		assertThat(measurements.findByIdAndClientId(newer, id)).isPresent();
+		assertThat(measurements.findByIdAndClientId(newer, UUID.randomUUID())).isEmpty();
 	}
 
 }

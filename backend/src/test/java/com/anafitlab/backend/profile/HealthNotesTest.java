@@ -1,5 +1,6 @@
 package com.anafitlab.backend.profile;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -8,9 +9,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -27,6 +31,8 @@ import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
+import com.anafitlab.backend.support.AuditRows;
+import com.anafitlab.backend.support.AuditRows.AuditRow;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.TestFixtures;
@@ -45,6 +51,9 @@ class HealthNotesTest extends IntegrationTestBase {
 
 	@Autowired
 	CoachClientRepository links;
+
+	@Autowired
+	AuditRows auditRows;
 
 	@Autowired
 	MutableClock clock;
@@ -317,6 +326,92 @@ class HealthNotesTest extends IntegrationTestBase {
 		list(admin, client.getId()).andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
 		create(admin, client.getId(), json("INJURY", "x", null)).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void coachListIsAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		CoachClient link = fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		createId(client, client.getId(), "one");
+		createId(client, client.getId(), "two");
+		int before = auditRows.all().size();
+		list(coach, client.getId()).andExpect(status().isOk());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(before + 1);
+		AuditRow row = rows.stream().filter(r -> r.action().equals("ACCESS_MEDICAL_INFO")).findFirst().orElseThrow();
+		assertThat(row.action()).isEqualTo("ACCESS_MEDICAL_INFO");
+		assertThat(row.entityType()).isEqualTo("medical_info");
+		assertThat(row.entityId()).isNull();
+		assertThat(row.actorUserId()).isEqualTo(coach.getId());
+		assertThat(row.subjectUserId()).isEqualTo(client.getId());
+		assertThat(row.details()).isEqualTo(Map.of("count", 2));
+		assertThat(row.ip()).isEqualTo("127.0.0.1");
+		changeStatus(link, RelationshipStatus.PAUSED);
+		list(coach, client.getId()).andExpect(status().isOk());
+		assertThat(auditRows.all()).hasSize(before + 2);
+	}
+
+	@Test
+	void clientOwnListIsNotAudited() throws Exception {
+		AppUser client = client("cl@x.test");
+		createId(client, client.getId(), "one");
+		list(client, client.getId()).andExpect(status().isOk());
+		assertThat(auditRows.all())
+			.noneMatch(r -> r.action().equals("ACCESS_MEDICAL_INFO"));
+	}
+
+	@Test
+	void endedCoachListIsNotAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		CoachClient link = fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		changeStatus(link, RelationshipStatus.ENDED);
+		list(coach, client.getId()).andExpect(status().isNotFound());
+		assertThat(auditRows.all()).isEmpty();
+	}
+
+	@Test
+	void noteWritesAreAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = createId(coach, client.getId(), "Knee");
+		clock.advance(Duration.ofSeconds(1));
+		replace(coach, client.getId(), id, json("INJURY", "Changed", "2025-06-01")).andExpect(status().isOk());
+		clock.advance(Duration.ofSeconds(1));
+		setActive(client, client.getId(), id, false).andExpect(status().isOk());
+		clock.advance(Duration.ofSeconds(1));
+		setActive(client, client.getId(), id, false).andExpect(status().isOk());
+		List<AuditRow> rows = auditRows.all();
+		assertThat(rows).hasSize(4);
+		assertThat(rows).allSatisfy(r -> {
+			assertThat(r.entityType()).isEqualTo("medical_info");
+			assertThat(r.entityId()).isEqualTo(UUID.fromString(id));
+			assertThat(r.subjectUserId()).isEqualTo(client.getId());
+		});
+		assertThat(rows.get(0).action()).isEqualTo("CREATE");
+		assertThat(rows.get(0).details()).isNull();
+		assertThat(rows.get(0).actorUserId()).isEqualTo(coach.getId());
+		assertThat(rows.get(1).action()).isEqualTo("UPDATE");
+		assertThat(rows.get(1).details()).isEqualTo(Map.of("fields", List.of("description")));
+		assertThat(rows.get(1).actorUserId()).isEqualTo(coach.getId());
+		assertThat(rows.get(2).action()).isEqualTo("UPDATE");
+		assertThat(rows.get(2).details()).isEqualTo(Map.of("fields", List.of("active")));
+		assertThat(rows.get(2).actorUserId()).isEqualTo(client.getId());
+		assertThat(rows.get(3).details()).isEqualTo(Map.of("fields", List.of()));
+		assertThat(rows.get(3).actorUserId()).isEqualTo(client.getId());
+	}
+
+	@Test
+	void notAuthorIsNotAudited() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = createId(client, client.getId(), "Knee");
+		int before = auditRows.all().size();
+		replace(coach, client.getId(), id, json("INJURY", "Changed", null)).andExpect(status().isForbidden());
+		assertThat(auditRows.all()).hasSize(before);
 	}
 
 }

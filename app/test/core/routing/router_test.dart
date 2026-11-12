@@ -277,6 +277,11 @@ void main() {
             '$own/goals',
             (_) => FakeResponse.json(200, <Object>[]),
           );
+          api.on(
+            'GET',
+            '$own/measurements',
+            (_) => FakeResponse.json(200, measurementListJson([])),
+          );
         },
       );
       expect(find.byType(ClientShell), findsOneWidget);
@@ -323,6 +328,11 @@ void main() {
         );
       });
     }
+
+    testWidgets('coachCannotOpenClientProgressRoute', (t) async {
+      await _pumpSignedIn(t, '/progress', role: 'COACH');
+      expect(currentLocation(t), '/coach/clients');
+    });
 
     testWidgets('signedOutWorkoutsGoesToLogin', (t) async {
       await pumpApp(t, initialLocation: '/workouts');
