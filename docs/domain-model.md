@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.19)
+# Domain Model – Fitness Platform (v0.20)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.19 – actualizat după deciziile din secțiunea 9 (ultimele: #41, progresul clientului; #42, jurnalul de audit; #43, compoziția corporală). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.20 – actualizat după deciziile din secțiunea 9 (ultimele: #42, jurnalul de audit; #43, compoziția corporală; #44, alimente, rețete și planuri alimentare). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -237,21 +237,29 @@ Ierarhie: `food` (generic) → `food_product` (produs de marcă) → `barcode`.
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| name | varchar | |
-| category | varchar, null | |
-| kcal_100g, protein_100g, carbs_100g, fat_100g | numeric | doar macro |
-| serving_g | numeric, null | |
-| source | varchar | `SYSTEM`, `COACH`, `IMPORT`, `CLIENT` |
-| owner_id | uuid, null FK → app_user | null = global |
+| name | varchar(120) | |
+| kcal_100g | numeric(5,1) | 0–900 |
+| protein_100g, carbs_100g, fat_100g | numeric(4,1) | 0–100 fiecare; suma ≤ 100 (CHECK) |
+| fibre_100g | numeric(4,1), null | 0–100; lipsă = 0 în totaluri, afișat „–” (decizia #44) |
+| portion_name | varchar(30), null | porția numită, ex. „baton”, „ou” (decizia #44) |
+| portion_g | numeric(5,1), null | gramele porției, 1–2000; setat împreună cu `portion_name` (ambele sau niciunul, CHECK) |
+| source | varchar | `SYSTEM`, `COACH`, `IMPORT`, `CLIENT` (în #44 se creează doar `COACH` și `CLIENT`) |
+| owner_id | uuid, null FK → app_user `ON DELETE CASCADE` | null = global |
+| deleted_at | timestamptz, null | doar alimentele coach-ului (ștergere soft); CHECK `source <> 'CLIENT' OR deleted_at IS NULL` |
+| created_at, updated_at | timestamptz | |
 | | | CHECK: `source IN ('SYSTEM','IMPORT')` ⇔ `owner_id IS NULL`; `COACH` / `CLIENT` ⇒ `owner_id IS NOT NULL` |
 
+Fără `category` și fără `serving_g` (înlocuit de porția numită, decizia #44).
+
+**Alimentele coach-ului (`source = COACH`):** coach-ul le creează, editează și șterge (soft: rămân în rețetele și planurile care le folosesc). Sunt vizibile clienților lui curenți (relație `ACTIVE` sau `PAUSED`), care le pot adăuga în planul lor.
+
 **Produse private ale clientului (`source = CLIENT`, `owner_id` = clientul):**
-- Clientul le adaugă manual (de exemplu când scanarea nu găsește nimic).
+- Clientul le adaugă manual (în #44 din planul lui alimentar; mai târziu și când scanarea nu găsește nimic).
 - **Vizibilitate:** doar clientul proprietar și coach-ul lui **curent** (prin `coach_client` activ). La schimbarea coach-ului, accesul trece automat la noul coach.
 - **Drepturi:** doar clientul le creează, editează și șterge. Coach-ul le vede și le poate folosi în planurile acelui client.
-- **Utilizare permisă:** `food_diary_entry` din jurnalul acelui client și `meal_recipe_ingredient` din planurile atribuite acelui client.
-- **Utilizare interzisă:** `recipe_ingredient` (rețetele coach-ului sunt comune mai multor clienți), șabloane (`is_template = true`), planurile altor clienți.
-- **Ștergere:** permisă doar dacă produsul nu e folosit nicăieri (jurnal, planuri); altfel API-ul întoarce o eroare de validare clară. La ștergerea contului se șterg definitiv toate (vezi 8.2).
+- **Utilizare permisă:** `food_diary_entry` din jurnalul acelui client și `meal_item` / `meal_item_ingredient` din planurile atribuite acelui client.
+- **Utilizare interzisă:** `recipe_ingredient` (rețetele coach-ului sunt comune mai multor clienți), șabloane (`meal_plan.client_id IS NULL`), planurile altor clienți.
+- **Ștergere:** definitivă, permisă doar dacă produsul nu e folosit nicăieri (jurnal, planuri); altfel API-ul întoarce 409 `FOOD_IN_USE`. La ștergerea contului se șterg definitiv toate (vezi 8.2).
 - Regulile de mai sus se aplică în service și sunt acoperite de teste.
 - Nu au traduceri (`food_translation` doar pentru conținutul global, vezi 8.1).
 
@@ -290,24 +298,29 @@ Codul de bare este opțional pentru produsele clientului (ex. mâncare gătită 
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| owner_id | uuid FK → app_user | |
-| title | varchar | |
+| owner_id | uuid FK → app_user `ON DELETE CASCADE` | coach-ul |
+| title | varchar(120) | |
 | language | varchar | `ro` sau `en` (limba în care e scrisă rețeta) |
-| description, instructions | text | |
-| servings | int | |
-| prep_minutes, cook_minutes | int, null | |
-| visibility | varchar | `PRIVATE`, `SHARED_WITH_CLIENTS` |
-| kcal, protein_g, carbs_g, fat_g | numeric | per porție, recalculat la modificare |
+| description, instructions | text, null | |
+| servings | smallint | 1–50 |
+| prep_minutes, cook_minutes | smallint, null | 0–1440 |
+| visibility | varchar | `PRIVATE`, `SHARED_WITH_CLIENTS` (vizibilă clienților curenți ai coach-ului) |
+| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric | per porție, recalculat la salvarea rețetei și la modificarea unui aliment folosit |
+| deleted_at | timestamptz, null | ștergere soft |
+| created_at, updated_at | timestamptz | |
+
+Doar coach-ii creează rețete (clienții nu, în #44). O rețetă are 1–50 ingrediente și nu folosește alimente `CLIENT`.
 
 ### recipe_ingredient
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
 | recipe_id | uuid FK | |
-| food_id | uuid FK → food | |
-| quantity_g | numeric | gramaj |
-| kcal, protein_g, carbs_g, fat_g | numeric | valori pentru gramajul respectiv |
-| position | int | |
+| food_id | uuid FK → food | alimentul propriu al coach-ului |
+| quantity_g | numeric(6,1) | gramaj, 1–5000 |
+| portion_count | numeric(4,2), null | numărul de porții, dacă s-a introdus în porții (0,25–50) |
+| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric | valori pentru gramajul respectiv |
+| position | smallint | |
 
 ---
 
@@ -327,9 +340,9 @@ Codul de bare este opțional pentru produsele clientului (ex. mâncare gătită 
 | id | uuid PK | |
 | diary_id | uuid FK | |
 | meal_type | varchar | `BREAKFAST`, `LUNCH`, `DINNER`, `SNACK` |
-| food_id / food_product_id / recipe_id / meal_recipe_id | uuid, null | exact unul completat (CHECK); `meal_recipe_id` = rețeta din plan, cu modificările clientului |
+| food_id / food_product_id / recipe_id / meal_item_id | uuid, null | exact unul completat (CHECK); `meal_item_id` = elementul din plan, cu modificările clientului |
 | quantity_g | numeric | |
-| kcal, protein_g, carbs_g, fat_g | numeric | **snapshot** la momentul logării |
+| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric | **snapshot** la momentul logării |
 | meal_id | uuid, null FK → meal | dacă urmează planul |
 | logged_at | timestamptz | |
 
@@ -337,66 +350,93 @@ Codul de bare este opțional pentru produsele clientului (ex. mâncare gătită 
 
 ## 6. Plan alimentar
 
-Ierarhie: `meal_plan` → `meal_plan_day` → `meal` → `meal_recipe` → `meal_recipe_ingredient`.
+Ierarhie: `meal_plan` → `meal_plan_day` → `meal` → `meal_item` → `meal_item_ingredient` (decizia #44).
+
+Un **șablon** (`client_id IS NULL`) este un ciclu de `cycle_days` zile. La atribuire se face o **copie completă pe zile datate** (ca planurile de antrenament, #39): ziua `i` a copiei (data `start_date + i`) copiază ziua `i mod cycle_days` a șablonului. Modificările șablonului nu ajung la copii și invers.
 
 ### meal_plan
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| coach_id | uuid FK → app_user | |
-| client_id | uuid, null FK → app_user | null = șablon |
-| name | varchar | |
-| is_template | boolean | |
-| source_template_id | uuid, null FK → meal_plan | dacă e copie din șablon |
-| start_date, end_date | date, null | |
-| status | varchar | `DRAFT`, `ACTIVE`, `COMPLETED`, `ARCHIVED` |
-| nutrition_target_id | uuid, null FK | |
+| coach_id | uuid FK → app_user `ON DELETE CASCADE` | proprietarul |
+| name | varchar(120) | |
+| description | text, null | |
+| cycle_days | smallint | lungimea ciclului șablonului, 1–14 (copia o păstrează pentru afișare) |
+| client_id | uuid, null FK → app_user `ON DELETE CASCADE` | null = șablon |
+| source_template_id | uuid, null FK → meal_plan `ON DELETE SET NULL` | doar copii |
+| start_date | date, null | doar copii |
+| length_days | smallint, null | doar copii, 1–90; sfârșitul se calculează: `start_date + length_days − 1` |
+| status | varchar, null | `ACTIVE`, `ENDED`; doar copii |
+| ended_at | timestamptz, null | setat dacă și numai dacă `status = ENDED` |
+| created_at, updated_at | timestamptz | |
+
+`client_id`, `start_date`, `length_days` și `status` sunt toate setate sau toate null (CHECK). Fără `is_template`, `end_date`, `DRAFT` / `COMPLETED` / `ARCHIVED`. Două planuri ale aceluiași client nu se suprapun (409 `MEAL_PLAN_OVERLAP`). `nutrition_target_id` se adaugă în slice-ul 7.
 
 ### meal_plan_day
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| meal_plan_id | uuid FK | |
-| day_index | int | 1..N |
+| meal_plan_id | uuid FK `ON DELETE CASCADE` | |
+| day_index | smallint | de la 0; șablon `< cycle_days`, copie `< length_days`; UNIQUE (`meal_plan_id`, `day_index`) |
 | notes | text, null | |
 
 ### meal
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| meal_plan_day_id | uuid FK | |
-| meal_type | varchar | |
-| name | varchar, null | |
+| meal_plan_day_id | uuid FK `ON DELETE CASCADE` | |
+| meal_type | varchar | `BREAKFAST`, `LUNCH`, `DINNER`, `SNACK` |
+| name | varchar(60), null | |
 | time_of_day | time, null | |
-| position | int | |
+| position | smallint | maximum 8 mese pe zi |
 
-### meal_recipe
+### meal_item  *(înlocuiește `meal_recipe`, decizia #44)*
+O masă conține alimente simple și rețete, maximum 30 de elemente.
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| meal_id | uuid FK | |
-| recipe_id | uuid FK → recipe | rețeta originală, **neschimbată** |
-| servings | numeric | |
-| is_customized | boolean | true dacă clientul a modificat ingredientele |
-
-### meal_recipe_ingredient  *(copia editabilă a ingredientelor)*
-Când o rețetă intră într-o masă, ingredientele ei se **copiază** aici. Clientul poate scoate, modifica gramajul sau adăuga ingrediente fără să afecteze rețeta originală.
-| Câmp | Tip | Note |
-|---|---|---|
-| id | uuid PK | |
-| meal_recipe_id | uuid FK | |
-| food_id | uuid FK → food | |
-| source_recipe_ingredient_id | uuid, null FK | null = ingredient adăugat de client |
-| quantity_g | numeric | gramaj curent |
-| original_quantity_g | numeric, null | gramaj din rețeta originală (pentru comparație) |
-| is_removed | boolean | scos de client |
-| kcal, protein_g, carbs_g, fat_g | numeric | recalculat la fiecare modificare |
-| modified_by | uuid, null FK → app_user | |
+| meal_id | uuid FK `ON DELETE CASCADE` | |
+| kind | varchar | `FOOD`, `RECIPE` |
+| position | smallint | |
+| food_id | uuid, null FK → food | setat dacă și numai dacă `kind = FOOD` |
+| quantity_g | numeric(6,1), null | `FOOD`: 1–5000 |
+| portion_count | numeric(4,2), null | `FOOD`: dacă s-a introdus în porții, 0,25–50 |
+| recipe_id | uuid, null FK → recipe | setat dacă și numai dacă `kind = RECIPE`; rețeta originală, **neschimbată** |
+| servings | numeric(4,2), null | `RECIPE`: 0,25–20 |
+| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric | valorile curente (`RECIPE`: suma ingredientelor nescoase) |
+| original_quantity_g, original_portion_count, original_servings | numeric, null | valorile planificate; null = adăugat de client |
+| added_by_client | boolean | |
+| is_removed | boolean | scos de client (rămâne vizibil coach-ului) |
+| modified_by | uuid, null FK → app_user `ON DELETE SET NULL` | |
 | modified_at | timestamptz, null | |
 
-Totalul masei = suma ingredientelor unde `is_removed = false`.
+### meal_item_ingredient  *(copia editabilă a ingredientelor, înlocuiește `meal_recipe_ingredient`)*
+Când o rețetă intră într-o masă, ingredientele ei se **copiază** aici, scalate la `servings`. Clientul poate scoate, modifica gramajul sau adăuga ingrediente fără să afecteze rețeta originală.
+| Câmp | Tip | Note |
+|---|---|---|
+| id | uuid PK | |
+| meal_item_id | uuid FK `ON DELETE CASCADE` | elementul `RECIPE` |
+| food_id | uuid FK → food | |
+| source_recipe_ingredient_id | uuid, null FK `ON DELETE SET NULL` | |
+| quantity_g | numeric(6,1) | gramaj curent |
+| portion_count | numeric(4,2), null | |
+| original_quantity_g | numeric, null | gramajul planificat; null = adăugat de client |
+| added_by_client | boolean | |
+| is_removed | boolean | scos de client |
+| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric | recalculat la fiecare modificare |
+| modified_by | uuid, null FK → app_user `ON DELETE SET NULL` | |
+| modified_at | timestamptz, null | |
+| position | smallint | |
 
-**Vizibilitate coach:** modificările clientului sunt libere (fără aprobare), dar coach-ul le vede: API-ul expune diferența dintre `original_quantity_g` și `quantity_g`, ingredientele scoase și cele adăugate, iar coach-ul primește o notificare `RECIPE_CUSTOMIZED`.
+**Reguli (decizia #44):**
+- Valorile nutritive sunt **snapshot** la adăugare sau la schimbarea cantității; modificarea ulterioară a unui aliment nu schimbă planurile.
+- Totalurile (element, masă, zi) = suma rândurilor nescoase, calculate pe server.
+- Modificările **clientului** schimbă doar valorile curente; `original_*` păstrează planul, deci diferența este exact ce a schimbat clientul. Modificările **coach-ului** într-o copie schimbă și valorile curente, și pe cele originale (sunt planul).
+- Clientul scoate un element planificat cu `is_removed = true`; unul adăugat de el se șterge.
+- **Ferestre de editare** (fusul clientului): clientul editează de ieri înainte, coach-ul de azi înainte; zilele mai vechi sunt doar pentru citire (409 `DAY_LOCKED`). Ultima modificare câștigă.
+- Acces după #31 / #40: scrieri doar cu relație `ACTIVE`; `PAUSED` doar citire; coach-ul vede doar planurile pe care le deține.
+
+**Vizibilitate coach:** modificările clientului sunt libere (fără aprobare), dar coach-ul le vede: API-ul expune valorile planificate și curente, elementele / ingredientele scoase și cele adăugate. Notificarea `RECIPE_CUSTOMIZED` vine cu slice-ul 8.
 
 ---
 
@@ -632,7 +672,7 @@ Tabelul **nu este creat** în slice-ul 3a (decizia #33): exercițiile globale su
 
 Flux propus:
 1. Clientul cere ștergerea și o confirmă (reintroducere parolă).
-2. Într-o singură tranzacție se șterg: `client_profile`, `medical_info`, `goal`, `progress_measurement`, `progress_photo`, `nutrition_target` + `calculation`, `food_diary` + intrări, planurile atribuite lui (`meal_plan`, `workout_plan` cu tot ce conțin, inclusiv `meal_recipe_ingredient`), produsele lui private (`food` cu `source = CLIENT` + `food_product` + `barcode`; după jurnal și planuri, care le referă), `task`, `feedback`, `calendar_event` / `appointment` / `reschedule_request`, `notification`, `coach_client` și `message`, apoi `app_user`. Se implementează cu `ON DELETE CASCADE` unde e sigur și cu ștergere explicită în service, acoperită de teste.
+2. Într-o singură tranzacție se șterg: `client_profile`, `medical_info`, `goal`, `progress_measurement`, `progress_photo`, `nutrition_target` + `calculation`, `food_diary` + intrări, planurile atribuite lui (`meal_plan`, `workout_plan` cu tot ce conțin, inclusiv `meal_item` și `meal_item_ingredient`), produsele lui private (`food` cu `source = CLIENT` + `food_product` + `barcode`; după jurnal și planuri, care le referă), `task`, `feedback`, `calendar_event` / `appointment` / `reschedule_request`, `notification`, `coach_client` și `message`, apoi `app_user`. Se implementează cu `ON DELETE CASCADE` unde e sigur și cu ștergere explicită în service, acoperită de teste.
 3. Fișierele din storage (pozele de progres) se șterg printr-un job asincron, cu reîncercare dacă eșuează. Până se confirmă ștergerea, cheia rămâne într-o tabelă de ștergeri în așteptare, fără alte date personale.
 4. `audit_log`: rândurile unde utilizatorul este actor sau subiect se **păstrează anonimizate**: cheile externe `ON DELETE SET NULL` golesc `actor_user_id` / `subject_user_id`, iar în aceeași tranzacție se golește `ip_address`; `details` nu conține date personale (decizia #42).
 5. Mesajele din conversația cu coach-ul dispar și la coach.
@@ -652,7 +692,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 5 | Planuri finalizate | Imutabile |
 | 6 | Rețete în plan | Copie editabilă a ingredientelor; clientul poate scoate/modifica/adăuga |
 | 7 | Surse alimente | Manual + import extern; scanare cod de bare |
-| 8 | Nutrienți | Doar macro |
+| 8 | Nutrienți | Macro + fibre (modificat prin #44) |
 | 9 | Formule BMR | Toate, selectabile per client |
 | 10 | Acces `medical_info` | Doar client + coach curent; câmp general (accidentări) |
 | 11–12 | GDPR / criptare câmpuri | Decizie luată; vezi nota de mai jos |
@@ -686,6 +726,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 41 | Progresul clientului (slice 2b) | Măsurători fără poze (pozele și MinIO rămân neconstruite). Clientul și coach-ul cu relație `ACTIVE` adaugă măsurători (greutate, procent de grăsime, circumferințele talie / șolduri / piept / braț / coapsă, notă; cel puțin o valoare); doar autorul modifică sau șterge, iar intrările unui coach care nu mai e cel curent rămân doar pentru citire. Clientul își adaugă măsurători și fără coach. Măsurătoarea are doar ziua (`measured_on`, implicit azi în fusul clientului, nu în viitor); circumferințele sunt coloane separate, nu `jsonb`. Acces după #31 (coach-ul nou vede tot istoricul). Aceeași pagină „Progres” pentru coach și client: grafic pe metrică (3 luni / 6 luni / 1 an / tot), schimbarea pe interval și istoricul; un card de progres pe pagina de profil și „Progres” în meniul clientului |
 | 42 | Jurnalul de audit (slice 2c) | Doar pistă în backend, fără API și fără interfață. Se înregistrează: citirea notelor de sănătate de către coach (`ACCESS_MEDICAL_INFO`; citirile proprii ale clientului nu), crearea / modificarea / ștergerea profilului, notelor de sănătate, obiectivelor și măsurătorilor (de oricine), login reușit și eșuat (`LOGIN_FAILED`), schimbarea și resetarea parolei, pauza / reluarea / încheierea relației coach–client. Antrenamentele și planurile nu se auditează. `details` conține doar numele câmpurilor modificate, coduri de stare și motive, niciodată valori; la un login eșuat nu se salvează emailul. Rândul se scrie în aceeași tranzacție cu modificarea; loginul eșuat și citirea notelor se scriu în tranzacție proprie. La ștergerea contului rândurile rămân, cu `actor_user_id` / `subject_user_id` = null (FK `ON DELETE SET NULL`) și `ip_address` golit (8.2) |
 | 43 | Compoziția corporală | Măsurătoarea primește masa grasă (kg), masa musculară (%) și masa musculară (kg), lângă greutate și procentul de grăsime; toate opționale, introduse independent cum le afișează aparatul (InBody, Tanita etc.), fără calcul din greutate și fără verificări între câmpuri; o zecimală. Apar în dialog, istoric și grafic ca celelalte valori |
+| 44 | Alimente, rețete și planuri alimentare (5a, 5b, 6a, 6b) | Fără seed global de alimente: coach-ii și clienții își adaugă alimentele (per 100 g: kcal, proteine, carbohidrați, grăsimi, fibre opționale; o porție numită opțională, ex. „1 baton = 50 g”). Alimentele coach-ului și rețetele `SHARED_WITH_CLIENTS` sunt vizibile clienților lui curenți; alimentele clientului doar lui și coach-ului curent; clienții nu creează rețete. Șablonul de plan alimentar este un ciclu de 1–14 zile; atribuirea (client `ACTIVE`, început de azi înainte, 1–90 de zile, fără suprapunere) face o copie completă pe zile datate, ciclul repetându-se. O masă conține alimente și rețete (`meal_item` înlocuiește `meal_recipe`; `meal_item_ingredient` înlocuiește `meal_recipe_ingredient`). Planul clientului **este** ce mănâncă: clientul își editează copia (gramaje, porții, scoate, adaugă), iar coach-ul vede diferențele față de plan. Clientul editează de ieri înainte, coach-ul de azi înainte. „Încheie” (doar după început; înainte planul se șterge) șterge zilele de după azi și scurtează `length_days` până azi. Fără jurnal alimentar separat, fără ținte și fără notificări în această versiune |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
@@ -721,7 +762,13 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
    - 3b-3: atribuirea planului la client (copie profundă) și editarea copiei; antrenamentele datate apar în același calendar
    - 3c: antrenamentele clientului (logare live a seturilor, finalizare/omitere, `feedback`; decizia #40)
 4. `message` (WebSocket) + ștergerea contului (8.2)
-5. `food`, `food_product`, `barcode` (+ import extern), `recipe`, `recipe_ingredient`
-6. `meal_plan`, `meal_plan_day`, `meal`, `meal_recipe`, `meal_recipe_ingredient`, `food_diary`, `food_diary_entry`
+5. Alimente și rețete (decizia #44; făcut înaintea slice-ului 4, la alegerea utilizatorului):
+   - 5a: `food` (alimentele coach-ului și ale clientului)
+   - 5b: `recipe`, `recipe_ingredient`
+   - mai târziu: `food_product`, `barcode` (+ import extern), `food_translation`
+6. Planuri alimentare:
+   - 6a: `meal_plan`, `meal_plan_day`, `meal`, `meal_item`, `meal_item_ingredient` (șabloane: ciclu de zile)
+   - 6b: atribuirea la client (copie pe zile datate), ecranul zilei pentru client, vizualizarea coach-ului cu diferențe
+   - mai târziu: `food_diary`, `food_diary_entry`
 7. `nutrition_target`, `calculation` (toate formulele)
 8. `task`, `calendar_event`, `appointment`, `reschedule_request`, `notification`
