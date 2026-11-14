@@ -29,10 +29,11 @@ Future<FakeApi> _open(
   WidgetTester t, {
   String locale = 'en',
   Food? initial,
+  Size size = const Size(1280, 1400),
   void Function(FakeApi api)? setup,
   void Function(Food? saved)? onClosed,
 }) async {
-  t.view.physicalSize = const Size(1280, 1400);
+  t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final api = FakeApi();
@@ -192,4 +193,14 @@ void main() {
     expect(sent!['portionName'], 'cup');
     expect(sent!['portionG'], 80.5);
   });
+
+  for (final width in [1280.0, 390.0]) {
+    testWidgets('pairedFieldsShareARow at ${width.toInt()} px', (t) async {
+      await _open(t, size: Size(width, 1400));
+      double top(String label) => t.getTopLeft(_field(label)).dy;
+      expect(top('Portion name (optional)'), top('Grams per portion'));
+      expect(top('Calories (kcal)'), top('Protein (g)'));
+      expect(top('Carbs (g)'), top('Fat (g)'));
+    });
+  }
 }

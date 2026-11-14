@@ -216,7 +216,14 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final banner = _server.banner;
-    Widget half(Widget child) => SizedBox(width: 212, child: child);
+    Widget pair(Widget left, [Widget? right]) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 16),
+        Expanded(child: right ?? const SizedBox()),
+      ],
+    );
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
@@ -259,86 +266,67 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
                   },
                 ),
                 const SizedBox(height: 16),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 16,
-                  crossAxisAlignment: WrapCrossAlignment.start,
-                  children: [
-                    half(
-                      _field(
-                        l,
-                        _kcal,
-                        'kcal100g',
-                        l.foodKcal,
-                        validator: (t) => _number(l, t, 0, 900),
-                      ),
-                    ),
-                    half(
-                      _field(
-                        l,
-                        _protein,
-                        'protein100g',
-                        l.foodProtein,
-                        validator: (t) => _number(l, t, 0, 100),
-                      ),
-                    ),
-                    half(
-                      _field(
-                        l,
-                        _carbs,
-                        'carbs100g',
-                        l.foodCarbs,
-                        validator: (t) => _number(l, t, 0, 100),
-                      ),
-                    ),
-                    half(
-                      _field(
-                        l,
-                        _fat,
-                        'fat100g',
-                        l.foodFat,
-                        validator: (t) => _fatError(l, t),
-                      ),
-                    ),
-                    half(
-                      _field(
-                        l,
-                        _fibre,
-                        'fibre100g',
-                        l.foodFibre,
-                        validator: (t) =>
-                            _number(l, t, 0, 100, required: false),
-                      ),
-                    ),
-                  ],
+                pair(
+                  _field(
+                    l,
+                    _kcal,
+                    'kcal100g',
+                    l.foodKcal,
+                    validator: (t) => _number(l, t, 0, 900),
+                  ),
+                  _field(
+                    l,
+                    _protein,
+                    'protein100g',
+                    l.foodProtein,
+                    validator: (t) => _number(l, t, 0, 100),
+                  ),
                 ),
                 const SizedBox(height: 16),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 16,
-                  crossAxisAlignment: WrapCrossAlignment.start,
-                  children: [
-                    half(
-                      _field(
-                        l,
-                        _portionName,
-                        'portionName',
-                        l.foodPortionName,
-                        decimal: false,
-                        hint: l.foodPortionHint,
-                        validator: (t) => _portionNameError(l, t),
-                      ),
-                    ),
-                    half(
-                      _field(
-                        l,
-                        _portionG,
-                        'portionG',
-                        l.foodPortionGrams,
-                        validator: (t) => _portionGramsError(l, t),
-                      ),
-                    ),
-                  ],
+                pair(
+                  _field(
+                    l,
+                    _carbs,
+                    'carbs100g',
+                    l.foodCarbs,
+                    validator: (t) => _number(l, t, 0, 100),
+                  ),
+                  _field(
+                    l,
+                    _fat,
+                    'fat100g',
+                    l.foodFat,
+                    validator: (t) => _fatError(l, t),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                pair(
+                  _field(
+                    l,
+                    _fibre,
+                    'fibre100g',
+                    l.foodFibre,
+                    validator: (t) => _number(l, t, 0, 100, required: false),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                pair(
+                  _field(
+                    l,
+                    _portionName,
+                    'portionName',
+                    l.foodPortionName,
+                    decimal: false,
+                    hint: l.foodPortionHint,
+                    validator: (t) => _portionNameError(l, t),
+                  ),
+                  _field(
+                    l,
+                    _portionG,
+                    'portionG',
+                    l.foodPortionGrams,
+                    validator: (t) => _portionGramsError(l, t),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 Row(
