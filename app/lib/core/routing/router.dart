@@ -33,6 +33,8 @@ import '../../features/coach/workouts/plans/plan_list_query.dart';
 import '../../features/coach/workouts/plans/plan_page.dart';
 import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/nutrition/coach/coach_foods_page.dart';
+import '../../features/nutrition/foods/food_list_query.dart';
 import '../../features/progress/progress_page.dart';
 import '../api/generated/export.dart' hide ClientWorkoutPage;
 import '../auth/auth_controller.dart';
@@ -81,6 +83,8 @@ abstract final class Routes {
   static String coachExercise(String id) => '$coachExercises/$id';
   static String coachExerciseEdit(String id) => '$coachExercises/$id/edit';
 
+  static const coachNutrition = '/coach/nutrition';
+  static const coachFoods = '/coach/nutrition/foods';
   static String coachClient(String id) => '$coachClients/$id';
   static String coachClientProgress(String clientId) =>
       '${coachClient(clientId)}/progress';
@@ -98,6 +102,8 @@ const _signedInOnly = {
   Routes.progress,
   Routes.coachClients,
   Routes.coachWorkouts,
+  Routes.coachNutrition,
+  Routes.coachFoods,
 };
 const _known = {
   Routes.root,
@@ -113,6 +119,8 @@ const _known = {
   Routes.progress,
   Routes.coachClients,
   Routes.coachWorkouts,
+  Routes.coachNutrition,
+  Routes.coachFoods,
 };
 final _clientWorkoutPath = RegExp(r'^/workouts/[^/]+$');
 final _joinPath = RegExp(r'^/join/[^/]+$');
@@ -183,6 +191,7 @@ String? authRedirect(AuthState auth, Uri uri) {
   if (path == Routes.coachWorkouts && signedIn) {
     return Routes.coachWorkoutLibrary;
   }
+  if (path == Routes.coachNutrition && signedIn) return Routes.coachFoods;
   if (!signedIn &&
       (_signedInOnly.contains(path) ||
           isClientPage ||
@@ -404,6 +413,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               );
             },
+          ),
+          // The guard sends this to the foods tab; the route only has to exist.
+          GoRoute(
+            path: Routes.coachNutrition,
+            builder: (_, _) => const SizedBox.shrink(),
+          ),
+          GoRoute(
+            path: Routes.coachFoods,
+            builder: (_, s) =>
+                CoachFoodsPage(query: FoodListQuery.fromUri(s.uri)),
           ),
           GoRoute(
             path: Routes.coachExercises,

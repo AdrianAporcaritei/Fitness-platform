@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_api.dart';
+import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 import '../../support/widget_harness.dart';
 import 'coach_test_support.dart';
@@ -16,12 +17,12 @@ void main() {
         'Dashboard',
         'Clients',
         'Workouts',
-        'Meal plans',
+        'Nutrition',
         'Chat',
       ]) {
         expect(find.text(label), findsWidgets, reason: label);
       }
-      expect(find.text('Coming soon'), findsNWidgets(3));
+      expect(find.text('Coming soon'), findsNWidgets(2));
 
       expect(find.byType(Drawer), findsNothing);
     },
@@ -39,6 +40,23 @@ void main() {
     expect(label.style?.fontWeight, FontWeight.w600);
     final clients = t.widget<Text>(find.text('Clients'));
     expect(clients.style?.fontWeight, FontWeight.w500);
+  });
+
+  testWidgets('nutritionItemNavigatesToFoods', (t) async {
+    await pumpCoach(
+      t,
+      setup: (api) => api.on(
+        'GET',
+        '/foods',
+        (_) => FakeResponse.json(200, foodPageJson([])),
+      ),
+    );
+    await t.tap(find.text('Nutrition'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/nutrition/foods');
+    expect(find.text('Foods'), findsOneWidget);
+    final label = t.widget<Text>(find.text('Nutrition'));
+    expect(label.style?.fontWeight, FontWeight.w600);
   });
 
   testWidgets('Workouts stays selected on a new workout', (t) async {
@@ -96,14 +114,14 @@ void main() {
 
   testWidgets('narrow screen: sidebar moves into a drawer', (t) async {
     await pumpCoach(t, size: const Size(700, 900));
-    expect(find.text('Meal plans'), findsNothing);
+    expect(find.text('Nutrition'), findsNothing);
     await t.tap(find.byTooltip('Open menu'));
     await t.pumpAndSettle();
-    expect(find.text('Meal plans'), findsOneWidget);
+    expect(find.text('Nutrition'), findsOneWidget);
 
     await t.tap(find.text('Clients').last);
     await t.pumpAndSettle();
-    expect(find.text('Meal plans'), findsNothing);
+    expect(find.text('Nutrition'), findsNothing);
     expect(currentLocation(t), '/coach/clients');
   });
 }

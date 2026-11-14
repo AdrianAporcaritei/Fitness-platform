@@ -284,7 +284,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get navWorkouts => 'Antrenamente';
 
   @override
-  String get navMealPlans => 'Planuri alimentare';
+  String get navNutrition => 'Nutriție';
+
+  @override
+  String get nutritionTabFoods => 'Alimente';
+
+  @override
+  String get foodsLoadError => 'Nu am putut încărca alimentele.';
 
   @override
   String get navChat => 'Chat';

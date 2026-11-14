@@ -282,7 +282,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navWorkouts => 'Workouts';
 
   @override
-  String get navMealPlans => 'Meal plans';
+  String get navNutrition => 'Nutrition';
+
+  @override
+  String get nutritionTabFoods => 'Foods';
+
+  @override
+  String get foodsLoadError => 'Couldn\'t load the foods.';
 
   @override
   String get navChat => 'Chat';

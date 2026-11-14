@@ -608,11 +608,23 @@ abstract class AppLocalizations {
   /// **'Workouts'**
   String get navWorkouts;
 
-  /// No description provided for @navMealPlans.
+  /// No description provided for @navNutrition.
   ///
   /// In en, this message translates to:
-  /// **'Meal plans'**
-  String get navMealPlans;
+  /// **'Nutrition'**
+  String get navNutrition;
+
+  /// No description provided for @nutritionTabFoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods'**
+  String get nutritionTabFoods;
+
+  /// No description provided for @foodsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the foods.'**
+  String get foodsLoadError;
 
   /// No description provided for @navChat.
   ///
