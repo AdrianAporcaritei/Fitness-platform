@@ -363,4 +363,17 @@ class FoodsTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.code").value("FOOD_NOT_FOUND"));
 	}
 
+	@Test
+	void coachCannotModifyLinkedClientFood() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		Food f = food(client, "Client food");
+		update(coach, f.getId(), body("Hacked")).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("FOOD_NOT_FOUND"));
+		remove(coach, f.getId()).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("FOOD_NOT_FOUND"));
+		assertEquals("Client food", jdbc.queryForObject("SELECT name FROM food WHERE id = ?", String.class, f.getId()));
+	}
+
 }
