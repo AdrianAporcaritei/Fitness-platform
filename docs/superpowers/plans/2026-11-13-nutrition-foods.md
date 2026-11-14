@@ -206,3 +206,13 @@ My foods: search (debounced, local state), `scope: MINE` list of `FoodTile`s, "N
 - [ ] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test`, all green; note the counts.
 - [ ] **Step 2:** Start DB, backend (`local` profile) and Flutter web; the user checks in the browser: coach Nutrition → Foods (create with comma decimals, portion, search, edit, delete), client Meals → My foods (create, edit, delete, search; only the client's own foods are listed, the coach's foods show up in the add-food sheet in 6b), RO and EN, 390 px and desktop.
 - [ ] **Step 3:** Append "Verification (date)" notes to this plan (counts, browser findings, rulings), commit `docs: nutrition foods verification notes`.
+
+## Verification (2026-11-14)
+
+- Executed subagent-driven, one commit (or fix commit) per task; final whole-branch review run before the browser check, its fix wave applied (27f5455, be22e0d) and re-reviewed 7/7.
+- Head be22e0d: backend `./mvnw test` 660 tests, 0 failures, 0 errors; `flutter analyze` clean; `flutter test` 787 passed.
+- Browser check by the user (local profile, Flutter web :5173): coach Nutrition → Foods and client Meals → My foods work as expected — "looks good".
+- Rulings: `fibreKnown` dropped from `Food` (null `fibre100g` says the same); `scope=ALL|MINE` added to GET /foods; final review before the browser check.
+- Parked (accepted): form rounding differs from HALF_UP only for negative input (rejected by the server anyway); the portion "Name" label repeats the food name label for screen readers; the macros error line is not announced as a field error.
+- For 6b: `meal_item` / `meal_item_ingredient` food FKs must not be DEFERRABLE (or `FOOD_IN_USE` turns into a 500); decide what coach-account deletion does to coach foods used in clients' plans; extract a shared foods list view for the add-food picker.
+- Follow-up agreed with the user: a separate food-library slice (≈150 built-in SYSTEM foods, RO + EN via `food_translation`, read-only + "Copy to my foods").
