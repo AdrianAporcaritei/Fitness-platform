@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.20)
+# Domain Model – Fitness Platform (v0.21)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.20 – actualizat după deciziile din secțiunea 9 (ultimele: #42, jurnalul de audit; #43, compoziția corporală; #44, alimente, rețete și planuri alimentare). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.21 – actualizat după deciziile din secțiunea 9 (ultimele: #43, compoziția corporală; #44, alimente, rețete și planuri alimentare; #45, biblioteca de alimente). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -243,13 +243,15 @@ Ierarhie: `food` (generic) → `food_product` (produs de marcă) → `barcode`.
 | fibre_100g | numeric(4,1), null | 0–100; lipsă = 0 în totaluri, afișat „–” (decizia #44) |
 | portion_name | varchar(30), null | porția numită, ex. „baton”, „ou” (decizia #44) |
 | portion_g | numeric(5,1), null | gramele porției, 1–2000; setat împreună cu `portion_name` (ambele sau niciunul, CHECK) |
-| source | varchar | `SYSTEM`, `COACH`, `IMPORT`, `CLIENT` (în #44 se creează doar `COACH` și `CLIENT`) |
+| source | varchar | `SYSTEM`, `COACH`, `IMPORT`, `CLIENT` (`SYSTEM` = biblioteca de alimente, decizia #45; `IMPORT` vine cu codurile de bare) |
 | owner_id | uuid, null FK → app_user `ON DELETE CASCADE` | null = global |
 | deleted_at | timestamptz, null | doar alimentele coach-ului (ștergere soft); CHECK `source <> 'CLIENT' OR deleted_at IS NULL` |
 | created_at, updated_at | timestamptz | |
 | | | CHECK: `source IN ('SYSTEM','IMPORT')` ⇔ `owner_id IS NULL`; `COACH` / `CLIENT` ⇒ `owner_id IS NOT NULL` |
 
 Fără `category` și fără `serving_g` (înlocuit de porția numită, decizia #44).
+
+**Biblioteca de alimente (`source = SYSTEM`, decizia #45):** ~150 de alimente comune livrate printr-o migrare Flyway, numele și porția în engleză în `food`, traducerea în română în `food_translation`. Vizibile tuturor coach-ilor și clienților, doar pentru citire (nimeni nu le editează sau șterge); „Copiază în alimentele mele” creează un aliment propriu (`COACH` / `CLIENT`) cu numele în limba utilizatorului. Carbohidrații exclud fibrele (convenția etichetelor UE).
 
 **Alimentele coach-ului (`source = COACH`):** coach-ul le creează, editează și șterge (soft: rămân în rețetele și planurile care le folosesc). Sunt vizibile clienților lui curenți (relație `ACTIVE` sau `PAUSED`), care le pot adăuga în planul lor.
 
@@ -650,8 +652,9 @@ Scris doar de backend, fără API (decizia #42).
 |---|---|---|
 | food_id | uuid FK → food | |
 | locale | varchar | `ro`, `en` |
-| name | varchar | |
-| | | PK (food_id, locale) |
+| name | varchar(120) | |
+| portion_name | varchar(30), null | traducerea porției; setată exact când alimentul are porție (decizia #45) |
+| | | PK (food_id, locale); FK `ON DELETE CASCADE`; creată în decizia #45 (doar rânduri `ro`, engleza e în `food`) |
 
 ### exercise_translation  *(amânat)*
 Tabelul **nu este creat** în slice-ul 3a (decizia #33): exercițiile globale sunt doar în engleză până se adaugă traducerile, ca o schimbare separată.
@@ -726,7 +729,8 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 41 | Progresul clientului (slice 2b) | Măsurători fără poze (pozele și MinIO rămân neconstruite). Clientul și coach-ul cu relație `ACTIVE` adaugă măsurători (greutate, procent de grăsime, circumferințele talie / șolduri / piept / braț / coapsă, notă; cel puțin o valoare); doar autorul modifică sau șterge, iar intrările unui coach care nu mai e cel curent rămân doar pentru citire. Clientul își adaugă măsurători și fără coach. Măsurătoarea are doar ziua (`measured_on`, implicit azi în fusul clientului, nu în viitor); circumferințele sunt coloane separate, nu `jsonb`. Acces după #31 (coach-ul nou vede tot istoricul). Aceeași pagină „Progres” pentru coach și client: grafic pe metrică (3 luni / 6 luni / 1 an / tot), schimbarea pe interval și istoricul; un card de progres pe pagina de profil și „Progres” în meniul clientului |
 | 42 | Jurnalul de audit (slice 2c) | Doar pistă în backend, fără API și fără interfață. Se înregistrează: citirea notelor de sănătate de către coach (`ACCESS_MEDICAL_INFO`; citirile proprii ale clientului nu), crearea / modificarea / ștergerea profilului, notelor de sănătate, obiectivelor și măsurătorilor (de oricine), login reușit și eșuat (`LOGIN_FAILED`), schimbarea și resetarea parolei, pauza / reluarea / încheierea relației coach–client. Antrenamentele și planurile nu se auditează. `details` conține doar numele câmpurilor modificate, coduri de stare și motive, niciodată valori; la un login eșuat nu se salvează emailul. Rândul se scrie în aceeași tranzacție cu modificarea; loginul eșuat și citirea notelor se scriu în tranzacție proprie. La ștergerea contului rândurile rămân, cu `actor_user_id` / `subject_user_id` = null (FK `ON DELETE SET NULL`) și `ip_address` golit (8.2) |
 | 43 | Compoziția corporală | Măsurătoarea primește masa grasă (kg), masa musculară (%) și masa musculară (kg), lângă greutate și procentul de grăsime; toate opționale, introduse independent cum le afișează aparatul (InBody, Tanita etc.), fără calcul din greutate și fără verificări între câmpuri; o zecimală. Apar în dialog, istoric și grafic ca celelalte valori |
-| 44 | Alimente, rețete și planuri alimentare (5a, 5b, 6a, 6b) | Fără seed global de alimente: coach-ii și clienții își adaugă alimentele (per 100 g: kcal, proteine, carbohidrați, grăsimi, fibre opționale; o porție numită opțională, ex. „1 baton = 50 g”). Alimentele coach-ului și rețetele `SHARED_WITH_CLIENTS` sunt vizibile clienților lui curenți; alimentele clientului doar lui și coach-ului curent; clienții nu creează rețete. Șablonul de plan alimentar este un ciclu de 1–14 zile; atribuirea (client `ACTIVE`, început de azi înainte, 1–90 de zile, fără suprapunere) face o copie completă pe zile datate, ciclul repetându-se. O masă conține alimente și rețete (`meal_item` înlocuiește `meal_recipe`; `meal_item_ingredient` înlocuiește `meal_recipe_ingredient`). Planul clientului **este** ce mănâncă: clientul își editează copia (gramaje, porții, scoate, adaugă), iar coach-ul vede diferențele față de plan. Clientul editează de ieri înainte, coach-ul de azi înainte. „Încheie” (doar după început; înainte planul se șterge) șterge zilele de după azi și scurtează `length_days` până azi. Fără jurnal alimentar separat, fără ținte și fără notificări în această versiune |
+| 44 | Alimente, rețete și planuri alimentare (5a, 5b, 6a, 6b) | Coach-ii și clienții își adaugă alimentele (biblioteca globală a venit ulterior, #45) (per 100 g: kcal, proteine, carbohidrați, grăsimi, fibre opționale; o porție numită opțională, ex. „1 baton = 50 g”). Alimentele coach-ului și rețetele `SHARED_WITH_CLIENTS` sunt vizibile clienților lui curenți; alimentele clientului doar lui și coach-ului curent; clienții nu creează rețete. Șablonul de plan alimentar este un ciclu de 1–14 zile; atribuirea (client `ACTIVE`, început de azi înainte, 1–90 de zile, fără suprapunere) face o copie completă pe zile datate, ciclul repetându-se. O masă conține alimente și rețete (`meal_item` înlocuiește `meal_recipe`; `meal_item_ingredient` înlocuiește `meal_recipe_ingredient`). Planul clientului **este** ce mănâncă: clientul își editează copia (gramaje, porții, scoate, adaugă), iar coach-ul vede diferențele față de plan. Clientul editează de ieri înainte, coach-ul de azi înainte. „Încheie” (doar după început; înainte planul se șterge) șterge zilele de după azi și scurtează `length_days` până azi. Fără jurnal alimentar separat, fără ținte și fără notificări în această versiune |
+| 45 | Biblioteca de alimente | ~150 de alimente globale (`source = SYSTEM`) livrate prin migrare Flyway, valori per 100 g după USDA FoodData Central (domeniu public), carbohidrații fără fibre (convenția UE); specialitățile românești după etichete tipice. Nume în engleză în `food`, română în `food_translation` (cu `portion_name`); API-ul răspunde în limba utilizatorului, căutarea acoperă ambele nume. Doar citire pentru toți; `POST /foods/{id}/copy` copiază un aliment din bibliotecă în alimentele proprii. Lista: `scope = ALL | MINE | LIBRARY`, `owner = LIBRARY` |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
@@ -739,7 +743,7 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
 2. **Ștergerea contului de coach:** ce se întâmplă cu planurile deja atribuite clienților? Propunere: ștergerea e permisă doar după ce clienții sunt detașați; planurile rămân clientului, cu `coach_id` null.
 3. **Rolul ADMIN:** ce poate face exact? Propunere: gestionare conturi, alimente și exerciții globale, traduceri. Fără acces la datele clienților (poze, măsurători, mesaje). *Slice 1 nu are endpointuri ADMIN* (doar crearea primului ADMIN la pornire, decizia #30); suspendarea / reactivarea se face direct în DB până la slice-ul de administrare.
 4. **Poze de progres:** limite (dimensiune maximă, formate acceptate, număr per client) și regiune de hosting (în UE)?
-5. **Traduceri conținut global:** *răspuns parțial (decizia #33):* seed-ul de exerciții este în engleză, scris pentru proiect, iar traducerea în română vine ulterior. Rămâne de decis pentru alimente.
+5. **Traduceri conținut global:** *răspuns parțial (decizia #33):* seed-ul de exerciții este în engleză, scris pentru proiect, iar traducerea în română vine ulterior. Pentru alimente (decizia #45): biblioteca are nume în română și engleză din prima zi (`food_translation`).
 6. **Rate limiting în spatele unui proxy (înainte de deploy):** limitele per IP folosesc acum adresa directă a cererii (`ClientIp`), fără headere `X-Forwarded-For`. În spatele unui reverse proxy / load balancer toți utilizatorii ar împărți aceeași limită. La configurarea deploy-ului: `server.forward-headers-strategy` + lista de proxy-uri de încredere.
 7. **Rate limiter în memorie:** contoarele sunt într-un singur proces (o singură instanță, decizia din slice 1). Un atacator cu multe chei distincte poate crește harta și costul curățării. De revăzut împreună cu punctul 6 (limită de dimensiune sau un store partajat, ex. Redis, dacă rulăm mai multe instanțe).
 8. **Blocarea țintită a unui cont:** oricine știe emailul unui utilizator poate consuma limitele per email (login 5/15 min, resetare parolă 3/oră) și îl poate bloca temporar. Opțiuni ulterioare: cheie email + IP, CAPTCHA după câteva eșecuri.
@@ -765,7 +769,8 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
 5. Alimente și rețete (decizia #44; făcut înaintea slice-ului 4, la alegerea utilizatorului):
    - 5a: `food` (alimentele coach-ului și ale clientului)
    - 5b: `recipe`, `recipe_ingredient`
-   - mai târziu: `food_product`, `barcode` (+ import extern), `food_translation`
+   - biblioteca de alimente: `food_translation` + ~150 de alimente `SYSTEM` (decizia #45)
+   - mai târziu: `food_product`, `barcode` (+ import extern)
 6. Planuri alimentare:
    - 6a: `meal_plan`, `meal_plan_day`, `meal`, `meal_item`, `meal_item_ingredient` (șabloane: ciclu de zile)
    - 6b: atribuirea la client (copie pe zile datate), ecranul zilei pentru client, vizualizarea coach-ului cu diferențe
