@@ -67,6 +67,9 @@ const knownErrorCodes = <String>[
   'SETS_LOGGED',
   'NO_SETS_LOGGED',
   'ALREADY_RATED',
+  'FOOD_NOT_FOUND',
+  'FOOD_IN_USE',
+  'MACROS_OVER_100',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -138,6 +141,9 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'SETS_LOGGED' => l.error_SETS_LOGGED,
   'NO_SETS_LOGGED' => l.error_NO_SETS_LOGGED,
   'ALREADY_RATED' => l.error_ALREADY_RATED,
+  'FOOD_NOT_FOUND' => l.error_FOOD_NOT_FOUND,
+  'FOOD_IN_USE' => l.error_FOOD_IN_USE,
+  'MACROS_OVER_100' => l.error_MACROS_OVER_100,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

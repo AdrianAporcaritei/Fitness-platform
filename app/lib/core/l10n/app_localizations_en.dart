@@ -1904,4 +1904,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientFutureWorkout => 'You can start this workout on its day.';
+
+  @override
+  String get foodsTitle => 'Foods';
+
+  @override
+  String get myFoodsTitle => 'My foods';
+
+  @override
+  String get foodNew => 'New food';
+
+  @override
+  String get foodEdit => 'Edit food';
+
+  @override
+  String get foodName => 'Name';
+
+  @override
+  String get foodPer100g => 'per 100 g';
+
+  @override
+  String get foodKcal => 'Calories (kcal)';
+
+  @override
+  String get foodProtein => 'Protein (g)';
+
+  @override
+  String get foodCarbs => 'Carbs (g)';
+
+  @override
+  String get foodFat => 'Fat (g)';
+
+  @override
+  String get foodFibre => 'Fibre (g, optional)';
+
+  @override
+  String get foodPortionName => 'Portion name (optional)';
+
+  @override
+  String get foodPortionHint => 'e.g. bar, egg, slice';
+
+  @override
+  String get foodPortionGrams => 'Grams per portion';
+
+  @override
+  String get foodDelete => 'Delete food';
+
+  @override
+  String foodDeleteConfirm(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get foodOwnerCoach => 'Coach';
+
+  @override
+  String get foodOwnerClient => 'Client';
+
+  @override
+  String get foodSearch => 'Search foods';
+
+  @override
+  String get foodsEmpty => 'No foods yet. Add the foods you use most.';
+
+  @override
+  String get foodsNoMatch => 'No food matches your search.';
+
+  @override
+  String get macroP => 'P';
+
+  @override
+  String get macroC => 'C';
+
+  @override
+  String get macroF => 'F';
+
+  @override
+  String get macroFib => 'Fib';
+
+  @override
+  String get error_FOOD_NOT_FOUND => 'Food not found.';
+
+  @override
+  String get error_FOOD_IN_USE =>
+      'This food is used in a meal plan, so it can\'t be deleted.';
+
+  @override
+  String get error_MACROS_OVER_100 =>
+      'Protein, carbs and fat together can\'t exceed 100 g per 100 g.';
 }

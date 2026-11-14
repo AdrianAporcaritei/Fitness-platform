@@ -3529,6 +3529,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can start this workout on its day.'**
   String get clientFutureWorkout;
+
+  /// No description provided for @foodsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods'**
+  String get foodsTitle;
+
+  /// No description provided for @myFoodsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My foods'**
+  String get myFoodsTitle;
+
+  /// No description provided for @foodNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New food'**
+  String get foodNew;
+
+  /// No description provided for @foodEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit food'**
+  String get foodEdit;
+
+  /// No description provided for @foodName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get foodName;
+
+  /// No description provided for @foodPer100g.
+  ///
+  /// In en, this message translates to:
+  /// **'per 100 g'**
+  String get foodPer100g;
+
+  /// No description provided for @foodKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories (kcal)'**
+  String get foodKcal;
+
+  /// No description provided for @foodProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get foodProtein;
+
+  /// No description provided for @foodCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs (g)'**
+  String get foodCarbs;
+
+  /// No description provided for @foodFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat (g)'**
+  String get foodFat;
+
+  /// No description provided for @foodFibre.
+  ///
+  /// In en, this message translates to:
+  /// **'Fibre (g, optional)'**
+  String get foodFibre;
+
+  /// No description provided for @foodPortionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Portion name (optional)'**
+  String get foodPortionName;
+
+  /// No description provided for @foodPortionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. bar, egg, slice'**
+  String get foodPortionHint;
+
+  /// No description provided for @foodPortionGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams per portion'**
+  String get foodPortionGrams;
+
+  /// No description provided for @foodDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete food'**
+  String get foodDelete;
+
+  /// No description provided for @foodDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String foodDeleteConfirm(String name);
+
+  /// No description provided for @foodOwnerCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach'**
+  String get foodOwnerCoach;
+
+  /// No description provided for @foodOwnerClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get foodOwnerClient;
+
+  /// No description provided for @foodSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search foods'**
+  String get foodSearch;
+
+  /// No description provided for @foodsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No foods yet. Add the foods you use most.'**
+  String get foodsEmpty;
+
+  /// No description provided for @foodsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No food matches your search.'**
+  String get foodsNoMatch;
+
+  /// No description provided for @macroP.
+  ///
+  /// In en, this message translates to:
+  /// **'P'**
+  String get macroP;
+
+  /// No description provided for @macroC.
+  ///
+  /// In en, this message translates to:
+  /// **'C'**
+  String get macroC;
+
+  /// No description provided for @macroF.
+  ///
+  /// In en, this message translates to:
+  /// **'F'**
+  String get macroF;
+
+  /// No description provided for @macroFib.
+  ///
+  /// In en, this message translates to:
+  /// **'Fib'**
+  String get macroFib;
+
+  /// No description provided for @error_FOOD_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Food not found.'**
+  String get error_FOOD_NOT_FOUND;
+
+  /// No description provided for @error_FOOD_IN_USE.
+  ///
+  /// In en, this message translates to:
+  /// **'This food is used in a meal plan, so it can\'t be deleted.'**
+  String get error_FOOD_IN_USE;
+
+  /// No description provided for @error_MACROS_OVER_100.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein, carbs and fat together can\'t exceed 100 g per 100 g.'**
+  String get error_MACROS_OVER_100;
 }
 
 class _AppLocalizationsDelegate

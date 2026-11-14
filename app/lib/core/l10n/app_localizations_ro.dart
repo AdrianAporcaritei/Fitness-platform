@@ -1922,4 +1922,93 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get clientFutureWorkout =>
       'Poți începe acest antrenament în ziua lui.';
+
+  @override
+  String get foodsTitle => 'Alimente';
+
+  @override
+  String get myFoodsTitle => 'Alimentele mele';
+
+  @override
+  String get foodNew => 'Aliment nou';
+
+  @override
+  String get foodEdit => 'Editează alimentul';
+
+  @override
+  String get foodName => 'Nume';
+
+  @override
+  String get foodPer100g => 'la 100 g';
+
+  @override
+  String get foodKcal => 'Calorii (kcal)';
+
+  @override
+  String get foodProtein => 'Proteine (g)';
+
+  @override
+  String get foodCarbs => 'Carbohidrați (g)';
+
+  @override
+  String get foodFat => 'Grăsimi (g)';
+
+  @override
+  String get foodFibre => 'Fibre (g, opțional)';
+
+  @override
+  String get foodPortionName => 'Nume porție (opțional)';
+
+  @override
+  String get foodPortionHint => 'ex. baton, ou, felie';
+
+  @override
+  String get foodPortionGrams => 'Grame per porție';
+
+  @override
+  String get foodDelete => 'Șterge alimentul';
+
+  @override
+  String foodDeleteConfirm(String name) {
+    return 'Ștergi $name?';
+  }
+
+  @override
+  String get foodOwnerCoach => 'Coach';
+
+  @override
+  String get foodOwnerClient => 'Client';
+
+  @override
+  String get foodSearch => 'Caută alimente';
+
+  @override
+  String get foodsEmpty =>
+      'Niciun aliment încă. Adaugă alimentele pe care le folosești cel mai des.';
+
+  @override
+  String get foodsNoMatch => 'Niciun aliment nu se potrivește căutării.';
+
+  @override
+  String get macroP => 'P';
+
+  @override
+  String get macroC => 'C';
+
+  @override
+  String get macroF => 'G';
+
+  @override
+  String get macroFib => 'Fib';
+
+  @override
+  String get error_FOOD_NOT_FOUND => 'Alimentul nu a fost găsit.';
+
+  @override
+  String get error_FOOD_IN_USE =>
+      'Alimentul este folosit într-un plan alimentar, deci nu poate fi șters.';
+
+  @override
+  String get error_MACROS_OVER_100 =>
+      'Proteinele, carbohidrații și grăsimile nu pot depăși împreună 100 g la 100 g.';
 }
