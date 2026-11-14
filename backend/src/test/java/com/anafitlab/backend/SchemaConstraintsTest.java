@@ -726,4 +726,70 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThatThrownBy(() -> insertFeedback(workout, 5)).isInstanceOf(DataIntegrityViolationException.class);
 	}
 
+	private void insertFood(String kcal, String protein, String carbs, String fat, String fibre, String portionName,
+			String portionG, String source, UUID owner, boolean deleted) {
+		jdbc.update("""
+				INSERT INTO food (name, kcal_100g, protein_100g, carbs_100g, fat_100g, fibre_100g, portion_name, portion_g,
+				                  source, owner_id, deleted_at)
+				VALUES ('Oats', ?::numeric, ?::numeric, ?::numeric, ?::numeric, ?::numeric, ?, ?::numeric, ?, ?,
+				        CASE WHEN ? THEN now() END)
+				""", kcal, protein, carbs, fat, fibre, portionName, portionG, source, owner, deleted);
+	}
+
+	private void insertSystemFood(String kcal, String protein, String fibre, String portionG) {
+		insertFood(kcal, protein, "0", "0", fibre, portionG == null ? null : "p", portionG, "SYSTEM", null, false);
+	}
+
+	@Test
+	void foodRanges() {
+		assertThatThrownBy(() -> insertSystemFood("-0.1", "0", null, null)).hasMessageContaining("ck_food_kcal");
+		assertThatThrownBy(() -> insertSystemFood("900.1", "0", null, null)).hasMessageContaining("ck_food_kcal");
+		assertThatThrownBy(() -> insertSystemFood("0", "100.1", null, null)).hasMessageContaining("ck_food_macros");
+		assertThatThrownBy(() -> insertSystemFood("0", "0", "100.1", null)).hasMessageContaining("ck_food_fibre");
+		assertThatThrownBy(() -> insertSystemFood("0", "0", null, "0.9")).hasMessageContaining("ck_food_portion_g");
+		assertThatThrownBy(() -> insertSystemFood("0", "0", null, "2000.1")).hasMessageContaining("ck_food_portion_g");
+		insertSystemFood("0", "0", "0", "1");
+		insertSystemFood("900", "100", "100", "2000");
+	}
+
+	@Test
+	void foodMacrosSumAtMost100() {
+		assertThatThrownBy(() -> insertFood("100", "60", "30", "15", null, null, null, "SYSTEM", null, false))
+				.hasMessageContaining("ck_food_macros");
+		insertFood("100", "50", "30", "20", null, null, null, "SYSTEM", null, false);
+	}
+
+	@Test
+	void foodPortionBothOrNeither() {
+		assertThatThrownBy(() -> insertFood("1", "0", "0", "0", null, "cup", null, "SYSTEM", null, false))
+				.hasMessageContaining("ck_food_portion");
+		assertThatThrownBy(() -> insertFood("1", "0", "0", "0", null, null, "50", "SYSTEM", null, false))
+				.hasMessageContaining("ck_food_portion");
+	}
+
+	@Test
+	void foodOwnerMatchesSource() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		assertThatThrownBy(() -> insertFood("1", "0", "0", "0", null, null, null, "COACH", null, false))
+				.hasMessageContaining("ck_food_owner");
+		assertThatThrownBy(() -> insertFood("1", "0", "0", "0", null, null, null, "SYSTEM", coach, false))
+				.hasMessageContaining("ck_food_owner");
+		insertFood("1", "0", "0", "0", null, null, null, "COACH", coach, false);
+	}
+
+	@Test
+	void clientFoodNeverSoftDeleted() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertFood("1", "0", "0", "0", null, null, null, "CLIENT", client, true))
+				.hasMessageContaining("ck_food_client_hard_delete");
+	}
+
+	@Test
+	void foodCascadesWithOwner() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		insertFood("1", "0", "0", "0", null, null, null, "COACH", coach, false);
+		jdbc.update("DELETE FROM app_user WHERE id = ?", coach);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food", Integer.class)).isZero();
+	}
+
 }
