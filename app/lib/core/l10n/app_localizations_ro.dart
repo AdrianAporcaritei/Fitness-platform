@@ -305,6 +305,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get clientNavWorkouts => 'Antrenamente';
 
   @override
+  String get mealsBackToMeals => 'Înapoi la mese';
+
+  @override
+  String get clientNavMeals => 'Mese';
+
+  @override
+  String get mealsNoPlan =>
+      'Planul tău alimentar va apărea aici după ce coach-ul ți-l atribuie.';
+
+  @override
   String get clientNavProgress => 'Progres';
 
   @override

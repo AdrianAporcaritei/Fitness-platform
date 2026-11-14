@@ -35,6 +35,8 @@ import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/nutrition/coach/coach_foods_page.dart';
 import '../../features/nutrition/foods/food_list_query.dart';
+import '../../features/nutrition/client/client_meals_page.dart';
+import '../../features/nutrition/client/my_foods_page.dart';
 import '../../features/progress/progress_page.dart';
 import '../api/generated/export.dart' hide ClientWorkoutPage;
 import '../auth/auth_controller.dart';
@@ -54,6 +56,8 @@ abstract final class Routes {
   static const profile = '/profile';
   static const workouts = '/workouts';
   static const progress = '/progress';
+  static const meals = '/meals';
+  static const myFoods = '/meals/foods';
   static String workout(String id) => '$workouts/$id';
   static const workoutsHistory = '/workouts?tab=history';
   static const coachClients = '/coach/clients';
@@ -100,6 +104,8 @@ const _signedInOnly = {
   Routes.profile,
   Routes.workouts,
   Routes.progress,
+  Routes.meals,
+  Routes.myFoods,
   Routes.coachClients,
   Routes.coachWorkouts,
   Routes.coachNutrition,
@@ -117,6 +123,8 @@ const _known = {
   Routes.profile,
   Routes.workouts,
   Routes.progress,
+  Routes.meals,
+  Routes.myFoods,
   Routes.coachClients,
   Routes.coachWorkouts,
   Routes.coachNutrition,
@@ -213,6 +221,8 @@ String? authRedirect(AuthState auth, Uri uri) {
     if (auth.user.role != UserResponseRole.client &&
         (path == Routes.workouts ||
             path == Routes.progress ||
+            path == Routes.meals ||
+            path == Routes.myFoods ||
             isWorkoutDetail)) {
       return isCoach ? Routes.coachClients : Routes.home;
     }
@@ -296,6 +306,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, s) =>
                     ClientWorkoutPage(id: s.pathParameters['id']!),
               ),
+            ],
+          ),
+          GoRoute(
+            path: Routes.meals,
+            builder: (_, _) => const ClientMealsPage(),
+            routes: [
+              GoRoute(path: 'foods', builder: (_, _) => const MyFoodsPage()),
             ],
           ),
           GoRoute(

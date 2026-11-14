@@ -67,7 +67,7 @@ void main() {
     await _pumpClient(t, size: const Size(600, 900));
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
-    for (final l in ['Home', 'Workouts', 'Progress', 'Profile']) {
+    for (final l in ['Home', 'Workouts', 'Meals', 'Progress', 'Profile']) {
       expect(
         find.descendant(of: find.byType(NavigationBar), matching: find.text(l)),
         findsOneWidget,
@@ -100,6 +100,8 @@ void main() {
 
     await tapNav('Workouts');
     expect(currentLocation(t), '/workouts');
+    await tapNav('Meals');
+    expect(currentLocation(t), '/meals');
     await tapNav('Progress');
     expect(currentLocation(t), '/progress');
     await tapNav('Profile');
@@ -114,7 +116,7 @@ void main() {
         .widgetList<NavigationDestination>(find.byType(NavigationDestination))
         .map((d) => d.label)
         .toList();
-    expect(labels, ['Home', 'Workouts', 'Progress', 'Profile']);
+    expect(labels, ['Home', 'Workouts', 'Meals', 'Progress', 'Profile']);
     await t.tap(
       find.descendant(
         of: find.byType(NavigationBar),
@@ -125,6 +127,49 @@ void main() {
     expect(currentLocation(t), '/progress');
     expect(
       t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      3,
+    );
+  });
+
+  testWidgets('mealsDestinationBetweenWorkoutsAndProgress', (t) async {
+    await _pumpClient(t, size: const Size(600, 900));
+    final labels = t
+        .widgetList<NavigationDestination>(find.byType(NavigationDestination))
+        .map((d) => d.label)
+        .toList();
+    expect(labels.indexOf('Meals'), 2);
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Meals'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/meals');
+    expect(
+      t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      2,
+    );
+    expect(
+      find.text('Your meal plan will appear here once your coach assigns one.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('mealsPageLinksToMyFoods', (t) async {
+    final api = await _pumpClient(t, location: '/meals');
+    api.on(
+      'GET',
+      '/foods',
+      (_) => FakeResponse.json(200, foodPageJson([foodJson(name: 'Oats')])),
+    );
+    await t.tap(find.text('My foods'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/meals/foods');
+    expect(find.text('Oats'), findsOneWidget);
+    // Still under the Meals destination.
+    expect(
+      t.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex,
       2,
     );
   });
@@ -139,7 +184,7 @@ void main() {
 
   testWidgets('Romanian labels', (t) async {
     await _pumpClient(t, locale: 'ro');
-    for (final l in ['Acasă', 'Antrenamente', 'Progres', 'Profil']) {
+    for (final l in ['Acasă', 'Antrenamente', 'Mese', 'Progres', 'Profil']) {
       expect(find.text(l), findsWidgets, reason: l);
     }
   });

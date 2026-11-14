@@ -650,6 +650,24 @@ abstract class AppLocalizations {
   /// **'Workouts'**
   String get clientNavWorkouts;
 
+  /// No description provided for @mealsBackToMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to meals'**
+  String get mealsBackToMeals;
+
+  /// No description provided for @clientNavMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get clientNavMeals;
+
+  /// No description provided for @mealsNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your meal plan will appear here once your coach assigns one.'**
+  String get mealsNoPlan;
+
   /// No description provided for @clientNavProgress.
   ///
   /// In en, this message translates to:

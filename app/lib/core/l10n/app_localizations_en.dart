@@ -303,6 +303,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientNavWorkouts => 'Workouts';
 
   @override
+  String get mealsBackToMeals => 'Back to meals';
+
+  @override
+  String get clientNavMeals => 'Meals';
+
+  @override
+  String get mealsNoPlan =>
+      'Your meal plan will appear here once your coach assigns one.';
+
+  @override
   String get clientNavProgress => 'Progress';
 
   @override

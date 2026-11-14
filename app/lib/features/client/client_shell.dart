@@ -14,7 +14,7 @@ import '../coach/shell/coach_shell.dart';
 /// Below this width the navigation is a bottom bar, from it a side rail.
 const clientShellBreakpoint = coachSidebarBreakpoint;
 
-/// Layout of the client's pages: Home, Workouts, Progress and Profile navigation, the
+/// Layout of the client's pages: Home, Workouts, Meals, Progress and Profile navigation, the
 /// email-confirmation banner for an unverified client, and [child].
 class ClientShell extends ConsumerWidget {
   const ClientShell({super.key, required this.location, required this.child});
@@ -26,14 +26,16 @@ class ClientShell extends ConsumerWidget {
   static const _paths = [
     Routes.home,
     Routes.workouts,
+    Routes.meals,
     Routes.progress,
     Routes.profile,
   ];
 
   int get _selected {
     if (location.startsWith(Routes.workouts)) return 1;
-    if (location.startsWith(Routes.progress)) return 2;
-    if (location.startsWith(Routes.profile)) return 3;
+    if (location.startsWith(Routes.meals)) return 2;
+    if (location.startsWith(Routes.progress)) return 3;
+    if (location.startsWith(Routes.profile)) return 4;
     return 0;
   }
 
@@ -93,6 +95,10 @@ class ClientShell extends ConsumerWidget {
                       label: Text(l.clientNavWorkouts),
                     ),
                     NavigationRailDestination(
+                      icon: const Icon(Icons.restaurant_menu),
+                      label: Text(l.clientNavMeals),
+                    ),
+                    NavigationRailDestination(
                       icon: const Icon(Icons.show_chart),
                       label: Text(l.clientNavProgress),
                     ),
@@ -130,6 +136,10 @@ class ClientShell extends ConsumerWidget {
               NavigationDestination(
                 icon: const Icon(Icons.fitness_center),
                 label: l.clientNavWorkouts,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.restaurant_menu),
+                label: l.clientNavMeals,
               ),
               NavigationDestination(
                 icon: const Icon(Icons.show_chart),
