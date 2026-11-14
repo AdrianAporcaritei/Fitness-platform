@@ -254,6 +254,44 @@ Map<String, dynamic> exercisePageJson({
   totalItems: totalItems,
 );
 
+Map<String, dynamic> foodJson({
+  String id = 'f1',
+  String name = 'Oats',
+  double kcal100g = 389,
+  double protein100g = 16.9,
+  double carbs100g = 66.3,
+  double fat100g = 6.9,
+  double? fibre100g = 10.6,
+  String? portionName,
+  double? portionG,
+  String owner = 'OWN',
+}) => {
+  'id': id,
+  'name': name,
+  'kcal100g': kcal100g,
+  'protein100g': protein100g,
+  'carbs100g': carbs100g,
+  'fat100g': fat100g,
+  'fibre100g': fibre100g,
+  'portionName': portionName,
+  'portionG': portionG,
+  'owner': owner,
+  'createdAt': '2026-11-02T08:00:00Z',
+  'updatedAt': '2026-11-02T08:00:00Z',
+};
+
+Map<String, dynamic> foodPageJson(
+  List<Map<String, dynamic>> items, {
+  int page = 0,
+  int totalPages = 1,
+}) => {
+  'items': items,
+  'page': page,
+  'size': 20,
+  'totalItems': items.length,
+  'totalPages': totalPages,
+};
+
 Map<String, dynamic> workoutSetJson({
   String setType = 'WORKING',
   int reps = 8,

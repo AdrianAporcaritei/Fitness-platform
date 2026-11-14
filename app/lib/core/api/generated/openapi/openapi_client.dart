@@ -33,6 +33,10 @@ import '../models/exercise_list_page.dart';
 import '../models/exercise_list_scope.dart';
 import '../models/exercise_request.dart';
 import '../models/finish_workout_request.dart';
+import '../models/food.dart';
+import '../models/food_list_scope.dart';
+import '../models/food_page.dart';
+import '../models/food_request.dart';
 import '../models/goal.dart';
 import '../models/health_note.dart';
 import '../models/invitation_link_response.dart';
@@ -762,6 +766,45 @@ abstract class OpenapiClient {
   @DELETE('/clients/{clientId}/measurements/{id}')
   Future<void> deleteMeasurement({
     @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// The foods the caller can see, paginated.
+  ///
+  /// A CLIENT sees their own foods plus the foods of their current coach (relationship ACTIVE or PAUSED). A COACH sees their own foods, and with clientId also that client's foods. Deleted foods are never listed. scope MINE returns only the caller's own foods. Order: name (case-insensitive) then id when q is set, newest createdAt first otherwise.
+  ///
+  /// [q] - Case-insensitive substring of the name.
+  ///
+  /// [clientId] - A coach also sees this client's foods (ACTIVE or PAUSED relationship).
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/foods')
+  Future<FoodPage> listFoods({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+    @Query('q') String? q,
+    @Query('clientId') String? clientId,
+    @Query('scope') FoodListScope? scope,
+  });
+
+  /// Create one of the caller's own foods.
+  @POST('/foods')
+  Future<Food> createFood({
+    @Body() required FoodRequest body,
+  });
+
+  /// Replace one of the caller's own foods.
+  @PUT('/foods/{id}')
+  Future<Food> updateFood({
+    @Path('id') required String id,
+    @Body() required FoodRequest body,
+  });
+
+  /// Delete one of the caller's own foods.
+  ///
+  /// A coach's food is soft-deleted; a client's food is permanently deleted.
+  @DELETE('/foods/{id}')
+  Future<void> deleteFood({
     @Path('id') required String id,
   });
 }

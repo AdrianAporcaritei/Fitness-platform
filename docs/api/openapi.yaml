@@ -3883,6 +3883,220 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /foods:
+    get:
+      operationId: listFoods
+      summary: The foods the caller can see, paginated.
+      description: >-
+        A CLIENT sees their own foods plus the foods of their current coach (relationship ACTIVE or PAUSED).
+        A COACH sees their own foods, and with clientId also that client's foods. Deleted foods are never listed.
+        scope MINE returns only the caller's own foods. Order: name (case-insensitive) then id when q is set,
+        newest createdAt first otherwise.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive substring of the name.
+          schema:
+            type: string
+            maxLength: 100
+        - name: clientId
+          in: query
+          required: false
+          description: A coach also sees this client's foods (ACTIVE or PAUSED relationship).
+          schema:
+            type: string
+            format: uuid
+        - name: scope
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/FoodListScope'
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page index.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: One page of foods.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoodPage'
+        '400':
+          description: Validation failed (TOO_LONG for q, MIN or MAX for page and size) or MALFORMED_REQUEST (unknown scope, non-numeric page or size, clientId is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (clientId is not a client the caller can read).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createFood
+      summary: Create one of the caller's own foods.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FoodRequest'
+      responses:
+        '201':
+          description: The created food (owner OWN).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Food'
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG, OUT_OF_RANGE, or MACROS_OVER_100 on fat100g) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /foods/{id}:
+    put:
+      operationId: updateFood
+      summary: Replace one of the caller's own foods.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FoodRequest'
+      responses:
+        '200':
+          description: The updated food.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Food'
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG, OUT_OF_RANGE, or MACROS_OVER_100 on fat100g) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: FOOD_NOT_FOUND (unknown id, not the caller's food, or a deleted food).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteFood
+      summary: Delete one of the caller's own foods.
+      description: A coach's food is soft-deleted; a client's food is permanently deleted.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted.
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: FOOD_NOT_FOUND (unknown id, not the caller's food, or a deleted food).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: FOOD_IN_USE (the food is used in a meal plan).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -4120,6 +4334,104 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExerciseListItem'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    FoodOwner:
+      type: string
+      description: OWN = the caller's food, COACH = the client's coach's food, CLIENT = the client's food (seen by their coach).
+      enum: [OWN, COACH, CLIENT]
+    FoodListScope:
+      type: string
+      description: Which foods to list; ALL is the default.
+      enum: [ALL, MINE]
+      default: ALL
+    FoodRequest:
+      type: object
+      required: [name, kcal100g, protein100g, carbs100g, fat100g]
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        kcal100g:
+          type: number
+          minimum: 0
+          maximum: 900
+          description: Rounded to 1 decimal.
+        protein100g:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Rounded to 1 decimal.
+        carbs100g:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Rounded to 1 decimal.
+        fat100g:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Rounded to 1 decimal. Protein + carbs + fat must not exceed 100.
+        fibre100g:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 100
+          description: Rounded to 1 decimal.
+        portionName:
+          type: [string, 'null']
+          maxLength: 30
+          description: Given together with portionG, or not at all.
+        portionG:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 2000
+          description: Rounded to 1 decimal. Given together with portionName, or not at all.
+    Food:
+      type: object
+      required: [id, name, kcal100g, protein100g, carbs100g, fat100g, fibre100g, portionName, portionG, owner, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kcal100g:
+          type: number
+        protein100g:
+          type: number
+        carbs100g:
+          type: number
+        fat100g:
+          type: number
+        fibre100g:
+          type: [number, 'null']
+        portionName:
+          type: [string, 'null']
+        portionG:
+          type: [number, 'null']
+        owner:
+          $ref: '#/components/schemas/FoodOwner'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    FoodPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Food'
         page:
           type: integer
         size:
