@@ -1922,9 +1922,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientFutureWorkout => 'You can start this workout on its day.';
 
   @override
-  String get foodsTitle => 'Foods';
-
-  @override
   String get myFoodsTitle => 'My foods';
 
   @override
@@ -1955,13 +1952,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodFibre => 'Fibre (g, optional)';
 
   @override
-  String get foodPortionName => 'Portion name (optional)';
+  String get foodPortion => 'Portion (optional)';
+
+  @override
+  String get foodPortionName => 'Name';
 
   @override
   String get foodPortionHint => 'e.g. bar, egg, slice';
 
   @override
-  String get foodPortionGrams => 'Grams per portion';
+  String get foodPortionGrams => 'Grams';
 
   @override
   String get foodDelete => 'Delete food';

@@ -61,7 +61,7 @@ void main() {
     await t.tap(find.widgetWithText(FilledButton, 'New food'));
     await t.pumpAndSettle();
     Finder field(String l) => find.widgetWithText(TextFormField, l);
-    await t.enterText(field('Name'), 'Bar');
+    await t.enterText(field('Name').first, 'Bar');
     await t.enterText(field('Calories (kcal)'), '300');
     await t.enterText(field('Protein (g)'), '10');
     await t.enterText(field('Carbs (g)'), '40');

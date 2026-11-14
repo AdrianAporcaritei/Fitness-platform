@@ -1940,9 +1940,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Poți începe acest antrenament în ziua lui.';
 
   @override
-  String get foodsTitle => 'Alimente';
-
-  @override
   String get myFoodsTitle => 'Alimentele mele';
 
   @override
@@ -1973,13 +1970,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get foodFibre => 'Fibre (g, opțional)';
 
   @override
-  String get foodPortionName => 'Nume porție (opțional)';
+  String get foodPortion => 'Porție (opțional)';
+
+  @override
+  String get foodPortionName => 'Nume';
 
   @override
   String get foodPortionHint => 'ex. baton, ou, felie';
 
   @override
-  String get foodPortionGrams => 'Grame per porție';
+  String get foodPortionGrams => 'Grame';
 
   @override
   String get foodDelete => 'Șterge alimentul';

@@ -57,6 +57,7 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
   final _portionG = TextEditingController();
   bool _submitting = false;
   bool _prefilled = false;
+  bool _macrosOverClient = false;
 
   /// Prefills in the user's locale ("12,8" in Romanian), without grouping so
   /// the text parses back.
@@ -98,8 +99,9 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
     super.dispose();
   }
 
-  /// Rounded to one decimal, as the server stores it.
-  static double _round1(double v) => (v * 10).round() / 10;
+  /// Rounded to one decimal HALF_UP, as the server stores it. The epsilon
+  /// absorbs binary float error (12.85 * 10 is 128.49999...).
+  static double _round1(double v) => (v * 10 + 1e-9).round() / 10;
 
   /// A number field: empty is "required" unless [required] is false; the
   /// value must lie within [min]..[max].
@@ -118,13 +120,13 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
     return r < min || r > max ? fieldErrorMessage(l, 'OUT_OF_RANGE') : null;
   }
 
-  String? _fatError(AppLocalizations l, String? text) {
-    final own = _number(l, text, 0, 100);
-    if (own != null) return own;
-    final values = [_protein.text, _carbs.text, text ?? ''].map(parseDecimal);
-    if (values.any((v) => v == null)) return null;
+  /// True when protein + carbs + fat (each rounded as the server does)
+  /// exceed 100 g. Only meaningful once the three fields are valid numbers.
+  bool _macrosOver100() {
+    final values = [_protein.text, _carbs.text, _fat.text].map(parseDecimal);
+    if (values.any((v) => v == null)) return false;
     final sum = values.fold<double>(0, (a, v) => a + _round1(v!));
-    return sum > 100.0001 ? fieldErrorMessage(l, 'MACROS_OVER_100') : null;
+    return sum > 100.0001;
   }
 
   String? _portionNameError(AppLocalizations l, String? text) {
@@ -149,8 +151,15 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
 
   Future<void> _submit() async {
     if (_submitting) return;
-    setState(_server.clear);
+    setState(() {
+      _server.clear();
+      _macrosOverClient = false;
+    });
     if (!_form.currentState!.validate()) return;
+    if (_macrosOver100()) {
+      setState(() => _macrosOverClient = true);
+      return;
+    }
     setState(() => _submitting = true);
     final l = AppLocalizations.of(context);
     final portionName = _portionName.text.trim();
@@ -174,6 +183,7 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
       ref.invalidate(foodListProvider);
       Navigator.of(context).pop(saved);
     } on ApiError catch (e) {
+      if (e.code == 'FOOD_NOT_FOUND') ref.invalidate(foodListProvider);
       if (mounted) setState(() => _server.set(l, e, _visibleFields));
     } catch (_) {
       if (mounted) {
@@ -186,6 +196,9 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
     }
   }
 
+  bool _serverMacrosOver(AppLocalizations l) =>
+      _server.field(l, 'fat100g') == fieldErrorMessage(l, 'MACROS_OVER_100');
+
   Widget _field(
     AppLocalizations l,
     TextEditingController controller,
@@ -195,19 +208,27 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
     bool decimal = true,
     int? maxLength,
     String? hint,
+    bool hideMacrosError = false,
   }) => TextFormField(
     controller: controller,
     keyboardType: decimal
         ? const TextInputType.numberWithOptions(decimal: true)
         : TextInputType.text,
     maxLength: maxLength,
-    onChanged: (_) => setState(() => _server.clearField(apiField)),
+    onChanged: (_) => setState(() {
+      _server.clearField(apiField);
+      if (const {'protein100g', 'carbs100g', 'fat100g'}.contains(apiField)) {
+        _macrosOverClient = false;
+      }
+    }),
     validator: validator,
     decoration: InputDecoration(
       labelText: label,
       hintText: hint,
       counterText: maxLength == null ? null : '',
-      errorText: _server.field(l, apiField),
+      errorText: hideMacrosError && _serverMacrosOver(l)
+          ? null
+          : _server.field(l, apiField),
       errorMaxLines: 3,
     ),
   );
@@ -296,9 +317,21 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
                     _fat,
                     'fat100g',
                     l.foodFat,
-                    validator: (t) => _fatError(l, t),
+                    validator: (t) => _number(l, t, 0, 100),
+                    hideMacrosError: true,
                   ),
                 ),
+                if (_macrosOverClient || _serverMacrosOver(l))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, left: 12),
+                    child: Text(
+                      fieldErrorMessage(l, 'MACROS_OVER_100'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 16),
                 pair(
                   _field(
@@ -310,6 +343,11 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                Text(
+                  l.foodPortion,
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 8),
                 pair(
                   _field(
                     l,

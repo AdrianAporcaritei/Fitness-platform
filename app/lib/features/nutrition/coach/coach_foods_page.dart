@@ -96,11 +96,14 @@ class _CoachFoodsPageState extends ConsumerState<CoachFoodsPage> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(foodsRepositoryProvider).delete(food.id);
+      if (!mounted) return;
       ref.invalidate(foodListProvider);
-    } on ApiError catch (e) {
+    } catch (e) {
+      if (!mounted) return;
+      final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+        ..showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
     }
   }
 

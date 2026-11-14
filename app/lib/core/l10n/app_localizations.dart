@@ -3560,12 +3560,6 @@ abstract class AppLocalizations {
   /// **'You can start this workout on its day.'**
   String get clientFutureWorkout;
 
-  /// No description provided for @foodsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Foods'**
-  String get foodsTitle;
-
   /// No description provided for @myFoodsTitle.
   ///
   /// In en, this message translates to:
@@ -3626,10 +3620,16 @@ abstract class AppLocalizations {
   /// **'Fibre (g, optional)'**
   String get foodFibre;
 
+  /// No description provided for @foodPortion.
+  ///
+  /// In en, this message translates to:
+  /// **'Portion (optional)'**
+  String get foodPortion;
+
   /// No description provided for @foodPortionName.
   ///
   /// In en, this message translates to:
-  /// **'Portion name (optional)'**
+  /// **'Name'**
   String get foodPortionName;
 
   /// No description provided for @foodPortionHint.
@@ -3641,7 +3641,7 @@ abstract class AppLocalizations {
   /// No description provided for @foodPortionGrams.
   ///
   /// In en, this message translates to:
-  /// **'Grams per portion'**
+  /// **'Grams'**
   String get foodPortionGrams;
 
   /// No description provided for @foodDelete.
