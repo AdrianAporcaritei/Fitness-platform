@@ -150,6 +150,7 @@ All under `/api/v1`, defined in `docs/api/openapi.yaml` before code. Errors use 
 - `GET /recipes?q=&page=&size=`: coach: own non-deleted; client: current coach's `SHARED_WITH_CLIENTS` non-deleted.
 - `GET /recipes/{id}`: as above, else 404 `RECIPE_NOT_FOUND`.
 - `POST /recipes`, `PUT /recipes/{id}` (full replacement incl. ingredients), `DELETE /recipes/{id}` (soft): coach owner only. An ingredient food must be the coach's own non-deleted food, else `VALIDATION_FAILED` on `ingredients[i].foodId` (`FOOD_NOT_ALLOWED`).
+- **Amended 2026-11-15 (decision #46, after the food library):** an ingredient may also be a library (`SYSTEM`) food, used directly; a coach food deleted after it was put in the recipe may stay in it (`foodDeleted: true`) but cannot be added again; `language` is set at creation from the request language and has no editor field. Migration number is V19 (V17/V18 went to the food library).
 
 ### 5.3 Templates (6a), coach only
 

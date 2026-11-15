@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.21)
+# Domain Model – Fitness Platform (v0.22)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.21 – actualizat după deciziile din secțiunea 9 (ultimele: #43, compoziția corporală; #44, alimente, rețete și planuri alimentare; #45, biblioteca de alimente). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.22 – actualizat după deciziile din secțiunea 9 (ultimele: #43, compoziția corporală; #44, alimente, rețete și planuri alimentare; #45, biblioteca de alimente; #46, ingredientele rețetelor). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -302,26 +302,26 @@ Codul de bare este opțional pentru produsele clientului (ex. mâncare gătită 
 | id | uuid PK | |
 | owner_id | uuid FK → app_user `ON DELETE CASCADE` | coach-ul |
 | title | varchar(120) | |
-| language | varchar | `ro` sau `en` (limba în care e scrisă rețeta) |
+| language | varchar(2) | `ro` sau `en` (limba în care e scrisă rețeta); setată la creare din limba cererii, nu se editează (decizia #46) |
 | description, instructions | text, null | |
 | servings | smallint | 1–50 |
 | prep_minutes, cook_minutes | smallint, null | 0–1440 |
 | visibility | varchar | `PRIVATE`, `SHARED_WITH_CLIENTS` (vizibilă clienților curenți ai coach-ului) |
-| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric | per porție, recalculat la salvarea rețetei și la modificarea unui aliment folosit |
+| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric(9,1) | per porție, recalculat la salvarea rețetei și la modificarea unui aliment folosit |
 | deleted_at | timestamptz, null | ștergere soft |
 | created_at, updated_at | timestamptz | |
 
-Doar coach-ii creează rețete (clienții nu, în #44). O rețetă are 1–50 ingrediente și nu folosește alimente `CLIENT`.
+Doar coach-ii creează rețete (clienții nu, în #44). O rețetă are 1–50 ingrediente: alimentele proprii nesterse ale coach-ului și alimentele din bibliotecă (`SYSTEM`); niciodată alimente `CLIENT` sau ale altui coach. Un aliment al coach-ului șters după ce a fost pus într-o rețetă rămâne în ea (marcat „aliment șters”) și poate rămâne la salvările următoare, dar nu mai poate fi adăugat (decizia #46).
 
 ### recipe_ingredient
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
 | recipe_id | uuid FK | |
-| food_id | uuid FK → food | alimentul propriu al coach-ului |
+| food_id | uuid FK → food (`NO ACTION`) | alimentul propriu al coach-ului sau unul din bibliotecă (decizia #46) |
 | quantity_g | numeric(6,1) | gramaj, 1–5000 |
 | portion_count | numeric(4,2), null | numărul de porții, dacă s-a introdus în porții (0,25–50) |
-| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric | valori pentru gramajul respectiv |
+| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric(6,1) | valori pentru gramajul respectiv |
 | position | smallint | |
 
 ---
@@ -731,6 +731,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 43 | Compoziția corporală | Măsurătoarea primește masa grasă (kg), masa musculară (%) și masa musculară (kg), lângă greutate și procentul de grăsime; toate opționale, introduse independent cum le afișează aparatul (InBody, Tanita etc.), fără calcul din greutate și fără verificări între câmpuri; o zecimală. Apar în dialog, istoric și grafic ca celelalte valori |
 | 44 | Alimente, rețete și planuri alimentare (5a, 5b, 6a, 6b) | Coach-ii și clienții își adaugă alimentele (biblioteca globală a venit ulterior, #45) (per 100 g: kcal, proteine, carbohidrați, grăsimi, fibre opționale; o porție numită opțională, ex. „1 baton = 50 g”). Alimentele coach-ului și rețetele `SHARED_WITH_CLIENTS` sunt vizibile clienților lui curenți; alimentele clientului doar lui și coach-ului curent; clienții nu creează rețete. Șablonul de plan alimentar este un ciclu de 1–14 zile; atribuirea (client `ACTIVE`, început de azi înainte, 1–90 de zile, fără suprapunere) face o copie completă pe zile datate, ciclul repetându-se. O masă conține alimente și rețete (`meal_item` înlocuiește `meal_recipe`; `meal_item_ingredient` înlocuiește `meal_recipe_ingredient`). Planul clientului **este** ce mănâncă: clientul își editează copia (gramaje, porții, scoate, adaugă), iar coach-ul vede diferențele față de plan. Clientul editează de ieri înainte, coach-ul de azi înainte. „Încheie” (doar după început; înainte planul se șterge) șterge zilele de după azi și scurtează `length_days` până azi. Fără jurnal alimentar separat, fără ținte și fără notificări în această versiune |
 | 45 | Biblioteca de alimente | ~150 de alimente globale (`source = SYSTEM`) livrate prin migrare Flyway, valori per 100 g după USDA FoodData Central (domeniu public), carbohidrații fără fibre (convenția UE); specialitățile românești după etichete tipice. Nume în engleză în `food`, română în `food_translation` (cu `portion_name`); API-ul răspunde în limba cererii (Accept-Language, altfel limba salvată a utilizatorului), căutarea acoperă ambele nume. Doar citire pentru toți; `POST /foods/{id}/copy` copiază un aliment din bibliotecă în alimentele proprii. Lista: `scope = ALL | MINE | LIBRARY`, `owner = LIBRARY` |
+| 46 | Ingredientele rețetelor (5b) | Ingredientele unei rețete sunt alimentele proprii nesterse ale coach-ului **și** alimentele din bibliotecă (`SYSTEM`), folosite direct, fără copiere. Un aliment șters de coach rămâne în rețetele care îl folosesc (API: `foodDeleted = true`) și poate rămâne la salvări, dar nu mai poate fi adăugat. Limba rețetei se setează la creare din limba cererii, fără câmp în editor. Modificarea unui aliment recalculează ingredientele și totalurile rețetelor care îl folosesc; dacă îi schimbă porția, ingredientele introduse în porții își păstrează gramele și pierd numărul de porții. O corectare prin migrare a unui aliment din bibliotecă trebuie să recalculeze și rețetele |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
