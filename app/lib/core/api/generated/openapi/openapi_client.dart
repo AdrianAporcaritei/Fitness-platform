@@ -54,6 +54,9 @@ import '../models/password_reset_confirm_request.dart';
 import '../models/password_reset_request.dart';
 import '../models/plan_workout.dart';
 import '../models/rate_workout_request.dart';
+import '../models/recipe.dart';
+import '../models/recipe_page.dart';
+import '../models/recipe_request.dart';
 import '../models/refresh_request.dart';
 import '../models/register_client_request.dart';
 import '../models/register_coach_request.dart';
@@ -813,6 +816,53 @@ abstract class OpenapiClient {
   /// The copy keeps the name and portion name in the request's language (Accept-Language, else the user's saved locale) and is returned with owner OWN.
   @POST('/foods/{id}/copy')
   Future<Food> copyFood({
+    @Path('id') required String id,
+  });
+
+  /// The recipes the caller can see, paginated.
+  ///
+  /// A COACH sees their own non-deleted recipes. A CLIENT sees the non-deleted SHARED_WITH_CLIENTS recipes of their current coach (relationship ACTIVE or PAUSED). Deleted recipes are never listed. q matches the title. Order: title (case-insensitive) then id when q is set; without q, newest updatedAt first.
+  ///
+  /// [q] - Case-insensitive substring of the title; Romanian diacritics are optional.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/recipes')
+  Future<RecipePage> listRecipes({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+    @Query('q') String? q,
+  });
+
+  /// Create one of the coach's own recipes.
+  ///
+  /// Coach only. The recipe's language is taken from the request's language and never changes. Each ingredient gives exactly one of quantityG or portionCount. The allowed foods are the coach's own non-deleted foods and the library foods. The per-serving totals are computed by the server.
+  @POST('/recipes')
+  Future<Recipe> createRecipe({
+    @Body() required RecipeRequest body,
+  });
+
+  /// One recipe with its ingredients.
+  ///
+  /// A COACH reads their own non-deleted recipes; a CLIENT reads the non-deleted SHARED_WITH_CLIENTS recipes of their current coach. Ingredient food names are in the request's language.
+  @GET('/recipes/{id}')
+  Future<Recipe> getRecipe({
+    @Path('id') required String id,
+  });
+
+  /// Replace one of the coach's own recipes.
+  ///
+  /// Coach only. Full replacement, including the ingredients. Foods already used by this recipe stay allowed even if they were deleted since.
+  @PUT('/recipes/{id}')
+  Future<Recipe> updateRecipe({
+    @Path('id') required String id,
+    @Body() required RecipeRequest body,
+  });
+
+  /// Delete one of the coach's own recipes.
+  ///
+  /// Coach only. The recipe is soft-deleted.
+  @DELETE('/recipes/{id}')
+  Future<void> deleteRecipe({
     @Path('id') required String id,
   });
 }

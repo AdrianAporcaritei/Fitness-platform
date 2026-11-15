@@ -292,6 +292,104 @@ Map<String, dynamic> foodPageJson(
   'totalPages': totalPages,
 };
 
+Map<String, dynamic> recipeIngredientJson({
+  String id = 'ri1',
+  String foodId = 'f1',
+  String foodName = 'Oats',
+  String foodOwner = 'OWN',
+  bool foodDeleted = false,
+  String? portionName,
+  double? portionG,
+  double quantityG = 80,
+  double? portionCount,
+  double kcal = 311.2,
+  double proteinG = 13.5,
+  double carbsG = 53,
+  double fatG = 5.5,
+  double fibreG = 8.5,
+}) => {
+  'id': id,
+  'foodId': foodId,
+  'foodName': foodName,
+  'foodOwner': foodOwner,
+  'foodDeleted': foodDeleted,
+  'portionName': portionName,
+  'portionG': portionG,
+  'quantityG': quantityG,
+  'portionCount': portionCount,
+  'kcal': kcal,
+  'proteinG': proteinG,
+  'carbsG': carbsG,
+  'fatG': fatG,
+  'fibreG': fibreG,
+};
+
+Map<String, dynamic> recipeJson({
+  String id = 'r1',
+  String title = 'Overnight oats',
+  int servings = 2,
+  String visibility = 'PRIVATE',
+  List<Map<String, dynamic>>? ingredients,
+  double kcal = 155.6,
+  double proteinG = 6.8,
+  double carbsG = 26.5,
+  double fatG = 2.8,
+  double fibreG = 4.3,
+}) => {
+  'id': id,
+  'title': title,
+  'language': 'en',
+  'description': null,
+  'instructions': null,
+  'servings': servings,
+  'prepMinutes': null,
+  'cookMinutes': null,
+  'visibility': visibility,
+  'kcal': kcal,
+  'proteinG': proteinG,
+  'carbsG': carbsG,
+  'fatG': fatG,
+  'fibreG': fibreG,
+  'ingredients': ingredients ?? [recipeIngredientJson()],
+  'createdAt': '2026-11-02T08:00:00Z',
+  'updatedAt': '2026-11-02T08:00:00Z',
+};
+
+Map<String, dynamic> recipeSummaryJson({
+  String id = 'r1',
+  String title = 'Overnight oats',
+  int servings = 2,
+  String visibility = 'PRIVATE',
+  double kcal = 155.6,
+  double proteinG = 6.8,
+  double carbsG = 26.5,
+  double fatG = 2.8,
+  double fibreG = 4.3,
+}) => {
+  'id': id,
+  'title': title,
+  'servings': servings,
+  'visibility': visibility,
+  'kcal': kcal,
+  'proteinG': proteinG,
+  'carbsG': carbsG,
+  'fatG': fatG,
+  'fibreG': fibreG,
+  'updatedAt': '2026-11-02T08:00:00Z',
+};
+
+Map<String, dynamic> recipePageJson(
+  List<Map<String, dynamic>> items, {
+  int page = 0,
+  int totalPages = 1,
+}) => {
+  'items': items,
+  'page': page,
+  'size': 20,
+  'totalItems': items.length,
+  'totalPages': totalPages,
+};
+
 Map<String, dynamic> workoutSetJson({
   String setType = 'WORKING',
   int reps = 8,

@@ -4145,6 +4145,253 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /recipes:
+    get:
+      operationId: listRecipes
+      summary: The recipes the caller can see, paginated.
+      description: >-
+        A COACH sees their own non-deleted recipes. A CLIENT sees the non-deleted SHARED_WITH_CLIENTS recipes
+        of their current coach (relationship ACTIVE or PAUSED). Deleted recipes are never listed.
+        q matches the title. Order: title (case-insensitive) then id when q is set; without q, newest updatedAt first.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive substring of the title; Romanian diacritics are optional.
+          schema:
+            type: string
+            maxLength: 100
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page index.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: One page of recipes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipePage'
+        '400':
+          description: Validation failed (TOO_LONG for q, MIN or MAX for page and size) or MALFORMED_REQUEST (non-numeric page or size).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createRecipe
+      summary: Create one of the coach's own recipes.
+      description: >-
+        Coach only. The recipe's language is taken from the request's language and never changes.
+        Each ingredient gives exactly one of quantityG or portionCount. The allowed foods are the coach's own
+        non-deleted foods and the library foods. The per-serving totals are computed by the server.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeRequest'
+      responses:
+        '201':
+          description: The created recipe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+        '400':
+          description: >-
+            Validation failed (REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, ONE_AMOUNT, NO_PORTION or FOOD_NOT_ALLOWED,
+            on fields such as ingredients[0].quantityG, ingredients[0].portionCount or ingredients[0].foodId) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts and CLIENT accounts cannot write (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /recipes/{id}:
+    get:
+      operationId: getRecipe
+      summary: One recipe with its ingredients.
+      description: >-
+        A COACH reads their own non-deleted recipes; a CLIENT reads the non-deleted SHARED_WITH_CLIENTS recipes
+        of their current coach. Ingredient food names are in the request's language.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The recipe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: RECIPE_NOT_FOUND (unknown, deleted, or not visible to the caller).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      operationId: updateRecipe
+      summary: Replace one of the coach's own recipes.
+      description: >-
+        Coach only. Full replacement, including the ingredients. Foods already used by this recipe stay allowed
+        even if they were deleted since.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeRequest'
+      responses:
+        '200':
+          description: The updated recipe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+        '400':
+          description: >-
+            Validation failed (REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, ONE_AMOUNT, NO_PORTION or FOOD_NOT_ALLOWED,
+            on fields such as ingredients[0].quantityG, ingredients[0].portionCount or ingredients[0].foodId) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts and CLIENT accounts cannot write (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: RECIPE_NOT_FOUND (unknown, deleted, or not the caller's).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteRecipe
+      summary: Delete one of the coach's own recipes.
+      description: Coach only. The recipe is soft-deleted.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted.
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts and CLIENT accounts cannot write (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: RECIPE_NOT_FOUND (unknown, already deleted, or not the caller's).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -4480,6 +4727,189 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Food'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    RecipeVisibility:
+      type: string
+      description: PRIVATE = only the coach; SHARED_WITH_CLIENTS = also visible to the coach's clients.
+      enum: [PRIVATE, SHARED_WITH_CLIENTS]
+    RecipeIngredientRequest:
+      type: object
+      required: [foodId]
+      description: Give exactly one of quantityG or portionCount.
+      properties:
+        foodId:
+          type: string
+          format: uuid
+        quantityG:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5000
+          description: Rounded to 1 decimal.
+        portionCount:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 50
+          description: Number of the food's portions; rounded to 2 decimals. The food must have a portion.
+    RecipeRequest:
+      type: object
+      required: [title, servings, visibility, ingredients]
+      properties:
+        title:
+          type: string
+          maxLength: 120
+        description:
+          type: [string, 'null']
+          maxLength: 2000
+        instructions:
+          type: [string, 'null']
+          maxLength: 5000
+        servings:
+          type: integer
+          minimum: 1
+          maximum: 50
+        prepMinutes:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 1440
+        cookMinutes:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 1440
+        visibility:
+          $ref: '#/components/schemas/RecipeVisibility'
+        ingredients:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/RecipeIngredientRequest'
+    RecipeIngredient:
+      type: object
+      required: [id, foodId, foodName, foodOwner, foodDeleted, portionName, portionG, quantityG, portionCount, kcal, proteinG, carbsG, fatG, fibreG]
+      properties:
+        id:
+          type: string
+          format: uuid
+        foodId:
+          type: string
+          format: uuid
+        foodName:
+          type: string
+          description: In the request's language.
+        foodOwner:
+          $ref: '#/components/schemas/FoodOwner'
+        foodDeleted:
+          type: boolean
+        portionName:
+          type: [string, 'null']
+          description: The food's current portion.
+        portionG:
+          type: [number, 'null']
+          description: The food's current portion.
+        quantityG:
+          type: number
+        portionCount:
+          type: [number, 'null']
+          description: Set when the ingredient was entered in portions.
+        kcal:
+          type: number
+          description: For this amount.
+        proteinG:
+          type: number
+        carbsG:
+          type: number
+        fatG:
+          type: number
+        fibreG:
+          type: number
+    Recipe:
+      type: object
+      required: [id, title, language, description, instructions, servings, prepMinutes, cookMinutes, visibility, kcal, proteinG, carbsG, fatG, fibreG, ingredients, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        language:
+          type: string
+          enum: [ro, en]
+        description:
+          type: [string, 'null']
+        instructions:
+          type: [string, 'null']
+        servings:
+          type: integer
+        prepMinutes:
+          type: [integer, 'null']
+        cookMinutes:
+          type: [integer, 'null']
+        visibility:
+          $ref: '#/components/schemas/RecipeVisibility'
+        kcal:
+          type: number
+          description: Per serving.
+        proteinG:
+          type: number
+        carbsG:
+          type: number
+        fatG:
+          type: number
+        fibreG:
+          type: number
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeIngredient'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RecipeSummary:
+      type: object
+      required: [id, title, servings, visibility, kcal, proteinG, carbsG, fatG, fibreG, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        servings:
+          type: integer
+        visibility:
+          $ref: '#/components/schemas/RecipeVisibility'
+        kcal:
+          type: number
+          description: Per serving.
+        proteinG:
+          type: number
+        carbsG:
+          type: number
+        fatG:
+          type: number
+        fibreG:
+          type: number
+        updatedAt:
+          type: string
+          format: date-time
+    RecipePage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeSummary'
         page:
           type: integer
         size:
