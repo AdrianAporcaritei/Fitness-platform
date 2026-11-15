@@ -191,6 +191,8 @@ class FoodLibraryTest extends IntegrationTestBase {
 		list(user, "q", "branza de vaci").andExpect(jsonPath("$.items[*].name", hasItem("Brânză de vaci slabă")));
 		list(user, "q", "PAINE").andExpect(jsonPath("$.items[*].name", hasItem("Pâine albă")));
 		list(user, "q", "pâine").andExpect(jsonPath("$.items[*].name", hasItem("Pâine albă")));
+		list(user, "q", "creveti").andExpect(jsonPath("$.items[*].name", hasItem("Creveți, cruzi")));
+		list(user, "q", "castraveti murati").andExpect(jsonPath("$.items[*].name", hasItem("Castraveți murați")));
 	}
 
 	@Test

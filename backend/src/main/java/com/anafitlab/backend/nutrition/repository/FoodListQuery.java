@@ -38,6 +38,11 @@ public class FoodListQuery {
 
 	private static final String FROM = " FROM food f LEFT JOIN food_translation t ON t.food_id = f.id AND t.locale = :language";
 
+	/** Romanian diacritics and their plain letters, position by position (7 and 7); shared by SQL and Java. */
+	private static final String FROM_CHARS = "ăâîșşțţ";
+
+	private static final String TO_CHARS = "aaisstt";
+
 	private static final String LIBRARY = "(f.owner_id IS NULL AND f.source = 'SYSTEM')";
 
 	/**
@@ -64,8 +69,8 @@ public class FoodListQuery {
 		StringBuilder where = new StringBuilder(" WHERE (" + String.join(" OR ", sources) + ") AND f.deleted_at IS NULL");
 		boolean searching = search != null && !search.isBlank();
 		if (searching) {
-			where.append(" AND (translate(lower(f.name), 'ăâîșşțţ', 'aaissstt') LIKE :pattern ESCAPE '\\'"
-					+ " OR EXISTS (SELECT 1 FROM food_translation x WHERE x.food_id = f.id AND translate(lower(x.name), 'ăâîșşțţ', 'aaissstt') LIKE :pattern ESCAPE '\\'))");
+			where.append(" AND (translate(lower(f.name), '" + FROM_CHARS + "', '" + TO_CHARS + "') LIKE :pattern ESCAPE '\\'"
+					+ " OR EXISTS (SELECT 1 FROM food_translation x WHERE x.food_id = f.id AND translate(lower(x.name), '" + FROM_CHARS + "', '" + TO_CHARS + "') LIKE :pattern ESCAPE '\\'))");
 			params.addValue("pattern", LikePatterns.contains(foldDiacritics(search)));
 		}
 		String from = FROM + where;
@@ -83,8 +88,8 @@ public class FoodListQuery {
 	static String foldDiacritics(String text) {
 		StringBuilder folded = new StringBuilder();
 		for (char c : text.toLowerCase(java.util.Locale.ROOT).toCharArray()) {
-			int i = "ăâîșşțţ".indexOf(c);
-			folded.append(i < 0 ? c : "aaissstt".charAt(i));
+			int i = FROM_CHARS.indexOf(c);
+			folded.append(i < 0 ? c : TO_CHARS.charAt(i));
 		}
 		return folded.toString();
 	}
