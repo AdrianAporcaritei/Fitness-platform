@@ -358,3 +358,15 @@ Behaviour:
 - [ ] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test`, all green; note the counts.
 - [ ] **Step 2:** Start DB, backend (`local` profile; Flyway reaches v18) and Flutter web. The user checks: coach Foods → Library filter, search "ou" in RO and "egg" in EN, copy a food then edit the copy (the library row stays the same), library foods have no Edit/Delete; client My foods → Library filter and copy; RO and EN; 390 px and desktop; spot-check the 20 values from the Task 3 report.
 - [ ] **Step 3:** Append "Verification (date)" notes to this plan (counts, browser findings, value corrections, rulings), commit `docs: food library verification notes`.
+
+## Verification (2026-11-15)
+
+- Executed subagent-driven, one commit per task (bd53f87, 8a53fff, 9cc0d34, 8829d98, 46e6ed6), each with a task review; final whole-branch review run before the browser check, its fix wave applied (6e9bd01, 50bbd8f, f28bcd3) and re-checked.
+- Head f28bcd3: backend `./mvnw test` 691 tests, 0 failures, 0 errors; `flutter analyze` clean; `flutter test` 802 passed.
+- Browser check by the user (local profile, Flutter web :5173, Flyway v18 applied to the local DB): library filter, bilingual and diacritic-free search, EN/RO name switching, copy then edit, coach and client pages — "it works". No seed value or name changes requested; the regional variants flagged in review (kefir, pork neck, lamb, biscuits, melon, tofu, "Beef sirloin" ↔ "Mușchi de vită") stay as seeded. Any later change ships as a new migration (V18 has run on the local DB).
+- Rulings:
+  - Generated Dart enum members are `FoodOwner.valueLibrary` / `FoodListScope.valueLibrary` (swagger_parser renames the keyword `library`).
+  - `OpenApiContractCoverageTest` was expected to fail between Task 1 (contract) and Task 4 (copy endpoint).
+  - Food names (list and copy) follow the request's `Accept-Language` (the app's UI language), else the saved locale, else English; error messages keep their existing rule (`RequestLocaleResolver.resolveContentLanguage`). Spec decision 1, the plan's Global Constraints, the contract and domain decision #45 were updated.
+  - Search folds Romanian diacritics (ă â î ș ş ț ţ → a a i s s t t) on both sides.
+- Deferred: `_copy` duplicated in the two food pages (extract a shared foods list view with 6b's add-food picker); copying twice gives two identical foods (a "View" snackbar action could help); V17 column alignment; order-by-display-name test compares Java order with DB collation; the count query joins `food_translation` needlessly.
