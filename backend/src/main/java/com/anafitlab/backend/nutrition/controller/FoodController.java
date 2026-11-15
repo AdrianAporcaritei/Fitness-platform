@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.anafitlab.backend.common.error.RequestLocaleResolver;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.nutrition.dto.FoodListScope;
 import com.anafitlab.backend.nutrition.dto.FoodPage;
@@ -20,6 +21,7 @@ import com.anafitlab.backend.nutrition.dto.FoodRequest;
 import com.anafitlab.backend.nutrition.dto.FoodResponse;
 import com.anafitlab.backend.nutrition.service.FoodService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -30,8 +32,11 @@ class FoodController {
 
 	private final FoodService foods;
 
-	FoodController(FoodService foods) {
+	private final RequestLocaleResolver localeResolver;
+
+	FoodController(FoodService foods, RequestLocaleResolver localeResolver) {
 		this.foods = foods;
+		this.localeResolver = localeResolver;
 	}
 
 	@GetMapping("/foods")
@@ -40,14 +45,21 @@ class FoodController {
 			@RequestParam(required = false) UUID clientId,
 			@RequestParam(defaultValue = "ALL") FoodListScope scope,
 			@RequestParam(defaultValue = "0") @Min(value = 0, message = "MIN") int page,
-			@RequestParam(defaultValue = "20") @Min(value = 1, message = "MIN") @Max(value = 100, message = "MAX") int size) {
-		return foods.list(current, q, clientId, scope, page, size);
+			@RequestParam(defaultValue = "20") @Min(value = 1, message = "MIN") @Max(value = 100, message = "MAX") int size,
+			HttpServletRequest request) {
+		return foods.list(current, q, clientId, scope, localeResolver.resolve(request).getLanguage(), page, size);
 	}
 
 	@PostMapping("/foods")
 	@ResponseStatus(HttpStatus.CREATED)
 	FoodResponse create(CurrentUser current, @Valid @RequestBody FoodRequest request) {
 		return foods.create(current, request);
+	}
+
+	@PostMapping("/foods/{id}/copy")
+	@ResponseStatus(HttpStatus.CREATED)
+	FoodResponse copy(CurrentUser current, @PathVariable UUID id, HttpServletRequest request) {
+		return foods.copy(current, id, localeResolver.resolve(request).getLanguage());
 	}
 
 	@PutMapping("/foods/{id}")

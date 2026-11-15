@@ -53,12 +53,15 @@ public class FoodService {
 
 	/** The caller's own foods, plus (scope ALL) their coach's or the given client's; see the contract. */
 	@Transactional(readOnly = true)
-	public FoodPage list(CurrentUser caller, String q, UUID clientId, FoodListScope scope, int page, int size) {
+	public FoodPage list(CurrentUser caller, String q, UUID clientId, FoodListScope scope, String language,
+			int page, int size) {
 		if (clientId != null) {
 			access.requireReadAccess(caller, clientId);
 		}
 		Set<UUID> owners = new HashSet<>();
-		owners.add(caller.id());
+		if (scope != FoodListScope.LIBRARY) {
+			owners.add(caller.id());
+		}
 		if (scope == FoodListScope.ALL) {
 			if (caller.role() == Role.CLIENT) {
 				links.findCurrentByClientId(caller.id()).map(CoachClient::getCoachId).ifPresent(owners::add);
@@ -68,9 +71,10 @@ public class FoodService {
 			}
 		}
 		FoodOwner other = caller.role() == Role.CLIENT ? FoodOwner.COACH : FoodOwner.CLIENT;
-		FoodListQuery.Result result = query.find(owners, q, page, size);
+		FoodListQuery.Result result = query.find(owners, scope != FoodListScope.MINE, language, q, page, size);
 		List<FoodResponse> items = result.rows().stream()
-			.map(r -> FoodResponse.of(r, caller.id().equals(r.ownerId()) ? FoodOwner.OWN : other))
+			.map(r -> FoodResponse.of(r, r.ownerId() == null ? FoodOwner.LIBRARY
+					: caller.id().equals(r.ownerId()) ? FoodOwner.OWN : other))
 			.toList();
 		int totalPages = (int) ((result.total() + size - 1) / size);
 		return new FoodPage(items, page, size, result.total(), totalPages);
@@ -83,6 +87,25 @@ public class FoodService {
 		food.setOwnerId(caller.id());
 		food.setSource(caller.role() == Role.COACH ? FoodSource.COACH : FoodSource.CLIENT);
 		apply(food, request);
+		return FoodResponse.of(foods.saveAndFlush(food), FoodOwner.OWN);
+	}
+
+	/** Copies a built-in food, named in the caller's language, into the caller's own foods. */
+	@Transactional
+	public FoodResponse copy(CurrentUser caller, UUID id, String language) {
+		FoodListQuery.Row source = query.findLibraryFood(id, language)
+			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "FOOD_NOT_FOUND"));
+		Food food = new Food();
+		food.setOwnerId(caller.id());
+		food.setSource(caller.role() == Role.COACH ? FoodSource.COACH : FoodSource.CLIENT);
+		food.setName(source.name());
+		food.setKcal100g(source.kcal100g());
+		food.setProtein100g(source.protein100g());
+		food.setCarbs100g(source.carbs100g());
+		food.setFat100g(source.fat100g());
+		food.setFibre100g(source.fibre100g());
+		food.setPortionName(source.portionName());
+		food.setPortionG(source.portionG());
 		return FoodResponse.of(foods.saveAndFlush(food), FoodOwner.OWN);
 	}
 
