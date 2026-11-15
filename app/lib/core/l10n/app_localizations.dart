@@ -3716,6 +3716,12 @@ abstract class AppLocalizations {
   /// **'Search foods'**
   String get foodSearch;
 
+  /// No description provided for @foodPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a food'**
+  String get foodPickerTitle;
+
   /// No description provided for @foodsEmpty.
   ///
   /// In en, this message translates to:

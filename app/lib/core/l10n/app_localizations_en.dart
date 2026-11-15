@@ -2002,6 +2002,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodSearch => 'Search foods';
 
   @override
+  String get foodPickerTitle => 'Choose a food';
+
+  @override
   String get foodsEmpty => 'No foods yet. Add the foods you use most.';
 
   @override

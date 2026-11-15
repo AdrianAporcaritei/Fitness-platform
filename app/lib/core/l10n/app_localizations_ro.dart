@@ -2020,6 +2020,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get foodSearch => 'Caută alimente';
 
   @override
+  String get foodPickerTitle => 'Alege un aliment';
+
+  @override
   String get foodsEmpty =>
       'Niciun aliment încă. Adaugă alimentele pe care le folosești cel mai des.';
 

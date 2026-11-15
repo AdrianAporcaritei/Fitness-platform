@@ -805,6 +805,7 @@
   "foodCopyToMine": "Copy to my foods",
   "foodCopied": "Copied to your foods",
   "foodSearch": "Search foods",
+  "foodPickerTitle": "Choose a food",
   "foodsEmpty": "No foods yet. Add the foods you use most.",
   "foodsNoMatch": "No food matches your search.",
   "macroP": "P",
