@@ -3,7 +3,10 @@ package com.anafitlab.backend.nutrition.repository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -38,11 +41,6 @@ public class FoodListQuery {
 
 	private static final String FROM = " FROM food f LEFT JOIN food_translation t ON t.food_id = f.id AND t.locale = :language";
 
-	/** Romanian diacritics and their plain letters, position by position (7 and 7); shared by SQL and Java. */
-	private static final String FROM_CHARS = "ăâîșşțţ";
-
-	private static final String TO_CHARS = "aaisstt";
-
 	private static final String LIBRARY = "(f.owner_id IS NULL AND f.source = 'SYSTEM')";
 
 	/**
@@ -69,9 +67,9 @@ public class FoodListQuery {
 		StringBuilder where = new StringBuilder(" WHERE (" + String.join(" OR ", sources) + ") AND f.deleted_at IS NULL");
 		boolean searching = search != null && !search.isBlank();
 		if (searching) {
-			where.append(" AND (translate(lower(f.name), '" + FROM_CHARS + "', '" + TO_CHARS + "') LIKE :pattern ESCAPE '\\'"
-					+ " OR EXISTS (SELECT 1 FROM food_translation x WHERE x.food_id = f.id AND translate(lower(x.name), '" + FROM_CHARS + "', '" + TO_CHARS + "') LIKE :pattern ESCAPE '\\'))");
-			params.addValue("pattern", LikePatterns.contains(foldDiacritics(search)));
+			where.append(" AND (" + DiacriticFolding.sql("f.name") + " LIKE :pattern ESCAPE '\\'"
+					+ " OR EXISTS (SELECT 1 FROM food_translation x WHERE x.food_id = f.id AND " + DiacriticFolding.sql("x.name") + " LIKE :pattern ESCAPE '\\'))");
+			params.addValue("pattern", LikePatterns.contains(DiacriticFolding.fold(search)));
 		}
 		String from = FROM + where;
 
@@ -84,14 +82,27 @@ public class FoodListQuery {
 		return new Result(rows, total == null ? 0 : total);
 	}
 
-	/** Lower-cases and strips the Romanian diacritics, matching the SQL translate() on the name columns. */
-	static String foldDiacritics(String text) {
-		StringBuilder folded = new StringBuilder();
-		for (char c : text.toLowerCase(java.util.Locale.ROOT).toCharArray()) {
-			int i = FROM_CHARS.indexOf(c);
-			folded.append(i < 0 ? c : TO_CHARS.charAt(i));
+	/** A food as a recipe ingredient shows it: localized names, whose it is, and whether it was deleted. */
+	public record FoodRef(UUID id, String name, String portionName, BigDecimal portionG, UUID ownerId,
+			boolean library, boolean deleted) {
+	}
+
+	/** Every given id that exists, deleted ones included, with names in the given language. */
+	public Map<UUID, FoodRef> findRefs(Collection<UUID> ids, String language) {
+		Map<UUID, FoodRef> refs = new HashMap<>();
+		if (ids.isEmpty()) {
+			return refs;
 		}
-		return folded.toString();
+		jdbc.query("SELECT f.id, COALESCE(t.name, f.name) AS name, COALESCE(t.portion_name, f.portion_name) AS portion_name,"
+				+ " f.portion_g, f.owner_id, " + LIBRARY + " AS library, (f.deleted_at IS NOT NULL) AS deleted" + FROM
+				+ " WHERE f.id IN (:ids)", new MapSqlParameterSource("ids", ids).addValue("language", language), rs -> {
+					UUID id = rs.getObject("id", UUID.class);
+					refs.put(id,
+							new FoodRef(id, rs.getString("name"), rs.getString("portion_name"),
+									rs.getBigDecimal("portion_g"), rs.getObject("owner_id", UUID.class),
+									rs.getBoolean("library"), rs.getBoolean("deleted")));
+				});
+		return refs;
 	}
 
 	/** A built-in food with its name and portion name in the given language. */
