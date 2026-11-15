@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
+import '../foods/food_item_row.dart';
 import '../foods/nutrition_format.dart';
 import 'meal_plan_labels.dart';
 
@@ -95,17 +96,18 @@ class _MealCard extends StatelessWidget {
 
 /// The tags next to an item's name: Recipe, Library, Deleted food and
 /// Deleted recipe.
-List<String> mealItemTags(
+List<ItemTag> mealItemTags(
   AppLocalizations l, {
   required bool isRecipe,
   FoodOwner? foodOwner,
   bool foodDeleted = false,
   bool recipeDeleted = false,
 }) => [
-  if (isRecipe) l.mealItemRecipe,
-  if (isRecipe && recipeDeleted) l.mealItemRecipeDeleted,
-  if (!isRecipe && foodOwner == FoodOwner.valueLibrary) l.foodOwnerLibrary,
-  if (!isRecipe && foodDeleted) l.recipeFoodDeleted,
+  if (isRecipe) ItemTag(l.mealItemRecipe),
+  if (isRecipe && recipeDeleted) ItemTag(l.mealItemRecipeDeleted, warn: true),
+  if (!isRecipe && foodOwner == FoodOwner.valueLibrary)
+    ItemTag(l.foodOwnerLibrary),
+  if (!isRecipe && foodDeleted) ItemTag(l.recipeFoodDeleted, warn: true),
 ];
 
 class _ItemRow extends StatelessWidget {
@@ -151,22 +153,7 @@ class _ItemRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  for (final tag in tags)
-                    Chip(
-                      label: Text(tag),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                ],
-              ),
+              child: ItemTitle(title: title, tags: tags),
             ),
             const SizedBox(width: 8),
             Text('${n.format(item.nutrients.kcal)} kcal'),

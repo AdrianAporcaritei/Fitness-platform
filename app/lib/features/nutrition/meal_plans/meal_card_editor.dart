@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/library/draft_text_field.dart';
 import '../foods/food_amount_input.dart';
+import '../foods/food_item_row.dart';
 import '../foods/nutrition_format.dart';
 import 'meal_day_draft.dart';
 import 'meal_day_view.dart';
@@ -28,8 +29,9 @@ const mealItemErrorFields = [
 ///
 /// [errors] are the day's errors by server path; this card reads the ones
 /// under `meals[index]`. [onEdit] applies [op] to this meal; [field] is the
-/// error path it makes stale (null: the items changed, so every error under
-/// this day is stale).
+/// error path it makes stale, [prefix] drops every error path starting with
+/// it (an edited item). With neither, the items changed, so every meal and
+/// item error is stale.
 class MealCardEditor extends StatelessWidget {
   const MealCardEditor({
     super.key,
@@ -48,13 +50,21 @@ class MealCardEditor extends StatelessWidget {
   final MealDraft meal;
   final int index;
   final Map<String, String> errors;
-  final void Function(MealDraft Function(MealDraft) op, {String? field}) onEdit;
+  final void Function(
+    MealDraft Function(MealDraft) op, {
+    String? field,
+    String? prefix,
+  })
+  onEdit;
   final VoidCallback? onRemove;
   final VoidCallback? onMoveUp;
   final VoidCallback? onMoveDown;
   final VoidCallback? onAddFood;
   final VoidCallback? onAddRecipe;
   final bool enabled;
+
+  String? _codeMessage(AppLocalizations l, String? code) =>
+      code == null ? null : fieldErrorMessage(l, code);
 
   String get _path => 'meals[$index]';
 
@@ -85,6 +95,7 @@ class MealCardEditor extends StatelessWidget {
                   decoration: InputDecoration(
                     labelText: l.mealType,
                     isDense: true,
+                    errorText: _codeMessage(l, errors['$_path.mealType']),
                   ),
                   items: [
                     for (final t in const [
@@ -143,15 +154,15 @@ class MealCardEditor extends StatelessWidget {
               },
               onAmountChanged: (v) => onEdit(
                 (m) => m.updateItem(i, (x) => x.withAmount(v)),
-                field: _firstItemError(i),
+                prefix: '$_path.items[$i].',
               ),
               onUnitChanged: (p) => onEdit(
                 (m) => m.updateItem(i, (x) => x.withPortions(p)),
-                field: _firstItemError(i),
+                prefix: '$_path.items[$i].',
               ),
               onServingsChanged: (v) => onEdit(
                 (m) => m.updateItem(i, (x) => x.withServings(v)),
-                field: _firstItemError(i),
+                prefix: '$_path.items[$i].',
               ),
               onRemove: () => onEdit((m) => m.removeItem(i)),
               onMoveUp: i == 0
@@ -194,15 +205,6 @@ class MealCardEditor extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  /// The error path of item [i] to clear when it is edited (all of its own).
-  String? _firstItemError(int i) {
-    for (final f in mealItemErrorFields) {
-      final path = '$_path.items[$i].$f';
-      if (errors.containsKey(path)) return path;
-    }
-    return null;
   }
 
   List<String> _itemErrors(AppLocalizations l, int i) => [
@@ -299,101 +301,59 @@ class _ItemEditor extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final n = nutritionNumber(context);
     final saved = item.saved;
-    const muted = TextStyle(color: AppTokens.textMuted);
-    final errorStyle = TextStyle(color: Theme.of(context).colorScheme.error);
-    final tags = mealItemTags(
-      l,
-      isRecipe: item.isRecipe,
-      foodOwner: item.foodOwner,
-      foodDeleted: item.foodDeleted,
-      recipeDeleted: item.recipeDeleted,
-    );
+    final showsSaved = saved != null && item.showsSaved;
     final marked = markedFields.isNotEmpty;
     final portionName = item.portionName;
     final portionG = item.portionG;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 4, 12),
-      decoration: BoxDecoration(
-        color: AppTokens.surface2,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
+    return FoodItemRow(
+      title: ItemTitle(
+        title: item.isRecipe ? item.recipeTitle : item.foodName,
+        tags: mealItemTags(
+          l,
+          isRecipe: item.isRecipe,
+          foodOwner: item.foodOwner,
+          foodDeleted: item.foodDeleted,
+          recipeDeleted: item.recipeDeleted,
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      item.isRecipe ? item.recipeTitle : item.foodName,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    for (final tag in tags)
-                      Chip(
-                        label: Text(tag),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: l.recipeMoveUp,
-                onPressed: enabled ? onMoveUp : null,
-                icon: const Icon(Icons.arrow_upward),
-              ),
-              IconButton(
-                tooltip: l.recipeMoveDown,
-                onPressed: enabled ? onMoveDown : null,
-                icon: const Icon(Icons.arrow_downward),
-              ),
-              IconButton(
-                tooltip: l.mealItemRemove,
-                onPressed: enabled ? onRemove : null,
-                color: AppTokens.errorText,
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-          if (saved != null && item.showsSaved) ...[
-            Text('${n.format(saved.nutrients.kcal)} kcal', style: muted),
-            Text(
-              macroLine(
-                l,
-                n,
-                protein: saved.nutrients.proteinG.toDouble(),
-                carbs: saved.nutrients.carbsG.toDouble(),
-                fat: saved.nutrients.fatG.toDouble(),
-              ),
-              style: muted,
-            ),
-          ],
-          if (!item.isRecipe && portionName != null && portionG != null)
-            Text(portionLabel(n, portionName, portionG), style: muted),
-          const SizedBox(height: 8),
-          if (item.isRecipe)
-            SizedBox(
-              width: 140,
-              child: DraftTextField(
-                value: item.servingsText,
-                onChanged: onServingsChanged,
-                enabled: enabled,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l.mealItemServingsField,
-                  isDense: true,
-                  error: marked ? const SizedBox.shrink() : null,
+      enabled: enabled,
+      removeTooltip: l.mealItemRemove,
+      onRemove: onRemove,
+      onMoveUp: onMoveUp,
+      onMoveDown: onMoveDown,
+      errors: errors,
+      saved: showsSaved
+          ? ItemValues(
+              kcal: saved.nutrients.kcal,
+              proteinG: saved.nutrients.proteinG,
+              carbsG: saved.nutrients.carbsG,
+              fatG: saved.nutrients.fatG,
+            )
+          : null,
+      portion: !item.isRecipe && portionName != null && portionG != null
+          ? portionLabel(n, portionName, portionG)
+          : null,
+      body: item.isRecipe
+          ? Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                width: 140,
+                child: DraftTextField(
+                  value: item.servingsText,
+                  onChanged: onServingsChanged,
+                  enabled: enabled,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l.mealItemServingsField,
+                    isDense: true,
+                    error: marked ? const SizedBox.shrink() : null,
+                  ),
                 ),
               ),
             )
-          else
-            FoodAmountInput(
+          : FoodAmountInput(
               amountText: item.amountText,
               inPortions: item.inPortions,
               portionName: portionName,
@@ -404,15 +364,11 @@ class _ItemEditor extends StatelessWidget {
               // The messages are listed under the item; '' only marks it.
               errorText: marked ? '' : null,
             ),
-          for (final message in errors)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(message, style: errorStyle),
-            ),
-          if (item.isRecipe && saved != null && saved.ingredients.isNotEmpty)
-            MealItemIngredientsList(ingredients: saved.ingredients),
-        ],
-      ),
+      // The ingredients are scaled to the saved servings: hide them once the
+      // servings change.
+      footer: item.isRecipe && showsSaved && saved.ingredients.isNotEmpty
+          ? MealItemIngredientsList(ingredients: saved.ingredients)
+          : null,
     );
   }
 }

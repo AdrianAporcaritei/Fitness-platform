@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/api/generated/export.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/tokens.dart';
 import '../foods/food_amount_input.dart';
+import '../foods/food_item_row.dart';
 import '../foods/nutrition_format.dart';
 import 'recipe_draft.dart';
 
@@ -44,103 +44,44 @@ class IngredientRow extends StatelessWidget {
     final saved = i.saved;
     final portionName = i.portionName;
     final portionG = i.portionG;
-    const muted = TextStyle(color: AppTokens.textMuted);
-    final errorStyle = TextStyle(color: Theme.of(context).colorScheme.error);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 4, 12),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      i.foodName,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    if (i.foodOwner == FoodOwner.valueLibrary)
-                      _Tag(l.foodOwnerLibrary),
-                    if (i.foodDeleted)
-                      _Tag(l.recipeFoodDeleted, color: AppTokens.errorText),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: l.recipeMoveUp,
-                onPressed: enabled ? onMoveUp : null,
-                icon: const Icon(Icons.arrow_upward),
-              ),
-              IconButton(
-                tooltip: l.recipeMoveDown,
-                onPressed: enabled ? onMoveDown : null,
-                icon: const Icon(Icons.arrow_downward),
-              ),
-              IconButton(
-                tooltip: l.recipeRemoveIngredient,
-                onPressed: enabled ? onRemove : null,
-                color: AppTokens.errorText,
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-          if (saved != null && i.showsSaved) ...[
-            Text('${n.format(saved.kcal)} kcal', style: muted),
-            Text(
-              macroLine(
-                l,
-                n,
-                protein: saved.proteinG.toDouble(),
-                carbs: saved.carbsG.toDouble(),
-                fat: saved.fatG.toDouble(),
-                fibre: saved.fibreG.toDouble(),
-              ),
-              style: muted,
-            ),
-          ],
-          if (portionName != null && portionG != null)
-            Text(portionLabel(n, portionName, portionG), style: muted),
-          const SizedBox(height: 8),
-          FoodAmountInput(
-            amountText: i.amountText,
-            inPortions: i.inPortions,
-            portionName: portionName,
-            portionG: portionG,
-            onAmountChanged: onAmountChanged,
-            onUnitChanged: onUnitChanged,
-            enabled: enabled,
-            // The messages are listed under the row; '' only marks the field.
-            errorText: errors.isEmpty ? null : '',
-          ),
-          for (final message in errors)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(message, style: errorStyle),
-            ),
+    return FoodItemRow(
+      title: ItemTitle(
+        title: i.foodName,
+        tags: [
+          if (i.foodOwner == FoodOwner.valueLibrary)
+            ItemTag(l.foodOwnerLibrary),
+          if (i.foodDeleted) ItemTag(l.recipeFoodDeleted, warn: true),
         ],
       ),
+      enabled: enabled,
+      removeTooltip: l.recipeRemoveIngredient,
+      onRemove: onRemove,
+      onMoveUp: onMoveUp,
+      onMoveDown: onMoveDown,
+      saved: saved != null && i.showsSaved
+          ? ItemValues(
+              kcal: saved.kcal,
+              proteinG: saved.proteinG,
+              carbsG: saved.carbsG,
+              fatG: saved.fatG,
+              fibreG: saved.fibreG,
+            )
+          : null,
+      portion: portionName != null && portionG != null
+          ? portionLabel(n, portionName, portionG)
+          : null,
+      body: FoodAmountInput(
+        amountText: i.amountText,
+        inPortions: i.inPortions,
+        portionName: portionName,
+        portionG: portionG,
+        onAmountChanged: onAmountChanged,
+        onUnitChanged: onUnitChanged,
+        enabled: enabled,
+        // The messages are listed under the row; '' only marks the field.
+        errorText: errors.isEmpty ? null : '',
+      ),
+      errors: errors,
     );
   }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag(this.label, {this.color});
-
-  final String label;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => Chip(
-    label: Text(label, style: TextStyle(color: color)),
-    visualDensity: VisualDensity.compact,
-  );
 }

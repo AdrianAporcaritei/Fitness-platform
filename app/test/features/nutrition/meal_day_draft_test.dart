@@ -101,6 +101,13 @@ void main() {
     }
   });
 
+  test('timeWithSpacesIsTrimmedAndValid', () {
+    final errors = <String, String>{};
+    final r = _day([_meal(const [], time: ' 08:30 ')]).toRequest(errors);
+    expect(errors, isEmpty);
+    expect(r!.meals.single.timeOfDay, '08:30');
+  });
+
   test('newItemsStartAtDefaults', () {
     expect(MealItemDraft.fromFood(_food()).amountText, '100');
     final p = MealItemDraft.fromFood(_food(portionName: 'egg', portionG: 50));

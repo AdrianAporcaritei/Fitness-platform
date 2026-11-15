@@ -258,7 +258,8 @@ class MealDraft {
   );
 
   /// Whether [time] is empty or a valid `HH:mm`.
-  bool get timeIsValid => time.trim().isEmpty || _timePattern.hasMatch(time);
+  bool get timeIsValid =>
+      time.trim().isEmpty || _timePattern.hasMatch(time.trim());
 
   MealDraft addItem(MealItemDraft i) => copyWith(items: [...items, i]);
 

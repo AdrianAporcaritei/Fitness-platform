@@ -98,16 +98,23 @@ class _MealDayEditorPageState extends ConsumerState<MealDayEditorPage>
   // ---------------------------------------------------------------- editing
 
   /// Applies [op] to the draft and drops the errors it makes stale: the
-  /// error of [field], or every meal and item error when the structure
-  /// changed (their paths are positions at the time of sending).
-  void _edit(MealDayDraft Function(MealDayDraft) op, {String? field}) {
+  /// error of [field], every error starting with [prefix], or every meal and
+  /// item error when the structure changed (their paths are positions at the
+  /// time of sending).
+  void _edit(
+    MealDayDraft Function(MealDayDraft) op, {
+    String? field,
+    String? prefix,
+  }) {
     final draft = _draft;
     if (draft == null || _saving) return;
     setState(() {
       _draft = op(draft);
       _errors = {
         for (final MapEntry(:key, :value) in _errors.entries)
-          if (field == null ? !key.startsWith('meals') : key != field)
+          if (field == null && prefix == null
+              ? !key.startsWith('meals')
+              : key != field && !(prefix != null && key.startsWith(prefix)))
             key: value,
       };
     });
@@ -117,7 +124,8 @@ class _MealDayEditorPageState extends ConsumerState<MealDayEditorPage>
     int index,
     MealDraft Function(MealDraft) op, {
     String? field,
-  }) => _edit((d) => d.updateMeal(index, op), field: field);
+    String? prefix,
+  }) => _edit((d) => d.updateMeal(index, op), field: field, prefix: prefix);
 
   Future<void> _addFood(int meal) async {
     final food = await showFoodPickerSheet(context);
@@ -379,7 +387,8 @@ class _MealDayEditorPageState extends ConsumerState<MealDayEditorPage>
           index: i,
           errors: _errors,
           enabled: !_saving,
-          onEdit: (op, {field}) => _editMeal(i, op, field: field),
+          onEdit: (op, {field, prefix}) =>
+              _editMeal(i, op, field: field, prefix: prefix),
           onRemove: () => _edit((d) => d.removeMeal(i)),
           onMoveUp: i == 0 ? null : () => _edit((d) => d.moveMeal(i, i - 1)),
           onMoveDown: i == count - 1

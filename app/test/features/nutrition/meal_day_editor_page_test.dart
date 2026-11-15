@@ -157,7 +157,19 @@ void main() {
   testWidgets('loadsDayAndSaves', (t) async {
     final api = await _pump(
       t,
-      put: (_) => FakeResponse.json(200, _plan(kcal: 999.5)),
+      put: (_) => FakeResponse.json(
+        200,
+        _plan(
+          kcal: 999.5,
+          meals: [
+            mealJson(
+              name: 'Bowl',
+              timeOfDay: '08:30:00',
+              items: [mealItemJson(quantityG: 80.4)],
+            ),
+          ],
+        ),
+      ),
     );
     expect(find.text('Day 1 · Cut 2000'), findsOneWidget);
     expect(_text(t, _field('notes')), 'Prep ahead');
@@ -186,6 +198,11 @@ void main() {
     expect(find.text('Totals are calculated when you save.'), findsNothing);
     expect(find.textContaining('999.5 kcal'), findsOneWidget);
     expect(_text(t, _field('notes')), 'Prep ahead');
+    // The draft is rebuilt from the returned day.
+    expect(_text(t, _field('meals[0].name')), 'Bowl');
+    expect(_text(t, _field('meals[0].time')), '08:30');
+    expect(_text(t, _itemField('Oats')), '80.4');
+    expect(api.count('GET', '/meal-plans/mp1'), 2);
   });
 
   testWidgets('addFoodAndRecipe', (t) async {
@@ -323,6 +340,53 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.text("This recipe can't be used here."), findsNothing);
+    expect(find.text('Use HH:mm, e.g. 08:30'), findsNothing);
+  });
+
+  testWidgets('editingAnItemClearsAllItsErrors', (t) async {
+    await _pump(
+      t,
+      plan: _plan(
+        meals: [
+          mealJson(items: [_recipeItem()]),
+        ],
+      ),
+      put: (_) => FakeResponse.problem(
+        400,
+        'VALIDATION_FAILED',
+        errors: [
+          {'field': 'meals[0].items[0].recipeId', 'code': 'RECIPE_NOT_ALLOWED'},
+          {'field': 'meals[0].items[0].servings', 'code': 'OUT_OF_RANGE'},
+          {'field': 'meals[0].mealType', 'code': 'REQUIRED'},
+          {'field': 'notes', 'code': 'TOO_LONG'},
+        ],
+      ),
+    );
+    await _type(t, _field('meals[0].name'), 'x');
+    await _tap(t, find.widgetWithText(FilledButton, 'Save'));
+    expect(find.text("This recipe can't be used here."), findsOneWidget);
+    // The meal type error is shown on the dropdown.
+    expect(find.text('Required'), findsWidgets);
+    expect(find.text('Too long'), findsOneWidget);
+    await _type(t, _itemField('Overnight oats'), '3');
+    expect(find.text("This recipe can't be used here."), findsNothing);
+    // Other errors stay.
+    expect(find.text('Too long'), findsOneWidget);
+    expect(find.text('Required'), findsOneWidget);
+  });
+
+  testWidgets('editedServingsHideScaledIngredients', (t) async {
+    await _pump(
+      t,
+      plan: _plan(
+        meals: [
+          mealJson(items: [_recipeItem()]),
+        ],
+      ),
+    );
+    expect(find.text('Rolled oats'), findsOneWidget);
+    await _type(t, _itemField('Overnight oats'), '3');
+    expect(find.text('Rolled oats'), findsNothing);
   });
 
   testWidgets('leavingWithChangesAsks', (t) async {
