@@ -4392,6 +4392,531 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /meal-plans:
+    get:
+      operationId: listMealPlans
+      summary: The coach's own meal-plan templates, paginated.
+      description: >-
+        Coach only. Lists the caller's own templates. q matches the name. Order: name (case-insensitive) then id when q is set;
+        without q, newest updatedAt first.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive substring of the name; Romanian diacritics are optional.
+          schema:
+            type: string
+            maxLength: 100
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page index.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: One page of templates.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealPlanPage'
+        '400':
+          description: Validation failed (TOO_LONG for q, MIN or MAX for page and size) or MALFORMED_REQUEST (non-numeric page or size).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createMealPlan
+      summary: Create a meal-plan template.
+      description: >-
+        Coach only. Creates a template with cycleDays empty days (default 7).
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealPlanCreateRequest'
+      responses:
+        '201':
+          description: The created template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealPlan'
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG or OUT_OF_RANGE on name, description or cycleDays) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /meal-plans/{id}:
+    get:
+      operationId: getMealPlan
+      summary: One meal-plan template with all its days.
+      description: >-
+        Coach only. Reads one of the caller's own templates. Food names and portion names are in the request's language;
+        recipe titles are returned as written.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealPlan'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      operationId: updateMealPlan
+      summary: Change a template's name and description.
+      description: >-
+        Coach only. Replaces name and description. The days and cycleDays are not touched.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealPlanDetailsRequest'
+      responses:
+        '200':
+          description: The updated template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealPlan'
+        '400':
+          description: Validation failed (REQUIRED or TOO_LONG on name or description) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteMealPlan
+      summary: Delete a template.
+      description: >-
+        Coach only. Hard delete of the template with its days, meals and items. Copies already made for clients keep their content.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted.
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /meal-plans/{id}/duplicate:
+    post:
+      operationId: duplicateMealPlan
+      summary: Duplicate a template.
+      description: >-
+        Coach only. Creates a copy named "<name> (copy)" (cut so the name is at most 120 characters) with the description and every day,
+        meal, item and ingredient with its stored values.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: The new template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealPlan'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /meal-plans/{id}/days:
+    post:
+      operationId: addMealPlanDay
+      summary: Append an empty day.
+      description: >-
+        Coach only. Appends one empty day and increases cycleDays by one.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The updated template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealPlan'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: MEAL_PLAN_MAX_DAYS (cycleDays is already 14).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /meal-plans/{id}/days/{dayIndex}/duplicate:
+    post:
+      operationId: duplicateMealPlanDay
+      summary: Append a copy of a day.
+      description: >-
+        Coach only. Appends a deep copy of the day (notes, meals, items, ingredients, with the stored values) and increases cycleDays by one.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: dayIndex
+          in: path
+          required: true
+          description: Zero-based day index, 0 to cycleDays - 1.
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        '200':
+          description: The updated template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealPlan'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: MEAL_PLAN_MAX_DAYS (cycleDays is already 14).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /meal-plans/{id}/days/{dayIndex}:
+    put:
+      operationId: saveMealPlanDay
+      summary: Replace the content of one day.
+      description: >-
+        Coach only. Full replacement of the day's notes, meals and items. Every item gets a fresh snapshot of the current food or recipe,
+        so editing a food or recipe later does not change a saved day until the day is saved again.
+        FOOD items give foodId plus exactly one of quantityG or portionCount; RECIPE items give recipeId plus servings.
+        Fields of the other kind must be null (NOT_ALLOWED).
+        The allowed foods are the coach's own non-deleted foods, the library foods, and any food already used in this day.
+        The allowed recipes are the coach's own non-deleted recipes and any recipe already used in this day.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: dayIndex
+          in: path
+          required: true
+          description: Zero-based day index, 0 to cycleDays - 1.
+          schema:
+            type: integer
+            minimum: 0
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealPlanDayRequest'
+      responses:
+        '200':
+          description: The updated template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealPlan'
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, ONE_AMOUNT, NO_PORTION, NOT_ALLOWED, FOOD_NOT_ALLOWED or RECIPE_NOT_ALLOWED, on fields such as name, meals[0].items[1].quantityG, meals[0].items[1].foodId or meals[0].items[1].recipeId) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteMealPlanDay
+      summary: Delete a day.
+      description: >-
+        Coach only. Deletes the day, shifts the later days down by one and decreases cycleDays by one.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: dayIndex
+          in: path
+          required: true
+          description: Zero-based day index, 0 to cycleDays - 1.
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        '200':
+          description: The updated template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealPlan'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: MEAL_PLAN_LAST_DAY (the template has only one day).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -4910,6 +5435,283 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecipeSummary'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    MealType:
+      type: string
+      enum: [BREAKFAST, LUNCH, DINNER, SNACK]
+    MealItemKind:
+      type: string
+      enum: [FOOD, RECIPE]
+    MealPlanCreateRequest:
+      type: object
+      required: [name, cycleDays]
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          description: Trimmed; 1 to 120 characters after trimming.
+        description:
+          type: [string, 'null']
+          maxLength: 2000
+          description: Trimmed; blank is stored as null.
+        cycleDays:
+          type: integer
+          minimum: 1
+          maximum: 14
+          default: 7
+    MealPlanDetailsRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          description: Trimmed; 1 to 120 characters after trimming.
+        description:
+          type: [string, 'null']
+          maxLength: 2000
+          description: Trimmed; blank is stored as null.
+    MealPlanDayRequest:
+      type: object
+      required: [meals]
+      properties:
+        notes:
+          type: [string, 'null']
+          maxLength: 2000
+          description: Trimmed; blank is stored as null.
+        meals:
+          type: array
+          maxItems: 8
+          description: In order; a day may have no meals.
+          items:
+            $ref: '#/components/schemas/MealRequest'
+    MealRequest:
+      type: object
+      required: [mealType, items]
+      properties:
+        mealType:
+          $ref: '#/components/schemas/MealType'
+        name:
+          type: [string, 'null']
+          maxLength: 60
+          description: Trimmed; blank is stored as null.
+        timeOfDay:
+          type: [string, 'null']
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+          description: HH:mm, the client's wall-clock time.
+        items:
+          type: array
+          maxItems: 30
+          description: In order; a meal may have no items.
+          items:
+            $ref: '#/components/schemas/MealItemRequest'
+    MealItemRequest:
+      type: object
+      required: [kind]
+      description: >-
+        FOOD gives foodId plus exactly one of quantityG or portionCount. RECIPE gives recipeId plus servings.
+        Fields of the other kind must be null.
+      properties:
+        kind:
+          $ref: '#/components/schemas/MealItemKind'
+        foodId:
+          type: [string, 'null']
+          format: uuid
+        quantityG:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5000
+          description: Rounded to 1 decimal.
+        portionCount:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 50
+          description: Number of the food's portions; rounded to 2 decimals. The food must have a portion.
+        recipeId:
+          type: [string, 'null']
+          format: uuid
+        servings:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 20
+          description: Rounded to 2 decimals.
+    Nutrients:
+      type: object
+      required: [kcal, proteinG, carbsG, fatG, fibreG]
+      properties:
+        kcal:
+          type: number
+        proteinG:
+          type: number
+        carbsG:
+          type: number
+        fatG:
+          type: number
+        fibreG:
+          type: number
+    MealItemIngredient:
+      type: object
+      required: [id, foodId, foodName, foodOwner, foodDeleted, quantityG, nutrients]
+      description: One ingredient of a RECIPE item, copied from the recipe when the day was saved.
+      properties:
+        id:
+          type: string
+          format: uuid
+        foodId:
+          type: string
+          format: uuid
+        foodName:
+          type: string
+          description: In the request's language.
+        foodOwner:
+          $ref: '#/components/schemas/FoodOwner'
+        foodDeleted:
+          type: boolean
+        quantityG:
+          type: number
+        nutrients:
+          $ref: '#/components/schemas/Nutrients'
+    MealItem:
+      type: object
+      required: [id, kind, foodId, foodName, foodOwner, foodDeleted, portionName, portionG, quantityG, portionCount, recipeId, recipeTitle, recipeDeleted, servings, nutrients, ingredients]
+      description: The food fields are null for a RECIPE item and the recipe fields are null for a FOOD item.
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/MealItemKind'
+        foodId:
+          type: [string, 'null']
+          format: uuid
+        foodName:
+          type: [string, 'null']
+          description: In the request's language.
+        foodOwner:
+          oneOf:
+            - $ref: '#/components/schemas/FoodOwner'
+            - type: 'null'
+        foodDeleted:
+          type: [boolean, 'null']
+        portionName:
+          type: [string, 'null']
+          description: The food's current portion.
+        portionG:
+          type: [number, 'null']
+          description: The food's current portion.
+        quantityG:
+          type: [number, 'null']
+        portionCount:
+          type: [number, 'null']
+          description: Set when the item was entered in portions.
+        recipeId:
+          type: [string, 'null']
+          format: uuid
+        recipeTitle:
+          type: [string, 'null']
+          description: As written.
+        recipeDeleted:
+          type: [boolean, 'null']
+        servings:
+          type: [number, 'null']
+        nutrients:
+          $ref: '#/components/schemas/Nutrients'
+        ingredients:
+          type: array
+          description: The copied recipe ingredients; empty for a FOOD item.
+          items:
+            $ref: '#/components/schemas/MealItemIngredient'
+    Meal:
+      type: object
+      required: [id, mealType, name, timeOfDay, items, totals]
+      properties:
+        id:
+          type: string
+          format: uuid
+        mealType:
+          $ref: '#/components/schemas/MealType'
+        name:
+          type: [string, 'null']
+        timeOfDay:
+          type: [string, 'null']
+          description: HH:mm.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MealItem'
+        totals:
+          $ref: '#/components/schemas/Nutrients'
+    MealPlanDay:
+      type: object
+      required: [dayIndex, notes, meals, totals]
+      properties:
+        dayIndex:
+          type: integer
+          description: Zero-based.
+        notes:
+          type: [string, 'null']
+        meals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Meal'
+        totals:
+          $ref: '#/components/schemas/Nutrients'
+    MealPlan:
+      type: object
+      required: [id, name, description, cycleDays, days, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: [string, 'null']
+        cycleDays:
+          type: integer
+        days:
+          type: array
+          description: Ordered by dayIndex.
+          items:
+            $ref: '#/components/schemas/MealPlanDay'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    MealPlanSummary:
+      type: object
+      required: [id, name, description, cycleDays, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: [string, 'null']
+        cycleDays:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    MealPlanPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MealPlanSummary'
         page:
           type: integer
         size:

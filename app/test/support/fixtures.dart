@@ -390,6 +390,124 @@ Map<String, dynamic> recipePageJson(
   'totalPages': totalPages,
 };
 
+Map<String, dynamic> nutrientsJson({
+  double kcal = 0,
+  double proteinG = 0,
+  double carbsG = 0,
+  double fatG = 0,
+  double fibreG = 0,
+}) => {
+  'kcal': kcal,
+  'proteinG': proteinG,
+  'carbsG': carbsG,
+  'fatG': fatG,
+  'fibreG': fibreG,
+};
+
+Map<String, dynamic> mealItemJson({
+  String id = 'mi1',
+  String kind = 'FOOD',
+  String? foodId = 'f1',
+  String? foodName = 'Oats',
+  double? quantityG = 80,
+  String? recipeId,
+  String? recipeTitle,
+  double? servings,
+  Map<String, dynamic>? nutrients,
+  List<Map<String, dynamic>> ingredients = const [],
+}) {
+  final isFood = kind == 'FOOD';
+  return {
+    'id': id,
+    'kind': kind,
+    'foodId': isFood ? foodId : null,
+    'foodName': isFood ? foodName : null,
+    'foodOwner': isFood ? 'OWN' : null,
+    'foodDeleted': isFood ? false : null,
+    'portionName': null,
+    'portionG': null,
+    'quantityG': isFood ? quantityG : null,
+    'portionCount': null,
+    'recipeId': isFood ? null : recipeId,
+    'recipeTitle': isFood ? null : recipeTitle,
+    'recipeDeleted': isFood ? null : false,
+    'servings': isFood ? null : servings,
+    'nutrients': nutrients ?? nutrientsJson(),
+    'ingredients': ingredients,
+  };
+}
+
+Map<String, dynamic> mealJson({
+  String id = 'm1',
+  String mealType = 'BREAKFAST',
+  String? name,
+  String? timeOfDay,
+  List<Map<String, dynamic>>? items,
+  Map<String, dynamic>? totals,
+}) => {
+  'id': id,
+  'mealType': mealType,
+  'name': name,
+  'timeOfDay': timeOfDay,
+  'items': items ?? [mealItemJson()],
+  'totals': totals ?? nutrientsJson(),
+};
+
+Map<String, dynamic> mealPlanDayJson({
+  int dayIndex = 0,
+  String? notes,
+  List<Map<String, dynamic>> meals = const [],
+  Map<String, dynamic>? totals,
+}) => {
+  'dayIndex': dayIndex,
+  'notes': notes,
+  'meals': meals,
+  'totals': totals ?? nutrientsJson(),
+};
+
+Map<String, dynamic> mealPlanJson({
+  String id = 'mp1',
+  String name = 'Cut 2000',
+  String? description,
+  int cycleDays = 1,
+  List<Map<String, dynamic>>? days,
+}) => {
+  'id': id,
+  'name': name,
+  'description': description,
+  'cycleDays': cycleDays,
+  'days':
+      days ??
+      [for (var i = 0; i < cycleDays; i++) mealPlanDayJson(dayIndex: i)],
+  'createdAt': '2026-11-02T08:00:00Z',
+  'updatedAt': '2026-11-02T08:00:00Z',
+};
+
+Map<String, dynamic> mealPlanSummaryJson({
+  String id = 'mp1',
+  String name = 'Cut 2000',
+  String? description,
+  int cycleDays = 1,
+}) => {
+  'id': id,
+  'name': name,
+  'description': description,
+  'cycleDays': cycleDays,
+  'updatedAt': '2026-11-02T08:00:00Z',
+};
+
+Map<String, dynamic> mealPlanPageJson(
+  List<Map<String, dynamic>> items, {
+  int page = 0,
+  int totalPages = 1,
+}) => {
+  'items': items,
+  'page': page,
+  'size': 20,
+  'totalItems': items.length,
+  'totalPages': totalPages,
+};
+
 Map<String, dynamic> workoutSetJson({
   String setType = 'WORKING',
   int reps = 8,

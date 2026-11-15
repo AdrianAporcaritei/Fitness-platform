@@ -44,6 +44,11 @@ import '../models/invite_preview_response.dart';
 import '../models/log_set_request.dart';
 import '../models/login_request.dart';
 import '../models/logout_request.dart';
+import '../models/meal_plan.dart';
+import '../models/meal_plan_create_request.dart';
+import '../models/meal_plan_day_request.dart';
+import '../models/meal_plan_details_request.dart';
+import '../models/meal_plan_page.dart';
 import '../models/measurement.dart';
 import '../models/measurement_list.dart';
 import '../models/measurement_request.dart';
@@ -864,5 +869,102 @@ abstract class OpenapiClient {
   @DELETE('/recipes/{id}')
   Future<void> deleteRecipe({
     @Path('id') required String id,
+  });
+
+  /// The coach's own meal-plan templates, paginated.
+  ///
+  /// Coach only. Lists the caller's own templates. q matches the name. Order: name (case-insensitive) then id when q is set; without q, newest updatedAt first.
+  ///
+  /// [q] - Case-insensitive substring of the name; Romanian diacritics are optional.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/meal-plans')
+  Future<MealPlanPage> listMealPlans({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+    @Query('q') String? q,
+  });
+
+  /// Create a meal-plan template.
+  ///
+  /// Coach only. Creates a template with cycleDays empty days (default 7).
+  @POST('/meal-plans')
+  Future<MealPlan> createMealPlan({
+    @Body() required MealPlanCreateRequest body,
+  });
+
+  /// One meal-plan template with all its days.
+  ///
+  /// Coach only. Reads one of the caller's own templates. Food names and portion names are in the request's language; recipe titles are returned as written.
+  @GET('/meal-plans/{id}')
+  Future<MealPlan> getMealPlan({
+    @Path('id') required String id,
+  });
+
+  /// Change a template's name and description.
+  ///
+  /// Coach only. Replaces name and description. The days and cycleDays are not touched.
+  @PUT('/meal-plans/{id}')
+  Future<MealPlan> updateMealPlan({
+    @Path('id') required String id,
+    @Body() required MealPlanDetailsRequest body,
+  });
+
+  /// Delete a template.
+  ///
+  /// Coach only. Hard delete of the template with its days, meals and items. Copies already made for clients keep their content.
+  @DELETE('/meal-plans/{id}')
+  Future<void> deleteMealPlan({
+    @Path('id') required String id,
+  });
+
+  /// Duplicate a template.
+  ///
+  /// Coach only. Creates a copy named "<name> (copy)" (cut so the name is at most 120 characters) with the description and every day, meal, item and ingredient with its stored values.
+  @POST('/meal-plans/{id}/duplicate')
+  Future<MealPlan> duplicateMealPlan({
+    @Path('id') required String id,
+  });
+
+  /// Append an empty day.
+  ///
+  /// Coach only. Appends one empty day and increases cycleDays by one.
+  @POST('/meal-plans/{id}/days')
+  Future<MealPlan> addMealPlanDay({
+    @Path('id') required String id,
+  });
+
+  /// Append a copy of a day.
+  ///
+  /// Coach only. Appends a deep copy of the day (notes, meals, items, ingredients, with the stored values) and increases cycleDays by one.
+  ///
+  /// [dayIndex] - Zero-based day index, 0 to cycleDays - 1.
+  @POST('/meal-plans/{id}/days/{dayIndex}/duplicate')
+  Future<MealPlan> duplicateMealPlanDay({
+    @Path('id') required String id,
+    @Path('dayIndex') required int dayIndex,
+  });
+
+  /// Replace the content of one day.
+  ///
+  /// Coach only. Full replacement of the day's notes, meals and items. Every item gets a fresh snapshot of the current food or recipe, so editing a food or recipe later does not change a saved day until the day is saved again. FOOD items give foodId plus exactly one of quantityG or portionCount; RECIPE items give recipeId plus servings. Fields of the other kind must be null (NOT_ALLOWED). The allowed foods are the coach's own non-deleted foods, the library foods, and any food already used in this day. The allowed recipes are the coach's own non-deleted recipes and any recipe already used in this day.
+  ///
+  /// [dayIndex] - Zero-based day index, 0 to cycleDays - 1.
+  @PUT('/meal-plans/{id}/days/{dayIndex}')
+  Future<MealPlan> saveMealPlanDay({
+    @Path('id') required String id,
+    @Path('dayIndex') required int dayIndex,
+    @Body() required MealPlanDayRequest body,
+  });
+
+  /// Delete a day.
+  ///
+  /// Coach only. Deletes the day, shifts the later days down by one and decreases cycleDays by one.
+  ///
+  /// [dayIndex] - Zero-based day index, 0 to cycleDays - 1.
+  @DELETE('/meal-plans/{id}/days/{dayIndex}')
+  Future<MealPlan> deleteMealPlanDay({
+    @Path('id') required String id,
+    @Path('dayIndex') required int dayIndex,
   });
 }
