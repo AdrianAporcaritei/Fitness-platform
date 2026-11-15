@@ -4117,6 +4117,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This field isn\'t allowed here.'**
   String get error_NOT_ALLOWED;
+
+  /// No description provided for @mealPlanDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {n}'**
+  String mealPlanDayLabel(int n);
+
+  /// No description provided for @mealPlanAddDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add day'**
+  String get mealPlanAddDay;
+
+  /// No description provided for @mealPlanEditDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit day'**
+  String get mealPlanEditDay;
+
+  /// No description provided for @mealPlanDuplicateDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate day'**
+  String get mealPlanDuplicateDay;
+
+  /// No description provided for @mealPlanDeleteDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete day'**
+  String get mealPlanDeleteDay;
+
+  /// No description provided for @mealPlanDeleteDayConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete day {n}? Later days move up.'**
+  String mealPlanDeleteDayConfirm(int n);
+
+  /// No description provided for @mealPlanDayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals yet.'**
+  String get mealPlanDayEmpty;
+
+  /// No description provided for @mealPlanDayTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Day total'**
+  String get mealPlanDayTotal;
+
+  /// No description provided for @mealPlanEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get mealPlanEditDetails;
+
+  /// No description provided for @mealItemServings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} servings'**
+  String mealItemServings(String count);
+
+  /// No description provided for @mealItemRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe'**
+  String get mealItemRecipe;
+
+  /// No description provided for @mealItemRecipeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted recipe'**
+  String get mealItemRecipeDeleted;
+
+  /// No description provided for @mealPlanBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to meal plans'**
+  String get mealPlanBackToList;
 }
 
 class _AppLocalizationsDelegate

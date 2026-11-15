@@ -2228,4 +2228,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_NOT_ALLOWED => 'This field isn\'t allowed here.';
+
+  @override
+  String mealPlanDayLabel(int n) {
+    return 'Day $n';
+  }
+
+  @override
+  String get mealPlanAddDay => 'Add day';
+
+  @override
+  String get mealPlanEditDay => 'Edit day';
+
+  @override
+  String get mealPlanDuplicateDay => 'Duplicate day';
+
+  @override
+  String get mealPlanDeleteDay => 'Delete day';
+
+  @override
+  String mealPlanDeleteDayConfirm(int n) {
+    return 'Delete day $n? Later days move up.';
+  }
+
+  @override
+  String get mealPlanDayEmpty => 'No meals yet.';
+
+  @override
+  String get mealPlanDayTotal => 'Day total';
+
+  @override
+  String get mealPlanEditDetails => 'Edit details';
+
+  @override
+  String mealItemServings(String count) {
+    return '$count servings';
+  }
+
+  @override
+  String get mealItemRecipe => 'Recipe';
+
+  @override
+  String get mealItemRecipeDeleted => 'Deleted recipe';
+
+  @override
+  String get mealPlanBackToList => 'Back to meal plans';
 }

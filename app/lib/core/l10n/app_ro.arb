@@ -783,5 +783,21 @@
   "error_MEAL_PLAN_MAX_DAYS": "Un plan alimentar poate avea cel mult 14 zile.",
   "error_MEAL_PLAN_LAST_DAY": "Un plan alimentar trebuie să aibă cel puțin o zi.",
   "error_RECIPE_NOT_ALLOWED": "Această rețetă nu poate fi folosită aici.",
-  "error_NOT_ALLOWED": "Acest câmp nu este permis aici."
+  "error_NOT_ALLOWED": "Acest câmp nu este permis aici.",
+  "mealPlanDayLabel": "Ziua {n}",
+  "@mealPlanDayLabel": {"placeholders": {"n": {"type": "int"}}},
+  "mealPlanAddDay": "Adaugă o zi",
+  "mealPlanEditDay": "Editează ziua",
+  "mealPlanDuplicateDay": "Duplică ziua",
+  "mealPlanDeleteDay": "Șterge ziua",
+  "mealPlanDeleteDayConfirm": "Ștergi ziua {n}? Zilele următoare se mută cu o poziție.",
+  "@mealPlanDeleteDayConfirm": {"placeholders": {"n": {"type": "int"}}},
+  "mealPlanDayEmpty": "Nicio masă încă.",
+  "mealPlanDayTotal": "Total zi",
+  "mealPlanEditDetails": "Editează detaliile",
+  "mealItemServings": "{count} porții",
+  "@mealItemServings": {"placeholders": {"count": {"type": "String"}}},
+  "mealItemRecipe": "Rețetă",
+  "mealItemRecipeDeleted": "Rețetă ștearsă",
+  "mealPlanBackToList": "Înapoi la planurile alimentare"
 }

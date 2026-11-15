@@ -286,7 +286,13 @@ void main() {
     await pumpCoach(
       t,
       location: '/coach/nutrition/meal-plans/mp1/days/3',
-      setup: (api) => api.on('GET', '/meal-plans', _two),
+      setup: (api) => api
+        ..on('GET', '/meal-plans', _two)
+        ..on(
+          'GET',
+          '/meal-plans/mp1',
+          (_) => FakeResponse.json(200, mealPlanJson()),
+        ),
     );
     final page = t.widget<MealDayEditorPage>(find.byType(MealDayEditorPage));
     expect(page.id, 'mp1');
@@ -298,7 +304,13 @@ void main() {
       await pumpCoach(
         t,
         location: '/coach/nutrition/meal-plans/mp1/days/$bad',
-        setup: (api) => api.on('GET', '/meal-plans', _two),
+        setup: (api) => api
+          ..on('GET', '/meal-plans', _two)
+          ..on(
+            'GET',
+            '/meal-plans/mp1',
+            (_) => FakeResponse.json(200, mealPlanJson()),
+          ),
       );
       expect(currentLocation(t), '/coach/nutrition/meal-plans/mp1');
     });

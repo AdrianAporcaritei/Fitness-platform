@@ -2255,4 +2255,49 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get error_NOT_ALLOWED => 'Acest câmp nu este permis aici.';
+
+  @override
+  String mealPlanDayLabel(int n) {
+    return 'Ziua $n';
+  }
+
+  @override
+  String get mealPlanAddDay => 'Adaugă o zi';
+
+  @override
+  String get mealPlanEditDay => 'Editează ziua';
+
+  @override
+  String get mealPlanDuplicateDay => 'Duplică ziua';
+
+  @override
+  String get mealPlanDeleteDay => 'Șterge ziua';
+
+  @override
+  String mealPlanDeleteDayConfirm(int n) {
+    return 'Ștergi ziua $n? Zilele următoare se mută cu o poziție.';
+  }
+
+  @override
+  String get mealPlanDayEmpty => 'Nicio masă încă.';
+
+  @override
+  String get mealPlanDayTotal => 'Total zi';
+
+  @override
+  String get mealPlanEditDetails => 'Editează detaliile';
+
+  @override
+  String mealItemServings(String count) {
+    return '$count porții';
+  }
+
+  @override
+  String get mealItemRecipe => 'Rețetă';
+
+  @override
+  String get mealItemRecipeDeleted => 'Rețetă ștearsă';
+
+  @override
+  String get mealPlanBackToList => 'Înapoi la planurile alimentare';
 }

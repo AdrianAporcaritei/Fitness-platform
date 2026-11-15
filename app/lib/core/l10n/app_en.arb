@@ -875,5 +875,21 @@
   "error_MEAL_PLAN_MAX_DAYS": "A meal plan can have at most 14 days.",
   "error_MEAL_PLAN_LAST_DAY": "A meal plan needs at least one day.",
   "error_RECIPE_NOT_ALLOWED": "This recipe can't be used here.",
-  "error_NOT_ALLOWED": "This field isn't allowed here."
+  "error_NOT_ALLOWED": "This field isn't allowed here.",
+  "mealPlanDayLabel": "Day {n}",
+  "@mealPlanDayLabel": {"placeholders": {"n": {"type": "int"}}},
+  "mealPlanAddDay": "Add day",
+  "mealPlanEditDay": "Edit day",
+  "mealPlanDuplicateDay": "Duplicate day",
+  "mealPlanDeleteDay": "Delete day",
+  "mealPlanDeleteDayConfirm": "Delete day {n}? Later days move up.",
+  "@mealPlanDeleteDayConfirm": {"placeholders": {"n": {"type": "int"}}},
+  "mealPlanDayEmpty": "No meals yet.",
+  "mealPlanDayTotal": "Day total",
+  "mealPlanEditDetails": "Edit details",
+  "mealItemServings": "{count} servings",
+  "@mealItemServings": {"placeholders": {"count": {"type": "String"}}},
+  "mealItemRecipe": "Recipe",
+  "mealItemRecipeDeleted": "Deleted recipe",
+  "mealPlanBackToList": "Back to meal plans"
 }
