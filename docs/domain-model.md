@@ -318,7 +318,7 @@ Doar coach-ii creează rețete (clienții nu, în #44). O rețetă are 1–50 in
 |---|---|---|
 | id | uuid PK | |
 | recipe_id | uuid FK | |
-| food_id | uuid FK → food (`NO ACTION`) | alimentul propriu al coach-ului sau unul din bibliotecă (decizia #46) |
+| food_id | uuid FK → food (`DEFERRABLE INITIALLY DEFERRED`, ca ștergerea contului să poată elimina rețetele și alimentele coach-ului) | alimentul propriu al coach-ului sau unul din bibliotecă (decizia #46) |
 | quantity_g | numeric(6,1) | gramaj, 1–5000 |
 | portion_count | numeric(4,2), null | numărul de porții, dacă s-a introdus în porții (0,25–50) |
 | kcal, protein_g, carbs_g, fat_g, fibre_g | numeric(6,1) | valori pentru gramajul respectiv |

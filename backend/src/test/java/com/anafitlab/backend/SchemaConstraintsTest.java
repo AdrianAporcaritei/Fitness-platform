@@ -825,4 +825,97 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 				.isZero();
 	}
 
+	private UUID insertRecipe(UUID owner, String servings, String prep, String language, String visibility) {
+		return jdbc.queryForObject("""
+				INSERT INTO recipe (owner_id, title, language, servings, prep_minutes, visibility,
+				                    kcal, protein_g, carbs_g, fat_g, fibre_g)
+				VALUES (?, 'Pasta', ?, ?::int, ?::int, ?, 0, 0, 0, 0, 0) RETURNING id
+				""", UUID.class, owner, language, servings, prep, visibility);
+	}
+
+	private void insertIngredient(UUID recipe, UUID food, String quantity, String portionCount) {
+		jdbc.update("""
+				INSERT INTO recipe_ingredient (recipe_id, food_id, quantity_g, portion_count, position,
+				                               kcal, protein_g, carbs_g, fat_g, fibre_g)
+				VALUES (?, ?, ?::numeric, ?::numeric, 1, 0, 0, 0, 0, 0)
+				""", recipe, food, quantity, portionCount);
+	}
+
+	private UUID insertOwnFood(UUID owner) {
+		return jdbc.queryForObject("""
+				INSERT INTO food (name, kcal_100g, protein_100g, carbs_100g, fat_100g, source, owner_id)
+				VALUES ('Mine', 1, 0, 0, 0, 'COACH', ?) RETURNING id
+				""", UUID.class, owner);
+	}
+
+	private UUID anyLibraryFood() {
+		return jdbc.queryForObject("SELECT id FROM food WHERE source = 'SYSTEM' LIMIT 1", UUID.class);
+	}
+
+	@Test
+	void recipeRanges() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		assertThatThrownBy(() -> insertRecipe(coach, "0", null, "en", "PRIVATE"))
+				.hasMessageContaining("ck_recipe_servings");
+		assertThatThrownBy(() -> insertRecipe(coach, "51", null, "en", "PRIVATE"))
+				.hasMessageContaining("ck_recipe_servings");
+		assertThatThrownBy(() -> insertRecipe(coach, "1", "1441", "en", "PRIVATE"))
+				.hasMessageContaining("ck_recipe_minutes");
+		assertThatThrownBy(() -> insertRecipe(coach, "1", null, "de", "PRIVATE"))
+				.hasMessageContaining("ck_recipe_language");
+		assertThatThrownBy(() -> insertRecipe(coach, "1", null, "en", "PUBLIC"))
+				.hasMessageContaining("ck_recipe_visibility");
+		insertRecipe(coach, "50", "1440", "ro", "SHARED_WITH_CLIENTS");
+	}
+
+	@Test
+	void recipeIngredientRanges() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID recipe = insertRecipe(coach, "1", null, "en", "PRIVATE");
+		UUID food = anyLibraryFood();
+		assertThatThrownBy(() -> insertIngredient(recipe, food, "0.9", null))
+				.hasMessageContaining("ck_recipe_ingredient_quantity");
+		assertThatThrownBy(() -> insertIngredient(recipe, food, "5000.1", null))
+				.hasMessageContaining("ck_recipe_ingredient_quantity");
+		assertThatThrownBy(() -> insertIngredient(recipe, food, "100", "0.24"))
+				.hasMessageContaining("ck_recipe_ingredient_portions");
+		insertIngredient(recipe, food, "5000", "50");
+	}
+
+	@Test
+	void recipeIngredientsCascadeWithRecipe() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID recipe = insertRecipe(coach, "1", null, "en", "PRIVATE");
+		insertIngredient(recipe, anyLibraryFood(), "100", null);
+		jdbc.update("DELETE FROM recipe WHERE id = ?", recipe);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM recipe_ingredient WHERE recipe_id = ?", Integer.class,
+				recipe)).isZero();
+	}
+
+	@Test
+	void coachDeletionRemovesRecipesAndFoods() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID own = insertOwnFood(coach);
+		UUID library = anyLibraryFood();
+		UUID recipe = insertRecipe(coach, "1", null, "en", "PRIVATE");
+		insertIngredient(recipe, own, "100", null);
+		insertIngredient(recipe, library, "100", null);
+		jdbc.update("DELETE FROM app_user WHERE id = ?", coach);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM recipe WHERE id = ?", Integer.class, recipe)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM recipe_ingredient WHERE recipe_id = ?", Integer.class,
+				recipe)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food WHERE id = ?", Integer.class, own)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food WHERE id = ?", Integer.class, library)).isOne();
+	}
+
+	@Test
+	void foodInRecipeCannotBeHardDeleted() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID own = insertOwnFood(coach);
+		UUID recipe = insertRecipe(coach, "1", null, "en", "PRIVATE");
+		insertIngredient(recipe, own, "100", null);
+		assertThatThrownBy(() -> jdbc.update("DELETE FROM food WHERE id = ?", own))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
 }
