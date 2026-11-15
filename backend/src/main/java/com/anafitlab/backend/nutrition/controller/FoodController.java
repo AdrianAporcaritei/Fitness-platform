@@ -47,7 +47,7 @@ class FoodController {
 			@RequestParam(defaultValue = "0") @Min(value = 0, message = "MIN") int page,
 			@RequestParam(defaultValue = "20") @Min(value = 1, message = "MIN") @Max(value = 100, message = "MAX") int size,
 			HttpServletRequest request) {
-		return foods.list(current, q, clientId, scope, localeResolver.resolve(request).getLanguage(), page, size);
+		return foods.list(current, q, clientId, scope, localeResolver.resolveContentLanguage(request).getLanguage(), page, size);
 	}
 
 	@PostMapping("/foods")
@@ -59,7 +59,7 @@ class FoodController {
 	@PostMapping("/foods/{id}/copy")
 	@ResponseStatus(HttpStatus.CREATED)
 	FoodResponse copy(CurrentUser current, @PathVariable UUID id, HttpServletRequest request) {
-		return foods.copy(current, id, localeResolver.resolve(request).getLanguage());
+		return foods.copy(current, id, localeResolver.resolveContentLanguage(request).getLanguage());
 	}
 
 	@PutMapping("/foods/{id}")

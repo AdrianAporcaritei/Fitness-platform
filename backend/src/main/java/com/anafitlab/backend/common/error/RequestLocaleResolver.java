@@ -32,6 +32,15 @@ public class RequestLocaleResolver {
 		return userLocale != null ? userLocale : fromAcceptLanguage(request);
 	}
 
+	/**
+	 * The language of response content (not error messages): the first supported language in Accept-Language when
+	 * the header names one, otherwise the same as {@link #resolve}.
+	 */
+	public Locale resolveContentLanguage(HttpServletRequest request) {
+		Locale requested = requestedLanguage(request);
+		return requested != null ? requested : resolve(request);
+	}
+
 	private Locale authenticatedUserLocale() {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		if (!(authentication instanceof JwtAuthenticationToken token)) {
@@ -52,15 +61,21 @@ public class RequestLocaleResolver {
 	}
 
 	private static Locale fromAcceptLanguage(HttpServletRequest request) {
+		Locale requested = requestedLanguage(request);
+		return requested != null ? requested : Locale.ENGLISH;
+	}
+
+	/** The first supported language named by Accept-Language, or null when the header is absent or names none. */
+	private static Locale requestedLanguage(HttpServletRequest request) {
 		if (request.getHeader("Accept-Language") == null) {
-			return Locale.ENGLISH;
+			return null;
 		}
 		for (Locale candidate : Collections.list(request.getLocales())) {
 			if (SUPPORTED.contains(candidate.getLanguage())) {
 				return Locale.forLanguageTag(candidate.getLanguage());
 			}
 		}
-		return Locale.ENGLISH;
+		return null;
 	}
 
 }

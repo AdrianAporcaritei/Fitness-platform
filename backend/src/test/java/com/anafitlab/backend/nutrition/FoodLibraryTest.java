@@ -71,6 +71,11 @@ class FoodLibraryTest extends IntegrationTestBase {
 		return user;
 	}
 
+	private AppUser enUser(AppUser user) {
+		fixtures.setLocale(user, "en");
+		return user;
+	}
+
 	private Food food(AppUser owner, String name) {
 		Food f = new Food();
 		f.setOwnerId(owner.getId());
@@ -130,6 +135,7 @@ class FoodLibraryTest extends IntegrationTestBase {
 		AppUser coach = coach("c@x.test");
 		food(coach, "Egg muffin");
 		list(coach, "scope", "LIBRARY", "q", "egg").andExpect(status().isOk())
+			.andExpect(jsonPath("$.items[*].name", hasItem("Whole egg")))
 			.andExpect(jsonPath("$.items[*].owner", everyItem(is("LIBRARY"))))
 			.andExpect(jsonPath("$.items[*].name", not(hasItem("Egg muffin"))));
 		list(coach("d@x.test"), "scope", "LIBRARY", "size", "100").andExpect(status().isOk())
@@ -144,14 +150,72 @@ class FoodLibraryTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.items[0].portionName").value("egg"));
 	}
 
+	private ResultActions listWithLanguage(AppUser actor, String language, String q) throws Exception {
+		MockHttpServletRequestBuilder request = get("/api/v1/foods").param("q", q)
+			.header(HttpHeaders.AUTHORIZATION, fixtures.bearer(actor));
+		if (language != null) {
+			request.header(HttpHeaders.ACCEPT_LANGUAGE, language);
+		}
+		return mockMvc.perform(request);
+	}
+
 	@Test
-	void savedLocaleWinsOverAcceptLanguage() throws Exception {
-		AppUser user = ro(coach("c@x.test"));
-		mockMvc
-			.perform(get("/api/v1/foods").param("q", "Whole egg")
-				.header(HttpHeaders.AUTHORIZATION, fixtures.bearer(user))
-				.header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
+	void acceptLanguageChoosesFoodNames() throws Exception {
+		listWithLanguage(enUser(coach("c@x.test")), "ro", "Whole egg")
 			.andExpect(jsonPath("$.items[0].name").value("Ou întreg"));
+		listWithLanguage(ro(coach("d@x.test")), "en", "Whole egg")
+			.andExpect(jsonPath("$.items[0].name").value("Whole egg"));
+	}
+
+	@Test
+	void savedLocaleUsedWithoutAcceptLanguage() throws Exception {
+		listWithLanguage(ro(coach("c@x.test")), null, "Whole egg")
+			.andExpect(jsonPath("$.items[0].name").value("Ou întreg"));
+	}
+
+	@Test
+	void copyFollowsAcceptLanguage() throws Exception {
+		AppUser user = coach("c@x.test");
+		fixtures.setLocale(user, "en");
+		mockMvc
+			.perform(post("/api/v1/foods/" + libraryId("Whole egg") + "/copy")
+				.header(HttpHeaders.AUTHORIZATION, fixtures.bearer(user))
+				.header(HttpHeaders.ACCEPT_LANGUAGE, "ro"))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.name").value("Ou întreg"));
+	}
+
+	@Test
+	void searchIgnoresRomanianDiacritics() throws Exception {
+		AppUser user = ro(coach("c@x.test"));
+		list(user, "q", "branza de vaci").andExpect(jsonPath("$.items[*].name", hasItem("Brânză de vaci slabă")));
+		list(user, "q", "PAINE").andExpect(jsonPath("$.items[*].name", hasItem("Pâine albă")));
+		list(user, "q", "pâine").andExpect(jsonPath("$.items[*].name", hasItem("Pâine albă")));
+	}
+
+	@Test
+	void clientLibraryScope() throws Exception {
+		list(client("k@x.test"), "scope", "LIBRARY", "q", "Whole egg").andExpect(status().isOk())
+			.andExpect(jsonPath("$.items", hasSize(1)))
+			.andExpect(jsonPath("$.items[0].owner").value("LIBRARY"));
+	}
+
+	@Test
+	void coachLibraryScopeWithClientId() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("k@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		list(coach, "clientId", client.getId().toString(), "scope", "LIBRARY", "q", "Whole egg")
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.items", hasSize(1)));
+	}
+
+	@Test
+	void unlinkedClientIdWithLibraryScopeNotFound() throws Exception {
+		AppUser client = client("k@x.test");
+		list(coach("c@x.test"), "clientId", client.getId().toString(), "scope", "LIBRARY")
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
 	}
 
 	@Test

@@ -16,7 +16,7 @@
 - Schema only through new Flyway migrations: `V17__food_translation.sql`, `V18__seed_food_library.sql`. Never edit V1–V16.
 - Library food = `source = 'SYSTEM'`, `owner_id IS NULL`, `deleted_at IS NULL`; never written by the service (only copied from).
 - `food.name` / `food.portion_name` are English; `food_translation` (`locale = 'ro'`) holds the Romanian name and portion name.
-- Caller language = `RequestLocaleResolver.resolve(request).getLanguage()` (user's saved locale, else `Accept-Language`, else `en`); only `ro` reads translations, anything else gets the base English values.
+- Content language = `RequestLocaleResolver.resolveContentLanguage(request).getLanguage()` (the request's `Accept-Language`, which the app sets to its UI language, else the user's saved locale, else `en`; error messages keep `resolve`); only `ro` reads translations, anything else gets the base English values.
 - Carbs exclude fibre (EU label convention): seed `carbs = USDA carbohydrate by difference − USDA fibre`.
 - Search (`q`) matches the base English name OR the Romanian name, case-insensitive substring, regardless of caller language.
 - Library foods are read-only: `PUT` / `DELETE /foods/{id}` on one → 404 `FOOD_NOT_FOUND`.

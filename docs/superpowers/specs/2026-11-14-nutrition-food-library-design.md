@@ -24,7 +24,7 @@ Success:
 
 | # | Question | Decision |
 |---|---|---|
-| 1 | Language | **RO + EN.** `food.name` / `food.portion_name` hold English (the default language, §8.1); a `food_translation` row (`locale = 'ro'`) holds the Romanian name and portion name. Responses use the caller's language (same rule as error messages: the user's saved locale, else `Accept-Language`, else English). |
+| 1 | Language | **RO + EN.** `food.name` / `food.portion_name` hold English (the default language, §8.1); a `food_translation` row (`locale = 'ro'`) holds the Romanian name and portion name. Responses use the language of the request (`Accept-Language`, which the app sets to its UI language), else the user's saved locale, else English; error messages keep their own rule. |
 | 2 | Size and values | **About 150 common foods** (list in the plan): meat, fish, eggs, dairy, grains raw and cooked, legumes, vegetables, fruit, nuts and seeds, oils, sweets, drinks, sauces, plus a few Romanian foods. Values per 100 g from USDA FoodData Central (public domain, CC0; SR Legacy / Foundation), fibre included; Romanian specialities (telemea, cașcaval, zacuscă, mici, cozonac, …) use typical label values. Portions only where natural ("1 egg = 50 g", "1 slice = 30 g"). |
 | 3 | Editing | **Read-only for everyone + "Copy to my foods"** (as global exercises, #33). |
 | 4 | Timing | Separate slice after 5a. |

@@ -64,9 +64,9 @@ public class FoodListQuery {
 		StringBuilder where = new StringBuilder(" WHERE (" + String.join(" OR ", sources) + ") AND f.deleted_at IS NULL");
 		boolean searching = search != null && !search.isBlank();
 		if (searching) {
-			where.append(" AND (lower(f.name) LIKE :pattern ESCAPE '\\'"
-					+ " OR EXISTS (SELECT 1 FROM food_translation x WHERE x.food_id = f.id AND lower(x.name) LIKE :pattern ESCAPE '\\'))");
-			params.addValue("pattern", LikePatterns.contains(search));
+			where.append(" AND (translate(lower(f.name), 'ăâîșşțţ', 'aaissstt') LIKE :pattern ESCAPE '\\'"
+					+ " OR EXISTS (SELECT 1 FROM food_translation x WHERE x.food_id = f.id AND translate(lower(x.name), 'ăâîșşțţ', 'aaissstt') LIKE :pattern ESCAPE '\\'))");
+			params.addValue("pattern", LikePatterns.contains(foldDiacritics(search)));
 		}
 		String from = FROM + where;
 
@@ -77,6 +77,16 @@ public class FoodListQuery {
 						+ " lower(COALESCE(t.name, f.name)), f.id";
 		List<Row> rows = jdbc.query(COLUMNS + from + order + " LIMIT :limit OFFSET :offset", params, ROW);
 		return new Result(rows, total == null ? 0 : total);
+	}
+
+	/** Lower-cases and strips the Romanian diacritics, matching the SQL translate() on the name columns. */
+	static String foldDiacritics(String text) {
+		StringBuilder folded = new StringBuilder();
+		for (char c : text.toLowerCase(java.util.Locale.ROOT).toCharArray()) {
+			int i = "ăâîșşțţ".indexOf(c);
+			folded.append(i < 0 ? c : "aaissstt".charAt(i));
+		}
+		return folded.toString();
 	}
 
 	/** A built-in food with its name and portion name in the given language. */
