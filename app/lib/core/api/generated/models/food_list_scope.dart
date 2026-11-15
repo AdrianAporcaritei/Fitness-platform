@@ -4,13 +4,16 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-/// Which foods to list; ALL is the default.
+/// Which foods to list; ALL is the default. ALL = own, coach's / client's and library foods; MINE = own only; LIBRARY = built-in only.
 @JsonEnum()
 enum FoodListScope {
   @JsonValue('ALL')
   all('ALL'),
   @JsonValue('MINE')
   mine('MINE'),
+  /// The name has been replaced because it contains a keyword. Original name: `LIBRARY`.
+  @JsonValue('LIBRARY')
+  valueLibrary('LIBRARY'),
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
 

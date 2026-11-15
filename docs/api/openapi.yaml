@@ -3890,8 +3890,10 @@ paths:
       description: >-
         A CLIENT sees their own foods plus the foods of their current coach (relationship ACTIVE or PAUSED).
         A COACH sees their own foods, and with clientId also that client's foods. Deleted foods are never listed.
-        scope MINE returns only the caller's own foods. Order: name (case-insensitive) then id when q is set,
-        newest createdAt first otherwise.
+        scope MINE returns only the caller's own foods. Library foods (built-in) are included in scope ALL;
+        scope LIBRARY returns only them. The name and portionName of library foods are in the caller's language.
+        q matches the English or the Romanian name. Order: name (case-insensitive) then id when q is set;
+        without q, non-library foods newest createdAt first, then library foods by name.
       tags: [nutrition]
       security:
         - bearerAuth: []
@@ -4045,7 +4047,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: FOOD_NOT_FOUND (unknown id, not the caller's food, or a deleted food).
+          description: FOOD_NOT_FOUND (unknown, not the caller's, or a library food).
           content:
             application/problem+json:
               schema:
@@ -4086,13 +4088,59 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: FOOD_NOT_FOUND (unknown id, not the caller's food, or a deleted food).
+          description: FOOD_NOT_FOUND (unknown, not the caller's, or a library food).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: FOOD_IN_USE (the food is used in a meal plan).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /foods/{id}/copy:
+    post:
+      operationId: copyFood
+      summary: Copy a built-in food into the caller's own foods.
+      description: The copy keeps the name and portion name in the caller's language and is returned with owner OWN.
+      tags: [nutrition]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: The new food (owner OWN).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Food'
+        '400':
+          description: MALFORMED_REQUEST (id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: FOOD_NOT_FOUND (not a library food).
           content:
             application/problem+json:
               schema:
@@ -4345,12 +4393,12 @@ components:
           type: integer
     FoodOwner:
       type: string
-      description: OWN = the caller's food, COACH = the client's coach's food, CLIENT = the client's food (seen by their coach).
-      enum: [OWN, COACH, CLIENT]
+      description: OWN = the caller's food, COACH = the client's coach's food, CLIENT = the client's food (seen by their coach), LIBRARY = a built-in food (read-only, name in the caller's language).
+      enum: [OWN, COACH, CLIENT, LIBRARY]
     FoodListScope:
       type: string
-      description: Which foods to list; ALL is the default.
-      enum: [ALL, MINE]
+      description: Which foods to list; ALL is the default. ALL = own, coach's / client's and library foods; MINE = own only; LIBRARY = built-in only.
+      enum: [ALL, MINE, LIBRARY]
       default: ALL
     FoodRequest:
       type: object

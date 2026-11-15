@@ -4,7 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-/// OWN = the caller's food, COACH = the client's coach's food, CLIENT = the client's food (seen by their coach).
+/// OWN = the caller's food, COACH = the client's coach's food, CLIENT = the client's food (seen by their coach), LIBRARY = a built-in food (read-only, name in the caller's language).
 @JsonEnum()
 enum FoodOwner {
   @JsonValue('OWN')
@@ -13,6 +13,9 @@ enum FoodOwner {
   coach('COACH'),
   @JsonValue('CLIENT')
   client('CLIENT'),
+  /// The name has been replaced because it contains a keyword. Original name: `LIBRARY`.
+  @JsonValue('LIBRARY')
+  valueLibrary('LIBRARY'),
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
 

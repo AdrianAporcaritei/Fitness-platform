@@ -771,7 +771,7 @@ abstract class OpenapiClient {
 
   /// The foods the caller can see, paginated.
   ///
-  /// A CLIENT sees their own foods plus the foods of their current coach (relationship ACTIVE or PAUSED). A COACH sees their own foods, and with clientId also that client's foods. Deleted foods are never listed. scope MINE returns only the caller's own foods. Order: name (case-insensitive) then id when q is set, newest createdAt first otherwise.
+  /// A CLIENT sees their own foods plus the foods of their current coach (relationship ACTIVE or PAUSED). A COACH sees their own foods, and with clientId also that client's foods. Deleted foods are never listed. scope MINE returns only the caller's own foods. Library foods (built-in) are included in scope ALL; scope LIBRARY returns only them. The name and portionName of library foods are in the caller's language. q matches the English or the Romanian name. Order: name (case-insensitive) then id when q is set; without q, non-library foods newest createdAt first, then library foods by name.
   ///
   /// [q] - Case-insensitive substring of the name.
   ///
@@ -805,6 +805,14 @@ abstract class OpenapiClient {
   /// A coach's food is soft-deleted; a client's food is permanently deleted.
   @DELETE('/foods/{id}')
   Future<void> deleteFood({
+    @Path('id') required String id,
+  });
+
+  /// Copy a built-in food into the caller's own foods.
+  ///
+  /// The copy keeps the name and portion name in the caller's language and is returned with owner OWN.
+  @POST('/foods/{id}/copy')
+  Future<Food> copyFood({
     @Path('id') required String id,
   });
 }
