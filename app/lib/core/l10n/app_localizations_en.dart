@@ -2087,4 +2087,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_NO_PORTION => 'This food has no portion; enter grams.';
+
+  @override
+  String get recipeEdit => 'Edit recipe';
+
+  @override
+  String get recipeTitle => 'Title';
+
+  @override
+  String get recipeServings => 'Servings';
+
+  @override
+  String get recipePrepMinutes => 'Prep (min)';
+
+  @override
+  String get recipeCookMinutes => 'Cooking (min)';
+
+  @override
+  String get recipeDescription => 'Description (optional)';
+
+  @override
+  String get recipeInstructions => 'Instructions (optional)';
+
+  @override
+  String get recipeSharedSwitch => 'Visible to my clients';
+
+  @override
+  String get recipeIngredients => 'Ingredients';
+
+  @override
+  String get recipeAddIngredient => 'Add ingredient';
+
+  @override
+  String get recipePerServing => 'Per serving';
+
+  @override
+  String get recipeTotalsOnSave => 'Totals are calculated when you save.';
+
+  @override
+  String get recipeFoodDeleted => 'Deleted food';
+
+  @override
+  String get recipeSaved => 'Recipe saved';
+
+  @override
+  String get recipeRemoveIngredient => 'Remove ingredient';
+
+  @override
+  String get recipeMoveUp => 'Move up';
+
+  @override
+  String get recipeMoveDown => 'Move down';
+
+  @override
+  String get recipeNoIngredients => 'Add at least one ingredient.';
+
+  @override
+  String get recipeBackToList => 'Back to recipes';
 }

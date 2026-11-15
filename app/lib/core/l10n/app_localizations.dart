@@ -3859,6 +3859,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This food has no portion; enter grams.'**
   String get error_NO_PORTION;
+
+  /// No description provided for @recipeEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit recipe'**
+  String get recipeEdit;
+
+  /// No description provided for @recipeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get recipeTitle;
+
+  /// No description provided for @recipeServings.
+  ///
+  /// In en, this message translates to:
+  /// **'Servings'**
+  String get recipeServings;
+
+  /// No description provided for @recipePrepMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prep (min)'**
+  String get recipePrepMinutes;
+
+  /// No description provided for @recipeCookMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking (min)'**
+  String get recipeCookMinutes;
+
+  /// No description provided for @recipeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get recipeDescription;
+
+  /// No description provided for @recipeInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions (optional)'**
+  String get recipeInstructions;
+
+  /// No description provided for @recipeSharedSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to my clients'**
+  String get recipeSharedSwitch;
+
+  /// No description provided for @recipeIngredients.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get recipeIngredients;
+
+  /// No description provided for @recipeAddIngredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ingredient'**
+  String get recipeAddIngredient;
+
+  /// No description provided for @recipePerServing.
+  ///
+  /// In en, this message translates to:
+  /// **'Per serving'**
+  String get recipePerServing;
+
+  /// No description provided for @recipeTotalsOnSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals are calculated when you save.'**
+  String get recipeTotalsOnSave;
+
+  /// No description provided for @recipeFoodDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted food'**
+  String get recipeFoodDeleted;
+
+  /// No description provided for @recipeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe saved'**
+  String get recipeSaved;
+
+  /// No description provided for @recipeRemoveIngredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ingredient'**
+  String get recipeRemoveIngredient;
+
+  /// No description provided for @recipeMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get recipeMoveUp;
+
+  /// No description provided for @recipeMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get recipeMoveDown;
+
+  /// No description provided for @recipeNoIngredients.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one ingredient.'**
+  String get recipeNoIngredients;
+
+  /// No description provided for @recipeBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to recipes'**
+  String get recipeBackToList;
 }
 
 class _AppLocalizationsDelegate

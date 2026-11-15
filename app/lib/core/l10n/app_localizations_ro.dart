@@ -2109,4 +2109,61 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_NO_PORTION =>
       'Acest aliment nu are o porție; introdu gramele.';
+
+  @override
+  String get recipeEdit => 'Editează rețeta';
+
+  @override
+  String get recipeTitle => 'Titlu';
+
+  @override
+  String get recipeServings => 'Număr de porții';
+
+  @override
+  String get recipePrepMinutes => 'Pregătire (min)';
+
+  @override
+  String get recipeCookMinutes => 'Gătire (min)';
+
+  @override
+  String get recipeDescription => 'Descriere (opțional)';
+
+  @override
+  String get recipeInstructions => 'Instrucțiuni (opțional)';
+
+  @override
+  String get recipeSharedSwitch => 'Vizibilă clienților mei';
+
+  @override
+  String get recipeIngredients => 'Ingrediente';
+
+  @override
+  String get recipeAddIngredient => 'Adaugă ingredient';
+
+  @override
+  String get recipePerServing => 'Pe porție';
+
+  @override
+  String get recipeTotalsOnSave => 'Valorile se calculează la salvare.';
+
+  @override
+  String get recipeFoodDeleted => 'Aliment șters';
+
+  @override
+  String get recipeSaved => 'Rețetă salvată';
+
+  @override
+  String get recipeRemoveIngredient => 'Scoate ingredientul';
+
+  @override
+  String get recipeMoveUp => 'Mută mai sus';
+
+  @override
+  String get recipeMoveDown => 'Mută mai jos';
+
+  @override
+  String get recipeNoIngredients => 'Adaugă cel puțin un ingredient.';
+
+  @override
+  String get recipeBackToList => 'Înapoi la rețete';
 }

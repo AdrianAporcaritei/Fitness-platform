@@ -91,7 +91,14 @@ void main() {
     await pumpCoach(
       t,
       location: _list,
-      setup: (api) => api.on('GET', '/recipes', _two),
+      setup: (api) {
+        api.on('GET', '/recipes', _two);
+        api.on(
+          'GET',
+          '/recipes/r1',
+          (_) => FakeResponse.json(200, recipeJson()),
+        );
+      },
     );
     await t.tap(find.text('Overnight oats'));
     await t.pumpAndSettle();
