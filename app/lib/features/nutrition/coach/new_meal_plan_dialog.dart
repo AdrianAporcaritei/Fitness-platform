@@ -107,6 +107,8 @@ class _NewMealPlanDialogState extends ConsumerState<_NewMealPlanDialog> {
                 ],
                 TextFormField(
                   controller: _name,
+                  // Allow a little over the limit so the validator can show
+                  // TOO_LONG; the counter is hidden.
                   maxLength: _maxNameLength + 20,
                   onChanged: (_) => setState(() => _server.clearField('name')),
                   validator: (text) {

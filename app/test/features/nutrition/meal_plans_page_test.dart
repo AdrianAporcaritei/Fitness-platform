@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ana_fit_lab/core/routing/router.dart';
+import 'package:ana_fit_lab/features/nutrition/coach/meal_day_editor_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -227,7 +228,7 @@ void main() {
     );
   });
 
-  testWidgets('showsNoMatchAndErrorStates', (t) async {
+  testWidgets('showsNoMatchState', (t) async {
     await pumpCoach(
       t,
       location: '$_list?q=zzz',
@@ -277,17 +278,43 @@ void main() {
     expect(_selectedTab(t), 2);
   });
 
-  testWidgets('dayRouteIsOneBasedAndBadDayRedirects', (t) async {
+  testWidgets('dayRouteIsOneBasedAndPassesZeroBasedIndex', (t) async {
     expect(
       Routes.coachMealPlanDay('mp1', 2),
       '/coach/nutrition/meal-plans/mp1/days/3',
     );
-    const day = '/coach/nutrition/meal-plans/mp1/days';
     await pumpCoach(
       t,
-      location: '$day/3',
+      location: '/coach/nutrition/meal-plans/mp1/days/3',
+      setup: (api) => api.on('GET', '/meal-plans', _two),
+    );
+    final page = t.widget<MealDayEditorPage>(find.byType(MealDayEditorPage));
+    expect(page.id, 'mp1');
+    expect(page.dayIndex, 2);
+  });
+
+  for (final bad in ['0', 'abc']) {
+    testWidgets('badDay${bad}RedirectsToPlan', (t) async {
+      await pumpCoach(
+        t,
+        location: '/coach/nutrition/meal-plans/mp1/days/$bad',
+        setup: (api) => api.on('GET', '/meal-plans', _two),
+      );
+      expect(currentLocation(t), '/coach/nutrition/meal-plans/mp1');
+    });
+  }
+
+  testWidgets('newPlanSendsChosenCycleAndNullDescription', (t) async {
+    final api = await pumpCoach(
+      t,
+      location: _list,
       setup: (api) {
         api.on('GET', '/meal-plans', _two);
+        api.on(
+          'POST',
+          '/meal-plans',
+          (_) => FakeResponse.json(201, mealPlanJson()),
+        );
         api.on(
           'GET',
           '/meal-plans/mp1',
@@ -295,15 +322,47 @@ void main() {
         );
       },
     );
-    expect(currentLocation(t), '$day/3');
+    await t.tap(find.widgetWithText(FilledButton, 'New meal plan'));
+    await t.pumpAndSettle();
+    await t.enterText(find.widgetWithText(TextFormField, 'Name'), 'Plan');
+    await t.enterText(
+      find.widgetWithText(TextFormField, 'Description (optional)'),
+      '   ',
+    );
+    await t.tap(find.byType(DropdownButtonFormField<int>));
+    await t.pumpAndSettle();
+    await t.tap(find.text('3 days').last);
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Save'));
+    await t.pumpAndSettle();
+    final post = api.requests.firstWhere(
+      (r) => r.method == 'POST' && r.path.endsWith('/meal-plans'),
+    );
+    final body = jsonDecode(jsonEncode(post.data)) as Map<String, dynamic>;
+    expect(body['cycleDays'], 3);
+    expect(body['description'], isNull);
   });
 
-  testWidgets('badDayRedirectsToPlan', (t) async {
-    await pumpCoach(
+  testWidgets('deleteFailureReloadsList', (t) async {
+    final api = await pumpCoach(
       t,
-      location: '/coach/nutrition/meal-plans/mp1/days/0',
-      setup: (api) => api.on('GET', '/meal-plans', _two),
+      location: _list,
+      setup: (api) {
+        api.on('GET', '/meal-plans', _two);
+        api.on(
+          'DELETE',
+          '/meal-plans/mp1',
+          (_) => FakeResponse.problem(404, 'MEAL_PLAN_NOT_FOUND'),
+        );
+      },
     );
-    expect(currentLocation(t), '/coach/nutrition/meal-plans/mp1');
+    await t.tap(find.byIcon(Icons.more_vert).first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Delete meal plan'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Delete meal plan'));
+    await t.pumpAndSettle();
+    expect(find.text('Meal plan not found.'), findsOneWidget);
+    expect(api.count('GET', '/meal-plans'), 2);
   });
 }

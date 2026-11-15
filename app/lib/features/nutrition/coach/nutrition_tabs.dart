@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 
-/// The tab bar at the top of the coach's Nutrition section. Foods, Recipes and Meal plans.
+/// The tab bar at the top of the coach's Nutrition section: Foods, Recipes
+/// and Meal plans.
 class NutritionTabs extends StatelessWidget {
   const NutritionTabs({super.key, required this.location});
 

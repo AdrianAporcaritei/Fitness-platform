@@ -19,9 +19,6 @@ import '../meal_plans/meal_plans_repository.dart';
 import 'new_meal_plan_dialog.dart';
 import 'nutrition_tabs.dart';
 
-/// Below this width the page uses phone gutters.
-const _narrowBreakpoint = 600.0;
-
 /// The coach's meal-plan templates: search and server-side paging kept in the
 /// URL ([query]), create in a dialog, duplicate, delete after a confirmation.
 class MealPlansPage extends ConsumerStatefulWidget {
@@ -124,7 +121,10 @@ class _MealPlansPageState extends ConsumerState<MealPlansPage> {
       if (!mounted) return;
       ref.invalidate(mealPlanListProvider);
     } catch (e) {
-      if (mounted) _fail(e);
+      if (!mounted) return;
+      // The plan may be gone already (another tab): drop the stale row.
+      ref.invalidate(mealPlanListProvider);
+      _fail(e);
     }
   }
 
@@ -143,7 +143,9 @@ class _MealPlansPageState extends ConsumerState<MealPlansPage> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final gutter = constraints.maxWidth < _narrowBreakpoint ? 16.0 : 32.0;
+        final gutter = constraints.maxWidth < listNarrowBreakpoint
+            ? 16.0
+            : 32.0;
         return ListView(
           padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 32),
           children: [
@@ -194,10 +196,7 @@ class _MealPlansPageState extends ConsumerState<MealPlansPage> {
                     else if (page != null)
                       _buildPage(context, page)
                     else
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 48),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
+                      const ListCentered(child: CircularProgressIndicator()),
                   ],
                 ),
               ),
@@ -213,10 +212,7 @@ class _MealPlansPageState extends ConsumerState<MealPlansPage> {
     final query = widget.query;
     if (page.items.isEmpty) {
       if (_isPastEnd(page)) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 48),
-          child: Center(child: CircularProgressIndicator()),
-        );
+        return const ListCentered(child: CircularProgressIndicator());
       }
       return ListMessage(
         icon: query.hasSearch
