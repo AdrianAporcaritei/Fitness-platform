@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/api/generated/export.dart';
+import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../foods/nutrition_format.dart';
@@ -98,6 +98,8 @@ class _ItemRow extends StatelessWidget {
 
   final MealItem item;
 
+  // Not `portionLabel`: that reads "1 egg = 50 g" (a food's portion size);
+  // here we show how much was eaten, "2 egg (100 g)".
   String _foodAmount(NumberFormat n) {
     final grams = item.quantityG;
     final count = item.portionCount;
@@ -116,7 +118,9 @@ class _ItemRow extends StatelessWidget {
     final isRecipe = item.kind == MealItemKind.recipe;
     final title = (isRecipe ? item.recipeTitle : item.foodName) ?? '';
     final amount = isRecipe
-        ? l.mealItemServings(n.format(item.servings ?? 0))
+        ? (item.servings == 1
+              ? l.mealItemServingsOne
+              : l.mealItemServings(n.format(item.servings ?? 0)))
         : _foodAmount(n);
     final tags = <String>[
       if (isRecipe) l.mealItemRecipe,

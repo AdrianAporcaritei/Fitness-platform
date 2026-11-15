@@ -799,5 +799,6 @@
   "@mealItemServings": {"placeholders": {"count": {"type": "String"}}},
   "mealItemRecipe": "Rețetă",
   "mealItemRecipeDeleted": "Rețetă ștearsă",
-  "mealPlanBackToList": "Înapoi la planurile alimentare"
+  "mealPlanBackToList": "Înapoi la planurile alimentare",
+  "mealItemServingsOne": "1 porție"
 }

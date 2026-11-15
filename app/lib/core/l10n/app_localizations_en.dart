@@ -2273,4 +2273,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mealPlanBackToList => 'Back to meal plans';
+
+  @override
+  String get mealItemServingsOne => '1 serving';
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/api/generated/export.dart';
+import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -73,7 +73,8 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
 
   Future<void> _duplicateDay(int i) => _run(
     (r) => r.duplicateDay(widget.id, i),
-    (p) => i + 1 < p.cycleDays ? i + 1 : p.cycleDays - 1,
+    // The server appends the copy as the last day.
+    (p) => p.cycleDays - 1,
   );
 
   Future<void> _deleteDay(int i) async {
@@ -91,10 +92,6 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
       (r) => r.deleteDay(widget.id, i),
       (p) => _selected.clamp(0, p.cycleDays - 1),
     );
-  }
-
-  Future<void> _editDetails(MealPlan plan) async {
-    await showPlanDetailsDialog(context, plan);
   }
 
   @override
@@ -164,7 +161,7 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
             ),
             IconButton(
               tooltip: l.mealPlanEditDetails,
-              onPressed: () => _editDetails(plan),
+              onPressed: () => showPlanDetailsDialog(context, plan),
               icon: const Icon(Icons.edit_outlined),
             ),
           ],
@@ -230,8 +227,9 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
             runSpacing: 8,
             children: [
               FilledButton.tonalIcon(
-                onPressed: () =>
-                    context.go(Routes.coachMealPlanDay(plan.id, index)),
+                onPressed: _busy
+                    ? null
+                    : () => context.go(Routes.coachMealPlanDay(plan.id, index)),
                 icon: const Icon(Icons.edit_outlined),
                 label: Text(l.mealPlanEditDay),
               ),

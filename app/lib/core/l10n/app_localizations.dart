@@ -4195,6 +4195,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to meal plans'**
   String get mealPlanBackToList;
+
+  /// No description provided for @mealItemServingsOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 serving'**
+  String get mealItemServingsOne;
 }
 
 class _AppLocalizationsDelegate

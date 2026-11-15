@@ -2300,4 +2300,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mealPlanBackToList => 'Înapoi la planurile alimentare';
+
+  @override
+  String get mealItemServingsOne => '1 porție';
 }

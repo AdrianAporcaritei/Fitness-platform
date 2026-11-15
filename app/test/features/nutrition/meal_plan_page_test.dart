@@ -245,14 +245,27 @@ void main() {
     expect(find.text('A meal plan needs at least one day.'), findsOneWidget);
   });
 
-  testWidgets('duplicateDayCallsEndpoint', (t) async {
+  testWidgets('duplicateDaySelectsTheCopyAtTheEnd', (t) async {
     final api = await _pump(
       t,
-      _plan(days: [_day(0)]),
+      _plan(
+        days: [
+          _day(0, meals: [_breakfast()]),
+          _day(1),
+        ],
+      ),
       setup: (api) => api.on(
         'POST',
         '/meal-plans/mp1/days/0/duplicate',
-        (_) => _respond(_plan(days: [_day(0), _day(1)])),
+        (_) => _respond(
+          _plan(
+            days: [
+              _day(0, meals: [_breakfast()]),
+              _day(1),
+              _day(2, meals: [_breakfast()]),
+            ],
+          ),
+        ),
       ),
     );
     await t.tap(find.text('Duplicate day'));
@@ -261,7 +274,9 @@ void main() {
       api.requests.where((r) => r.path.endsWith('/days/0/duplicate')),
       hasLength(1),
     );
-    expect(find.text('Day 2'), findsOneWidget);
+    expect(find.text('Day 3'), findsOneWidget);
+    expect(find.text('Notes 2'), findsOneWidget);
+    expect(find.text('Oats'), findsOneWidget);
   });
 
   testWidgets('editDayNavigates', (t) async {
@@ -301,6 +316,79 @@ void main() {
     expect(find.text('New'), findsOneWidget);
   });
 
+  testWidgets('itemLabelsAndTags', (t) async {
+    await _pump(
+      t,
+      _plan(
+        days: [
+          _day(
+            0,
+            meals: [
+              mealJson(
+                items: [
+                  mealItemJson(
+                    id: 'a',
+                    foodName: 'Egg',
+                    portionName: 'egg',
+                    portionCount: 2.5,
+                    quantityG: 125,
+                    foodOwner: 'LIBRARY',
+                  ),
+                  mealItemJson(
+                    id: 'b',
+                    foodName: 'Gone food',
+                    foodDeleted: true,
+                  ),
+                  mealItemJson(
+                    id: 'c',
+                    kind: 'RECIPE',
+                    recipeId: 'r1',
+                    recipeTitle: 'Gone recipe',
+                    servings: 1,
+                    recipeDeleted: true,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+      locale: 'ro',
+    );
+    expect(find.text('2,5 egg (125 g)'), findsOneWidget);
+    expect(find.text('Library'), findsNothing);
+    expect(find.text('Bibliotecă'), findsOneWidget);
+    expect(find.text('Aliment șters'), findsOneWidget);
+    expect(find.text('Rețetă ștearsă'), findsOneWidget);
+    expect(find.text('1 porție'), findsOneWidget);
+  });
+
+  testWidgets('oneServingIsSingular', (t) async {
+    await _pump(
+      t,
+      _plan(
+        days: [
+          _day(
+            0,
+            meals: [
+              mealJson(
+                items: [
+                  mealItemJson(
+                    kind: 'RECIPE',
+                    recipeId: 'r1',
+                    recipeTitle: 'Porridge',
+                    servings: 1,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    expect(find.text('1 serving'), findsOneWidget);
+  });
+
   testWidgets('fitsAt390px', (t) async {
     await _pump(
       t,
@@ -315,6 +403,29 @@ void main() {
                       'O masă cu un nume extrem de lung care nu încape pe un '
                       'ecran îngust de telefon',
                   items: [
+                    mealItemJson(
+                      id: 'r',
+                      kind: 'RECIPE',
+                      recipeId: 'r1',
+                      recipeTitle:
+                          'O rețetă cu un titlu extrem de lung care trebuie '
+                          'să se împartă pe mai multe rânduri pe telefon',
+                      servings: 1.5,
+                      recipeDeleted: true,
+                      ingredients: [
+                        {
+                          'id': 'i1',
+                          'foodId': 'f1',
+                          'foodName':
+                              'Un ingredient cu un nume extrem de lung care '
+                              'nu încape pe un singur rând',
+                          'foodOwner': 'OWN',
+                          'foodDeleted': true,
+                          'quantityG': 60,
+                          'nutrients': nutrientsJson(),
+                        },
+                      ],
+                    ),
                     mealItemJson(
                       foodName:
                           'Un aliment cu un nume extrem de lung care trebuie '
