@@ -285,6 +285,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navNutrition => 'Nutrition';
 
   @override
+  String get nutritionTabRecipes => 'Recipes';
+
+  @override
   String get nutritionTabFoods => 'Foods';
 
   @override
@@ -2026,4 +2029,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_MACROS_OVER_100 =>
       'Protein, carbs and fat together can\'t exceed 100 g per 100 g.';
+
+  @override
+  String get recipeNew => 'New recipe';
+
+  @override
+  String get recipeSearch => 'Search recipes';
+
+  @override
+  String get recipeShared => 'Shared';
+
+  @override
+  String recipeServingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count servings',
+      one: '1 serving',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipeKcalPerServing(String kcal) {
+    return '$kcal kcal per serving';
+  }
+
+  @override
+  String get recipeDelete => 'Delete recipe';
+
+  @override
+  String recipeDeleteConfirm(String title) {
+    return 'Delete $title?';
+  }
+
+  @override
+  String get recipesEmpty =>
+      'No recipes yet. Build one from your foods and the library.';
+
+  @override
+  String get recipesNoMatch => 'No recipe matches your search.';
+
+  @override
+  String get recipesLoadError => 'Couldn\'t load the recipes.';
+
+  @override
+  String get error_RECIPE_NOT_FOUND => 'Recipe not found.';
+
+  @override
+  String get error_FOOD_NOT_ALLOWED => 'This food can\'t be used in a recipe.';
+
+  @override
+  String get error_ONE_AMOUNT => 'Enter grams or portions, not both.';
+
+  @override
+  String get error_NO_PORTION => 'This food has no portion; enter grams.';
 }

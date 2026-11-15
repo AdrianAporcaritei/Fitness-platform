@@ -121,6 +121,7 @@
   "navClients": "Clienți",
   "navWorkouts": "Antrenamente",
   "navNutrition": "Nutriție",
+  "nutritionTabRecipes": "Rețete",
   "nutritionTabFoods": "Alimente",
   "foodsLoadError": "Nu am putut încărca alimentele.",
   "navChat": "Chat",
@@ -723,5 +724,19 @@
   "macroFib": "Fib",
   "error_FOOD_NOT_FOUND": "Alimentul nu a fost găsit.",
   "error_FOOD_IN_USE": "Alimentul este folosit într-un plan alimentar, deci nu poate fi șters.",
-  "error_MACROS_OVER_100": "Proteinele, carbohidrații și grăsimile nu pot depăși împreună 100 g la 100 g."
+  "error_MACROS_OVER_100": "Proteinele, carbohidrații și grăsimile nu pot depăși împreună 100 g la 100 g.",
+  "recipeNew": "Rețetă nouă",
+  "recipeSearch": "Caută rețete",
+  "recipeShared": "Partajată",
+  "recipeServingsCount": "{count, plural, =1{1 porție} few{{count} porții} other{{count} de porții}}",
+  "recipeKcalPerServing": "{kcal} kcal pe porție",
+  "recipeDelete": "Șterge rețeta",
+  "recipeDeleteConfirm": "Ștergi {title}?",
+  "recipesEmpty": "Nicio rețetă încă. Creează una din alimentele tale și din bibliotecă.",
+  "recipesNoMatch": "Nicio rețetă nu se potrivește căutării.",
+  "recipesLoadError": "Nu am putut încărca rețetele.",
+  "error_RECIPE_NOT_FOUND": "Rețeta nu a fost găsită.",
+  "error_FOOD_NOT_ALLOWED": "Acest aliment nu poate fi folosit într-o rețetă.",
+  "error_ONE_AMOUNT": "Introdu fie grame, fie porții, nu ambele.",
+  "error_NO_PORTION": "Acest aliment nu are o porție; introdu gramele."
 }

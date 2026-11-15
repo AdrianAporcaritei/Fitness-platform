@@ -287,6 +287,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get navNutrition => 'Nutriție';
 
   @override
+  String get nutritionTabRecipes => 'Rețete';
+
+  @override
   String get nutritionTabFoods => 'Alimente';
 
   @override
@@ -2045,4 +2048,62 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_MACROS_OVER_100 =>
       'Proteinele, carbohidrații și grăsimile nu pot depăși împreună 100 g la 100 g.';
+
+  @override
+  String get recipeNew => 'Rețetă nouă';
+
+  @override
+  String get recipeSearch => 'Caută rețete';
+
+  @override
+  String get recipeShared => 'Partajată';
+
+  @override
+  String recipeServingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de porții',
+      few: '$count porții',
+      one: '1 porție',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipeKcalPerServing(String kcal) {
+    return '$kcal kcal pe porție';
+  }
+
+  @override
+  String get recipeDelete => 'Șterge rețeta';
+
+  @override
+  String recipeDeleteConfirm(String title) {
+    return 'Ștergi $title?';
+  }
+
+  @override
+  String get recipesEmpty =>
+      'Nicio rețetă încă. Creează una din alimentele tale și din bibliotecă.';
+
+  @override
+  String get recipesNoMatch => 'Nicio rețetă nu se potrivește căutării.';
+
+  @override
+  String get recipesLoadError => 'Nu am putut încărca rețetele.';
+
+  @override
+  String get error_RECIPE_NOT_FOUND => 'Rețeta nu a fost găsită.';
+
+  @override
+  String get error_FOOD_NOT_ALLOWED =>
+      'Acest aliment nu poate fi folosit într-o rețetă.';
+
+  @override
+  String get error_ONE_AMOUNT => 'Introdu fie grame, fie porții, nu ambele.';
+
+  @override
+  String get error_NO_PORTION =>
+      'Acest aliment nu are o porție; introdu gramele.';
 }

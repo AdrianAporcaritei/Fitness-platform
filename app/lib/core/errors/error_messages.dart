@@ -70,6 +70,10 @@ const knownErrorCodes = <String>[
   'FOOD_NOT_FOUND',
   'FOOD_IN_USE',
   'MACROS_OVER_100',
+  'RECIPE_NOT_FOUND',
+  'FOOD_NOT_ALLOWED',
+  'ONE_AMOUNT',
+  'NO_PORTION',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -144,6 +148,10 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'FOOD_NOT_FOUND' => l.error_FOOD_NOT_FOUND,
   'FOOD_IN_USE' => l.error_FOOD_IN_USE,
   'MACROS_OVER_100' => l.error_MACROS_OVER_100,
+  'RECIPE_NOT_FOUND' => l.error_RECIPE_NOT_FOUND,
+  'FOOD_NOT_ALLOWED' => l.error_FOOD_NOT_ALLOWED,
+  'ONE_AMOUNT' => l.error_ONE_AMOUNT,
+  'NO_PORTION' => l.error_NO_PORTION,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

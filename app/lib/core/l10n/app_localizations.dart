@@ -614,6 +614,12 @@ abstract class AppLocalizations {
   /// **'Nutrition'**
   String get navNutrition;
 
+  /// No description provided for @nutritionTabRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes'**
+  String get nutritionTabRecipes;
+
   /// No description provided for @nutritionTabFoods.
   ///
   /// In en, this message translates to:
@@ -3763,6 +3769,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Protein, carbs and fat together can\'t exceed 100 g per 100 g.'**
   String get error_MACROS_OVER_100;
+
+  /// No description provided for @recipeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New recipe'**
+  String get recipeNew;
+
+  /// No description provided for @recipeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search recipes'**
+  String get recipeSearch;
+
+  /// No description provided for @recipeShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get recipeShared;
+
+  /// No description provided for @recipeServingsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 serving} other{{count} servings}}'**
+  String recipeServingsCount(int count);
+
+  /// No description provided for @recipeKcalPerServing.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal per serving'**
+  String recipeKcalPerServing(String kcal);
+
+  /// No description provided for @recipeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recipe'**
+  String get recipeDelete;
+
+  /// No description provided for @recipeDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}?'**
+  String recipeDeleteConfirm(String title);
+
+  /// No description provided for @recipesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipes yet. Build one from your foods and the library.'**
+  String get recipesEmpty;
+
+  /// No description provided for @recipesNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No recipe matches your search.'**
+  String get recipesNoMatch;
+
+  /// No description provided for @recipesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the recipes.'**
+  String get recipesLoadError;
+
+  /// No description provided for @error_RECIPE_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe not found.'**
+  String get error_RECIPE_NOT_FOUND;
+
+  /// No description provided for @error_FOOD_NOT_ALLOWED.
+  ///
+  /// In en, this message translates to:
+  /// **'This food can\'t be used in a recipe.'**
+  String get error_FOOD_NOT_ALLOWED;
+
+  /// No description provided for @error_ONE_AMOUNT.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter grams or portions, not both.'**
+  String get error_ONE_AMOUNT;
+
+  /// No description provided for @error_NO_PORTION.
+  ///
+  /// In en, this message translates to:
+  /// **'This food has no portion; enter grams.'**
+  String get error_NO_PORTION;
 }
 
 class _AppLocalizationsDelegate
