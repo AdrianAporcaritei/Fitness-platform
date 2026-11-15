@@ -4515,7 +4515,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/MealPlan'
         '400':
-          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          description: MALFORMED_REQUEST (id is not a UUID).
           content:
             application/problem+json:
               schema:
@@ -4533,7 +4533,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          description: MEAL_PLAN_NOT_FOUND (unknown or not the caller's).
           content:
             application/problem+json:
               schema:
@@ -4585,7 +4585,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          description: MEAL_PLAN_NOT_FOUND (unknown or not the caller's).
           content:
             application/problem+json:
               schema:
@@ -4609,7 +4609,7 @@ paths:
         '204':
           description: Deleted.
         '400':
-          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          description: MALFORMED_REQUEST (id is not a UUID).
           content:
             application/problem+json:
               schema:
@@ -4627,7 +4627,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          description: MEAL_PLAN_NOT_FOUND (unknown or not the caller's).
           content:
             application/problem+json:
               schema:
@@ -4657,7 +4657,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/MealPlan'
         '400':
-          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          description: MALFORMED_REQUEST (id is not a UUID).
           content:
             application/problem+json:
               schema:
@@ -4675,7 +4675,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          description: MEAL_PLAN_NOT_FOUND (unknown or not the caller's).
           content:
             application/problem+json:
               schema:
@@ -4704,7 +4704,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/MealPlan'
         '400':
-          description: MALFORMED_REQUEST (id is not a UUID, or dayIndex is not an integer).
+          description: MALFORMED_REQUEST (id is not a UUID).
           content:
             application/problem+json:
               schema:
@@ -4722,7 +4722,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          description: MEAL_PLAN_NOT_FOUND (unknown or not the caller's).
           content:
             application/problem+json:
               schema:
@@ -4782,7 +4782,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or a negative or too-large dayIndex, which answers 404).
           content:
             application/problem+json:
               schema:
@@ -4853,7 +4853,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or a negative or too-large dayIndex, which answers 404).
           content:
             application/problem+json:
               schema:
@@ -4906,7 +4906,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or dayIndex outside 0 to cycleDays - 1).
+          description: MEAL_PLAN_NOT_FOUND (unknown, not the caller's, or a negative or too-large dayIndex, which answers 404).
           content:
             application/problem+json:
               schema:
@@ -5452,7 +5452,7 @@ components:
       enum: [FOOD, RECIPE]
     MealPlanCreateRequest:
       type: object
-      required: [name, cycleDays]
+      required: [name]
       properties:
         name:
           type: string
