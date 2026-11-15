@@ -1,5 +1,7 @@
 import 'package:ana_fit_lab/core/api/generated/export.dart';
+import 'package:ana_fit_lab/core/locale/locale_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_api.dart';
@@ -93,6 +95,42 @@ void main() {
     await t.pumpAndSettle();
     expect(api.count('POST', '/foods/f1/copy'), 1);
     expect(find.text('Copied to your foods'), findsOneWidget);
+    expect(api.count('GET', '/foods'), 2);
+  });
+
+  testWidgets('copyFoodNotFoundShowsNoSnackbarAndReloads', (t) async {
+    final api = await pumpCoach(
+      t,
+      location: _list,
+      setup: (api) {
+        api.on('GET', '/foods', libraryList);
+        api.on(
+          'POST',
+          '/foods/f1/copy',
+          (_) => FakeResponse.problem(404, 'FOOD_NOT_FOUND'),
+        );
+      },
+    );
+    await t.tap(find.byIcon(Icons.more_vert));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Copy to my foods'));
+    await t.pumpAndSettle();
+    expect(api.count('POST', '/foods/f1/copy'), 1);
+    expect(find.text('Copied to your foods'), findsNothing);
+    expect(api.count('GET', '/foods'), 2);
+  });
+
+  testWidgets('languageChangeRefetchesList', (t) async {
+    final api = await pumpCoach(
+      t,
+      location: _list,
+      setup: (api) => api.on('GET', '/foods', _two),
+    );
+    expect(api.count('GET', '/foods'), 1);
+    ProviderScope.containerOf(t.element(find.byType(Scaffold).first))
+        .read(localeControllerProvider.notifier)
+        .select('ro');
+    await t.pumpAndSettle();
     expect(api.count('GET', '/foods'), 2);
   });
 

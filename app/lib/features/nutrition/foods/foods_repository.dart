@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
+import '../../../core/locale/locale_controller.dart';
 import 'food_list_query.dart';
 
 /// The foods the caller can see and the ones they own. Failures are thrown as
@@ -45,7 +46,8 @@ final foodsRepositoryProvider = Provider<FoodsRepository>(
 /// One page of foods. No automatic retry: the page shows the error and a
 /// Retry button instead. Refresh after a change with `ref.invalidate`.
 final foodListProvider = FutureProvider.autoDispose
-    .family<FoodPage, FoodListQuery>(
-      (ref, query) => ref.watch(foodsRepositoryProvider).list(query),
-      retry: (_, _) => null,
-    );
+    .family<FoodPage, FoodListQuery>((ref, query) {
+      // Library food names follow the UI language (sent as Accept-Language).
+      ref.watch(localeControllerProvider);
+      return ref.watch(foodsRepositoryProvider).list(query);
+    }, retry: (_, _) => null);
