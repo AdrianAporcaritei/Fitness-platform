@@ -546,3 +546,24 @@ The page works like `CoachFoodsPage`:
   - Do all of this in RO and EN, at 390 px and on desktop.
   - The client side is API only in 5b: `GET /recipes` as a client in Swagger UI lists only shared recipes.
 - [ ] **Step 3:** Append "Verification (date)" notes to this plan (counts, browser findings, rulings) and commit `docs: nutrition recipes verification notes`.
+
+## Verification (2026-11-15)
+
+- Executed subagent-driven, one commit per task (Task 5 with one fix round: shared `ListPagination` / `ListMessage` instead of copied widgets). The final whole-branch review found no Critical or Important issues ("ready to merge"). Its three cheap minors were fixed in c1de6cf and re-reviewed 3/3.
+- Head c1de6cf: backend `./mvnw test` 731 tests, 0 failures, 0 errors. `flutter analyze` is clean, and `flutter test` 846 passed.
+- The user checked it in the browser (local profile, Flutter web :5173): coach Nutrition → Recipes (create with own and library foods, grams and portions, decimal comma; edit, reorder, remove, visibility; a food edit updates the recipe totals; a deleted food stays tagged; search; delete), RO and EN, 390 px and desktop. Verdict: "it works".
+- **Rulings:**
+  - `recipe_ingredient.food_id` is `DEFERRABLE INITIALLY DEFERRED`, not plain NO ACTION. PostgreSQL checks NO ACTION at the end of each cascade's inner statement, so deleting a coach account failed when the account's foods were deleted before its recipes. The domain model was updated to match.
+  - `NutritionMath.forFood(Food, BigDecimal)` replaces the plan's `forAmount(Food, …)` overload, which was ambiguous on a null argument.
+  - The editor stub path and the `RecipeListQuery` URL helpers follow the existing names (`fromUri`, `toQueryParameters`).
+  - `Recipe.touch` moves `updatedAt` on every PUT. Ingredient-only edits did not dirty the row.
+- **Local DB:** a devtools backend left running from the previous session auto-applied a draft V19 during Task 2. The empty recipe tables and that V19 history row were dropped, and V19 was re-applied. No other environment ever saw the draft.
+- **Parked (accepted):**
+  - There is no optimistic locking: a recipe PUT racing a food PUT can leave totals stale until the next save. This matches the project's last-write-wins convention.
+  - The client rounds with doubles while the server uses BigDecimal HALF_UP; the server re-validates.
+  - Test-strength minors listed in the ledger (ordering tests, picker sizing, error-scroll, dirty check by text).
+- **For 6a/6b:**
+  - Every recipe PUT re-creates its ingredient rows (new ids). Do not rely on `meal_item_ingredient.source_recipe_ingredient_id` surviving a recipe edit, or switch `RecipeService.fill` to keyed updates first.
+  - Deferred food FKs fail at commit, not at flush. Guard hard deletes in the service (`FOOD_IN_USE`), and settle the `meal_item` cascade question the same way.
+  - Consider `@Version` once clients edit plans concurrently.
+  - Extract a `FoodCard` (the tile wrapper is now in three places) and an unsaved-changes reporter mixin shared by the workout and recipe editors.
