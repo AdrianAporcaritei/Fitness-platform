@@ -74,6 +74,11 @@ const knownErrorCodes = <String>[
   'FOOD_NOT_ALLOWED',
   'ONE_AMOUNT',
   'NO_PORTION',
+  'MEAL_PLAN_NOT_FOUND',
+  'MEAL_PLAN_MAX_DAYS',
+  'MEAL_PLAN_LAST_DAY',
+  'RECIPE_NOT_ALLOWED',
+  'NOT_ALLOWED',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -152,6 +157,11 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'FOOD_NOT_ALLOWED' => l.error_FOOD_NOT_ALLOWED,
   'ONE_AMOUNT' => l.error_ONE_AMOUNT,
   'NO_PORTION' => l.error_NO_PORTION,
+  'MEAL_PLAN_NOT_FOUND' => l.error_MEAL_PLAN_NOT_FOUND,
+  'MEAL_PLAN_MAX_DAYS' => l.error_MEAL_PLAN_MAX_DAYS,
+  'MEAL_PLAN_LAST_DAY' => l.error_MEAL_PLAN_LAST_DAY,
+  'RECIPE_NOT_ALLOWED' => l.error_RECIPE_NOT_ALLOWED,
+  'NOT_ALLOWED' => l.error_NOT_ALLOWED,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

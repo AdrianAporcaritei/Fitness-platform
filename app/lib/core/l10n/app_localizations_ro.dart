@@ -2101,7 +2101,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get error_FOOD_NOT_ALLOWED =>
-      'Acest aliment nu poate fi folosit într-o rețetă.';
+      'Acest aliment nu poate fi folosit aici.';
 
   @override
   String get error_ONE_AMOUNT => 'Introdu fie grame, fie porții, nu ambele.';
@@ -2166,4 +2166,90 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get recipeBackToList => 'Înapoi la rețete';
+
+  @override
+  String get nutritionTabMealPlans => 'Planuri alimentare';
+
+  @override
+  String get mealPlanNew => 'Plan alimentar nou';
+
+  @override
+  String get mealPlanSearch => 'Caută planuri alimentare';
+
+  @override
+  String get mealPlanName => 'Nume';
+
+  @override
+  String get mealPlanDescription => 'Descriere (opțional)';
+
+  @override
+  String get mealPlanCycleDays => 'Lungimea ciclului';
+
+  @override
+  String mealPlanDaysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de zile',
+      few: '$count zile',
+      one: '1 zi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mealPlanDuplicate => 'Duplică';
+
+  @override
+  String get mealPlanDuplicated => 'Copie creată';
+
+  @override
+  String get mealPlanDelete => 'Șterge planul';
+
+  @override
+  String mealPlanDeleteConfirm(String name) {
+    return 'Ștergi $name?';
+  }
+
+  @override
+  String get mealPlansEmpty =>
+      'Niciun plan alimentar încă. Creează un șablon și atribuie-l ulterior clienților.';
+
+  @override
+  String get mealPlansNoMatch =>
+      'Niciun plan alimentar nu se potrivește căutării.';
+
+  @override
+  String get mealPlansLoadError =>
+      'Planurile alimentare nu s-au putut încărca.';
+
+  @override
+  String get mealTypeBreakfast => 'Mic dejun';
+
+  @override
+  String get mealTypeLunch => 'Prânz';
+
+  @override
+  String get mealTypeDinner => 'Cină';
+
+  @override
+  String get mealTypeSnack => 'Gustare';
+
+  @override
+  String get error_MEAL_PLAN_NOT_FOUND => 'Planul alimentar nu a fost găsit.';
+
+  @override
+  String get error_MEAL_PLAN_MAX_DAYS =>
+      'Un plan alimentar poate avea cel mult 14 zile.';
+
+  @override
+  String get error_MEAL_PLAN_LAST_DAY =>
+      'Un plan alimentar trebuie să aibă cel puțin o zi.';
+
+  @override
+  String get error_RECIPE_NOT_ALLOWED =>
+      'Această rețetă nu poate fi folosită aici.';
+
+  @override
+  String get error_NOT_ALLOWED => 'Acest câmp nu este permis aici.';
 }

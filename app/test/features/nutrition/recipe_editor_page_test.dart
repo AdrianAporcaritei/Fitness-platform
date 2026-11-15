@@ -315,7 +315,7 @@ void main() {
       ),
     );
     await _save(t);
-    const message = "This food can't be used in a recipe.";
+    const message = "This food can't be used here.";
     expect(
       find.descendant(of: _row(1), matching: find.text(message)),
       findsOneWidget,

@@ -3845,7 +3845,7 @@ abstract class AppLocalizations {
   /// No description provided for @error_FOOD_NOT_ALLOWED.
   ///
   /// In en, this message translates to:
-  /// **'This food can\'t be used in a recipe.'**
+  /// **'This food can\'t be used here.'**
   String get error_FOOD_NOT_ALLOWED;
 
   /// No description provided for @error_ONE_AMOUNT.
@@ -3973,6 +3973,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to recipes'**
   String get recipeBackToList;
+
+  /// No description provided for @nutritionTabMealPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plans'**
+  String get nutritionTabMealPlans;
+
+  /// No description provided for @mealPlanNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New meal plan'**
+  String get mealPlanNew;
+
+  /// No description provided for @mealPlanSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search meal plans'**
+  String get mealPlanSearch;
+
+  /// No description provided for @mealPlanName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get mealPlanName;
+
+  /// No description provided for @mealPlanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get mealPlanDescription;
+
+  /// No description provided for @mealPlanCycleDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle length'**
+  String get mealPlanCycleDays;
+
+  /// No description provided for @mealPlanDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String mealPlanDaysCount(num count);
+
+  /// No description provided for @mealPlanDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get mealPlanDuplicate;
+
+  /// No description provided for @mealPlanDuplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy created'**
+  String get mealPlanDuplicated;
+
+  /// No description provided for @mealPlanDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete meal plan'**
+  String get mealPlanDelete;
+
+  /// No description provided for @mealPlanDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String mealPlanDeleteConfirm(String name);
+
+  /// No description provided for @mealPlansEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal plans yet. Create a template and assign it to clients later.'**
+  String get mealPlansEmpty;
+
+  /// No description provided for @mealPlansNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal plan matches your search.'**
+  String get mealPlansNoMatch;
+
+  /// No description provided for @mealPlansLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the meal plans.'**
+  String get mealPlansLoadError;
+
+  /// No description provided for @mealTypeBreakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get mealTypeBreakfast;
+
+  /// No description provided for @mealTypeLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get mealTypeLunch;
+
+  /// No description provided for @mealTypeDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get mealTypeDinner;
+
+  /// No description provided for @mealTypeSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get mealTypeSnack;
+
+  /// No description provided for @error_MEAL_PLAN_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plan not found.'**
+  String get error_MEAL_PLAN_NOT_FOUND;
+
+  /// No description provided for @error_MEAL_PLAN_MAX_DAYS.
+  ///
+  /// In en, this message translates to:
+  /// **'A meal plan can have at most 14 days.'**
+  String get error_MEAL_PLAN_MAX_DAYS;
+
+  /// No description provided for @error_MEAL_PLAN_LAST_DAY.
+  ///
+  /// In en, this message translates to:
+  /// **'A meal plan needs at least one day.'**
+  String get error_MEAL_PLAN_LAST_DAY;
+
+  /// No description provided for @error_RECIPE_NOT_ALLOWED.
+  ///
+  /// In en, this message translates to:
+  /// **'This recipe can\'t be used here.'**
+  String get error_RECIPE_NOT_ALLOWED;
+
+  /// No description provided for @error_NOT_ALLOWED.
+  ///
+  /// In en, this message translates to:
+  /// **'This field isn\'t allowed here.'**
+  String get error_NOT_ALLOWED;
 }
 
 class _AppLocalizationsDelegate

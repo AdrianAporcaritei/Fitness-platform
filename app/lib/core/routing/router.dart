@@ -35,13 +35,17 @@ import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/nutrition/coach/coach_foods_page.dart';
 import '../../features/nutrition/coach/coach_recipes_page.dart';
+import '../../features/nutrition/coach/meal_day_editor_page.dart';
+import '../../features/nutrition/coach/meal_plan_page.dart';
+import '../../features/nutrition/coach/meal_plans_page.dart';
 import '../../features/nutrition/coach/recipe_editor_page.dart';
+import '../../features/nutrition/meal_plans/meal_plan_list_query.dart';
 import '../../features/nutrition/recipes/recipe_list_query.dart';
 import '../../features/nutrition/foods/food_list_query.dart';
 import '../../features/nutrition/client/client_meals_page.dart';
 import '../../features/nutrition/client/my_foods_page.dart';
 import '../../features/progress/progress_page.dart';
-import '../api/generated/export.dart' hide ClientWorkoutPage;
+import '../api/generated/export.dart' hide ClientWorkoutPage, MealPlanPage;
 import '../auth/auth_controller.dart';
 import '../time.dart';
 import 'splash_page.dart';
@@ -95,6 +99,12 @@ abstract final class Routes {
   static const coachRecipes = '/coach/nutrition/recipes';
   static const coachRecipeNew = '/coach/nutrition/recipes/new';
   static String coachRecipe(String id) => '$coachRecipes/$id';
+  static const coachMealPlans = '/coach/nutrition/meal-plans';
+  static String coachMealPlan(String id) => '$coachMealPlans/$id';
+
+  /// [dayIndex] is zero-based; the URL shows it one-based.
+  static String coachMealPlanDay(String id, int dayIndex) =>
+      '${coachMealPlan(id)}/days/${dayIndex + 1}';
   static String coachClient(String id) => '$coachClients/$id';
   static String coachClientProgress(String clientId) =>
       '${coachClient(clientId)}/progress';
@@ -117,6 +127,7 @@ const _signedInOnly = {
   Routes.coachNutrition,
   Routes.coachFoods,
   Routes.coachRecipes,
+  Routes.coachMealPlans,
 };
 const _known = {
   Routes.root,
@@ -137,6 +148,7 @@ const _known = {
   Routes.coachNutrition,
   Routes.coachFoods,
   Routes.coachRecipes,
+  Routes.coachMealPlans,
 };
 final _clientWorkoutPath = RegExp(r'^/workouts/[^/]+$');
 final _joinPath = RegExp(r'^/join/[^/]+$');
@@ -145,6 +157,9 @@ final _workoutPath = RegExp(r'^/coach/workouts/library(/new|/[^/]+)?$');
 final _calendarPath = RegExp(r'^/coach/workouts/calendar(/[^/]+)?$');
 final _planPath = RegExp(r'^/coach/workouts/plans(/[^/]+(/workouts/[^/]+)?)?$');
 final _recipePath = RegExp(r'^/coach/nutrition/recipes(/new|/[^/]+)?$');
+final _mealPlanPath = RegExp(
+  r'^/coach/nutrition/meal-plans(/[^/]+(/days/[^/]+)?)?$',
+);
 final _exercisePath = RegExp(
   r'^/coach/workouts/exercises(/new|/[^/]+(/edit)?)?$',
 );
@@ -175,7 +190,8 @@ String? authRedirect(AuthState auth, Uri uri) {
       _workoutPath.hasMatch(path) ||
       _calendarPath.hasMatch(path) ||
       _planPath.hasMatch(path) ||
-      _recipePath.hasMatch(path);
+      _recipePath.hasMatch(path) ||
+      _mealPlanPath.hasMatch(path);
   final known =
       _known.contains(path) ||
       _joinPath.hasMatch(path) ||
@@ -467,6 +483,34 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: ':id',
                 onExit: (context, _) => confirmLeave(context),
                 builder: (_, s) => RecipeEditorPage(id: s.pathParameters['id']),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: Routes.coachMealPlans,
+            builder: (_, s) =>
+                MealPlansPage(query: MealPlanListQuery.fromUri(s.uri)),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, s) => MealPlanPage(id: s.pathParameters['id']!),
+                routes: [
+                  // The URL day is one-based; the page works zero-based.
+                  GoRoute(
+                    path: 'days/:day',
+                    onExit: (context, _) => confirmLeave(context),
+                    redirect: (_, s) {
+                      final day = int.tryParse(s.pathParameters['day'] ?? '');
+                      return day == null || day < 1
+                          ? Routes.coachMealPlan(s.pathParameters['id']!)
+                          : null;
+                    },
+                    builder: (_, s) => MealDayEditorPage(
+                      id: s.pathParameters['id']!,
+                      dayIndex: int.parse(s.pathParameters['day']!) - 1,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

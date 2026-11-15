@@ -2080,7 +2080,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_RECIPE_NOT_FOUND => 'Recipe not found.';
 
   @override
-  String get error_FOOD_NOT_ALLOWED => 'This food can\'t be used in a recipe.';
+  String get error_FOOD_NOT_ALLOWED => 'This food can\'t be used here.';
 
   @override
   String get error_ONE_AMOUNT => 'Enter grams or portions, not both.';
@@ -2144,4 +2144,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recipeBackToList => 'Back to recipes';
+
+  @override
+  String get nutritionTabMealPlans => 'Meal plans';
+
+  @override
+  String get mealPlanNew => 'New meal plan';
+
+  @override
+  String get mealPlanSearch => 'Search meal plans';
+
+  @override
+  String get mealPlanName => 'Name';
+
+  @override
+  String get mealPlanDescription => 'Description (optional)';
+
+  @override
+  String get mealPlanCycleDays => 'Cycle length';
+
+  @override
+  String mealPlanDaysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mealPlanDuplicate => 'Duplicate';
+
+  @override
+  String get mealPlanDuplicated => 'Copy created';
+
+  @override
+  String get mealPlanDelete => 'Delete meal plan';
+
+  @override
+  String mealPlanDeleteConfirm(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get mealPlansEmpty =>
+      'No meal plans yet. Create a template and assign it to clients later.';
+
+  @override
+  String get mealPlansNoMatch => 'No meal plan matches your search.';
+
+  @override
+  String get mealPlansLoadError => 'Couldn\'t load the meal plans.';
+
+  @override
+  String get mealTypeBreakfast => 'Breakfast';
+
+  @override
+  String get mealTypeLunch => 'Lunch';
+
+  @override
+  String get mealTypeDinner => 'Dinner';
+
+  @override
+  String get mealTypeSnack => 'Snack';
+
+  @override
+  String get error_MEAL_PLAN_NOT_FOUND => 'Meal plan not found.';
+
+  @override
+  String get error_MEAL_PLAN_MAX_DAYS =>
+      'A meal plan can have at most 14 days.';
+
+  @override
+  String get error_MEAL_PLAN_LAST_DAY => 'A meal plan needs at least one day.';
+
+  @override
+  String get error_RECIPE_NOT_ALLOWED => 'This recipe can\'t be used here.';
+
+  @override
+  String get error_NOT_ALLOWED => 'This field isn\'t allowed here.';
 }

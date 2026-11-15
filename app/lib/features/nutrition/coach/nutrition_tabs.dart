@@ -4,8 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 
-/// The tab bar at the top of the coach's Nutrition section. Foods and Recipes;
-/// meal plans join it in a later slice.
+/// The tab bar at the top of the coach's Nutrition section. Foods, Recipes and Meal plans.
 class NutritionTabs extends StatelessWidget {
   const NutritionTabs({super.key, required this.location});
 
@@ -19,20 +18,28 @@ class NutritionTabs extends StatelessWidget {
         ? 0
         : location.startsWith(Routes.coachRecipes)
         ? 1
+        : location.startsWith(Routes.coachMealPlans)
+        ? 2
         : -1;
     return DefaultTabController(
       key: ValueKey(selected),
-      length: 2,
+      length: 3,
       initialIndex: selected < 0 ? 0 : selected,
       child: TabBar(
         isScrollable: true,
         tabAlignment: TabAlignment.start,
         indicatorColor: selected < 0 ? Colors.transparent : null,
-        onTap: (i) =>
-            context.go(i == 0 ? Routes.coachFoods : Routes.coachRecipes),
+        onTap: (i) => context.go(
+          const [
+            Routes.coachFoods,
+            Routes.coachRecipes,
+            Routes.coachMealPlans,
+          ][i],
+        ),
         tabs: [
           Tab(text: l.nutritionTabFoods),
           Tab(text: l.nutritionTabRecipes),
+          Tab(text: l.nutritionTabMealPlans),
         ],
       ),
     );
