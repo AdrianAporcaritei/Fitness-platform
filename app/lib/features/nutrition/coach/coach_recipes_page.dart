@@ -12,6 +12,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../coach/workouts/list_page_parts.dart';
 import '../foods/nutrition_format.dart';
 import '../recipes/recipe_list_query.dart';
 import '../recipes/recipes_repository.dart';
@@ -137,9 +138,11 @@ class _CoachRecipesPageState extends ConsumerState<CoachRecipesPage> {
                           child: TextField(
                             controller: _search,
                             onChanged: _onSearchChanged,
+                            maxLength: 100,
                             decoration: InputDecoration(
                               hintText: l.recipeSearch,
                               prefixIcon: const Icon(Icons.search),
+                              counterText: '',
                             ),
                           ),
                         ),
@@ -152,7 +155,7 @@ class _CoachRecipesPageState extends ConsumerState<CoachRecipesPage> {
                     ),
                     const SizedBox(height: 16),
                     if (result.hasError && !result.isLoading)
-                      _Message(
+                      ListMessage(
                         icon: Icons.cloud_off_outlined,
                         title: l.recipesLoadError,
                         body: errorMessage(l, switch (result.error) {
@@ -191,12 +194,11 @@ class _CoachRecipesPageState extends ConsumerState<CoachRecipesPage> {
           child: Center(child: CircularProgressIndicator()),
         );
       }
-      return _Message(
+      return ListMessage(
         icon: query.hasSearch ? Icons.search_off : Icons.menu_book_outlined,
         title: query.hasSearch ? l.recipesNoMatch : l.recipesEmpty,
       );
     }
-    final first = page.page * page.size + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -229,84 +231,15 @@ class _CoachRecipesPageState extends ConsumerState<CoachRecipesPage> {
             ),
           ),
         const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Text(
-              l.clientsRange(
-                first,
-                first + page.items.length - 1,
-                page.totalItems,
-              ),
-              style: const TextStyle(color: AppTokens.textSubtle),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              tooltip: l.previousPage,
-              onPressed: page.page > 0
-                  ? () => _show(query.withPage(page.page - 1))
-                  : null,
-              icon: const Icon(Icons.chevron_left),
-            ),
-            IconButton(
-              tooltip: l.nextPage,
-              onPressed: page.page + 1 < page.totalPages
-                  ? () => _show(query.withPage(page.page + 1))
-                  : null,
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
+        ListPagination(
+          page: page.page,
+          size: page.size,
+          itemCount: page.items.length,
+          totalItems: page.totalItems,
+          totalPages: page.totalPages,
+          onPage: (p) => _show(query.withPage(p)),
         ),
       ],
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({
-    required this.icon,
-    required this.title,
-    this.body,
-    this.action,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? body;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final body = this.body;
-    final action = this.action;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 40, color: AppTokens.textSubtle),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          if (body != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTokens.textMuted),
-            ),
-          ],
-          if (action != null) ...[const SizedBox(height: 20), action],
-        ],
-      ),
     );
   }
 }

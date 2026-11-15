@@ -198,17 +198,18 @@ class ListMessage extends StatelessWidget {
     required this.icon,
     required this.title,
     this.body,
-    required this.action,
+    this.action,
   });
 
   final IconData icon;
   final String title;
   final String? body;
-  final Widget action;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final body = this.body;
+    final action = this.action;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
       decoration: BoxDecoration(
@@ -234,8 +235,7 @@ class ListMessage extends StatelessWidget {
               style: const TextStyle(color: AppTokens.textMuted),
             ),
           ],
-          const SizedBox(height: 20),
-          action,
+          if (action != null) ...[const SizedBox(height: 20), action],
         ],
       ),
     );
