@@ -215,6 +215,14 @@ public class Recipe {
 		return createdAt;
 	}
 
+	/**
+	 * Marks the recipe as changed so the update timestamp moves even when only its ingredients changed.
+	 * The value is replaced by Hibernate's {@code @UpdateTimestamp} at flush.
+	 */
+	public void touch(Instant now) {
+		this.updatedAt = now;
+	}
+
 	public Instant getUpdatedAt() {
 		return updatedAt;
 	}

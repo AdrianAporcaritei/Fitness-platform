@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.contains;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -12,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -403,6 +405,27 @@ class RecipesTest extends IntegrationTestBase {
 		createdId(coach, simple("axb", "PRIVATE", f));
 		list(coach, "q", "0%").andExpect(jsonPath("$.items", hasSize(1)));
 		list(coach, "q", "a_b").andExpect(jsonPath("$.items", hasSize(1)));
+	}
+
+	@Test
+	void updateMovesUpdatedAtEvenIfOnlyIngredientOrderChanges() throws Exception {
+		AppUser coach = coach("c@x.test");
+		Food a = plain(coach, "A");
+		Food b = plain(coach, "B");
+		String id = createdId(coach, body("First", 1, "PRIVATE", grams(a.getId(), "100"), grams(b.getId(), "100")));
+		Thread.sleep(5);
+		createdId(coach, simple("Second", "PRIVATE", a));
+		list(coach).andExpect(jsonPath("$.items[0].title").value("Second"));
+		Instant original = Instant.parse(json.readTree(read(coach, id, null).andReturn().getResponse().getContentAsString())
+			.get("updatedAt").asString());
+		Thread.sleep(5);
+
+		String response = update(coach, id, body("First", 1, "PRIVATE", grams(b.getId(), "100"), grams(a.getId(), "100")), null)
+			.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+		Instant updated = Instant.parse(json.readTree(response).get("updatedAt").asString());
+		assertTrue(updated.isAfter(original));
+		list(coach).andExpect(jsonPath("$.items[0].title").value("First"));
 	}
 
 	@Test

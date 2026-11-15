@@ -109,6 +109,8 @@ Future<FakeApi> _pumpSignedIn(
     '/coach/calendar',
     (_) => FakeResponse.json(200, [calendarEntryJson()]),
   );
+  api.on('GET', '/recipes', (_) => FakeResponse.json(200, recipePageJson([])));
+  api.on('GET', '/recipes/r1', (_) => FakeResponse.json(200, recipeJson()));
   setup?.call(api);
   await pumpApp(
     t,
@@ -432,6 +434,26 @@ void main() {
         '/login?from=%2Fcoach%2Fworkouts%2Fexercises%2Fabc',
       );
     });
+
+    for (final path in [
+      '/coach/nutrition/recipes/new',
+      '/coach/nutrition/recipes/r1',
+    ]) {
+      testWidgets('coach can open $path directly', (t) async {
+        await _pumpSignedIn(t, path, role: 'COACH');
+        expect(currentLocation(t), path);
+      });
+
+      testWidgets('signed-out deep link to $path asks for login', (t) async {
+        await pumpApp(t, initialLocation: path);
+        expect(currentLocation(t), '/login?from=${Uri.encodeComponent(path)}');
+      });
+
+      testWidgets('clients are kept out of $path', (t) async {
+        await _pumpSignedIn(t, path);
+        expect(currentLocation(t), '/home');
+      });
+    }
 
     testWidgets('clients are kept out of exercise routes', (t) async {
       await _pumpSignedIn(t, '/coach/workouts/exercises/abc');

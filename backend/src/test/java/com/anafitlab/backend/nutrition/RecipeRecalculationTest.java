@@ -1,6 +1,7 @@
 package com.anafitlab.backend.nutrition;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -144,7 +145,20 @@ class RecipeRecalculationTest extends IntegrationTestBase {
 		putFood(coach, egg.getId(), foodBody("Egg", "150.0", "egg", "60.0")).andExpect(status().isOk());
 		getRecipe(coach, id).andExpect(jsonPath("$.ingredients[0].quantityG").value(100.0))
 			.andExpect(jsonPath("$.ingredients[0].portionCount").doesNotExist());
-		assertEquals(null, jdbc.queryForObject("SELECT portion_count FROM recipe_ingredient", BigDecimal.class));
+		assertNull(jdbc.queryForObject("SELECT portion_count FROM recipe_ingredient", BigDecimal.class));
+	}
+
+	@Test
+	void foodPortionRemovedKeepsGrams() throws Exception {
+		AppUser coach = coach();
+		Food egg = food(coach, "Egg", "140.0", "egg", "50.0");
+		String id = createdRecipe(coach, recipeBody("Eggs", portions(egg.getId(), "2")));
+
+		putFood(coach, egg.getId(), foodBody("Egg", "140.0", null, "null")).andExpect(status().isOk());
+
+		getRecipe(coach, id).andExpect(jsonPath("$.ingredients[0].quantityG").value(100.0))
+			.andExpect(jsonPath("$.ingredients[0].portionCount").doesNotExist());
+		assertNull(jdbc.queryForObject("SELECT portion_count FROM recipe_ingredient", BigDecimal.class));
 	}
 
 	@Test

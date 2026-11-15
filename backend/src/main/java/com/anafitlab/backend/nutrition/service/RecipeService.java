@@ -97,6 +97,7 @@ public class RecipeService {
 		validator.checkShape(request);
 		Recipe recipe = loadOwn(caller, id);
 		fill(recipe, caller, request);
+		recipe.touch(clock.instant());
 		return response(caller, recipes.saveAndFlush(recipe), language);
 	}
 
