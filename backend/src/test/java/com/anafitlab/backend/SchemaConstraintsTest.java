@@ -789,7 +789,7 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		UUID coach = insertUser("c1@x.ro", "COACH");
 		insertFood("1", "0", "0", "0", null, null, null, "COACH", coach, false);
 		jdbc.update("DELETE FROM app_user WHERE id = ?", coach);
-		assertThat(jdbc.queryForObject("SELECT count(*) FROM food", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food WHERE owner_id = ?", Integer.class, coach)).isZero();
 	}
 
 	private UUID insertSystemFoodRow() {

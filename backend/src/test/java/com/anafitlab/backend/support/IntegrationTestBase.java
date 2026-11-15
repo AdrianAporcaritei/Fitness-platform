@@ -43,6 +43,7 @@ public abstract class IntegrationTestBase {
 		emailSender.clear();
 		jdbc.execute("TRUNCATE app_user, coach_profile, coach_client, coach_invite, refresh_token, user_action_token, client_profile, medical_info, goal, exercise, workout, workout_exercise, workout_set, progress_measurement, audit_log, food CASCADE");
 		new ResourceDatabasePopulator(new ClassPathResource("db/migration/V5__seed_global_exercises.sql")).execute(dataSource);
+		new ResourceDatabasePopulator(new ClassPathResource("db/migration/V18__seed_food_library.sql")).execute(dataSource);
 	}
 
 }
