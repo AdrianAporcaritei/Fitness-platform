@@ -2056,6 +2056,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get recipeNew => 'Rețetă nouă';
 
   @override
+  String get recipePickerTitle => 'Alege o rețetă';
+
+  @override
   String get recipeSearch => 'Caută rețete';
 
   @override

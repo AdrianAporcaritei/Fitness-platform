@@ -3782,6 +3782,12 @@ abstract class AppLocalizations {
   /// **'New recipe'**
   String get recipeNew;
 
+  /// No description provided for @recipePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a recipe'**
+  String get recipePickerTitle;
+
   /// No description provided for @recipeSearch.
   ///
   /// In en, this message translates to:

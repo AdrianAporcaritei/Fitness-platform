@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/api/generated/export.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
-import '../../coach/workouts/library/draft_text_field.dart';
+import '../foods/food_amount_input.dart';
 import '../foods/nutrition_format.dart';
 import 'recipe_draft.dart';
 
@@ -110,47 +110,16 @@ class IngredientRow extends StatelessWidget {
           if (portionName != null && portionG != null)
             Text(portionLabel(n, portionName, portionG), style: muted),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SizedBox(
-                width: 112,
-                child: DraftTextField(
-                  value: i.amountText,
-                  onChanged: onAmountChanged,
-                  enabled: enabled,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    // The message is shown under the row; this marks the field.
-                    error: errors.isEmpty ? null : const SizedBox.shrink(),
-                  ),
-                ),
-              ),
-              if (i.hasPortion)
-                SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  segments: [
-                    const ButtonSegment(value: false, label: Text('g')),
-                    ButtonSegment(
-                      value: true,
-                      label: Text(
-                        portionName!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                  selected: {i.inPortions},
-                  onSelectionChanged: enabled
-                      ? (s) => onUnitChanged(s.single)
-                      : null,
-                ),
-            ],
+          FoodAmountInput(
+            amountText: i.amountText,
+            inPortions: i.inPortions,
+            portionName: portionName,
+            portionG: portionG,
+            onAmountChanged: onAmountChanged,
+            onUnitChanged: onUnitChanged,
+            enabled: enabled,
+            // The messages are listed under the row; '' only marks the field.
+            errorText: errors.isEmpty ? null : '',
           ),
           for (final message in errors)
             Padding(

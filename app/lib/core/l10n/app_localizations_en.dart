@@ -2037,6 +2037,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipeNew => 'New recipe';
 
   @override
+  String get recipePickerTitle => 'Choose a recipe';
+
+  @override
   String get recipeSearch => 'Search recipes';
 
   @override

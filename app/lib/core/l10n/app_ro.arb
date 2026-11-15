@@ -727,6 +727,7 @@
   "error_FOOD_IN_USE": "Alimentul este folosit într-un plan alimentar, deci nu poate fi șters.",
   "error_MACROS_OVER_100": "Proteinele, carbohidrații și grăsimile nu pot depăși împreună 100 g la 100 g.",
   "recipeNew": "Rețetă nouă",
+  "recipePickerTitle": "Alege o rețetă",
   "recipeSearch": "Caută rețete",
   "recipeShared": "Partajată",
   "recipeServingsCount": "{count, plural, =1{1 porție} few{{count} porții} other{{count} de porții}}",

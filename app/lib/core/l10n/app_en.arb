@@ -816,6 +816,7 @@
   "error_FOOD_IN_USE": "This food is used in a meal plan, so it can't be deleted.",
   "error_MACROS_OVER_100": "Protein, carbs and fat together can't exceed 100 g per 100 g.",
   "recipeNew": "New recipe",
+  "recipePickerTitle": "Choose a recipe",
   "recipeSearch": "Search recipes",
   "recipeShared": "Shared",
   "recipeServingsCount": "{count, plural, =1{1 serving} other{{count} servings}}",
