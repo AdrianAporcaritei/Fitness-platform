@@ -28,6 +28,7 @@ import com.anafitlab.backend.nutrition.entity.Food;
 import com.anafitlab.backend.nutrition.entity.FoodSource;
 import com.anafitlab.backend.nutrition.repository.FoodListQuery;
 import com.anafitlab.backend.nutrition.repository.FoodRepository;
+import com.anafitlab.backend.nutrition.repository.FoodUsageQuery;
 
 @Service
 public class FoodService {
@@ -44,14 +45,17 @@ public class FoodService {
 
 	private final RecipeCalculator recipeCalculator;
 
+	private final FoodUsageQuery usage;
+
 	FoodService(FoodRepository foods, FoodListQuery query, CoachClientRepository links, ClientAccessPolicy access,
-			Clock clock, RecipeCalculator recipeCalculator) {
+			Clock clock, RecipeCalculator recipeCalculator, FoodUsageQuery usage) {
 		this.foods = foods;
 		this.query = query;
 		this.links = links;
 		this.access = access;
 		this.clock = clock;
 		this.recipeCalculator = recipeCalculator;
+		this.usage = usage;
 	}
 
 	/** The caller's own foods, plus (scope ALL) their coach's or the given client's; see the contract. */
@@ -129,6 +133,10 @@ public class FoodService {
 		if (food.getSource() == FoodSource.COACH) {
 			food.setDeletedAt(clock.instant());
 			return;
+		}
+		// The food foreign keys are deferred, so a violation would only surface at commit: check first.
+		if (usage.isUsed(id)) {
+			throw new ApiException(HttpStatus.CONFLICT, "FOOD_IN_USE");
 		}
 		try {
 			foods.delete(food);

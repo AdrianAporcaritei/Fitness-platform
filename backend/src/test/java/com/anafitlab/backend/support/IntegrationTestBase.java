@@ -41,7 +41,7 @@ public abstract class IntegrationTestBase {
 		clock.set(TestSupportConfig.START);
 		rateLimiter.reset();
 		emailSender.clear();
-		jdbc.execute("TRUNCATE app_user, coach_profile, coach_client, coach_invite, refresh_token, user_action_token, client_profile, medical_info, goal, exercise, workout, workout_exercise, workout_set, progress_measurement, audit_log, food, recipe, recipe_ingredient CASCADE");
+		jdbc.execute("TRUNCATE app_user, coach_profile, coach_client, coach_invite, refresh_token, user_action_token, client_profile, medical_info, goal, exercise, workout, workout_exercise, workout_set, progress_measurement, audit_log, food, recipe, recipe_ingredient, meal_plan, meal_plan_day, meal, meal_item, meal_item_ingredient CASCADE");
 		new ResourceDatabasePopulator(new ClassPathResource("db/migration/V5__seed_global_exercises.sql")).execute(dataSource);
 		new ResourceDatabasePopulator(new ClassPathResource("db/migration/V18__seed_food_library.sql")).execute(dataSource);
 	}

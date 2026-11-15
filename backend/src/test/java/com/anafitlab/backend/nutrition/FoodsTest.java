@@ -360,6 +360,46 @@ class FoodsTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void clientFoodInMealPlanIsInUse() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		Food direct = food(client, "Direct");
+		Food nested = food(client, "Nested");
+		UUID plan = jdbc.queryForObject("""
+				INSERT INTO meal_plan (coach_id, name, cycle_days) VALUES (?, 'T', 1) RETURNING id
+				""", UUID.class, coach.getId());
+		UUID day = jdbc.queryForObject(
+				"INSERT INTO meal_plan_day (meal_plan_id, day_index) VALUES (?, 0) RETURNING id", UUID.class, plan);
+		UUID meal = jdbc.queryForObject(
+				"INSERT INTO meal (meal_plan_day_id, meal_type, position) VALUES (?, 'LUNCH', 1) RETURNING id",
+				UUID.class, day);
+		jdbc.update("""
+				INSERT INTO meal_item (meal_id, kind, position, food_id, quantity_g, kcal, protein_g, carbs_g, fat_g, fibre_g)
+				VALUES (?, 'FOOD', 1, ?, 100, 0, 0, 0, 0, 0)
+				""", meal, direct.getId());
+		remove(client, direct.getId()).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("FOOD_IN_USE"));
+		assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM food WHERE id = ?", Integer.class, direct.getId()));
+
+		UUID recipe = jdbc.queryForObject("""
+				INSERT INTO recipe (owner_id, title, language, servings, visibility, kcal, protein_g, carbs_g, fat_g, fibre_g)
+				VALUES (?, 'R', 'en', 1, 'PRIVATE', 0, 0, 0, 0, 0) RETURNING id
+				""", UUID.class, coach.getId());
+		UUID item = jdbc.queryForObject("""
+				INSERT INTO meal_item (meal_id, kind, position, recipe_id, servings, kcal, protein_g, carbs_g, fat_g, fibre_g)
+				VALUES (?, 'RECIPE', 2, ?, 1, 0, 0, 0, 0, 0) RETURNING id
+				""", UUID.class, meal, recipe);
+		jdbc.update("""
+				INSERT INTO meal_item_ingredient (meal_item_id, food_id, quantity_g, kcal, protein_g, carbs_g, fat_g, fibre_g, position)
+				VALUES (?, ?, 50, 0, 0, 0, 0, 0, 1)
+				""", item, nested.getId());
+		remove(client, nested.getId()).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("FOOD_IN_USE"));
+		assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM food WHERE id = ?", Integer.class, nested.getId()));
+	}
+
+	@Test
 	void clientCannotDeleteCoachFood() throws Exception {
 		AppUser coach = coach("c@x.test");
 		AppUser client = client("cl@x.test");

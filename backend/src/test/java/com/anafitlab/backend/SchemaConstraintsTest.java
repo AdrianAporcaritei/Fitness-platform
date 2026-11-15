@@ -918,4 +918,154 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 				.isInstanceOf(DataIntegrityViolationException.class);
 	}
 
+	private UUID insertPlan(UUID coach, String cycle, String status, String endedAt, UUID client, String startDate) {
+		return jdbc.queryForObject("""
+				INSERT INTO meal_plan (coach_id, name, cycle_days, client_id, start_date, length_days, status, ended_at)
+				VALUES (?, 'Plan', ?::int, ?, ?::date, CASE WHEN ?::uuid IS NULL THEN NULL ELSE 7 END, ?, ?::timestamptz)
+				RETURNING id
+				""", UUID.class, coach, cycle, client, startDate, client, status, endedAt);
+	}
+
+	private UUID insertTemplate(UUID coach) {
+		return insertPlan(coach, "3", null, null, null, null);
+	}
+
+	private UUID insertDay(UUID plan, int index) {
+		return jdbc.queryForObject(
+				"INSERT INTO meal_plan_day (meal_plan_id, day_index) VALUES (?, ?) RETURNING id", UUID.class, plan,
+				index);
+	}
+
+	private UUID insertMeal(UUID day) {
+		return jdbc.queryForObject(
+				"INSERT INTO meal (meal_plan_day_id, meal_type, position) VALUES (?, 'LUNCH', 1) RETURNING id",
+				UUID.class, day);
+	}
+
+	private UUID insertItem(UUID meal, int position, String kind, UUID food, String quantity, UUID recipe,
+			String servings) {
+		return jdbc.queryForObject("""
+				INSERT INTO meal_item (meal_id, kind, position, food_id, quantity_g, recipe_id, servings,
+				                       kcal, protein_g, carbs_g, fat_g, fibre_g)
+				VALUES (?, ?, ?, ?, ?::numeric, ?, ?::numeric, 0, 0, 0, 0, 0) RETURNING id
+				""", UUID.class, meal, kind, position, food, quantity, recipe, servings);
+	}
+
+	private void insertItemIngredient(UUID item, UUID food) {
+		jdbc.update("""
+				INSERT INTO meal_item_ingredient (meal_item_id, food_id, quantity_g, kcal, protein_g, carbs_g,
+				                                  fat_g, fibre_g, position)
+				VALUES (?, ?, 50, 0, 0, 0, 0, 0, 1)
+				""", item, food);
+	}
+
+	private int count(String table) {
+		return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
+	}
+
+	@Test
+	void mealPlanCopyColumnsAllOrNone() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> jdbc.update(
+				"INSERT INTO meal_plan (coach_id, name, cycle_days, client_id) VALUES (?, 'P', 3, ?)", coach, client))
+				.hasMessageContaining("ck_meal_plan_copy");
+		insertPlan(coach, "3", "ACTIVE", null, client, "2026-01-01");
+	}
+
+	@Test
+	void mealPlanRanges() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		assertThatThrownBy(() -> insertPlan(coach, "0", null, null, null, null))
+				.hasMessageContaining("ck_meal_plan_cycle");
+		assertThatThrownBy(() -> insertPlan(coach, "15", null, null, null, null))
+				.hasMessageContaining("ck_meal_plan_cycle");
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertPlan(coach, "3", "DRAFT", null, client, "2026-01-01"))
+				.hasMessageContaining("ck_meal_plan_status");
+		assertThatThrownBy(() -> insertPlan(coach, "3", "ENDED", null, client, "2026-01-01"))
+				.hasMessageContaining("ck_meal_plan_ended");
+		assertThatThrownBy(() -> insertPlan(coach, "3", null, "2026-01-01T00:00:00Z", null, null))
+				.hasMessageContaining("ck_meal_plan_ended");
+		insertPlan(coach, "14", "ENDED", "2026-01-01T00:00:00Z", client, "2026-01-01");
+	}
+
+	@Test
+	void mealPlanDayUniqueButShiftable() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID plan = insertTemplate(coach);
+		UUID first = insertDay(plan, 0);
+		insertDay(plan, 1);
+		insertDay(plan, 2);
+		assertThatThrownBy(() -> insertDay(plan, 1)).hasMessageContaining("uq_meal_plan_day");
+		jdbc.update("DELETE FROM meal_plan_day WHERE id = ?", first);
+		jdbc.update("UPDATE meal_plan_day SET day_index = day_index - 1 WHERE meal_plan_id = ? AND day_index > 0",
+				plan);
+		assertThat(jdbc.queryForList("SELECT day_index FROM meal_plan_day WHERE meal_plan_id = ? ORDER BY day_index",
+				Integer.class, plan)).containsExactly(0, 1);
+	}
+
+	@Test
+	void mealItemKindShape() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID meal = insertMeal(insertDay(insertTemplate(coach), 0));
+		UUID food = anyLibraryFood();
+		UUID recipe = insertRecipe(coach, "1", null, "en", "PRIVATE");
+		assertThatThrownBy(() -> insertItem(meal, 1, "FOOD", food, null, null, null))
+				.hasMessageContaining("ck_meal_item_kind");
+		assertThatThrownBy(() -> insertItem(meal, 1, "RECIPE", food, null, recipe, "1"))
+				.hasMessageContaining("ck_meal_item_kind");
+		assertThatThrownBy(() -> insertItem(meal, 1, "FOOD", food, "100", null, "1"))
+				.hasMessageContaining("ck_meal_item_kind");
+		insertItem(meal, 1, "FOOD", food, "100", null, null);
+		insertItem(meal, 2, "RECIPE", null, null, recipe, "1");
+	}
+
+	@Test
+	void mealItemRanges() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID meal = insertMeal(insertDay(insertTemplate(coach), 0));
+		UUID food = anyLibraryFood();
+		UUID recipe = insertRecipe(coach, "1", null, "en", "PRIVATE");
+		assertThatThrownBy(() -> insertItem(meal, 1, "RECIPE", null, null, recipe, "0.24"))
+				.hasMessageContaining("ck_meal_item_servings");
+		assertThatThrownBy(() -> insertItem(meal, 1, "RECIPE", null, null, recipe, "20.01"))
+				.hasMessageContaining("ck_meal_item_servings");
+		assertThatThrownBy(() -> insertItem(meal, 1, "FOOD", food, "5000.1", null, null))
+				.hasMessageContaining("ck_meal_item_quantity");
+		insertItem(meal, 1, "FOOD", food, "5000", null, null);
+		insertItem(meal, 2, "RECIPE", null, null, recipe, "20");
+	}
+
+	@Test
+	void mealTreeCascades() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID plan = insertTemplate(coach);
+		UUID meal = insertMeal(insertDay(plan, 0));
+		UUID recipe = insertRecipe(coach, "1", null, "en", "PRIVATE");
+		insertItem(meal, 1, "FOOD", anyLibraryFood(), "100", null, null);
+		insertItemIngredient(insertItem(meal, 2, "RECIPE", null, null, recipe, "1"), anyLibraryFood());
+		jdbc.update("DELETE FROM meal_plan WHERE id = ?", plan);
+		assertThat(count("meal_plan_day") + count("meal") + count("meal_item") + count("meal_item_ingredient"))
+				.isZero();
+	}
+
+	@Test
+	void coachDeletionRemovesMealPlans() {
+		UUID coach = insertUser("c1@x.ro", "COACH");
+		UUID own = insertOwnFood(coach);
+		UUID library = anyLibraryFood();
+		UUID recipe = insertRecipe(coach, "1", null, "en", "PRIVATE");
+		insertIngredient(recipe, own, "100", null);
+		UUID meal = insertMeal(insertDay(insertTemplate(coach), 0));
+		insertItem(meal, 1, "FOOD", own, "100", null, null);
+		insertItem(meal, 2, "FOOD", library, "100", null, null);
+		insertItemIngredient(insertItem(meal, 3, "RECIPE", null, null, recipe, "1"), own);
+		jdbc.update("DELETE FROM app_user WHERE id = ?", coach);
+		assertThat(count("meal_plan") + count("meal_plan_day") + count("meal") + count("meal_item")
+				+ count("meal_item_ingredient") + count("recipe") + count("recipe_ingredient")).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food WHERE id = ?", Integer.class, own)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food WHERE id = ?", Integer.class, library)).isOne();
+	}
+
 }
