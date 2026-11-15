@@ -1,7 +1,7 @@
-# Domain Model – Fitness Platform (v0.22)
+# Domain Model – Fitness Platform (v0.23)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.22 – actualizat după deciziile din secțiunea 9 (ultimele: #43, compoziția corporală; #44, alimente, rețete și planuri alimentare; #45, biblioteca de alimente; #46, ingredientele rețetelor). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.23 – actualizat după deciziile din secțiunea 9 (ultimele: #43, compoziția corporală; #44, alimente, rețete și planuri alimentare; #45, biblioteca de alimente; #46, ingredientele rețetelor; #47, șabloanele de plan alimentar). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -379,7 +379,7 @@ Un **șablon** (`client_id IS NULL`) este un ciclu de `cycle_days` zile. La atri
 |---|---|---|
 | id | uuid PK | |
 | meal_plan_id | uuid FK `ON DELETE CASCADE` | |
-| day_index | smallint | de la 0; șablon `< cycle_days`, copie `< length_days`; UNIQUE (`meal_plan_id`, `day_index`) |
+| day_index | smallint | de la 0; șablon `< cycle_days`, copie `< length_days`; UNIQUE (`meal_plan_id`, `day_index`) `DEFERRABLE` (ștergerea unei zile mută zilele următoare cu o poziție, decizia #47) |
 | notes | text, null | |
 
 ### meal
@@ -400,12 +400,12 @@ O masă conține alimente simple și rețete, maximum 30 de elemente.
 | meal_id | uuid FK `ON DELETE CASCADE` | |
 | kind | varchar | `FOOD`, `RECIPE` |
 | position | smallint | |
-| food_id | uuid, null FK → food | setat dacă și numai dacă `kind = FOOD` |
+| food_id | uuid, null FK → food (`DEFERRABLE INITIALLY DEFERRED`) | setat dacă și numai dacă `kind = FOOD` |
 | quantity_g | numeric(6,1), null | `FOOD`: 1–5000 |
 | portion_count | numeric(4,2), null | `FOOD`: dacă s-a introdus în porții, 0,25–50 |
-| recipe_id | uuid, null FK → recipe | setat dacă și numai dacă `kind = RECIPE`; rețeta originală, **neschimbată** |
+| recipe_id | uuid, null FK → recipe (`DEFERRABLE INITIALLY DEFERRED`) | setat dacă și numai dacă `kind = RECIPE`; rețeta originală, **neschimbată** |
 | servings | numeric(4,2), null | `RECIPE`: 0,25–20 |
-| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric | valorile curente (`RECIPE`: suma ingredientelor nescoase) |
+| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric(10,1) | valorile curente (`RECIPE`: suma ingredientelor nescoase) |
 | original_quantity_g, original_portion_count, original_servings | numeric, null | valorile planificate; null = adăugat de client |
 | added_by_client | boolean | |
 | is_removed | boolean | scos de client (rămâne vizibil coach-ului) |
@@ -418,14 +418,14 @@ Când o rețetă intră într-o masă, ingredientele ei se **copiază** aici, sc
 |---|---|---|
 | id | uuid PK | |
 | meal_item_id | uuid FK `ON DELETE CASCADE` | elementul `RECIPE` |
-| food_id | uuid FK → food | |
-| source_recipe_ingredient_id | uuid, null FK `ON DELETE SET NULL` | |
-| quantity_g | numeric(6,1) | gramaj curent |
+| food_id | uuid FK → food (`DEFERRABLE INITIALLY DEFERRED`) | |
+| source_recipe_ingredient_id | uuid, null FK `ON DELETE SET NULL` | informativ: o salvare a rețetei recreează ingredientele ei, deci legătura devine null; nimic nu depinde de ea |
+| quantity_g | numeric(8,1) | gramaj curent (0–100000: ingredientul unei rețete scalat la porții) |
 | portion_count | numeric(4,2), null | |
-| original_quantity_g | numeric, null | gramajul planificat; null = adăugat de client |
+| original_quantity_g | numeric(8,1), null | gramajul planificat; null = adăugat de client |
 | added_by_client | boolean | |
 | is_removed | boolean | scos de client |
-| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric | recalculat la fiecare modificare |
+| kcal, protein_g, carbs_g, fat_g, fibre_g | numeric(8,1) | recalculat la fiecare modificare |
 | modified_by | uuid, null FK → app_user `ON DELETE SET NULL` | |
 | modified_at | timestamptz, null | |
 | position | smallint | |
@@ -437,6 +437,8 @@ Când o rețetă intră într-o masă, ingredientele ei se **copiază** aici, sc
 - Clientul scoate un element planificat cu `is_removed = true`; unul adăugat de el se șterge.
 - **Ferestre de editare** (fusul clientului): clientul editează de ieri înainte, coach-ul de azi înainte; zilele mai vechi sunt doar pentru citire (409 `DAY_LOCKED`). Ultima modificare câștigă.
 - Acces după #31 / #40: scrieri doar cu relație `ACTIVE`; `PAUSED` doar citire; coach-ul vede doar planurile pe care le deține.
+
+**Șabloane (6a, decizia #47):** o masă dintr-un șablon conține alimentele proprii nesterse ale coach-ului, alimente din bibliotecă și rețetele proprii nesterse ale coach-ului (un aliment sau o rețetă ștearsă deja prezentă în zi poate rămâne). Un element `RECIPE` dintr-un șablon are doar număr de porții: ingredientele se copiază scalate și sunt doar pentru citire în șablon (modificarea lor vine cu copia clientului, 6b). Salvarea unei zile o înlocuiește complet și refotografiază toate elementele din alimentele și rețetele curente. Zilele ciclului se adaugă la sfârșit, se duplică la sfârșit sau se șterg (următoarele se mută cu o poziție; ultima zi rămasă nu se poate șterge). Cheile străine către `food` și `recipe` sunt `DEFERRABLE INITIALLY DEFERRED` (ștergerea contului coach-ului / clientului elimină în același timp planurile și alimentele); de aceea ștergerea definitivă a unui aliment al clientului verifică explicit în service dacă e folosit (409 `FOOD_IN_USE`).
 
 **Vizibilitate coach:** modificările clientului sunt libere (fără aprobare), dar coach-ul le vede: API-ul expune valorile planificate și curente, elementele / ingredientele scoase și cele adăugate. Notificarea `RECIPE_CUSTOMIZED` vine cu slice-ul 8.
 
@@ -732,6 +734,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 44 | Alimente, rețete și planuri alimentare (5a, 5b, 6a, 6b) | Coach-ii și clienții își adaugă alimentele (biblioteca globală a venit ulterior, #45) (per 100 g: kcal, proteine, carbohidrați, grăsimi, fibre opționale; o porție numită opțională, ex. „1 baton = 50 g”). Alimentele coach-ului și rețetele `SHARED_WITH_CLIENTS` sunt vizibile clienților lui curenți; alimentele clientului doar lui și coach-ului curent; clienții nu creează rețete. Șablonul de plan alimentar este un ciclu de 1–14 zile; atribuirea (client `ACTIVE`, început de azi înainte, 1–90 de zile, fără suprapunere) face o copie completă pe zile datate, ciclul repetându-se. O masă conține alimente și rețete (`meal_item` înlocuiește `meal_recipe`; `meal_item_ingredient` înlocuiește `meal_recipe_ingredient`). Planul clientului **este** ce mănâncă: clientul își editează copia (gramaje, porții, scoate, adaugă), iar coach-ul vede diferențele față de plan. Clientul editează de ieri înainte, coach-ul de azi înainte. „Încheie” (doar după început; înainte planul se șterge) șterge zilele de după azi și scurtează `length_days` până azi. Fără jurnal alimentar separat, fără ținte și fără notificări în această versiune |
 | 45 | Biblioteca de alimente | ~150 de alimente globale (`source = SYSTEM`) livrate prin migrare Flyway, valori per 100 g după USDA FoodData Central (domeniu public), carbohidrații fără fibre (convenția UE); specialitățile românești după etichete tipice. Nume în engleză în `food`, română în `food_translation` (cu `portion_name`); API-ul răspunde în limba cererii (Accept-Language, altfel limba salvată a utilizatorului), căutarea acoperă ambele nume. Doar citire pentru toți; `POST /foods/{id}/copy` copiază un aliment din bibliotecă în alimentele proprii. Lista: `scope = ALL | MINE | LIBRARY`, `owner = LIBRARY` |
 | 46 | Ingredientele rețetelor (5b) | Ingredientele unei rețete sunt alimentele proprii nesterse ale coach-ului **și** alimentele din bibliotecă (`SYSTEM`), folosite direct, fără copiere. Un aliment șters de coach rămâne în rețetele care îl folosesc (API: `foodDeleted = true`) și poate rămâne la salvări, dar nu mai poate fi adăugat. Limba rețetei se setează la creare din limba cererii, fără câmp în editor. Modificarea unui aliment recalculează ingredientele și totalurile rețetelor care îl folosesc; dacă îi schimbă porția, ingredientele introduse în porții își păstrează gramele și pierd numărul de porții. O corectare prin migrare a unui aliment din bibliotecă trebuie să recalculeze și rețetele |
+| 47 | Șabloanele de plan alimentar (6a) | Mesele din șablon folosesc alimentele proprii nesterse ale coach-ului, alimente din bibliotecă și rețetele proprii nesterse. Elementul rețetă are doar porții (0,25–20), ingredientele copiate sunt doar pentru citire în șablon. Salvarea zilei înlocuiește ziua și refotografiază valorile. Zilele: adaugă la sfârșit, duplică la sfârșit, șterge oricare (mutare; ultima zi rămâne), maximum 14. FK-urile către `food` / `recipe` din plan sunt amânate (`DEFERRABLE INITIALLY DEFERRED`), iar `FOOD_IN_USE` se verifică explicit în service |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
