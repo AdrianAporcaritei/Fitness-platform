@@ -1,3 +1,4 @@
+import 'package:ana_fit_lab/core/api/generated/export.dart';
 import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +42,78 @@ Future<FakeApi> _pump(
 }
 
 void main() {
+  testWidgets('defaultsToMine', (t) async {
+    final api = await _pump(t, setup: (api) => api.on('GET', '/foods', _two));
+    final q = api.requests
+        .lastWhere((r) => r.method == 'GET' && r.path.endsWith('/foods'))
+        .queryParameters;
+    expect(q['scope'], 'MINE');
+    expect(find.text('All'), findsNothing);
+  });
+
+  FakeResponse libraryList(_) => FakeResponse.json(
+    200,
+    foodPageJson([foodJson(id: 'f1', name: 'Apple', owner: 'LIBRARY')]),
+  );
+
+  testWidgets('libraryFilterShowsLibrary', (t) async {
+    final api = await _pump(
+      t,
+      setup: (api) => api.on(
+        'GET',
+        '/foods',
+        (r) =>
+            r.queryParameters['scope'] == 'LIBRARY' ? libraryList(r) : _two(r),
+      ),
+    );
+    await t.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<FoodListScope>),
+        matching: find.text('Library'),
+      ),
+    );
+    await t.pumpAndSettle();
+    final q = api.requests
+        .lastWhere((r) => r.method == 'GET' && r.path.endsWith('/foods'))
+        .queryParameters;
+    expect(q['scope'], 'LIBRARY');
+    expect(find.text('Apple'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Chip), matching: find.text('Library')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('copyFromLibrary', (t) async {
+    final api = await _pump(
+      t,
+      setup: (api) {
+        api.on('GET', '/foods', libraryList);
+        api.on(
+          'POST',
+          '/foods/f1/copy',
+          (_) => FakeResponse.json(201, foodJson()),
+        );
+      },
+    );
+    await t.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<FoodListScope>),
+        matching: find.text('Library'),
+      ),
+    );
+    await t.pumpAndSettle();
+    final before = api.count('GET', '/foods');
+    await t.tap(find.byIcon(Icons.more_vert));
+    await t.pumpAndSettle();
+    expect(find.text('Delete food'), findsNothing);
+    await t.tap(find.text('Copy to my foods'));
+    await t.pumpAndSettle();
+    expect(api.count('POST', '/foods/f1/copy'), 1);
+    expect(find.text('Copied to your foods'), findsOneWidget);
+    expect(api.count('GET', '/foods'), before + 1);
+  });
+
   testWidgets('listsOnlyOwnFoods', (t) async {
     final api = await _pump(t, setup: (api) => api.on('GET', '/foods', _two));
     expect(find.text('Oats'), findsOneWidget);

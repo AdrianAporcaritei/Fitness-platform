@@ -1996,6 +1996,24 @@ class AppLocalizationsRo extends AppLocalizations {
   String get foodOwnerClient => 'Client';
 
   @override
+  String get foodOwnerLibrary => 'Bibliotecă';
+
+  @override
+  String get foodScopeAll => 'Toate';
+
+  @override
+  String get foodScopeMine => 'Ale mele';
+
+  @override
+  String get foodScopeLibrary => 'Bibliotecă';
+
+  @override
+  String get foodCopyToMine => 'Copiază în alimentele mele';
+
+  @override
+  String get foodCopied => 'Copiat în alimentele tale';
+
+  @override
   String get foodSearch => 'Caută alimente';
 
   @override

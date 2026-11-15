@@ -31,6 +31,9 @@ class FoodsRepository {
   Future<Food> update(String id, FoodRequest body) =>
       apiCall(() => _api.openapi.updateFood(id: id, body: body));
 
+  /// Copies a library food into the caller's own foods.
+  Future<Food> copy(String id) => apiCall(() => _api.openapi.copyFood(id: id));
+
   Future<void> delete(String id) =>
       apiCall(() => _api.openapi.deleteFood(id: id));
 }

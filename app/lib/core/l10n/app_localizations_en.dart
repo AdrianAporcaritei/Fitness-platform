@@ -1978,6 +1978,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodOwnerClient => 'Client';
 
   @override
+  String get foodOwnerLibrary => 'Library';
+
+  @override
+  String get foodScopeAll => 'All';
+
+  @override
+  String get foodScopeMine => 'Mine';
+
+  @override
+  String get foodScopeLibrary => 'Library';
+
+  @override
+  String get foodCopyToMine => 'Copy to my foods';
+
+  @override
+  String get foodCopied => 'Copied to your foods';
+
+  @override
   String get foodSearch => 'Search foods';
 
   @override

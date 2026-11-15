@@ -3668,6 +3668,42 @@ abstract class AppLocalizations {
   /// **'Client'**
   String get foodOwnerClient;
 
+  /// No description provided for @foodOwnerLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get foodOwnerLibrary;
+
+  /// No description provided for @foodScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get foodScopeAll;
+
+  /// No description provided for @foodScopeMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get foodScopeMine;
+
+  /// No description provided for @foodScopeLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get foodScopeLibrary;
+
+  /// No description provided for @foodCopyToMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to my foods'**
+  String get foodCopyToMine;
+
+  /// No description provided for @foodCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to your foods'**
+  String get foodCopied;
+
   /// No description provided for @foodSearch.
   ///
   /// In en, this message translates to:

@@ -13,13 +13,19 @@ class FoodListQuery {
     this.scope = FoodListScope.all,
   });
 
-  /// The coach's food list: only `q` and `page` (one-based) are in the URL.
+  /// The coach's food list: `q`, `scope` (`mine` or `library`) and `page`
+  /// (one-based) are in the URL.
   factory FoodListQuery.fromUri(Uri uri) {
     final params = uri.queryParameters;
     final page = int.tryParse(params['page'] ?? '');
     return FoodListQuery(
       search: params['q'] ?? '',
       page: page != null && page > 1 ? page - 1 : 0,
+      scope: switch (params['scope']) {
+        'mine' => FoodListScope.mine,
+        'library' => FoodListScope.valueLibrary,
+        _ => FoodListScope.all,
+      },
     );
   }
 
@@ -35,12 +41,18 @@ class FoodListQuery {
   /// The URL parameters; defaults are left out.
   Map<String, String> toQueryParameters() => {
     if (search.isNotEmpty) 'q': search,
+    if (scope == FoodListScope.mine) 'scope': 'mine',
+    if (scope == FoodListScope.valueLibrary) 'scope': 'library',
     if (page > 0) 'page': '${page + 1}',
   };
 
   /// A new search starts again at the first page.
   FoodListQuery withSearch(String value) =>
       FoodListQuery(search: value, clientId: clientId, scope: scope);
+
+  /// A new scope starts again at the first page.
+  FoodListQuery withScope(FoodListScope value) =>
+      FoodListQuery(search: search, clientId: clientId, scope: value);
 
   FoodListQuery withPage(int value) => FoodListQuery(
     search: search,

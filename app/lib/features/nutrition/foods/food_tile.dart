@@ -30,6 +30,7 @@ class FoodTile extends StatelessWidget {
     final ownerLabel = switch (food.owner) {
       FoodOwner.coach => l.foodOwnerCoach,
       FoodOwner.client => l.foodOwnerClient,
+      FoodOwner.valueLibrary => l.foodOwnerLibrary,
       _ => null,
     };
     const muted = TextStyle(color: AppTokens.textMuted);

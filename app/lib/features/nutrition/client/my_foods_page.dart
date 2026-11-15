@@ -13,6 +13,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../foods/food_form_dialog.dart';
 import '../foods/food_list_query.dart';
+import '../foods/food_scope_filter.dart';
 import '../foods/food_tile.dart';
 import '../foods/foods_repository.dart';
 
@@ -47,6 +48,26 @@ class _MyFoodsPageState extends ConsumerState<MyFoodsPage> {
   }
 
   void _setPage(int page) => setState(() => _query = _query.withPage(page));
+
+  Future<void> _copy(Food food) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(foodsRepositoryProvider).copy(food.id);
+      if (!mounted) return;
+      ref.invalidate(foodListProvider);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l.foodCopied)));
+    } catch (e) {
+      if (!mounted) return;
+      final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
+      if (error.code == 'FOOD_NOT_FOUND') ref.invalidate(foodListProvider);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
+    }
+  }
 
   Future<void> _delete(Food food) async {
     final l = AppLocalizations.of(context);
@@ -126,6 +147,16 @@ class _MyFoodsPageState extends ConsumerState<MyFoodsPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                FoodScopeFilter(
+                  value: _query.scope,
+                  options: const [
+                    FoodListScope.mine,
+                    FoodListScope.valueLibrary,
+                  ],
+                  onChanged: (s) =>
+                      setState(() => _query = _query.withScope(s)),
+                ),
                 const SizedBox(height: 16),
                 if (result.hasError && !result.isLoading)
                   _Message(
@@ -191,17 +222,26 @@ class _MyFoodsPageState extends ConsumerState<MyFoodsPage> {
               clipBehavior: Clip.antiAlias,
               child: FoodTile(
                 food: food,
-                onTap: () => showFoodFormDialog(context, initial: food),
+                showOwner: true,
+                onTap: food.owner == FoodOwner.valueLibrary
+                    ? null
+                    : () => showFoodFormDialog(context, initial: food),
                 trailing: PopupMenuButton<void>(
                   icon: const Icon(Icons.more_vert, color: AppTokens.textMuted),
                   itemBuilder: (_) => [
-                    PopupMenuItem(
-                      onTap: () => _delete(food),
-                      child: Text(
-                        l.foodDelete,
-                        style: const TextStyle(color: AppTokens.errorText),
+                    if (food.owner == FoodOwner.valueLibrary)
+                      PopupMenuItem(
+                        onTap: () => _copy(food),
+                        child: Text(l.foodCopyToMine),
+                      )
+                    else
+                      PopupMenuItem(
+                        onTap: () => _delete(food),
+                        child: Text(
+                          l.foodDelete,
+                          style: const TextStyle(color: AppTokens.errorText),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

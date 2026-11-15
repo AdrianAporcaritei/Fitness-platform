@@ -1,3 +1,4 @@
+import 'package:ana_fit_lab/core/api/generated/export.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,6 +22,80 @@ Map<String, dynamic> _lastQuery(FakeApi api) => api.requests
     .queryParameters;
 
 void main() {
+  testWidgets('libraryFilterRequestsLibraryScope', (t) async {
+    final api = await pumpCoach(
+      t,
+      location: _list,
+      setup: (api) => api.on('GET', '/foods', _two),
+    );
+    await t.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<FoodListScope>),
+        matching: find.text('Library'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(_lastQuery(api)['scope'], 'LIBRARY');
+    expect(currentLocation(t), '$_list?scope=library');
+  });
+
+  testWidgets('scopeFromUrl', (t) async {
+    final api = await pumpCoach(
+      t,
+      location: '$_list?scope=mine',
+      setup: (api) => api.on('GET', '/foods', _two),
+    );
+    expect(_lastQuery(api)['scope'], 'MINE');
+  });
+
+  FakeResponse libraryList(_) => FakeResponse.json(
+    200,
+    foodPageJson([foodJson(id: 'f1', name: 'Apple', owner: 'LIBRARY')]),
+  );
+
+  testWidgets('libraryTileShowsLabelAndCopyOnly', (t) async {
+    await pumpCoach(
+      t,
+      location: _list,
+      setup: (api) => api.on('GET', '/foods', libraryList),
+    );
+    expect(find.text('Library'), findsWidgets);
+    expect(
+      find.descendant(of: find.byType(Chip), matching: find.text('Library')),
+      findsOneWidget,
+    );
+    await t.tap(find.text('Apple'));
+    await t.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    await t.tap(find.byIcon(Icons.more_vert));
+    await t.pumpAndSettle();
+    expect(find.text('Copy to my foods'), findsOneWidget);
+    expect(find.text('Delete food'), findsNothing);
+    expect(find.text('Edit food'), findsNothing);
+  });
+
+  testWidgets('copyCallsEndpointAndReloads', (t) async {
+    final api = await pumpCoach(
+      t,
+      location: _list,
+      setup: (api) {
+        api.on('GET', '/foods', libraryList);
+        api.on(
+          'POST',
+          '/foods/f1/copy',
+          (_) => FakeResponse.json(201, foodJson()),
+        );
+      },
+    );
+    await t.tap(find.byIcon(Icons.more_vert));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Copy to my foods'));
+    await t.pumpAndSettle();
+    expect(api.count('POST', '/foods/f1/copy'), 1);
+    expect(find.text('Copied to your foods'), findsOneWidget);
+    expect(api.count('GET', '/foods'), 2);
+  });
+
   testWidgets('listsFoods', (t) async {
     await pumpCoach(
       t,
