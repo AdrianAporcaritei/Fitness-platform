@@ -1,10 +1,15 @@
 package com.anafitlab.backend.nutrition.service;
 
+import java.math.BigDecimal;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 import org.springframework.stereotype.Component;
 
 import com.anafitlab.backend.nutrition.entity.Food;
 import com.anafitlab.backend.nutrition.entity.Recipe;
 import com.anafitlab.backend.nutrition.entity.RecipeIngredient;
+import com.anafitlab.backend.nutrition.repository.RecipeIngredientRepository;
 
 /**
  * Fills the stored nutrient values of recipe ingredients and recipes.
@@ -15,6 +20,31 @@ import com.anafitlab.backend.nutrition.entity.RecipeIngredient;
  */
 @Component
 public class RecipeCalculator {
+
+	private final RecipeIngredientRepository ingredients;
+
+	RecipeCalculator(RecipeIngredientRepository ingredients) {
+		this.ingredients = ingredients;
+	}
+
+	/**
+	 * Recalculates every ingredient that uses the food (deleted recipes included) and the totals of their recipes.
+	 * An ingredient entered in portions keeps its grams, and loses its portion count, when the food's portion
+	 * changed or was removed.
+	 */
+	public void foodChanged(Food food, BigDecimal previousPortionG) {
+		boolean portionChanged = previousPortionG == null ? food.getPortionG() != null
+				: food.getPortionG() == null || previousPortionG.compareTo(food.getPortionG()) != 0;
+		Set<Recipe> affected = new LinkedHashSet<>();
+		for (RecipeIngredient i : ingredients.findByFoodId(food.getId())) {
+			if (portionChanged && i.getPortionCount() != null) {
+				i.setPortionCount(null);
+			}
+			applyValues(i, food);
+			affected.add(i.getRecipe());
+		}
+		affected.forEach(this::applyTotals);
+	}
 
 	/** Sets the five values of the ingredient from its grams and the food's per-100 g values. */
 	public void applyValues(RecipeIngredient ingredient, Food food) {

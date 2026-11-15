@@ -42,13 +42,16 @@ public class FoodService {
 
 	private final Clock clock;
 
+	private final RecipeCalculator recipeCalculator;
+
 	FoodService(FoodRepository foods, FoodListQuery query, CoachClientRepository links, ClientAccessPolicy access,
-			Clock clock) {
+			Clock clock, RecipeCalculator recipeCalculator) {
 		this.foods = foods;
 		this.query = query;
 		this.links = links;
 		this.access = access;
 		this.clock = clock;
+		this.recipeCalculator = recipeCalculator;
 	}
 
 	/** The caller's own foods, plus (scope ALL) their coach's or the given client's; see the contract. */
@@ -113,7 +116,9 @@ public class FoodService {
 	public FoodResponse update(CurrentUser caller, UUID id, FoodRequest request) {
 		Food food = loadOwn(caller, id);
 		checkCrossFields(request);
+		BigDecimal previousPortionG = food.getPortionG();
 		apply(food, request);
+		recipeCalculator.foodChanged(food, previousPortionG);
 		return FoodResponse.of(foods.saveAndFlush(food), FoodOwner.OWN);
 	}
 
