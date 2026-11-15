@@ -792,4 +792,37 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM food", Integer.class)).isZero();
 	}
 
+	private UUID insertSystemFoodRow() {
+		return jdbc.queryForObject("""
+				INSERT INTO food (name, kcal_100g, protein_100g, carbs_100g, fat_100g, source)
+				VALUES ('Oats', 1, 0, 0, 0, 'SYSTEM') RETURNING id
+				""", UUID.class);
+	}
+
+	@Test
+	void foodTranslationLocaleCheck() {
+		UUID food = insertSystemFoodRow();
+		assertThatThrownBy(() -> jdbc.update(
+				"INSERT INTO food_translation (food_id, locale, name) VALUES (?, 'de', 'Hafer')", food))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void foodTranslationPrimaryKey() {
+		UUID food = insertSystemFoodRow();
+		jdbc.update("INSERT INTO food_translation (food_id, locale, name) VALUES (?, 'ro', 'Ovaz')", food);
+		assertThatThrownBy(() -> jdbc.update(
+				"INSERT INTO food_translation (food_id, locale, name) VALUES (?, 'ro', 'Ovaz 2')", food))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void foodTranslationCascades() {
+		UUID food = insertSystemFoodRow();
+		jdbc.update("INSERT INTO food_translation (food_id, locale, name) VALUES (?, 'ro', 'Ovaz')", food);
+		jdbc.update("DELETE FROM food WHERE id = ?", food);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food_translation WHERE food_id = ?", Integer.class, food))
+				.isZero();
+	}
+
 }

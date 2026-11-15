@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -47,6 +48,11 @@ class FoodsTest extends IntegrationTestBase {
 
 	@Autowired
 	JdbcTemplate jdbc;
+
+	@BeforeEach
+	void withoutLibrary() {
+		jdbc.update("DELETE FROM food WHERE source = 'SYSTEM'");
+	}
 
 	private AppUser coach(String email) {
 		return fixtures.user(Role.COACH, UserStatus.ACTIVE, email);
