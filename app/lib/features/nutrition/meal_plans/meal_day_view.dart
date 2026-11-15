@@ -93,6 +93,21 @@ class _MealCard extends StatelessWidget {
   }
 }
 
+/// The tags next to an item's name: Recipe, Library, Deleted food and
+/// Deleted recipe.
+List<String> mealItemTags(
+  AppLocalizations l, {
+  required bool isRecipe,
+  FoodOwner? foodOwner,
+  bool foodDeleted = false,
+  bool recipeDeleted = false,
+}) => [
+  if (isRecipe) l.mealItemRecipe,
+  if (isRecipe && recipeDeleted) l.mealItemRecipeDeleted,
+  if (!isRecipe && foodOwner == FoodOwner.valueLibrary) l.foodOwnerLibrary,
+  if (!isRecipe && foodDeleted) l.recipeFoodDeleted,
+];
+
 class _ItemRow extends StatelessWidget {
   const _ItemRow({required this.item});
 
@@ -122,13 +137,13 @@ class _ItemRow extends StatelessWidget {
               ? l.mealItemServingsOne
               : l.mealItemServings(n.format(item.servings ?? 0)))
         : _foodAmount(n);
-    final tags = <String>[
-      if (isRecipe) l.mealItemRecipe,
-      if (isRecipe && item.recipeDeleted == true) l.mealItemRecipeDeleted,
-      if (!isRecipe && item.foodOwner == FoodOwner.valueLibrary)
-        l.foodOwnerLibrary,
-      if (!isRecipe && item.foodDeleted == true) l.recipeFoodDeleted,
-    ];
+    final tags = mealItemTags(
+      l,
+      isRecipe: isRecipe,
+      foodOwner: item.foodOwner,
+      foodDeleted: item.foodDeleted ?? false,
+      recipeDeleted: item.recipeDeleted ?? false,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

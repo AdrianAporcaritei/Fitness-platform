@@ -57,7 +57,7 @@ class IngredientDraft {
       foodDeleted: i.foodDeleted,
       portionName: i.portionName,
       portionG: i.portionG?.toDouble(),
-      amountText: _amountText(count ?? i.quantityG, decimalSeparator),
+      amountText: amountToText(count ?? i.quantityG, decimalSeparator),
       inPortions: count != null,
       saved: i,
     );
@@ -296,20 +296,45 @@ RecipeIngredientRequest? _ingredient(
   String path,
   Map<String, String> errors,
 ) {
-  final field = d.inPortions ? '$path.portionCount' : '$path.quantityG';
-  if (d.amountText.trim().isEmpty) {
+  final amount = parseFoodAmount(
+    amountText: d.amountText,
+    inPortions: d.inPortions,
+    portionG: d.portionG,
+    path: path,
+    errors: errors,
+  );
+  if (amount == null) return null;
+  return RecipeIngredientRequest(
+    foodId: d.foodId,
+    quantityG: amount.quantityG,
+    portionCount: amount.portionCount,
+  );
+}
+
+/// The amount of a food as typed, checked like the server does (see
+/// [_ingredient]): exactly one of the two values is set. On a problem sets
+/// the error code at `$path.quantityG` / `$path.portionCount` and returns
+/// null.
+({double? quantityG, double? portionCount})? parseFoodAmount({
+  required String amountText,
+  required bool inPortions,
+  required double? portionG,
+  required String path,
+  required Map<String, String> errors,
+}) {
+  final field = inPortions ? '$path.portionCount' : '$path.quantityG';
+  if (amountText.trim().isEmpty) {
     errors[field] = 'REQUIRED';
     return null;
   }
-  final value = parseDecimal(d.amountText);
-  if (d.inPortions) {
-    final portionG = d.portionG;
+  final value = parseDecimal(amountText);
+  if (inPortions) {
     if (portionG == null) {
       errors[field] = 'NO_PORTION';
       return null;
     }
-    final count = value == null ? null : _round(value, 2);
-    final grams = count == null ? null : _round(portionG * count, 1);
+    final count = value == null ? null : roundTo(value, 2);
+    final grams = count == null ? null : roundTo(portionG * count, 1);
     if (count == null ||
         count < 0.25 ||
         count > 50 ||
@@ -318,23 +343,24 @@ RecipeIngredientRequest? _ingredient(
       errors[field] = 'OUT_OF_RANGE';
       return null;
     }
-    return RecipeIngredientRequest(foodId: d.foodId, portionCount: count);
+    return (quantityG: null, portionCount: count);
   }
-  final grams = value == null ? null : _round(value, 1);
+  final grams = value == null ? null : roundTo(value, 1);
   if (grams == null || grams < 1 || grams > 5000) {
     errors[field] = 'OUT_OF_RANGE';
     return null;
   }
-  return RecipeIngredientRequest(foodId: d.foodId, quantityG: grams);
+  return (quantityG: grams, portionCount: null);
 }
 
-double _round(double v, int decimals) {
+/// [v] rounded half up to [decimals] (1 or 2) places.
+double roundTo(double v, int decimals) {
   final f = decimals == 1 ? 10 : 100;
   return (v * f).round() / f;
 }
 
 /// "80", "12.5" or "1.25" (with [separator]).
-String _amountText(num v, String separator) {
+String amountToText(num v, String separator) {
   final d = v.toDouble();
   final text = d == d.roundToDouble() ? '${d.round()}' : '$d';
   return text.replaceAll('.', separator);

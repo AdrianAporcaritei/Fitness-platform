@@ -800,5 +800,21 @@
   "mealItemRecipe": "Rețetă",
   "mealItemRecipeDeleted": "Rețetă ștearsă",
   "mealPlanBackToList": "Înapoi la planurile alimentare",
-  "mealItemServingsOne": "1 porție"
+  "mealItemServingsOne": "1 porție",
+  "mealDayEditorTitle": "Ziua {n} · {plan}",
+  "@mealDayEditorTitle": {"placeholders": {"n": {"type": "int"}, "plan": {"type": "String"}}},
+  "mealDayNotes": "Note (opțional)",
+  "mealAdd": "Adaugă o masă",
+  "mealRemove": "Scoate masa",
+  "mealType": "Masa",
+  "mealName": "Nume (opțional)",
+  "mealTime": "Ora (HH:mm)",
+  "mealTimeInvalid": "Folosește HH:mm, ex. 08:30",
+  "mealAddFood": "Adaugă aliment",
+  "mealAddRecipe": "Adaugă rețetă",
+  "mealItemRemove": "Scoate",
+  "mealItemServingsField": "Porții",
+  "mealDaySaved": "Zi salvată",
+  "mealDayTotalsOnSave": "Valorile se calculează la salvare.",
+  "mealDayBackToPlan": "Înapoi la plan"
 }

@@ -4201,6 +4201,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 serving'**
   String get mealItemServingsOne;
+
+  /// No description provided for @mealDayEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {n} · {plan}'**
+  String mealDayEditorTitle(int n, String plan);
+
+  /// No description provided for @mealDayNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get mealDayNotes;
+
+  /// No description provided for @mealAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add meal'**
+  String get mealAdd;
+
+  /// No description provided for @mealRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove meal'**
+  String get mealRemove;
+
+  /// No description provided for @mealType.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get mealType;
+
+  /// No description provided for @mealName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get mealName;
+
+  /// No description provided for @mealTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time (HH:mm)'**
+  String get mealTime;
+
+  /// No description provided for @mealTimeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use HH:mm, e.g. 08:30'**
+  String get mealTimeInvalid;
+
+  /// No description provided for @mealAddFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get mealAddFood;
+
+  /// No description provided for @mealAddRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Add recipe'**
+  String get mealAddRecipe;
+
+  /// No description provided for @mealItemRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get mealItemRemove;
+
+  /// No description provided for @mealItemServingsField.
+  ///
+  /// In en, this message translates to:
+  /// **'Servings'**
+  String get mealItemServingsField;
+
+  /// No description provided for @mealDaySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Day saved'**
+  String get mealDaySaved;
+
+  /// No description provided for @mealDayTotalsOnSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals are calculated when you save.'**
+  String get mealDayTotalsOnSave;
+
+  /// No description provided for @mealDayBackToPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to plan'**
+  String get mealDayBackToPlan;
 }
 
 class _AppLocalizationsDelegate

@@ -2276,4 +2276,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mealItemServingsOne => '1 serving';
+
+  @override
+  String mealDayEditorTitle(int n, String plan) {
+    return 'Day $n · $plan';
+  }
+
+  @override
+  String get mealDayNotes => 'Notes (optional)';
+
+  @override
+  String get mealAdd => 'Add meal';
+
+  @override
+  String get mealRemove => 'Remove meal';
+
+  @override
+  String get mealType => 'Meal';
+
+  @override
+  String get mealName => 'Name (optional)';
+
+  @override
+  String get mealTime => 'Time (HH:mm)';
+
+  @override
+  String get mealTimeInvalid => 'Use HH:mm, e.g. 08:30';
+
+  @override
+  String get mealAddFood => 'Add food';
+
+  @override
+  String get mealAddRecipe => 'Add recipe';
+
+  @override
+  String get mealItemRemove => 'Remove';
+
+  @override
+  String get mealItemServingsField => 'Servings';
+
+  @override
+  String get mealDaySaved => 'Day saved';
+
+  @override
+  String get mealDayTotalsOnSave => 'Totals are calculated when you save.';
+
+  @override
+  String get mealDayBackToPlan => 'Back to plan';
 }

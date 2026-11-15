@@ -2303,4 +2303,51 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mealItemServingsOne => '1 porție';
+
+  @override
+  String mealDayEditorTitle(int n, String plan) {
+    return 'Ziua $n · $plan';
+  }
+
+  @override
+  String get mealDayNotes => 'Note (opțional)';
+
+  @override
+  String get mealAdd => 'Adaugă o masă';
+
+  @override
+  String get mealRemove => 'Scoate masa';
+
+  @override
+  String get mealType => 'Masa';
+
+  @override
+  String get mealName => 'Nume (opțional)';
+
+  @override
+  String get mealTime => 'Ora (HH:mm)';
+
+  @override
+  String get mealTimeInvalid => 'Folosește HH:mm, ex. 08:30';
+
+  @override
+  String get mealAddFood => 'Adaugă aliment';
+
+  @override
+  String get mealAddRecipe => 'Adaugă rețetă';
+
+  @override
+  String get mealItemRemove => 'Scoate';
+
+  @override
+  String get mealItemServingsField => 'Porții';
+
+  @override
+  String get mealDaySaved => 'Zi salvată';
+
+  @override
+  String get mealDayTotalsOnSave => 'Valorile se calculează la salvare.';
+
+  @override
+  String get mealDayBackToPlan => 'Înapoi la plan';
 }

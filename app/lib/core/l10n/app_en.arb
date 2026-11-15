@@ -892,5 +892,21 @@
   "mealItemRecipe": "Recipe",
   "mealItemRecipeDeleted": "Deleted recipe",
   "mealPlanBackToList": "Back to meal plans",
-  "mealItemServingsOne": "1 serving"
+  "mealItemServingsOne": "1 serving",
+  "mealDayEditorTitle": "Day {n} · {plan}",
+  "@mealDayEditorTitle": {"placeholders": {"n": {"type": "int"}, "plan": {"type": "String"}}},
+  "mealDayNotes": "Notes (optional)",
+  "mealAdd": "Add meal",
+  "mealRemove": "Remove meal",
+  "mealType": "Meal",
+  "mealName": "Name (optional)",
+  "mealTime": "Time (HH:mm)",
+  "mealTimeInvalid": "Use HH:mm, e.g. 08:30",
+  "mealAddFood": "Add food",
+  "mealAddRecipe": "Add recipe",
+  "mealItemRemove": "Remove",
+  "mealItemServingsField": "Servings",
+  "mealDaySaved": "Day saved",
+  "mealDayTotalsOnSave": "Totals are calculated when you save.",
+  "mealDayBackToPlan": "Back to plan"
 }

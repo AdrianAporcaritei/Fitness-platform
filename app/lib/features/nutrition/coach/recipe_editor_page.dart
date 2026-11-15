@@ -8,7 +8,6 @@ import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/web/leave_warning.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import '../../coach/workouts/library/draft_text_field.dart';
 import '../../coach/workouts/library/unsaved_changes.dart';
@@ -46,7 +45,8 @@ class RecipeEditorPage extends ConsumerStatefulWidget {
   ConsumerState<RecipeEditorPage> createState() => _RecipeEditorPageState();
 }
 
-class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
+class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
+    with UnsavedChangesReporter {
   /// The edited recipe; null until an existing recipe has loaded.
   RecipeDraft? _draft;
 
@@ -64,13 +64,9 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
   /// An error with no field on screen.
   String? _formError;
 
-  /// Kept from [initState]: `ref` cannot be used in [dispose].
-  late final UnsavedChanges _unsaved;
-
   @override
   void initState() {
     super.initState();
-    _unsaved = ref.read(unsavedChangesProvider.notifier);
     _reset();
   }
 
@@ -78,16 +74,6 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
   void didUpdateWidget(RecipeEditorPage old) {
     super.didUpdateWidget(old);
     if (old.id != widget.id) _reset();
-  }
-
-  @override
-  void dispose() {
-    // A provider cannot change while the tree is being finalized: drop the
-    // browser warning now and clear the flag right after.
-    setLeaveWarning(false);
-    final unsaved = _unsaved;
-    Future.microtask(() => unsaved.set(false));
-    super.dispose();
   }
 
   void _reset() {
@@ -101,21 +87,11 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
 
   // -------------------------------------------------------- unsaved changes
 
-  bool get _changed {
+  @override
+  bool get hasUnsavedChanges {
     final draft = _draft;
     final loaded = _loaded;
     return draft != null && loaded != null && !draft.sameContentAs(loaded);
-  }
-
-  /// Reports [_changed] to [unsavedChangesProvider] (and so to the leave
-  /// guard) after this frame; a provider cannot change during build.
-  void _reportChanges() {
-    if (_changed == ref.read(unsavedChangesProvider)) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _changed != ref.read(unsavedChangesProvider)) {
-        _unsaved.set(_changed);
-      }
-    });
   }
 
   // ---------------------------------------------------------------- editing
@@ -178,7 +154,7 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
       if (id == null) {
         // Leaving on purpose: the route's `onExit` must not ask.
         _loaded = _draft;
-        _unsaved.set(false);
+        unsavedNotifier.set(false);
         context.go(Routes.coachRecipe(saved.id));
         return;
       }
@@ -268,7 +244,7 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
         );
       }
     }
-    _reportChanges();
+    reportUnsavedChanges();
     final draft = _draft;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -552,7 +528,7 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
             style: Theme.of(context).textTheme.titleSmall
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
-          if (recipe == null || _changed)
+          if (recipe == null || hasUnsavedChanges)
             Text(l.recipeTotalsOnSave, style: muted)
           else ...[
             Text('${n.format(recipe.kcal)} kcal'),
