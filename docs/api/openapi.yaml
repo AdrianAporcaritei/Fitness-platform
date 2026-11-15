@@ -4835,7 +4835,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/MealPlan'
         '400':
-          description: Validation failed (REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, ONE_AMOUNT, NO_PORTION, NOT_ALLOWED, FOOD_NOT_ALLOWED or RECIPE_NOT_ALLOWED, on fields such as name, meals[0].items[1].quantityG, meals[0].items[1].foodId or meals[0].items[1].recipeId) or MALFORMED_REQUEST.
+          description: Validation failed (REQUIRED, TOO_LONG, OUT_OF_RANGE, TOO_MANY, ONE_AMOUNT, NO_PORTION, NOT_ALLOWED, FOOD_NOT_ALLOWED or RECIPE_NOT_ALLOWED, on fields such as name, meals[0].items[1].quantityG, meals[0].items[1].foodId or meals[0].items[1].recipeId) or MALFORMED_REQUEST (also when dayIndex is not an integer).
           content:
             application/problem+json:
               schema:

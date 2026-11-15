@@ -75,11 +75,13 @@ public class MealPlanCalculator {
 		return new Nutrients(i.getKcal(), i.getProteinG(), i.getCarbsG(), i.getFatG(), i.getFibreG());
 	}
 
-	/** The sum of the items' stored values. */
+	/** The sum of the stored values of the items that are not removed. */
 	public static Nutrients totals(Collection<MealItem> items) {
 		Nutrients sum = NONE;
 		for (MealItem item : items) {
-			sum = sum.plus(values(item));
+			if (!item.getRemoved()) {
+				sum = sum.plus(values(item));
+			}
 		}
 		return sum;
 	}

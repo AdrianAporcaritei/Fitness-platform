@@ -4,12 +4,19 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 
 import com.anafitlab.backend.nutrition.entity.MealPlan;
+
+import jakarta.persistence.LockModeType;
 
 public interface MealPlanRepository extends JpaRepository<MealPlan, UUID> {
 
 	/** A coach's own template (client copies have a client id and are not found). */
 	Optional<MealPlan> findByIdAndCoachIdAndClientIdIsNull(UUID id, UUID coachId);
+
+	/** The same template, locked so concurrent day changes on it queue up. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<MealPlan> findForUpdateByIdAndCoachIdAndClientIdIsNull(UUID id, UUID coachId);
 
 }
