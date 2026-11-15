@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.hibernate.annotations.BatchSize;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -93,6 +95,7 @@ public class MealItem {
 
 	@OneToMany(mappedBy = "mealItem", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("position")
+	@BatchSize(size = 100)
 	private List<MealItemIngredient> ingredients = new ArrayList<>();
 
 	public UUID getId() {

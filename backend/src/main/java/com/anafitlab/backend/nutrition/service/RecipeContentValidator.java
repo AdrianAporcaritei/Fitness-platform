@@ -21,10 +21,6 @@ public class RecipeContentValidator {
 
 	static final int MAX_INGREDIENTS = 50;
 
-	private static final BigDecimal MIN_GRAMS = BigDecimal.ONE;
-
-	private static final BigDecimal MAX_GRAMS = BigDecimal.valueOf(5000);
-
 	public record ResolvedIngredient(Food food, BigDecimal quantityG, BigDecimal portionCount) {
 	}
 
@@ -51,25 +47,7 @@ public class RecipeContentValidator {
 			if (food == null || !allowedFoodIds.contains(item.foodId())) {
 				errors.add(new FieldViolation(path + ".foodId", "FOOD_NOT_ALLOWED"));
 			}
-			BigDecimal grams = item.quantityG();
-			if (item.quantityG() != null && item.portionCount() != null) {
-				errors.add(new FieldViolation(path + ".portionCount", "ONE_AMOUNT"));
-				grams = null;
-			}
-			else if (item.quantityG() == null && item.portionCount() == null) {
-				errors.add(new FieldViolation(path + ".quantityG", "REQUIRED"));
-			}
-			else if (item.portionCount() != null && food != null) {
-				if (food.getPortionG() == null) {
-					errors.add(new FieldViolation(path + ".portionCount", "NO_PORTION"));
-				}
-				else {
-					grams = NutritionMath.gramsFromPortions(food.getPortionG(), item.portionCount());
-					if (grams.compareTo(MIN_GRAMS) < 0 || grams.compareTo(MAX_GRAMS) > 0) {
-						errors.add(new FieldViolation(path + ".portionCount", "OUT_OF_RANGE"));
-					}
-				}
-			}
+			BigDecimal grams = FoodAmounts.grams(food, item.quantityG(), item.portionCount(), path, errors);
 			resolved.add(new ResolvedIngredient(food, grams, item.portionCount()));
 		}
 		if (!errors.isEmpty()) {

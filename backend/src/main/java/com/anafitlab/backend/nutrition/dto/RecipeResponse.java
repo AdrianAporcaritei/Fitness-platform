@@ -24,7 +24,7 @@ public record RecipeResponse(UUID id, String title, String language, String desc
 	}
 
 	private static RecipeIngredientResponse ingredient(RecipeIngredient i, FoodRef ref, UUID callerId) {
-		FoodOwner owner = ref.library() ? FoodOwner.LIBRARY : callerId.equals(ref.ownerId()) ? FoodOwner.OWN : FoodOwner.COACH;
+		FoodOwner owner = FoodOwner.relativeTo(ref.library(), ref.ownerId(), callerId);
 		return new RecipeIngredientResponse(i.getId(), i.getFoodId(), ref.name(), owner, ref.deleted(),
 				ref.portionName(), ref.portionG(), i.getQuantityG(), i.getPortionCount(), i.getKcal(), i.getProteinG(),
 				i.getCarbsG(), i.getFatG(), i.getFibreG());
