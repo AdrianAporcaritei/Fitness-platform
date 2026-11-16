@@ -13,8 +13,18 @@ FakeResponse _two(_) => FakeResponse.json(
   200,
   recipePageJson([
     recipeSummaryJson(id: 'r1', title: 'Overnight oats'),
-    recipeSummaryJson(id: 'r2', title: 'Lentil soup', servings: 4),
+    recipeSummaryJson(id: 'r2', title: 'Lentil soup', servings: 4, kcal: 98.2),
   ]),
+);
+
+const _longTitle =
+    'Overnight oats with chia seeds, Greek yogurt, blueberries, '
+    'toasted almonds and a drizzle of honey';
+
+/// The text [text] inside the recipe row titled [title].
+Finder _inRow(String title, String text) => find.descendant(
+  of: find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
+  matching: find.text(text),
 );
 
 Map<String, dynamic> _lastQuery(FakeApi api) => api.requests
@@ -26,12 +36,13 @@ Future<FakeApi> _pump(
   String locale = 'en',
   double width = 1000,
   List<RecipeSummary?>? picked,
+  FakeHandler recipes = _two,
 }) async {
   t.view.physicalSize = Size(width, 900);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final api = FakeApi();
-  api.on('GET', '/recipes', _two);
+  api.on('GET', '/recipes', recipes);
   await t.pumpWidget(
     ProviderScope(
       overrides: await testOverrides(api: api),
@@ -64,8 +75,10 @@ void main() {
     expect(find.text('Choose a recipe'), findsOneWidget);
     expect(find.text('Overnight oats'), findsOneWidget);
     expect(find.text('Lentil soup'), findsOneWidget);
-    expect(find.text('4 servings'), findsOneWidget);
-    expect(find.text('155.6 kcal per serving'), findsWidgets);
+    expect(_inRow('Overnight oats', '2 servings'), findsOneWidget);
+    expect(_inRow('Overnight oats', '155.6 kcal per serving'), findsOneWidget);
+    expect(_inRow('Lentil soup', '4 servings'), findsOneWidget);
+    expect(_inRow('Lentil soup', '98.2 kcal per serving'), findsOneWidget);
   });
 
   testWidgets('searchSendsQuery', (t) async {
@@ -86,9 +99,30 @@ void main() {
   });
 
   testWidgets('fitsAt390px', (t) async {
-    await _pump(t, locale: 'ro', width: 390);
+    await _pump(
+      t,
+      locale: 'ro',
+      width: 390,
+      recipes: (_) => FakeResponse.json(
+        200,
+        recipePageJson([
+          recipeSummaryJson(id: 'r1', title: _longTitle),
+          recipeSummaryJson(
+            id: 'r2',
+            title: 'Lentil soup',
+            servings: 4,
+            kcal: 98.2,
+          ),
+        ]),
+      ),
+    );
     expect(t.takeException(), isNull);
     expect(find.text('Alege o rețetă'), findsOneWidget);
-    expect(find.text('Overnight oats'), findsOneWidget);
+    expect(find.text(_longTitle), findsOneWidget);
+    expect(_inRow(_longTitle, '2 porții'), findsOneWidget);
+    expect(_inRow(_longTitle, '155,6 kcal pe porție'), findsOneWidget);
+    expect(_inRow('Lentil soup', '4 porții'), findsOneWidget);
+    expect(_inRow('Lentil soup', '98,2 kcal pe porție'), findsOneWidget);
+    expect(t.getSize(find.text(_longTitle)).width, lessThanOrEqualTo(390));
   });
 }

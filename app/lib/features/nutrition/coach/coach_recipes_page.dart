@@ -97,6 +97,8 @@ class _CoachRecipesPageState extends ConsumerState<CoachRecipesPage> {
       ref.invalidate(recipeListProvider);
     } catch (e) {
       if (!mounted) return;
+      // The recipe may be gone already (another tab): drop the stale row.
+      ref.invalidate(recipeListProvider);
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
       messenger
         ..hideCurrentSnackBar()

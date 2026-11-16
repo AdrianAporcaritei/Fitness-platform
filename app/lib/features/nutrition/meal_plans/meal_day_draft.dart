@@ -81,7 +81,8 @@ class MealItemDraft {
         saved: i,
       );
     }
-    final count = i.portionCount;
+    // A food that lost its portion since the save starts in grams.
+    final count = _savedInPortions(i) ? i.portionCount : null;
     return MealItemDraft(
       kind: MealItemKind.food,
       foodId: i.foodId,
@@ -131,10 +132,16 @@ class MealItemDraft {
       final servings = parseDecimal(servingsText);
       return servings != null && servings == s.servings;
     }
-    if (inPortions != (s.portionCount != null)) return false;
+    final savedPortions = _savedInPortions(s);
+    if (inPortions != savedPortions) return false;
     final amount = parseDecimal(amountText);
-    return amount != null && amount == (s.portionCount ?? s.quantityG);
+    return amount != null &&
+        amount == (savedPortions ? s.portionCount : s.quantityG);
   }
+
+  /// The saved item counts portions and its food still has one.
+  static bool _savedInPortions(MealItem i) =>
+      i.portionCount != null && i.portionName != null && i.portionG != null;
 
   MealItemDraft withAmount(String text) => _copy(amountText: text);
 

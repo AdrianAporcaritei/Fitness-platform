@@ -61,4 +61,29 @@ void main() {
     await _pump(t, errorText: 'Too much');
     expect(find.text('Too much'), findsOneWidget);
   });
+
+  testWidgets('emptyErrorMarksFieldWithoutText', (t) async {
+    InputDecoration decoration() =>
+        t.widget<InputDecorator>(find.byType(InputDecorator)).decoration;
+    Finder texts() => find.descendant(
+      of: find.byType(FoodAmountInput),
+      matching: find.byType(Text),
+    );
+
+    await _pump(t);
+    expect(decoration().error, isNull);
+    expect(texts(), findsNothing);
+
+    await _pump(t, errorText: '');
+    expect(decoration().error, isNotNull);
+    expect(texts(), findsNothing);
+  });
+
+  testWidgets('decimalCommaPassesRawText', (t) async {
+    final amounts = <String>[];
+    await _pump(t, amounts: amounts);
+    await t.enterText(find.byType(TextField), '12,5');
+    await t.pump();
+    expect(amounts.last, '12,5');
+  });
 }

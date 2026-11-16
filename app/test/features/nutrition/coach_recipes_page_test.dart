@@ -126,6 +126,31 @@ void main() {
     expect(api.count('GET', '/recipes'), 2);
   });
 
+  testWidgets('deleteFailureShowsErrorAndRefreshes', (t) async {
+    final api = await pumpCoach(
+      t,
+      location: _list,
+      setup: (api) {
+        api.on('GET', '/recipes', _two);
+        api.on(
+          'DELETE',
+          '/recipes/r1',
+          (_) => FakeResponse.json(404, {'code': 'RECIPE_NOT_FOUND'}),
+        );
+      },
+    );
+    await t.tap(find.byIcon(Icons.more_vert).first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Delete recipe'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Delete recipe'));
+    await t.pumpAndSettle();
+    expect(api.count('DELETE', '/recipes/r1'), 1);
+    expect(find.text('Recipe not found.'), findsOneWidget);
+    // The recipe may be gone already (another tab): the list reloads.
+    expect(api.count('GET', '/recipes'), 2);
+  });
+
   testWidgets('showsEmptyState', (t) async {
     await pumpCoach(
       t,

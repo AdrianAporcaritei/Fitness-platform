@@ -172,4 +172,25 @@ void main() {
       isTrue,
     );
   });
+
+  test('portionItemWhosePortionWasRemovedStartsInGrams', () {
+    // Saved as 1.5 portions of 50 g; the food has since lost its portion.
+    final item = MealItem.fromJson(
+      mealItemJson(quantityG: 75, portionCount: 1.5),
+    );
+    final draft = MealItemDraft.fromItem(item, decimalSeparator: ',');
+    expect(draft.hasPortion, isFalse);
+    expect(draft.inPortions, isFalse);
+    expect(draft.amountText, '75');
+    expect(draft.showsSaved, isTrue);
+    final errors = <String, String>{};
+    final r = _day([
+      _meal([draft]),
+    ]).toRequest(errors);
+    expect(errors, isEmpty);
+    final i = r!.meals.single.items.single;
+    expect(i.quantityG, 75);
+    expect(i.portionCount, isNull);
+    expect(draft.withAmount('80').showsSaved, isFalse);
+  });
 }

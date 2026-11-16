@@ -166,7 +166,9 @@ class _MealDayEditorPageState extends ConsumerState<MealDayEditorPage>
           .read(mealPlansRepositoryProvider)
           .saveDay(widget.id, widget.dayIndex, body);
       if (!mounted) return;
-      ref.invalidate(mealPlanProvider(widget.id));
+      ref
+        ..invalidate(mealPlanProvider(widget.id))
+        ..invalidate(mealPlanListProvider);
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l.mealDaySaved)));

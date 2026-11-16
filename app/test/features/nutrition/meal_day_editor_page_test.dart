@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ana_fit_lab/core/api/generated/export.dart' hide MealPlanPage;
 
+import 'package:ana_fit_lab/core/routing/router.dart';
 import 'package:ana_fit_lab/features/nutrition/meal_plans/meal_day_draft.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -203,6 +204,21 @@ void main() {
     expect(_text(t, _field('meals[0].time')), '08:30');
     expect(_text(t, _itemField('Oats')), '80.4');
     expect(api.count('GET', '/meal-plans/mp1'), 2);
+  });
+
+  testWidgets('savingRefreshesTemplateList', (t) async {
+    final api = await _pump(t, put: (_) => FakeResponse.json(200, _plan()));
+    // The list page sits under the editor in the route stack.
+    final listLoads = api.count('GET', '/meal-plans');
+    expect(listLoads, 1);
+    await _type(t, _field('notes'), 'Changed');
+    await _tap(t, find.widgetWithText(FilledButton, 'Save'));
+    expect(find.text('Day saved'), findsOneWidget);
+    // Back on the list, it is reloaded (it is ordered by last change).
+    appContainer(t).read(routerProvider).go('/coach/nutrition/meal-plans');
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/nutrition/meal-plans');
+    expect(api.count('GET', '/meal-plans'), listLoads + 1);
   });
 
   testWidgets('addFoodAndRecipe', (t) async {
