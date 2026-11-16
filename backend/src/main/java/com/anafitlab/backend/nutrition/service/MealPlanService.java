@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.common.util.DuplicateNames;
 import com.anafitlab.backend.nutrition.dto.MealItemRequest;
 import com.anafitlab.backend.nutrition.dto.MealPlanDetailsRequest;
 import com.anafitlab.backend.nutrition.dto.MealPlanPage;
@@ -27,7 +28,6 @@ import com.anafitlab.backend.nutrition.dto.MealPlanDayRequest;
 import com.anafitlab.backend.nutrition.dto.MealPlanResponse;
 import com.anafitlab.backend.nutrition.dto.MealRequest;
 import com.anafitlab.backend.nutrition.entity.Food;
-import com.anafitlab.backend.nutrition.entity.FoodSource;
 import com.anafitlab.backend.nutrition.entity.Meal;
 import com.anafitlab.backend.nutrition.entity.MealItem;
 import com.anafitlab.backend.nutrition.entity.MealItemKind;
@@ -41,7 +41,6 @@ import com.anafitlab.backend.nutrition.repository.MealPlanRepository;
 import com.anafitlab.backend.nutrition.repository.RecipeRepository;
 import com.anafitlab.backend.nutrition.service.MealPlanContentValidator.ResolvedItem;
 import com.anafitlab.backend.nutrition.service.MealPlanContentValidator.ResolvedMeal;
-import com.anafitlab.backend.workout.util.DuplicateNames;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -113,7 +112,8 @@ public class MealPlanService {
 	@Transactional
 	public MealPlanResponse saveDay(CurrentUser caller, UUID id, int dayIndex, MealPlanDayRequest request,
 			String language) {
-		MealPlan plan = loadOwn(caller, id);
+		// Locked like the day operations: the full-row UPDATE from touch() must not write back a stale cycle_days.
+		MealPlan plan = loadOwnForUpdate(caller, id);
 		MealPlanDay day = requireDay(plan, dayIndex);
 		validator.checkShape(request);
 
@@ -186,7 +186,7 @@ public class MealPlanService {
 	@Transactional
 	public MealPlanResponse updateDetails(CurrentUser caller, UUID id, MealPlanDetailsRequest request,
 			String language) {
-		MealPlan plan = loadOwn(caller, id);
+		MealPlan plan = loadOwnForUpdate(caller, id);
 		plan.setName(request.name());
 		plan.setDescription(request.description());
 		plan.touch(clock.instant());
@@ -295,9 +295,7 @@ public class MealPlanService {
 	private static Set<UUID> allowedFoods(CurrentUser caller, Collection<Food> loaded, MealPlanDay day) {
 		Set<UUID> allowed = new HashSet<>();
 		for (Food f : loaded) {
-			boolean library = f.getSource() == FoodSource.SYSTEM && f.getOwnerId() == null;
-			boolean own = caller.id().equals(f.getOwnerId());
-			if (f.getDeletedAt() == null && (library || own)) {
+			if (FoodAccess.usableBy(caller.id(), f)) {
 				allowed.add(f.getId());
 			}
 		}

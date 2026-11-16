@@ -25,7 +25,6 @@ import com.anafitlab.backend.nutrition.dto.RecipeRequest;
 import com.anafitlab.backend.nutrition.dto.RecipeResponse;
 import com.anafitlab.backend.nutrition.dto.RecipeSummary;
 import com.anafitlab.backend.nutrition.entity.Food;
-import com.anafitlab.backend.nutrition.entity.FoodSource;
 import com.anafitlab.backend.nutrition.entity.Recipe;
 import com.anafitlab.backend.nutrition.entity.RecipeIngredient;
 import com.anafitlab.backend.nutrition.entity.RecipeVisibility;
@@ -111,9 +110,7 @@ public class RecipeService {
 		Map<UUID, Food> loaded = foods.findAllById(requested).stream().collect(Collectors.toMap(Food::getId, Function.identity()));
 		Set<UUID> allowed = new HashSet<>();
 		for (Food f : loaded.values()) {
-			boolean library = f.getSource() == FoodSource.SYSTEM && f.getOwnerId() == null;
-			boolean own = caller.id().equals(f.getOwnerId());
-			if (f.getDeletedAt() == null && (library || own)) {
+			if (FoodAccess.usableBy(caller.id(), f)) {
 				allowed.add(f.getId());
 			}
 		}

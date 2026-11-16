@@ -21,6 +21,7 @@ import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.profile.service.ClientToday;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.common.util.DuplicateNames;
 import com.anafitlab.backend.workout.dto.PlanWorkoutSummary;
 import com.anafitlab.backend.workout.dto.WorkoutPlanPage;
 import com.anafitlab.backend.workout.dto.WorkoutPlanRequest;
@@ -33,7 +34,6 @@ import com.anafitlab.backend.workout.entity.WorkoutStatus;
 import com.anafitlab.backend.workout.repository.WorkoutPlanQuery;
 import com.anafitlab.backend.workout.repository.WorkoutPlanRepository;
 import com.anafitlab.backend.workout.repository.WorkoutRepository;
-import com.anafitlab.backend.workout.util.DuplicateNames;
 import com.anafitlab.backend.workout.util.PlanDays;
 
 @Service

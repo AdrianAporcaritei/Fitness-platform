@@ -4,7 +4,6 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -18,6 +17,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +37,7 @@ import com.anafitlab.backend.nutrition.entity.Food;
 import com.anafitlab.backend.nutrition.entity.FoodSource;
 import com.anafitlab.backend.nutrition.repository.FoodRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
+import com.anafitlab.backend.support.RowLockRace;
 import com.anafitlab.backend.support.TestFixtures;
 
 import tools.jackson.databind.JsonNode;
@@ -56,6 +59,9 @@ class MealPlanTemplatesTest extends IntegrationTestBase {
 
 	@Autowired
 	ObjectMapper json;
+
+	@Autowired
+	DataSource dataSource;
 
 	// ---- helpers
 
@@ -261,6 +267,16 @@ class MealPlanTemplatesTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.totalPages").value(2));
 	}
 
+	@Test
+	void invalidPagingIs400() throws Exception {
+		AppUser coach = coach("c@x.test");
+		assertFieldCode(list(coach, "?page=-1"), "page", "MIN");
+		assertFieldCode(list(coach, "?size=0"), "size", "MIN");
+		assertFieldCode(list(coach, "?size=101"), "size", "MAX");
+		assertFieldCode(list(coach, "?q=" + "a".repeat(101)), "q", "TOO_LONG");
+		list(coach, "?size=100&q=" + "a".repeat(100)).andExpect(status().isOk());
+	}
+
 	// ---- details and delete
 
 	@Test
@@ -394,9 +410,13 @@ class MealPlanTemplatesTest extends IntegrationTestBase {
 	@Test
 	void deleteMiddleDayShiftsLaterDays() throws Exception {
 		AppUser coach = coach("c@x.test");
+		Food oats = oats(coach);
+		Food milk = plain(coach, "Milk");
+		String recipeId = createRecipe(coach, 2, ingredient(oats.getId(), "80"), ingredient(milk.getId(), "200"));
 		String id = planId(coach, 4);
 		for (int i = 0; i < 4; i++) {
-			saveDay(coach, id, i, "{\"notes\":\"note" + i + "\",\"meals\":[]}").andExpect(status().isOk());
+			String meals = i == 3 ? meal("DINNER", grams(milk.getId(), "250"), recipe(recipeId, "1.5")) : "";
+			saveDay(coach, id, i, "{\"notes\":\"note" + i + "\",\"meals\":[" + meals + "]}").andExpect(status().isOk());
 		}
 		mockMvc.perform(auth(delete("/api/v1/meal-plans/" + id + "/days/1"), coach, null))
 			.andExpect(status().isOk())
@@ -405,9 +425,101 @@ class MealPlanTemplatesTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.days[0].notes").value("note0"))
 			.andExpect(jsonPath("$.days[1].notes").value("note2"))
 			.andExpect(jsonPath("$.days[2].notes").value("note3"))
-			.andExpect(jsonPath("$.days[2].dayIndex").value(2));
+			.andExpect(jsonPath("$.days[2].dayIndex").value(2))
+			.andExpect(jsonPath("$.days[2].meals", hasSize(1)))
+			.andExpect(jsonPath("$.days[2].meals[0].items", hasSize(2)));
 		readPlan(coach, id, null).andExpect(jsonPath("$.days[1].notes").value("note2"))
-			.andExpect(jsonPath("$.cycleDays").value(3));
+			.andExpect(jsonPath("$.cycleDays").value(3))
+			.andExpect(jsonPath("$.days[2].dayIndex").value(2))
+			.andExpect(jsonPath("$.days[2].meals[0].mealType").value("DINNER"))
+			.andExpect(jsonPath("$.days[2].meals[0].items[0].kind").value("FOOD"))
+			.andExpect(jsonPath("$.days[2].meals[0].items[0].foodId").value(milk.getId().toString()))
+			.andExpect(jsonPath("$.days[2].meals[0].items[0].quantityG").value(250.0))
+			.andExpect(jsonPath("$.days[2].meals[0].items[1].kind").value("RECIPE"))
+			.andExpect(jsonPath("$.days[2].meals[0].items[1].recipeId").value(recipeId))
+			.andExpect(jsonPath("$.days[2].meals[0].items[1].ingredients", hasSize(2)));
+		assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM meal_item i JOIN meal m ON m.id = i.meal_id"
+				+ " JOIN meal_plan_day d ON d.id = m.meal_plan_day_id WHERE d.day_index = 2 AND i.kind = 'RECIPE'",
+				Integer.class));
+		assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM meal_item_ingredient", Integer.class));
+	}
+
+	// ---- day-count invariant under concurrent writes (I1)
+
+	private static final String LOCK_PLAN = "SELECT 1 FROM meal_plan WHERE id = ? FOR UPDATE";
+
+	/** What a concurrent DELETE of the last day commits: one day row fewer, cycle_days - 1. */
+	private static final String DROP_LAST_DAY = "WITH d AS (DELETE FROM meal_plan_day WHERE meal_plan_id = ?"
+			+ " AND day_index = 3 RETURNING meal_plan_id) UPDATE meal_plan SET cycle_days = cycle_days - 1"
+			+ " WHERE id IN (SELECT meal_plan_id FROM d)";
+
+	/** What a concurrent POST …/days commits: one day row more, cycle_days + 1. */
+	private static final String APPEND_DAY = "WITH d AS (INSERT INTO meal_plan_day (meal_plan_id, day_index)"
+			+ " VALUES (?, 4) RETURNING meal_plan_id) UPDATE meal_plan SET cycle_days = cycle_days + 1"
+			+ " WHERE id IN (SELECT meal_plan_id FROM d)";
+
+	private void assertDayCountConsistent(String id, int expected) {
+		UUID planId = UUID.fromString(id);
+		assertEquals(expected, jdbc.queryForObject("SELECT count(*) FROM meal_plan_day WHERE meal_plan_id = ?",
+				Integer.class, planId));
+		assertEquals(expected, jdbc.queryForObject("SELECT cycle_days FROM meal_plan WHERE id = ?", Integer.class,
+				planId));
+	}
+
+	private Runnable expectOk(AtomicInteger status, ThrowingRequest request) {
+		return () -> {
+			try {
+				status.set(request.perform().andReturn().getResponse().getStatus());
+			}
+			catch (Exception e) {
+				throw new IllegalStateException(e);
+			}
+		};
+	}
+
+	@FunctionalInterface
+	private interface ThrowingRequest {
+
+		ResultActions perform() throws Exception;
+
+	}
+
+	@Test
+	void saveDayKeepsCycleDaysWhenADayIsDeletedConcurrently() throws Exception {
+		AppUser coach = coach("c@x.test");
+		Food f = plain(coach, "Plain");
+		String id = planId(coach, 4);
+		AtomicInteger status = new AtomicInteger();
+
+		Throwable outcome = RowLockRace.run(dataSource, LOCK_PLAN, DROP_LAST_DAY, UUID.fromString(id),
+				expectOk(status, () -> saveDay(coach, id, 0, day(meal("LUNCH", grams(f.getId(), "100"))))));
+
+		org.junit.jupiter.api.Assertions.assertNull(outcome);
+		assertEquals(200, status.get());
+		assertDayCountConsistent(id, 3);
+		readPlan(coach, id, null).andExpect(jsonPath("$.cycleDays").value(3))
+			.andExpect(jsonPath("$.days", hasSize(3)))
+			.andExpect(jsonPath("$.days[0].meals[0].items", hasSize(1)));
+	}
+
+	@Test
+	void updateDetailsKeepsCycleDaysWhenADayIsAddedConcurrently() throws Exception {
+		AppUser coach = coach("c@x.test");
+		String id = planId(coach, 4);
+		AtomicInteger status = new AtomicInteger();
+
+		Throwable outcome = RowLockRace.run(dataSource, LOCK_PLAN, APPEND_DAY, UUID.fromString(id),
+				expectOk(status, () -> mockMvc.perform(auth(put("/api/v1/meal-plans/" + id), coach, null)
+					.contentType(MediaType.APPLICATION_JSON)
+					.content("{\"name\":\"Renamed\"}"))));
+
+		org.junit.jupiter.api.Assertions.assertNull(outcome);
+		assertEquals(200, status.get());
+		assertDayCountConsistent(id, 5);
+		readPlan(coach, id, null).andExpect(jsonPath("$.name").value("Renamed"))
+			.andExpect(jsonPath("$.cycleDays").value(5));
+		// The next appended day lands after the concurrent one, not on top of it.
+		postPlan(coach, "/" + id + "/days").andExpect(status().isOk()).andExpect(jsonPath("$.cycleDays").value(6));
 	}
 
 	@Test
@@ -459,6 +571,35 @@ class MealPlanTemplatesTest extends IntegrationTestBase {
 		mockMvc.perform(auth(delete(url + "/days/0"), other, null)).andExpect(status().isNotFound());
 		list(other, "").andExpect(jsonPath("$.items", hasSize(0)));
 		readPlan(coach, id, null).andExpect(status().isOk());
+	}
+
+	@Test
+	void clientPlanIsNotATemplate() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "cl@x.test");
+		String id = planId(coach, 3);
+		jdbc.update("UPDATE meal_plan SET client_id = ?, start_date = DATE '2026-11-16', length_days = 7,"
+				+ " status = 'ACTIVE' WHERE id = ?", client.getId(), UUID.fromString(id));
+		String url = "/api/v1/meal-plans/" + id;
+		readPlan(coach, id, null).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("MEAL_PLAN_NOT_FOUND"));
+		mockMvc.perform(auth(put(url), coach, null).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"X\"}"))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("MEAL_PLAN_NOT_FOUND"));
+		saveDay(coach, id, 0, day()).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("MEAL_PLAN_NOT_FOUND"));
+		postPlan(coach, "/" + id + "/duplicate").andExpect(status().isNotFound());
+		postPlan(coach, "/" + id + "/days").andExpect(status().isNotFound());
+		postPlan(coach, "/" + id + "/days/0/duplicate").andExpect(status().isNotFound());
+		mockMvc.perform(auth(delete(url + "/days/0"), coach, null)).andExpect(status().isNotFound());
+		mockMvc.perform(auth(delete(url), coach, null)).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("MEAL_PLAN_NOT_FOUND"));
+		list(coach, "").andExpect(jsonPath("$.items", hasSize(0)));
+		assertEquals(3, jdbc.queryForObject("SELECT cycle_days FROM meal_plan WHERE id = ?", Integer.class,
+				UUID.fromString(id)));
+		assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM meal_plan_day", Integer.class));
+		assertEquals("Plan", jdbc.queryForObject("SELECT name FROM meal_plan WHERE id = ?", String.class,
+				UUID.fromString(id)));
 	}
 
 }

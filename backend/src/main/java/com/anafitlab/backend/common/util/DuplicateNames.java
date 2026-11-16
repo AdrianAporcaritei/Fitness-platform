@@ -1,4 +1,4 @@
-package com.anafitlab.backend.workout.util;
+package com.anafitlab.backend.common.util;
 
 public final class DuplicateNames {
 

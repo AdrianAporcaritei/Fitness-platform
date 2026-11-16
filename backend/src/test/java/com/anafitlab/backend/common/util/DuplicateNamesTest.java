@@ -1,10 +1,8 @@
-package com.anafitlab.backend.workout;
+package com.anafitlab.backend.common.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-
-import com.anafitlab.backend.workout.util.DuplicateNames;
 
 class DuplicateNamesTest {
 

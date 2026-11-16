@@ -10,12 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.common.util.DuplicateNames;
 import com.anafitlab.backend.workout.dto.ExerciseRequest;
 import com.anafitlab.backend.workout.dto.ExerciseResponse;
 import com.anafitlab.backend.workout.entity.Exercise;
 import com.anafitlab.backend.workout.entity.MuscleGroup;
 import com.anafitlab.backend.workout.repository.ExerciseRepository;
-import com.anafitlab.backend.workout.util.DuplicateNames;
 
 @Service
 public class ExerciseService {
