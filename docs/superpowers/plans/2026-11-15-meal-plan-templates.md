@@ -670,11 +670,38 @@ The list page works like `CoachRecipesPage`:
 
 ### Task 9: Verification
 
-- [ ] **Step 1:** Run `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test`. All must be green; note the counts.
-- [ ] **Step 2:** Restart the backend (`local` profile; Flyway applies V20) and Flutter web. The user checks in the browser:
+- [x] **Step 1:** Run `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test`. All must be green; note the counts.
+- [x] **Step 2:** Restart the backend (`local` profile; Flyway applies V20) and Flutter web. The user checks in the browser:
   - Nutrition → Meal plans: create a 3-day template.
   - Edit day 1 with breakfast (own food in grams, a library food in portions, a recipe at 1.5 servings) and lunch. Save, then check the meal and day totals.
   - Duplicate day 1, delete day 2, add a day.
   - Duplicate the template, rename it, delete it.
   - Do all of this in RO and EN, at 390 px and on desktop.
-- [ ] **Step 3:** Append "Verification (date)" notes to this plan (counts, browser findings, rulings), then commit `docs: meal-plan templates verification notes`.
+- [x] **Step 3:** Append "Verification (date)" notes to this plan (counts, browser findings, rulings), then commit `docs: meal-plan templates verification notes`.
+
+## Verification (2026-11-17)
+
+- Executed subagent-driven, one or two commits per task. Fix rounds: Task 5 (shared breakpoint and spinner), Task 7 (duplicate-day selects the last day, "1 serving" label), Task 8 (shared `FoodItemRow`, error clearing, stale ingredient grams).
+- The final whole-branch review said "ready after fixes", with two Important issues:
+  - I1: `saveDay` and `updateDetails` did not lock the plan and could race a day add or delete, leaving `cycle_days` out of step with the day rows.
+  - I2: an item saved in portions got stuck after its food lost its portion size.
+- Fix wave 25ca39d (backend) and c839916 (app) fixed I1 (with `RowLockRace` concurrency tests), I2, and M1-M4. The re-review approved it with no findings.
+- Head c839916: backend `./mvnw test` 775 tests, 0 failures, 0 errors (re-checked `MealPlanTemplatesTest` 23/23 and `DuplicateNamesTest` 3/3). `flutter analyze` is clean, and `flutter test` 909 passed.
+- Browser: the backend (local profile, Flyway applied V20) and Flutter web (:5173) were restarted for the user's check. The user gave the go-ahead to continue ("let's continue").
+- **Rulings:**
+  - Templates use the coach's own foods plus library foods; recipes must be the coach's own. A recipe item takes servings only. Days can be added, duplicated or deleted; later days shift down, the last day is kept, and a plan holds at most 14 days (decision #47).
+  - `duplicateDay` appends the copy as the last day, and the client selects it.
+  - The allowed-food rule is shared in `FoodAccess.usableBy`, and `DuplicateNames` moved to `common/util`.
+  - A bad `:day` in the URL redirects to the plan page.
+  - IMPORT foods are not library foods.
+  - Bean validation runs before the caps.
+  - Recipe-item kcal follow the spec's rounding.
+- **Parked (accepted):**
+  - `DuplicateNames` can cut an emoji.
+  - The FoodService check-then-delete race.
+  - The `errorText: ''` sentinel in `FoodAmountInput`.
+  - A shared list-page scaffold for the recipe and meal-plan lists.
+- **For 6b:**
+  - Revisit the `FOOD_IN_USE` wording (it mentions only meal plans).
+  - Client plans are deep copies with `client_id` set. Template endpoints already answer 404 for them (tested).
+
