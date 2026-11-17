@@ -46,9 +46,22 @@ public class MealPlanResponses {
 
 	/** One food lookup and one recipe lookup for the whole tree. */
 	public MealPlanResponse of(MealPlan plan, String language, UUID callerId) {
+		Context context = context(plan.getDays(), language, callerId);
+		List<MealPlanDayResponse> days = plan.getDays().stream().map(context::day).toList();
+		return new MealPlanResponse(plan.getId(), plan.getName(), plan.getDescription(), plan.getCycleDays(), days,
+				plan.getCreatedAt(), plan.getUpdatedAt());
+	}
+
+	/** The meals of one day, with one food lookup and one recipe lookup for that day. */
+	public List<MealResponse> meals(MealPlanDay day, String language, UUID callerId) {
+		Context context = context(List.of(day), language, callerId);
+		return day.getMeals().stream().map(context::meal).toList();
+	}
+
+	private Context context(List<MealPlanDay> days, String language, UUID callerId) {
 		Set<UUID> foodIds = new HashSet<>();
 		Set<UUID> recipeIds = new HashSet<>();
-		for (MealPlanDay day : plan.getDays()) {
+		for (MealPlanDay day : days) {
 			for (Meal meal : day.getMeals()) {
 				for (MealItem item : meal.getItems()) {
 					if (item.getKind() == MealItemKind.FOOD) {
@@ -65,10 +78,7 @@ public class MealPlanResponses {
 		Map<UUID, Recipe> recipesById = recipes.findAllById(recipeIds)
 			.stream()
 			.collect(Collectors.toMap(Recipe::getId, Function.identity()));
-		Context context = new Context(refs, recipesById, callerId);
-		List<MealPlanDayResponse> days = plan.getDays().stream().map(context::day).toList();
-		return new MealPlanResponse(plan.getId(), plan.getName(), plan.getDescription(), plan.getCycleDays(), days,
-				plan.getCreatedAt(), plan.getUpdatedAt());
+		return new Context(refs, recipesById, callerId);
 	}
 
 	static NutrientsResponse nutrients(Nutrients n) {
