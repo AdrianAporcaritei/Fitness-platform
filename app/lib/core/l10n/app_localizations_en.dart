@@ -822,6 +822,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_IN_FUTURE => 'This date can\'t be in the future.';
 
   @override
+  String get error_IN_PAST => 'The date can\'t be in the past.';
+
+  @override
   String get error_UNIT_INCOMPLETE =>
       'Enter the target value together with its unit.';
 
@@ -2228,6 +2231,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_NOT_ALLOWED => 'This field isn\'t allowed here.';
+
+  @override
+  String get error_MEAL_PLAN_OVERLAP =>
+      'The client already has a meal plan on some of these days.';
+
+  @override
+  String get error_MEAL_DAY_NOT_FOUND => 'There is no meal plan for this day.';
+
+  @override
+  String get error_PLAN_STARTED =>
+      'This plan has already started. End it instead.';
+
+  @override
+  String get error_PLAN_NOT_STARTED =>
+      'This plan hasn\'t started yet. Delete it instead.';
 
   @override
   String mealPlanDayLabel(int n) {

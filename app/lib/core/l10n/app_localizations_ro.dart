@@ -826,6 +826,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get error_IN_FUTURE => 'Data nu poate fi în viitor.';
 
   @override
+  String get error_IN_PAST => 'Data nu poate fi în trecut.';
+
+  @override
   String get error_UNIT_INCOMPLETE =>
       'Introdu valoarea țintă împreună cu unitatea.';
 
@@ -2255,6 +2258,22 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get error_NOT_ALLOWED => 'Acest câmp nu este permis aici.';
+
+  @override
+  String get error_MEAL_PLAN_OVERLAP =>
+      'Clientul are deja un plan alimentar în unele dintre aceste zile.';
+
+  @override
+  String get error_MEAL_DAY_NOT_FOUND =>
+      'Nu există plan alimentar pentru această zi.';
+
+  @override
+  String get error_PLAN_STARTED =>
+      'Planul a început deja. Încheie-l în loc să-l ștergi.';
+
+  @override
+  String get error_PLAN_NOT_STARTED =>
+      'Planul nu a început încă. Șterge-l în loc să-l închei.';
 
   @override
   String mealPlanDayLabel(int n) {

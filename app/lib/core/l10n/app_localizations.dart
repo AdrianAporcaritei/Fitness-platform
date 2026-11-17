@@ -1598,6 +1598,12 @@ abstract class AppLocalizations {
   /// **'This date can\'t be in the future.'**
   String get error_IN_FUTURE;
 
+  /// No description provided for @error_IN_PAST.
+  ///
+  /// In en, this message translates to:
+  /// **'The date can\'t be in the past.'**
+  String get error_IN_PAST;
+
   /// No description provided for @error_UNIT_INCOMPLETE.
   ///
   /// In en, this message translates to:
@@ -4117,6 +4123,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This field isn\'t allowed here.'**
   String get error_NOT_ALLOWED;
+
+  /// No description provided for @error_MEAL_PLAN_OVERLAP.
+  ///
+  /// In en, this message translates to:
+  /// **'The client already has a meal plan on some of these days.'**
+  String get error_MEAL_PLAN_OVERLAP;
+
+  /// No description provided for @error_MEAL_DAY_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no meal plan for this day.'**
+  String get error_MEAL_DAY_NOT_FOUND;
+
+  /// No description provided for @error_PLAN_STARTED.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan has already started. End it instead.'**
+  String get error_PLAN_STARTED;
+
+  /// No description provided for @error_PLAN_NOT_STARTED.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan hasn\'t started yet. Delete it instead.'**
+  String get error_PLAN_NOT_STARTED;
 
   /// No description provided for @mealPlanDayLabel.
   ///

@@ -7,6 +7,7 @@ import 'package:retrofit/retrofit.dart';
 
 import '../models/add_client_request.dart';
 import '../models/add_plan_workout_request.dart';
+import '../models/assign_meal_plan_request.dart';
 import '../models/assign_workout_plan_request.dart';
 import '../models/book_workout_request.dart';
 import '../models/calendar_entry.dart';
@@ -16,6 +17,8 @@ import '../models/change_plan_start_request.dart';
 import '../models/change_relationship_request.dart';
 import '../models/client_list_page.dart';
 import '../models/client_list_status.dart';
+import '../models/client_meal_day.dart';
+import '../models/client_meal_plan.dart';
 import '../models/client_profile.dart';
 import '../models/client_summary.dart';
 import '../models/client_today_response.dart';
@@ -44,6 +47,7 @@ import '../models/invite_preview_response.dart';
 import '../models/log_set_request.dart';
 import '../models/login_request.dart';
 import '../models/logout_request.dart';
+import '../models/meal_day_range.dart';
 import '../models/meal_plan.dart';
 import '../models/meal_plan_create_request.dart';
 import '../models/meal_plan_day_request.dart';
@@ -966,5 +970,65 @@ abstract class OpenapiClient {
   Future<MealPlan> deleteMealPlanDay({
     @Path('id') required String id,
     @Path('dayIndex') required int dayIndex,
+  });
+
+  /// Assign a template to a client.
+  ///
+  /// Coach only, ACTIVE relationship. Deep-copies the template into a dated client plan that starts on `startDate` and runs `lengthDays` days (1-90); the template's cycle repeats over those days (day d copies template day d mod cycleDays). Every item and ingredient keeps its stored values and remembers them as the original planned amounts. `startDate` cannot be before the client's today (the client's timezone). The range cannot overlap any other plan of the client (ACTIVE or ENDED, from any coach); ranges that only touch are allowed. Later edits to the template do not reach the copy.
+  @POST('/meal-plans/{id}/assign')
+  Future<ClientMealPlan> assignMealPlan({
+    @Path('id') required String id,
+    @Body() required AssignMealPlanRequest body,
+  });
+
+  /// The client's meal plans.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. A coach sees only the plans they assigned (a previous coach's plans are hidden); the client sees all their plans. Newest `startDate` first, no paging.
+  @GET('/clients/{clientId}/meal-plans')
+  Future<List<ClientMealPlan>> listClientMealPlans({
+    @Path('clientId') required String clientId,
+  });
+
+  /// Daily totals over a date range.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. With neither `from` nor `to` the range is Monday to Sunday of the client's today. Only one of them is a 400 (REQUIRED on the missing one). The range is at most 62 days inclusive. `days` holds only the dates that have a plan day visible to the caller (same visibility as the plan list), ascending, with the totals of the items that are not removed.
+  ///
+  /// [from] - First date of the range, as yyyy-MM-dd. Send together with `to`.
+  ///
+  /// [to] - Last date of the range (inclusive), as yyyy-MM-dd. Send together with `from`.
+  @GET('/clients/{clientId}/meal-days')
+  Future<MealDayRange> listClientMealDays({
+    @Path('clientId') required String clientId,
+    @Query('from') DateTime? from,
+    @Query('to') DateTime? to,
+  });
+
+  /// One day of the client's meal plan.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. Returns the day with its meals, items and ingredients.
+  ///
+  /// [date] - The day, as yyyy-MM-dd.
+  @GET('/clients/{clientId}/meal-days/{date}')
+  Future<ClientMealDay> getClientMealDay({
+    @Path('clientId') required String clientId,
+    @Path('date') required DateTime date,
+  });
+
+  /// End a client plan.
+  ///
+  /// Coach only, ACTIVE relationship. Ends a plan that has started: the days after the client's today are deleted, `lengthDays` becomes today - startDate + 1, the status becomes ENDED and `endedAt` is set.
+  @POST('/clients/{clientId}/meal-plans/{id}/end')
+  Future<ClientMealPlan> endClientMealPlan({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// Delete a client plan that has not started.
+  ///
+  /// Coach only, ACTIVE relationship. Only while `startDate` is after the client's today; a plan that has started must be ended instead. Deletes the plan and all its days.
+  @DELETE('/clients/{clientId}/meal-plans/{id}')
+  Future<void> deleteClientMealPlan({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
   });
 }
