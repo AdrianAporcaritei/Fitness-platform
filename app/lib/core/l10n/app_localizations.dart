@@ -4220,6 +4220,36 @@ abstract class AppLocalizations {
   /// **'Deleted recipe'**
   String get mealItemRecipeDeleted;
 
+  /// No description provided for @mealAssignStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get mealAssignStart;
+
+  /// No description provided for @mealAssignLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length (days)'**
+  String get mealAssignLength;
+
+  /// No description provided for @mealAssignLengthInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to 90.'**
+  String get mealAssignLengthInvalid;
+
+  /// No description provided for @mealAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to {client}'**
+  String mealAssigned(String client);
+
+  /// No description provided for @mealAssignedView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get mealAssignedView;
+
   /// No description provided for @mealPlanBackToList.
   ///
   /// In en, this message translates to:

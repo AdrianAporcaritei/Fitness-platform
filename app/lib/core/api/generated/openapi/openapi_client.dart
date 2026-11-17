@@ -999,8 +999,8 @@ abstract class OpenapiClient {
   @GET('/clients/{clientId}/meal-days')
   Future<MealDayRange> listClientMealDays({
     @Path('clientId') required String clientId,
-    @Query('from') DateTime? from,
-    @Query('to') DateTime? to,
+    @Query('from') String? from,
+    @Query('to') String? to,
   });
 
   /// One day of the client's meal plan.
@@ -1011,7 +1011,7 @@ abstract class OpenapiClient {
   @GET('/clients/{clientId}/meal-days/{date}')
   Future<ClientMealDay> getClientMealDay({
     @Path('clientId') required String clientId,
-    @Path('date') required DateTime date,
+    @Path('date') required String date,
   });
 
   /// End a client plan.

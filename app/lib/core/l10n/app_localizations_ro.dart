@@ -2318,6 +2318,24 @@ class AppLocalizationsRo extends AppLocalizations {
   String get mealItemRecipeDeleted => 'Rețetă ștearsă';
 
   @override
+  String get mealAssignStart => 'Data de început';
+
+  @override
+  String get mealAssignLength => 'Durată (zile)';
+
+  @override
+  String get mealAssignLengthInvalid =>
+      'Introdu un număr întreg între 1 și 90.';
+
+  @override
+  String mealAssigned(String client) {
+    return 'Atribuit lui $client';
+  }
+
+  @override
+  String get mealAssignedView => 'Vezi';
+
+  @override
   String get mealPlanBackToList => 'Înapoi la planurile alimentare';
 
   @override

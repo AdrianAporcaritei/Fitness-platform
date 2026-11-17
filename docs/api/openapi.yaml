@@ -5054,14 +5054,14 @@ paths:
           description: First date of the range, as yyyy-MM-dd. Send together with `to`.
           schema:
             type: string
-            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
         - name: to
           in: query
           required: false
           description: Last date of the range (inclusive), as yyyy-MM-dd. Send together with `from`.
           schema:
             type: string
-            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
       responses:
         '200':
           description: The range.
@@ -5115,7 +5115,7 @@ paths:
           description: The day, as yyyy-MM-dd.
           schema:
             type: string
-            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
       responses:
         '200':
           description: The day.

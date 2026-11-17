@@ -3026,14 +3026,11 @@ class _OpenapiClient implements OpenapiClient {
   @override
   Future<MealDayRange> listClientMealDays({
     required String clientId,
-    DateTime? from,
-    DateTime? to,
+    String? from,
+    String? to,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{
-      r'from': from?.toIso8601String(),
-      r'to': to?.toIso8601String(),
-    };
+    final queryParameters = <String, dynamic>{r'from': from, r'to': to};
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
@@ -3061,7 +3058,7 @@ class _OpenapiClient implements OpenapiClient {
   @override
   Future<ClientMealDay> getClientMealDay({
     required String clientId,
-    required DateTime date,
+    required String date,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

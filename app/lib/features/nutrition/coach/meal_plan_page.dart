@@ -14,6 +14,7 @@ import '../foods/nutrition_format.dart';
 import '../meal_plans/meal_day_view.dart';
 import '../meal_plans/meal_plans_repository.dart';
 import '../meal_plans/plan_details_dialog.dart';
+import 'assign_meal_plan_dialog.dart';
 import 'nutrition_tabs.dart';
 
 const _maxDays = 14;
@@ -158,6 +159,13 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
                 style: Theme.of(context).textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w600),
               ),
+            ),
+            IconButton(
+              key: const Key('meal-plan-assign'),
+              tooltip: l.planAssign,
+              onPressed: () =>
+                  showAssignMealPlanDialog(context, template: plan),
+              icon: const Icon(Icons.person_add_alt_1_outlined),
             ),
             IconButton(
               tooltip: l.mealPlanEditDetails,

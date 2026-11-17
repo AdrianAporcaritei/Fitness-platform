@@ -2290,6 +2290,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mealItemRecipeDeleted => 'Deleted recipe';
 
   @override
+  String get mealAssignStart => 'Start date';
+
+  @override
+  String get mealAssignLength => 'Length (days)';
+
+  @override
+  String get mealAssignLengthInvalid => 'Enter a whole number from 1 to 90.';
+
+  @override
+  String mealAssigned(String client) {
+    return 'Assigned to $client';
+  }
+
+  @override
+  String get mealAssignedView => 'View';
+
+  @override
   String get mealPlanBackToList => 'Back to meal plans';
 
   @override
