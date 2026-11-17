@@ -79,6 +79,11 @@ const knownErrorCodes = <String>[
   'MEAL_PLAN_LAST_DAY',
   'RECIPE_NOT_ALLOWED',
   'NOT_ALLOWED',
+  'MEAL_PLAN_OVERLAP',
+  'MEAL_DAY_NOT_FOUND',
+  'PLAN_STARTED',
+  'PLAN_NOT_STARTED',
+  'IN_PAST',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -162,6 +167,11 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'MEAL_PLAN_LAST_DAY' => l.error_MEAL_PLAN_LAST_DAY,
   'RECIPE_NOT_ALLOWED' => l.error_RECIPE_NOT_ALLOWED,
   'NOT_ALLOWED' => l.error_NOT_ALLOWED,
+  'MEAL_PLAN_OVERLAP' => l.error_MEAL_PLAN_OVERLAP,
+  'MEAL_DAY_NOT_FOUND' => l.error_MEAL_DAY_NOT_FOUND,
+  'PLAN_STARTED' => l.error_PLAN_STARTED,
+  'PLAN_NOT_STARTED' => l.error_PLAN_NOT_STARTED,
+  'IN_PAST' => l.error_IN_PAST,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

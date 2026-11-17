@@ -4917,6 +4917,352 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /meal-plans/{id}/assign:
+    post:
+      operationId: assignMealPlan
+      summary: Assign a template to a client.
+      description: >-
+        Coach only, ACTIVE relationship. Deep-copies the template into a dated client plan that starts on `startDate` and runs `lengthDays` days
+        (1-90); the template's cycle repeats over those days (day d copies template day d mod cycleDays). Every item and ingredient keeps its stored
+        values and remembers them as the original planned amounts. `startDate` cannot be before the client's today (the client's timezone).
+        The range cannot overlap any other plan of the client (ACTIVE or ENDED, from any coach); ranges that only touch are allowed.
+        Later edits to the template do not reach the copy.
+      tags: [meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignMealPlanRequest'
+      responses:
+        '201':
+          description: The new client plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealPlan'
+        '400':
+          description: VALIDATION_FAILED (clientId, startDate or lengthDays REQUIRED; lengthDays OUT_OF_RANGE outside 1-90; startDate IN_PAST) or MALFORMED_REQUEST (an id is not a UUID or a date is not yyyy-MM-dd).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: MEAL_PLAN_NOT_FOUND (unknown, not a template or not the caller's) or CLIENT_NOT_FOUND (no ACTIVE relationship with the client).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: MEAL_PLAN_OVERLAP (the client already has a plan on some of these days).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-plans:
+    get:
+      operationId: listClientMealPlans
+      summary: The client's meal plans.
+      description: >-
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship. A coach sees only the plans they assigned (a previous coach's
+        plans are hidden); the client sees all their plans. Newest `startDate` first, no paging.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The plans.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientMealPlan'
+        '400':
+          description: MALFORMED_REQUEST (clientId is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-days:
+    get:
+      operationId: listClientMealDays
+      summary: Daily totals over a date range.
+      description: >-
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship. With neither `from` nor `to` the range is Monday to Sunday of the
+        client's today. Only one of them is a 400 (REQUIRED on the missing one). The range is at most 62 days inclusive. `days` holds only the
+        dates that have a plan day visible to the caller (same visibility as the plan list), ascending, with the totals of the items that are not removed.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          required: false
+          description: First date of the range, as yyyy-MM-dd. Send together with `to`.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          description: Last date of the range (inclusive), as yyyy-MM-dd. Send together with `from`.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The range.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MealDayRange'
+        '400':
+          description: VALIDATION_FAILED (`from` or `to` REQUIRED when only the other is sent; `to` OUT_OF_RANGE when before `from` or the range is over 62 days) or MALFORMED_REQUEST (clientId is not a UUID or a date is not yyyy-MM-dd).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-days/{date}:
+    get:
+      operationId: getClientMealDay
+      summary: One day of the client's meal plan.
+      description: >-
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship. Returns the day with its meals, items and ingredients.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day, as yyyy-MM-dd.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST (clientId is not a UUID or date is not yyyy-MM-dd).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access) or MEAL_DAY_NOT_FOUND (no plan day visible to the caller on that date).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-plans/{id}/end:
+    post:
+      operationId: endClientMealPlan
+      summary: End a client plan.
+      description: >-
+        Coach only, ACTIVE relationship. Ends a plan that has started: the days after the client's today are deleted, `lengthDays` becomes
+        today - startDate + 1, the status becomes ENDED and `endedAt` is set.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The ended plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealPlan'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_PLAN_NOT_FOUND (not this client's plan or not visible to the caller).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: PLAN_ENDED (the plan is already ended) or PLAN_NOT_STARTED (`startDate` is after the client's today; delete it instead).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-plans/{id}:
+    delete:
+      operationId: deleteClientMealPlan
+      summary: Delete a client plan that has not started.
+      description: >-
+        Coach only, ACTIVE relationship. Only while `startDate` is after the client's today; a plan that has started must be ended instead.
+        Deletes the plan and all its days.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted.
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: CLIENT and ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_PLAN_NOT_FOUND (not this client's plan or not visible to the caller).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: PLAN_STARTED (the plan has already started; end it instead).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -5656,6 +6002,116 @@ components:
         dayIndex:
           type: integer
           description: Zero-based.
+        notes:
+          type: [string, 'null']
+        meals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Meal'
+        totals:
+          $ref: '#/components/schemas/Nutrients'
+    AssignMealPlanRequest:
+      type: object
+      required: [clientId, startDate, lengthDays]
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        startDate:
+          type: string
+          format: date
+          description: Not before the client's today.
+        lengthDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+    ClientMealPlan:
+      type: object
+      required: [id, name, templateId, cycleDays, startDate, endDate, lengthDays, status, endedAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        templateId:
+          type: [string, 'null']
+          format: uuid
+          description: The template it was copied from; null once that template is deleted.
+        cycleDays:
+          type: integer
+          description: Length of the template's cycle at assign time.
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          description: startDate + lengthDays - 1.
+        lengthDays:
+          type: integer
+        status:
+          type: string
+          enum: [ACTIVE, ENDED]
+        endedAt:
+          type: [string, 'null']
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    MealDaySummary:
+      type: object
+      required: [date, planId, totals]
+      properties:
+        date:
+          type: string
+          format: date
+        planId:
+          type: string
+          format: uuid
+        totals:
+          $ref: '#/components/schemas/Nutrients'
+    MealDayRange:
+      type: object
+      required: [today, from, to, days]
+      properties:
+        today:
+          type: string
+          format: date
+          description: The client's today.
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        days:
+          type: array
+          description: Only dates with a visible plan day, ascending.
+          items:
+            $ref: '#/components/schemas/MealDaySummary'
+    ClientMealDay:
+      type: object
+      required: [date, today, planId, planName, planStatus, dayIndex, notes, meals, totals]
+      properties:
+        date:
+          type: string
+          format: date
+        today:
+          type: string
+          format: date
+          description: The client's today.
+        planId:
+          type: string
+          format: uuid
+        planName:
+          type: string
+        planStatus:
+          type: string
+          enum: [ACTIVE, ENDED]
+        dayIndex:
+          type: integer
+          description: Zero-based, startDate + dayIndex = date.
         notes:
           type: [string, 'null']
         meals:
