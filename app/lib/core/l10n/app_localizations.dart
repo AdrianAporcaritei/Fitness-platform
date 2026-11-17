@@ -668,12 +668,6 @@ abstract class AppLocalizations {
   /// **'Meals'**
   String get clientNavMeals;
 
-  /// No description provided for @mealsNoPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Your meal plan will appear here once your coach assigns one.'**
-  String get mealsNoPlan;
-
   /// No description provided for @clientNavProgress.
   ///
   /// In en, this message translates to:
@@ -4459,6 +4453,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ended'**
   String get clientMealPlanEnded;
+
+  /// No description provided for @clientMealPlanEndedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan ended'**
+  String get clientMealPlanEndedSnack;
+
+  /// No description provided for @clientMealPlanDeletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan deleted'**
+  String get clientMealPlanDeletedSnack;
 
   /// No description provided for @clientMealPlanEnd.
   ///

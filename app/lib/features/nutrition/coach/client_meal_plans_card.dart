@@ -20,7 +20,7 @@ enum _Action { end, delete }
 
 /// The client's dated meal plans on the coach's client page. [canWrite]
 /// (false while the link is paused) hides End and Delete. The chip compares
-/// the plan with the device date; the server enforces the real rules.
+/// the plan with the device date (a plan past its last day shows as Ended); the server enforces the real rules.
 class ClientMealPlansCard extends ConsumerWidget {
   const ClientMealPlansCard({
     super.key,
@@ -33,8 +33,10 @@ class ClientMealPlansCard extends ConsumerWidget {
 
   _Phase _phase(ClientMealPlan plan, DateTime today) {
     if (plan.status == ClientMealPlanStatus.ended) return _Phase.ended;
-    return dateOnly(plan.startDate).isAfter(today)
-        ? _Phase.upcoming
+    if (dateOnly(plan.startDate).isAfter(today)) return _Phase.upcoming;
+    // Plans never end by themselves, but one past its last day is over.
+    return dateOnly(plan.endDate).isBefore(today)
+        ? _Phase.ended
         : _Phase.active;
   }
 
@@ -70,22 +72,33 @@ class ClientMealPlansCard extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    // Captured before the awaits: the card may be gone when they finish.
     final messenger = ScaffoldMessenger.of(context);
-    final repo = ref.read(clientMealPlansRepositoryProvider);
+    final container = ProviderScope.containerOf(context);
+    final repo = container.read(clientMealPlansRepositoryProvider);
     try {
       if (action == _Action.end) {
         await repo.end(clientId, plan.id);
       } else {
         await repo.delete(clientId, plan.id);
       }
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            action == _Action.end
+                ? l.clientMealPlanEndedSnack
+                : l.clientMealPlanDeletedSnack,
+          ),
+        ),
+      );
     } catch (e) {
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
       messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
     }
     // Also after a failure: the plan may have changed under us.
-    ref.invalidate(clientMealPlansProvider(clientId));
-    ref.invalidate(mealDayRangeProvider);
-    ref.invalidate(clientMealDayProvider);
+    container.invalidate(clientMealPlansProvider(clientId));
+    container.invalidate(mealDayRangeProvider);
+    container.invalidate(clientMealDayProvider);
   }
 
   @override
@@ -93,7 +106,7 @@ class ClientMealPlansCard extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final today = dateOnly(ref.watch(nowProvider)());
     final locale = Localizations.localeOf(context).toString();
-    final day = DateFormat('d MMM', locale);
+    final day = DateFormat('d MMM yyyy', locale);
     return SectionCard.async<List<ClientMealPlan>>(
       title: l.clientMealPlansTitle,
       value: ref.watch(clientMealPlansProvider(clientId)),

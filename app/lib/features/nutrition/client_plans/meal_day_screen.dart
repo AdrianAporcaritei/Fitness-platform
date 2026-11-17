@@ -57,23 +57,34 @@ class _MealDayScreenState extends ConsumerState<MealDayScreen> {
     if (loadedRange != null) _today = dateOnly(loadedRange.today);
     final today = _today;
     final selected = date ?? today;
+    // Without the server's today (range failed) the given date stands in, so
+    // the strip stays usable.
+    final stripToday = today ?? date;
 
-    final shownWeek = weekKey ?? (today == null ? null : weekStart(today));
+    final shownWeek =
+        weekKey ?? (stripToday == null ? null : weekStart(stripToday));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.headerAction != null)
           Align(alignment: Alignment.centerRight, child: widget.headerAction),
-        if (shownWeek != null && today != null)
+        if (shownWeek != null && stripToday != null)
           WeekStrip(
             weekStart: shownWeek,
             selected: selected,
-            today: today,
+            today: stripToday,
             plannedDates: {
               for (final d in loadedRange?.days ?? const <MealDaySummary>[])
                 dateOnly(d.date),
             },
-            onDateChanged: widget.onDateChanged,
+            onDateChanged: (d) {
+              // Picking the date already in the URL won't rebuild with a new
+              // date, so leave the browsed week here.
+              if (_browsedWeek != null && d == date) {
+                setState(() => _browsedWeek = null);
+              }
+              widget.onDateChanged(d);
+            },
             onWeekChanged: (w) => setState(() => _browsedWeek = w),
           ),
         const SizedBox(height: 16),
@@ -85,8 +96,17 @@ class _MealDayScreenState extends ConsumerState<MealDayScreen> {
             ),
             _ => const _Loading(),
           }
-        else
+        else ...[
+          if (loadedRange == null && range.hasError)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: _LoadError(
+                error: range.error!,
+                onRetry: () => ref.invalidate(mealDayRangeProvider(rangeKey)),
+              ),
+            ),
           _Day(clientId: widget.clientId, date: selected),
+        ],
       ],
     );
   }

@@ -314,10 +314,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get clientNavMeals => 'Mese';
 
   @override
-  String get mealsNoPlan =>
-      'Planul tău alimentar va apărea aici după ce coach-ul ți-l atribuie.';
-
-  @override
   String get clientNavProgress => 'Progres';
 
   @override
@@ -2444,6 +2440,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get clientMealPlanEnded => 'Încheiat';
+
+  @override
+  String get clientMealPlanEndedSnack => 'Plan încheiat';
+
+  @override
+  String get clientMealPlanDeletedSnack => 'Plan șters';
 
   @override
   String get clientMealPlanEnd => 'Încheie';

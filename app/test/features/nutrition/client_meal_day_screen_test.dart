@@ -131,6 +131,31 @@ void main() {
     expect(find.text('Retry'), findsOneWidget);
   });
 
+  testWidgets('rangeErrorWithADateKeepsTheStripAndOffersRetry', (t) async {
+    await _pump(
+      t,
+      date: DateTime(2026, 11, 17),
+      range: (_) => FakeResponse.problem(500, 'INTERNAL_ERROR'),
+    );
+    expect(find.byKey(const Key('week-selected-2026-11-17')), findsOneWidget);
+    expect(find.byKey(const Key('week-day-2026-11-19')), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Breakfast bowl'), findsOneWidget);
+  });
+
+  testWidgets('pickingTheUrlsDateAgainReturnsToItsWeek', (t) async {
+    await _pump(t, date: DateTime(2026, 11, 17));
+    await t.tap(find.byTooltip('Next week'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('week-day-2026-11-23')), findsOneWidget);
+    await t.tap(find.byTooltip('Pick a date'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('week-selected-2026-11-17')), findsOneWidget);
+    expect(find.byKey(const Key('week-day-2026-11-23')), findsNothing);
+  });
+
   testWidgets('nothingIsEditable', (t) async {
     await _pump(t, date: DateTime(2026, 11, 17));
     expect(find.byType(TextField), findsNothing);

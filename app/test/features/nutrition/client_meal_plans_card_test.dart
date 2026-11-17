@@ -29,6 +29,7 @@ Map<String, dynamic> _plan(
 
 final _upcoming = _plan('up', 'Bulk', '2026-10-18', '2026-11-14');
 final _active = _plan('ac', 'Cut', '2026-10-05', '2026-11-01');
+final _finished = _plan('fi', 'Done', '2026-09-01', '2026-09-28');
 final _ended = _plan('en', 'Old', '2026-09-01', '2026-09-07', status: 'ENDED');
 
 const _tall = Size(1000, 2800);
@@ -58,7 +59,7 @@ void main() {
     await _open(t, plans: [_upcoming, _active, _ended]);
     expect(find.text('Meal plans'), findsOneWidget);
     expect(find.text('Bulk'), findsOneWidget);
-    expect(find.text('18 Oct – 14 Nov'), findsOneWidget);
+    expect(find.text('18 Oct 2026 – 14 Nov 2026'), findsOneWidget);
     expect(find.text('Upcoming'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(find.text('Ended'), findsOneWidget);
@@ -110,13 +111,27 @@ void main() {
     expect(find.text('Delete'), findsNothing);
   });
 
+  testWidgets('an active plan past its last day shows Ended without End', (
+    t,
+  ) async {
+    await _open(t, plans: [_finished]);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
+    expect(find.text('Active'), findsNothing);
+    expect(find.byKey(const Key('meal-plan-menu-fi')), findsNothing);
+  });
+
+  testWidgets('the range shows the year', (t) async {
+    await _open(t, plans: [_plan('x', 'Long', '2026-12-20', '2027-01-16')]);
+    expect(find.text('20 Dec 2026 – 16 Jan 2027'), findsOneWidget);
+  });
+
   testWidgets('menus are hidden when the link is not writable', (t) async {
     await _open(
       t,
       plans: [_upcoming, _active],
       summary: clientSummaryJson(relationshipStatus: 'PAUSED', canWrite: false),
     );
-    expect(find.byType(PopupMenuButton<Object?>), findsNothing);
     expect(find.byKey(const Key('meal-plan-menu-up')), findsNothing);
     expect(find.byKey(const Key('meal-plan-menu-ac')), findsNothing);
     expect(find.text('View days'), findsOneWidget);
@@ -163,6 +178,7 @@ void main() {
     );
     expect(find.text('Ended'), findsOneWidget);
     expect(find.byKey(const Key('meal-plan-menu-ac')), findsNothing);
+    expect(find.text('Plan ended'), findsOneWidget);
   });
 
   testWidgets('cancelling the confirmation sends nothing', (t) async {
@@ -206,6 +222,7 @@ void main() {
     await t.pumpAndSettle();
     expect(api.requests.where((r) => r.method == 'DELETE'), hasLength(1));
     expect(find.text('Bulk'), findsNothing);
+    expect(find.text('Plan deleted'), findsOneWidget);
   });
 
   testWidgets('a server error shows in a snackbar', (t) async {

@@ -312,10 +312,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientNavMeals => 'Meals';
 
   @override
-  String get mealsNoPlan =>
-      'Your meal plan will appear here once your coach assigns one.';
-
-  @override
   String get clientNavProgress => 'Progress';
 
   @override
@@ -2415,6 +2411,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientMealPlanEnded => 'Ended';
+
+  @override
+  String get clientMealPlanEndedSnack => 'Plan ended';
+
+  @override
+  String get clientMealPlanDeletedSnack => 'Plan deleted';
 
   @override
   String get clientMealPlanEnd => 'End';
