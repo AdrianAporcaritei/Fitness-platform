@@ -542,6 +542,28 @@ class ClientMealPlansTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void endAfterLastDayKeepsLength() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = assigned(coach, template(coach, 1), client, "2026-11-10", 5);
+		clock.set(Instant.parse("2026-11-20T09:00:00Z"));
+
+		end(coach, client, id).andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("ENDED"))
+			.andExpect(jsonPath("$.lengthDays").value(5))
+			.andExpect(jsonPath("$.endDate").value("2026-11-14"));
+		assertThat(dayIndexes(id)).containsExactly(0, 1, 2, 3, 4);
+	}
+
+	@Test
+	void endLongFinishedPlanIsNot500() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = assigned(coach, template(coach, 1), client, "2026-11-10", 30);
+		clock.set(Instant.parse("2027-02-18T09:00:00Z"));
+
+		end(coach, client, id).andExpect(status().isOk()).andExpect(jsonPath("$.lengthDays").value(30));
+	}
+
+	@Test
 	void endOnStartDay() throws Exception {
 		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
 		String id = assigned(coach, template(coach, 1), client, "2026-11-10", 5);

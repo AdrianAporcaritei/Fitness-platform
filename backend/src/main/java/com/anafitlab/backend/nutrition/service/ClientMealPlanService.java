@@ -133,7 +133,8 @@ public class ClientMealPlanService {
 		if (plan.getStartDate().isAfter(today)) {
 			throw new ApiException(HttpStatus.CONFLICT, "PLAN_NOT_STARTED");
 		}
-		int lastIndex = (int) ChronoUnit.DAYS.between(plan.getStartDate(), today);
+		// A plan that already ran its course keeps its length: ending never lengthens it.
+		int lastIndex = (int) Math.min(ChronoUnit.DAYS.between(plan.getStartDate(), today), plan.getLengthDays() - 1L);
 		plan.getDays().removeIf(day -> day.getDayIndex() > lastIndex);
 		plan.setLengthDays(lastIndex + 1);
 		plan.setStatus(MealPlanStatus.ENDED);
