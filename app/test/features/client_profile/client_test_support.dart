@@ -21,6 +21,11 @@ void clientRoutes(
 }) {
   api.on(
     'GET',
+    '/clients/c1/meal-plans',
+    (_) => FakeResponse.json(200, <Object>[]),
+  );
+  api.on(
+    'GET',
     '/clients/c1/measurements',
     measurementsHandler ??
         (_) => FakeResponse.json(200, measurementListJson(measurements)),

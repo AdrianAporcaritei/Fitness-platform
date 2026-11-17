@@ -930,5 +930,22 @@
   "mealMacroFibre": "Fibre",
   "mealMacroProteinShort": "Prot.",
   "mealMacroCarbsShort": "Carbs",
-  "mealMacroFatShort": "Fat"
+  "mealMacroFatShort": "Fat",
+  "clientMealPlansTitle": "Meal plans",
+  "clientMealPlansEmpty": "No meal plans yet. Assign one from Nutrition > Meal plans.",
+  "clientMealPlansViewDays": "View days",
+  "clientMealPlanDates": "{from} – {to}",
+  "@clientMealPlanDates": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "clientMealPlanUpcoming": "Upcoming",
+  "clientMealPlanActive": "Active",
+  "clientMealPlanEnded": "Ended",
+  "clientMealPlanEnd": "End",
+  "clientMealPlanDelete": "Delete",
+  "clientMealPlanEndConfirm": "End \"{name}\" today? The days after today are removed.",
+  "@clientMealPlanEndConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "clientMealPlanDeleteConfirm": "Delete \"{name}\"? It hasn't started, so nothing is lost for the client.",
+  "@clientMealPlanDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "coachClientMealsTitle": "Meals · {name}",
+  "@coachClientMealsTitle": {"placeholders": {"name": {"type": "String"}}},
+  "coachClientMealsBack": "Back to client"
 }

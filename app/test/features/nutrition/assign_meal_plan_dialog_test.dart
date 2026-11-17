@@ -8,6 +8,7 @@ import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 import '../coach/coach_test_support.dart';
+import 'client_meal_day_support.dart';
 
 const _page = '/coach/nutrition/meal-plans/mp1';
 const _client = '11111111-1111-4111-8111-111111111111';
@@ -56,6 +57,44 @@ Future<FakeApi> _pump(
       'POST',
       '/meal-plans/mp1/assign',
       assign ?? (_) => FakeResponse.json(201, _clientPlan()),
+    );
+    api.on(
+      'GET',
+      '/clients/$_client',
+      (_) => FakeResponse.json(200, clientSummaryJson(id: _client)),
+    );
+    // The client page stays underneath the meals page.
+    for (final tail in ['profile', 'health-notes', 'goals']) {
+      api.on(
+        'GET',
+        '/clients/$_client/$tail',
+        (_) => tail == 'profile'
+            ? FakeResponse.problem(404, 'CLIENT_PROFILE_NOT_FOUND')
+            : FakeResponse.json(200, <Object>[]),
+      );
+    }
+    api.on(
+      'GET',
+      '/clients/$_client/measurements',
+      (_) => FakeResponse.json(200, measurementListJson([])),
+    );
+    api.on(
+      'GET',
+      '/clients/$_client/meal-days',
+      (_) => FakeResponse.json(
+        200,
+        mealDayRangeJson(
+          today: '2026-10-11',
+          from: '2026-10-05',
+          to: '2026-10-11',
+          dates: const [],
+        ),
+      ),
+    );
+    api.on(
+      'GET',
+      '/clients/$_client/meal-days/2026-10-11',
+      (_) => FakeResponse.problem(404, 'MEAL_DAY_NOT_FOUND'),
     );
     api.on(
       'GET',
@@ -129,6 +168,9 @@ void main() {
     expect(find.byKey(const Key('assign-meal-dialog')), findsNothing);
     expect(find.text('Assigned to Maria Popescu'), findsOneWidget);
     expect(find.text('View'), findsOneWidget);
+    await t.tap(find.text('View'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/clients/$_client/meals');
   });
 
   testWidgets('success invalidates the client meal plans', (t) async {

@@ -838,5 +838,22 @@
   "mealMacroFibre": "Fibre",
   "mealMacroProteinShort": "Prot.",
   "mealMacroCarbsShort": "Carb.",
-  "mealMacroFatShort": "Grăsimi"
+  "mealMacroFatShort": "Grăsimi",
+  "clientMealPlansTitle": "Planuri alimentare",
+  "clientMealPlansEmpty": "Niciun plan alimentar încă. Atribuie unul din Nutriție > Planuri alimentare.",
+  "clientMealPlansViewDays": "Vezi zilele",
+  "clientMealPlanDates": "{from} – {to}",
+  "@clientMealPlanDates": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "clientMealPlanUpcoming": "Urmează",
+  "clientMealPlanActive": "Activ",
+  "clientMealPlanEnded": "Încheiat",
+  "clientMealPlanEnd": "Încheie",
+  "clientMealPlanDelete": "Șterge",
+  "clientMealPlanEndConfirm": "Încheii „{name}” azi? Zilele de după azi sunt eliminate.",
+  "@clientMealPlanEndConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "clientMealPlanDeleteConfirm": "Ștergi „{name}”? Nu a început, deci clientul nu pierde nimic.",
+  "@clientMealPlanDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "coachClientMealsTitle": "Mese · {name}",
+  "@coachClientMealsTitle": {"placeholders": {"name": {"type": "String"}}},
+  "coachClientMealsBack": "Înapoi la client"
 }

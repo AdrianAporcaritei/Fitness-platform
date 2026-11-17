@@ -8,9 +8,12 @@ import 'package:ana_fit_lab/features/auth/login/login_page.dart';
 import 'package:ana_fit_lab/features/client/client_shell.dart';
 import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
 import 'package:ana_fit_lab/features/home/home_page.dart';
+import 'package:ana_fit_lab/features/nutrition/coach/coach_client_meals_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/client_profile/client_test_support.dart';
+import '../../features/nutrition/client_meal_day_support.dart';
 import '../../support/app_container.dart';
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
@@ -486,6 +489,34 @@ void main() {
         expect(currentLocation(t), '/home');
       });
     }
+
+    testWidgets('coach can open /coach/clients/c1/meals directly', (t) async {
+      await _pumpSignedIn(
+        t,
+        '/coach/clients/c1/meals?date=2026-11-04',
+        role: 'COACH',
+        setup: (api) {
+          clientRoutes(api);
+          api.on(
+            'GET',
+            '/clients/c1/meal-days',
+            (_) => FakeResponse.json(200, mealDayRangeJson()),
+          );
+          api.on(
+            'GET',
+            '/clients/c1/meal-days/2026-11-04',
+            (_) => FakeResponse.problem(404, 'MEAL_DAY_NOT_FOUND'),
+          );
+        },
+      );
+      expect(currentLocation(t), '/coach/clients/c1/meals?date=2026-11-04');
+      expect(find.byType(CoachClientMealsPage), findsOneWidget);
+    });
+
+    testWidgets('a client at /coach/clients/c1/meals -> /home', (t) async {
+      await _pumpSignedIn(t, '/coach/clients/c1/meals');
+      expect(currentLocation(t), '/home');
+    });
 
     testWidgets('signed out at /coach/clients/c1 -> login with from', (
       t,

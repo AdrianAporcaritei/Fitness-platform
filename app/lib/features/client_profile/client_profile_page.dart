@@ -9,6 +9,7 @@ import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
 import '../../core/theme/tokens.dart';
+import '../nutrition/coach/client_meal_plans_card.dart';
 import '../progress/progress_card.dart';
 import 'client_profile_repository.dart';
 import 'goals_section.dart';
@@ -72,6 +73,11 @@ class ClientProfilePage extends ConsumerWidget {
                   canWrite: value.canWrite,
                   isOwn: !isCoach,
                 ),
+                if (isCoach)
+                  ClientMealPlansCard(
+                    clientId: clientId,
+                    canWrite: value.canWrite,
+                  ),
               ],
               AsyncValue(:final error?) => [
                 _LoadError(

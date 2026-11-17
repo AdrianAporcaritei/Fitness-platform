@@ -125,8 +125,7 @@ class _AssignMealPlanDialogState extends ConsumerState<AssignMealPlanDialog> {
             content: Text(l.mealAssigned(client.name)),
             action: SnackBarAction(
               label: l.mealAssignedView,
-              // Task 7 points this at the client's meals page.
-              onPressed: () => router.go(Routes.coachClient(client.id)),
+              onPressed: () => router.go(Routes.coachClientMeals(client.id)),
             ),
           ),
         );

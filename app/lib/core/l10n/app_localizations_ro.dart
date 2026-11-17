@@ -2420,4 +2420,52 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mealMacroFatShort => 'Grăsimi';
+
+  @override
+  String get clientMealPlansTitle => 'Planuri alimentare';
+
+  @override
+  String get clientMealPlansEmpty =>
+      'Niciun plan alimentar încă. Atribuie unul din Nutriție > Planuri alimentare.';
+
+  @override
+  String get clientMealPlansViewDays => 'Vezi zilele';
+
+  @override
+  String clientMealPlanDates(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get clientMealPlanUpcoming => 'Urmează';
+
+  @override
+  String get clientMealPlanActive => 'Activ';
+
+  @override
+  String get clientMealPlanEnded => 'Încheiat';
+
+  @override
+  String get clientMealPlanEnd => 'Încheie';
+
+  @override
+  String get clientMealPlanDelete => 'Șterge';
+
+  @override
+  String clientMealPlanEndConfirm(String name) {
+    return 'Încheii „$name” azi? Zilele de după azi sunt eliminate.';
+  }
+
+  @override
+  String clientMealPlanDeleteConfirm(String name) {
+    return 'Ștergi „$name”? Nu a început, deci clientul nu pierde nimic.';
+  }
+
+  @override
+  String coachClientMealsTitle(String name) {
+    return 'Mese · $name';
+  }
+
+  @override
+  String get coachClientMealsBack => 'Înapoi la client';
 }

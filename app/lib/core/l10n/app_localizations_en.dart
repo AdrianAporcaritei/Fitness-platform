@@ -2391,4 +2391,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mealMacroFatShort => 'Fat';
+
+  @override
+  String get clientMealPlansTitle => 'Meal plans';
+
+  @override
+  String get clientMealPlansEmpty =>
+      'No meal plans yet. Assign one from Nutrition > Meal plans.';
+
+  @override
+  String get clientMealPlansViewDays => 'View days';
+
+  @override
+  String clientMealPlanDates(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get clientMealPlanUpcoming => 'Upcoming';
+
+  @override
+  String get clientMealPlanActive => 'Active';
+
+  @override
+  String get clientMealPlanEnded => 'Ended';
+
+  @override
+  String get clientMealPlanEnd => 'End';
+
+  @override
+  String get clientMealPlanDelete => 'Delete';
+
+  @override
+  String clientMealPlanEndConfirm(String name) {
+    return 'End \"$name\" today? The days after today are removed.';
+  }
+
+  @override
+  String clientMealPlanDeleteConfirm(String name) {
+    return 'Delete \"$name\"? It hasn\'t started, so nothing is lost for the client.';
+  }
+
+  @override
+  String coachClientMealsTitle(String name) {
+    return 'Meals · $name';
+  }
+
+  @override
+  String get coachClientMealsBack => 'Back to client';
 }

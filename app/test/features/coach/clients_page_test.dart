@@ -304,6 +304,11 @@ void main() {
             '/clients/$id/measurements',
             (_) => FakeResponse.json(200, measurementListJson([])),
           );
+          api.on(
+            'GET',
+            '/clients/$id/meal-plans',
+            (_) => FakeResponse.json(200, <Object>[]),
+          );
         }
       }
 

@@ -4417,6 +4417,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fat'**
   String get mealMacroFatShort;
+
+  /// No description provided for @clientMealPlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plans'**
+  String get clientMealPlansTitle;
+
+  /// No description provided for @clientMealPlansEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal plans yet. Assign one from Nutrition > Meal plans.'**
+  String get clientMealPlansEmpty;
+
+  /// No description provided for @clientMealPlansViewDays.
+  ///
+  /// In en, this message translates to:
+  /// **'View days'**
+  String get clientMealPlansViewDays;
+
+  /// No description provided for @clientMealPlanDates.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String clientMealPlanDates(String from, String to);
+
+  /// No description provided for @clientMealPlanUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get clientMealPlanUpcoming;
+
+  /// No description provided for @clientMealPlanActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get clientMealPlanActive;
+
+  /// No description provided for @clientMealPlanEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get clientMealPlanEnded;
+
+  /// No description provided for @clientMealPlanEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get clientMealPlanEnd;
+
+  /// No description provided for @clientMealPlanDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get clientMealPlanDelete;
+
+  /// No description provided for @clientMealPlanEndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'End \"{name}\" today? The days after today are removed.'**
+  String clientMealPlanEndConfirm(String name);
+
+  /// No description provided for @clientMealPlanDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? It hasn\'t started, so nothing is lost for the client.'**
+  String clientMealPlanDeleteConfirm(String name);
+
+  /// No description provided for @coachClientMealsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals · {name}'**
+  String coachClientMealsTitle(String name);
+
+  /// No description provided for @coachClientMealsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to client'**
+  String get coachClientMealsBack;
 }
 
 class _AppLocalizationsDelegate
