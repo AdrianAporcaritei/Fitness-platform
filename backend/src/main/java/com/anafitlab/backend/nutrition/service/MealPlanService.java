@@ -272,7 +272,8 @@ public class MealPlanService {
 		}
 	}
 
-	private MealPlan loadOwnForUpdate(CurrentUser caller, UUID id) {
+	/** The caller's own template, locked against concurrent changes, or 404 MEAL_PLAN_NOT_FOUND. */
+	MealPlan loadOwnForUpdate(CurrentUser caller, UUID id) {
 		return plans.findForUpdateByIdAndCoachIdAndClientIdIsNull(id, caller.id())
 			.orElseThrow(MealPlanService::notFound);
 	}

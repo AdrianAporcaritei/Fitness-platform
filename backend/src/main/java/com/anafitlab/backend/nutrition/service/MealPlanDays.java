@@ -5,7 +5,7 @@ import com.anafitlab.backend.nutrition.entity.MealItem;
 import com.anafitlab.backend.nutrition.entity.MealItemIngredient;
 import com.anafitlab.backend.nutrition.entity.MealPlanDay;
 
-/** Deep copies of template days, used by duplicating a template and duplicating a day. */
+/** Deep copies of template days, used by duplicating a template or a day and by assigning a template. */
 final class MealPlanDays {
 
 	private MealPlanDays() {
@@ -34,6 +34,31 @@ final class MealPlanDays {
 			day.getMeals().add(meal);
 		}
 		return day;
+	}
+
+	/**
+	 * Prepares a copied day for a client plan: every item and ingredient remembers its current amounts as the planned
+	 * ones, and nothing is marked as changed by the client.
+	 */
+	static void markPlanned(MealPlanDay day) {
+		for (Meal meal : day.getMeals()) {
+			for (MealItem item : meal.getItems()) {
+				item.setOriginalQuantityG(item.getQuantityG());
+				item.setOriginalPortionCount(item.getPortionCount());
+				item.setOriginalServings(item.getServings());
+				item.setAddedByClient(false);
+				item.setRemoved(false);
+				item.setModifiedBy(null);
+				item.setModifiedAt(null);
+				for (MealItemIngredient ingredient : item.getIngredients()) {
+					ingredient.setOriginalQuantityG(ingredient.getQuantityG());
+					ingredient.setAddedByClient(false);
+					ingredient.setRemoved(false);
+					ingredient.setModifiedBy(null);
+					ingredient.setModifiedAt(null);
+				}
+			}
+		}
 	}
 
 	private static MealItem copyItem(MealItem i, Meal meal) {

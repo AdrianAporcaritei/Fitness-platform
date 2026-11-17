@@ -1,5 +1,6 @@
 package com.anafitlab.backend.nutrition.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,5 +19,8 @@ public interface MealPlanRepository extends JpaRepository<MealPlan, UUID> {
 	/** The same template, locked so concurrent day changes on it queue up. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<MealPlan> findForUpdateByIdAndCoachIdAndClientIdIsNull(UUID id, UUID coachId);
+
+	/** Every plan assigned to the client, from any coach, newest start first. */
+	List<MealPlan> findByClientIdOrderByStartDateDesc(UUID clientId);
 
 }
