@@ -172,6 +172,7 @@ All under `/api/v1`, defined in `docs/api/openapi.yaml` before code. Errors use 
   - Coach only: `POST /clients/{c}/meal-days/{date}/meals`, `PATCH /clients/{c}/meals/{id}` (type, name, time), `DELETE /clients/{c}/meals/{id}`.
   - Foods allowed in a client copy: the client's own foods, their coach's foods. Recipes: the coach's (client: only shared ones).
 - `POST /clients/{c}/meal-plans/{id}/end`: coach, only once the plan has started (before that, delete it); deletes days after the client's today and shortens `length_days` to end today, so the stored range stays exact; `status = ENDED`, `ended_at`. `DELETE /clients/{c}/meal-plans/{id}`: coach, only before `start_date` (else 409 `PLAN_STARTED`).
+- **Amended 2026-11-17 (decision #48, user's answers):** 6b ships in two slices. 6b-1 (`feature/client-meal-plans-1`, plan `docs/superpowers/plans/2026-11-17-client-meal-plans-1.md`): assign, plan list, day range and day detail (read-only), end and delete, the client's Meals day screen and the coach's view of it. 6b-2: every day edit above, markers, `editable`, `DAY_LOCKED`. Library (`SYSTEM`) foods may also be added to a client copy. `GET …/meal-days` without `from`/`to` returns the week of the client's today and includes `today`; a date without a plan day → 404 `MEAL_DAY_NOT_FOUND`; ending before the start → 409 `PLAN_NOT_STARTED`. No migration (V20 already has the columns).
 
 ### 5.5 Access
 
