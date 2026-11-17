@@ -336,7 +336,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.meals,
-            builder: (_, _) => const ClientMealsPage(),
+            builder: (_, s) => ClientMealsPage(
+              date: parseIsoDate(s.uri.queryParameters['date'] ?? ''),
+            ),
             routes: [
               GoRoute(path: 'foods', builder: (_, _) => const MyFoodsPage()),
             ],

@@ -827,5 +827,16 @@
   "mealItemServingsField": "Porții",
   "mealDaySaved": "Zi salvată",
   "mealDayTotalsOnSave": "Valorile se calculează la salvare.",
-  "mealDayBackToPlan": "Înapoi la plan"
+  "mealDayBackToPlan": "Înapoi la plan",
+  "mealDayNone": "Nicio masă planificată pentru această zi",
+  "mealWeekPrevious": "Săptămâna anterioară",
+  "mealWeekNext": "Săptămâna următoare",
+  "mealWeekPickDate": "Alege o dată",
+  "mealMacroProtein": "Proteine",
+  "mealMacroCarbs": "Carbohidrați",
+  "mealMacroFat": "Grăsimi",
+  "mealMacroFibre": "Fibre",
+  "mealMacroProteinShort": "Prot.",
+  "mealMacroCarbsShort": "Carb.",
+  "mealMacroFatShort": "Grăsimi"
 }

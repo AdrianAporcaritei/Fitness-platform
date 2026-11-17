@@ -1,0 +1,175 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/generated/export.dart' hide MealPlanPage;
+import '../../../core/errors/api_error.dart';
+import '../../../core/errors/error_messages.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/tokens.dart';
+import '../../coach/workouts/calendar/calendar_dates.dart';
+import 'client_meal_card.dart';
+import 'client_meal_plans_repository.dart';
+import 'day_summary_card.dart';
+import 'week_strip.dart';
+
+/// A client's meal day, read-only: a week strip, the day's totals and its
+/// meals. The page owns the selected date ([date], null = the client's
+/// today) and the URL; this screen reports a new choice through
+/// [onDateChanged]. [headerAction] sits above the strip.
+class MealDayScreen extends ConsumerStatefulWidget {
+  const MealDayScreen({
+    super.key,
+    required this.clientId,
+    this.date,
+    required this.onDateChanged,
+    this.headerAction,
+  });
+
+  final String clientId;
+  final DateTime? date;
+  final ValueChanged<DateTime> onDateChanged;
+  final Widget? headerAction;
+
+  @override
+  ConsumerState<MealDayScreen> createState() => _MealDayScreenState();
+}
+
+class _MealDayScreenState extends ConsumerState<MealDayScreen> {
+  /// Monday of the week being browsed with the arrows; null follows [date].
+  DateTime? _browsedWeek;
+
+  /// The client's today as the server last reported it.
+  DateTime? _today;
+
+  @override
+  void didUpdateWidget(MealDayScreen old) {
+    super.didUpdateWidget(old);
+    if (old.date != widget.date) _browsedWeek = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final date = widget.date == null ? null : dateOnly(widget.date!);
+    final weekKey = _browsedWeek ?? (date == null ? null : weekStart(date));
+    final rangeKey = (clientId: widget.clientId, weekStart: weekKey);
+    final range = ref.watch(mealDayRangeProvider(rangeKey));
+    final loadedRange = range.value;
+    if (loadedRange != null) _today = dateOnly(loadedRange.today);
+    final today = _today;
+    final selected = date ?? today;
+
+    final shownWeek = weekKey ?? (today == null ? null : weekStart(today));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.headerAction != null)
+          Align(alignment: Alignment.centerRight, child: widget.headerAction),
+        if (shownWeek != null && today != null)
+          WeekStrip(
+            weekStart: shownWeek,
+            selected: selected,
+            today: today,
+            plannedDates: {
+              for (final d in loadedRange?.days ?? const <MealDaySummary>[])
+                dateOnly(d.date),
+            },
+            onDateChanged: widget.onDateChanged,
+            onWeekChanged: (w) => setState(() => _browsedWeek = w),
+          ),
+        const SizedBox(height: 16),
+        if (selected == null)
+          switch (range) {
+            AsyncValue(:final error?) => _LoadError(
+              error: error,
+              onRetry: () => ref.invalidate(mealDayRangeProvider(rangeKey)),
+            ),
+            _ => const _Loading(),
+          }
+        else
+          _Day(clientId: widget.clientId, date: selected),
+      ],
+    );
+  }
+}
+
+class _Day extends ConsumerWidget {
+  const _Day({required this.clientId, required this.date});
+
+  final String clientId;
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final key = (clientId: clientId, date: date);
+    final day = ref.watch(clientMealDayProvider(key));
+    return switch (day) {
+      AsyncValue(:final value?) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DaySummaryCard(totals: value.totals),
+          for (final meal in value.meals) ...[
+            const SizedBox(height: 12),
+            ClientMealCard(meal: meal),
+          ],
+        ],
+      ),
+      AsyncValue(:final error?) when _isNoDay(error) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 32),
+        child: Center(
+          child: Text(
+            l.mealDayNone,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppTokens.textMuted),
+          ),
+        ),
+      ),
+      AsyncValue(:final error?) => _LoadError(
+        error: error,
+        onRetry: () => ref.invalidate(clientMealDayProvider(key)),
+      ),
+      _ => const _Loading(),
+    };
+  }
+
+  static bool _isNoDay(Object error) =>
+      error is ApiError && error.code == 'MEAL_DAY_NOT_FOUND';
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(vertical: 32),
+    child: Center(child: CircularProgressIndicator()),
+  );
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.error, required this.onRetry});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          errorMessage(
+            l,
+            error is ApiError
+                ? error as ApiError
+                : const ApiError(code: 'UNKNOWN'),
+          ),
+          style: const TextStyle(color: AppTokens.errorText),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(onPressed: onRetry, child: Text(l.retry)),
+      ],
+    );
+  }
+}

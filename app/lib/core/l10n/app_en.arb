@@ -919,5 +919,16 @@
   "mealItemServingsField": "Servings",
   "mealDaySaved": "Day saved",
   "mealDayTotalsOnSave": "Totals are calculated when you save.",
-  "mealDayBackToPlan": "Back to plan"
+  "mealDayBackToPlan": "Back to plan",
+  "mealDayNone": "No meal plan for this day",
+  "mealWeekPrevious": "Previous week",
+  "mealWeekNext": "Next week",
+  "mealWeekPickDate": "Pick a date",
+  "mealMacroProtein": "Protein",
+  "mealMacroCarbs": "Carbs",
+  "mealMacroFat": "Fat",
+  "mealMacroFibre": "Fibre",
+  "mealMacroProteinShort": "Prot.",
+  "mealMacroCarbsShort": "Carbs",
+  "mealMacroFatShort": "Fat"
 }

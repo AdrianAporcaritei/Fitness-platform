@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/auth/auth_controller.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
-import '../../../core/theme/tokens.dart';
+import '../../coach/workouts/calendar/calendar_dates.dart';
+import '../client_plans/meal_day_screen.dart';
 
-/// The client's Meals entry. Until the day screen exists it shows that no
-/// plan is assigned yet and links to the client's own foods.
-class ClientMealsPage extends StatelessWidget {
-  const ClientMealsPage({super.key});
+/// The client's Meals page: their meal plan day, with a link to their foods.
+/// [date] comes from `?date=yyyy-MM-dd`; null shows today.
+class ClientMealsPage extends ConsumerWidget {
+  const ClientMealsPage({super.key, this.date});
+
+  final DateTime? date;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final auth = ref.watch(authControllerProvider);
+    final clientId = auth is SignedIn ? auth.user.id : null;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
@@ -23,39 +30,24 @@ class ClientMealsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l.clientNavMeals,
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    TextButton.icon(
+                Text(
+                  l.clientNavMeals,
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                if (clientId != null)
+                  MealDayScreen(
+                    clientId: clientId,
+                    date: date,
+                    onDateChanged: (d) =>
+                        context.go('${Routes.meals}?date=${isoDate(d)}'),
+                    headerAction: TextButton.icon(
                       onPressed: () => context.go(Routes.myFoods),
                       icon: const Icon(Icons.restaurant_menu),
                       label: Text(l.myFoodsTitle),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 48,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppTokens.surface,
-                    border: Border.all(color: AppTokens.border),
-                    borderRadius: BorderRadius.circular(AppTokens.radius),
-                  ),
-                  child: Text(
-                    l.mealsNoPlan,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppTokens.textMuted),
-                  ),
-                ),
               ],
             ),
           ),

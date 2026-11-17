@@ -4351,6 +4351,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to plan'**
   String get mealDayBackToPlan;
+
+  /// No description provided for @mealDayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal plan for this day'**
+  String get mealDayNone;
+
+  /// No description provided for @mealWeekPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get mealWeekPrevious;
+
+  /// No description provided for @mealWeekNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get mealWeekNext;
+
+  /// No description provided for @mealWeekPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get mealWeekPickDate;
+
+  /// No description provided for @mealMacroProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get mealMacroProtein;
+
+  /// No description provided for @mealMacroCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get mealMacroCarbs;
+
+  /// No description provided for @mealMacroFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get mealMacroFat;
+
+  /// No description provided for @mealMacroFibre.
+  ///
+  /// In en, this message translates to:
+  /// **'Fibre'**
+  String get mealMacroFibre;
+
+  /// No description provided for @mealMacroProteinShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Prot.'**
+  String get mealMacroProteinShort;
+
+  /// No description provided for @mealMacroCarbsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get mealMacroCarbsShort;
+
+  /// No description provided for @mealMacroFatShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get mealMacroFatShort;
 }
 
 class _AppLocalizationsDelegate

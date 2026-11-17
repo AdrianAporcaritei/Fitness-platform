@@ -23,6 +23,11 @@ abstract final class AppTokens {
   static const Color successSurface = Color(0xFF15261B);
   static const Color accentSurface = Color(0xFF2B1D10);
 
+  /// Macro colours of the meal rings and bars.
+  static const Color macroProtein = Color(0xFF4DB6AC);
+  static const Color macroCarbs = Color(0xFFE57373);
+  static const Color macroFat = Color(0xFFFFB74D);
+
   static const double radius = 12;
   static const double radiusSmall = 8;
 }

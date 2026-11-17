@@ -7,6 +7,7 @@ import '../../support/app_container.dart';
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
+import '../nutrition/client_meal_day_support.dart';
 
 /// What the profile page loads for the fixture client.
 void _profileRoutes(FakeApi api) {
@@ -19,6 +20,17 @@ void _profileRoutes(FakeApi api) {
     'GET',
     '$own/measurements',
     (_) => FakeResponse.json(200, measurementListJson([])),
+  );
+  // The meals page loads the week and today's day (none planned).
+  api.on(
+    'GET',
+    '$own/meal-days',
+    (_) => FakeResponse.json(200, mealDayRangeJson(dates: [])),
+  );
+  api.on(
+    'GET',
+    '$own/meal-days/2026-11-18',
+    (_) => FakeResponse.problem(404, 'MEAL_DAY_NOT_FOUND'),
   );
   // Home loads today's workouts.
   api.on(
@@ -150,10 +162,7 @@ void main() {
       t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       2,
     );
-    expect(
-      find.text('Your meal plan will appear here once your coach assigns one.'),
-      findsOneWidget,
-    );
+    expect(find.text('No meal plan for this day'), findsOneWidget);
   });
 
   testWidgets('mealsPageLinksToMyFoods', (t) async {

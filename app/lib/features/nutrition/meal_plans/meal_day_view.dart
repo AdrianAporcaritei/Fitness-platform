@@ -110,23 +110,29 @@ List<ItemTag> mealItemTags(
   if (!isRecipe && foodDeleted) ItemTag(l.recipeFoodDeleted, warn: true),
 ];
 
+/// How much of an item is planned: "2 servings" for a recipe, "2 egg (100 g)"
+/// or "65 g" for a food. Not `portionLabel`: that reads "1 egg = 50 g" (a
+/// food's portion size).
+String mealItemAmount(AppLocalizations l, NumberFormat n, MealItem item) {
+  if (item.kind == MealItemKind.recipe) {
+    return item.servings == 1
+        ? l.mealItemServingsOne
+        : l.mealItemServings(n.format(item.servings ?? 0));
+  }
+  final grams = item.quantityG;
+  final count = item.portionCount;
+  final portion = item.portionName;
+  final g = grams == null ? '' : '${n.format(grams)} g';
+  if (count != null && portion != null) {
+    return '${n.format(count)} $portion${g.isEmpty ? '' : ' ($g)'}';
+  }
+  return g;
+}
+
 class _ItemRow extends StatelessWidget {
   const _ItemRow({required this.item});
 
   final MealItem item;
-
-  // Not `portionLabel`: that reads "1 egg = 50 g" (a food's portion size);
-  // here we show how much was eaten, "2 egg (100 g)".
-  String _foodAmount(NumberFormat n) {
-    final grams = item.quantityG;
-    final count = item.portionCount;
-    final portion = item.portionName;
-    final g = grams == null ? '' : '${n.format(grams)} g';
-    if (count != null && portion != null) {
-      return '${n.format(count)} $portion${g.isEmpty ? '' : ' ($g)'}';
-    }
-    return g;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -134,11 +140,7 @@ class _ItemRow extends StatelessWidget {
     final n = nutritionNumber(context);
     final isRecipe = item.kind == MealItemKind.recipe;
     final title = (isRecipe ? item.recipeTitle : item.foodName) ?? '';
-    final amount = isRecipe
-        ? (item.servings == 1
-              ? l.mealItemServingsOne
-              : l.mealItemServings(n.format(item.servings ?? 0)))
-        : _foodAmount(n);
+    final amount = mealItemAmount(l, n, item);
     final tags = mealItemTags(
       l,
       isRecipe: isRecipe,

@@ -2387,4 +2387,37 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mealDayBackToPlan => 'Înapoi la plan';
+
+  @override
+  String get mealDayNone => 'Nicio masă planificată pentru această zi';
+
+  @override
+  String get mealWeekPrevious => 'Săptămâna anterioară';
+
+  @override
+  String get mealWeekNext => 'Săptămâna următoare';
+
+  @override
+  String get mealWeekPickDate => 'Alege o dată';
+
+  @override
+  String get mealMacroProtein => 'Proteine';
+
+  @override
+  String get mealMacroCarbs => 'Carbohidrați';
+
+  @override
+  String get mealMacroFat => 'Grăsimi';
+
+  @override
+  String get mealMacroFibre => 'Fibre';
+
+  @override
+  String get mealMacroProteinShort => 'Prot.';
+
+  @override
+  String get mealMacroCarbsShort => 'Carb.';
+
+  @override
+  String get mealMacroFatShort => 'Grăsimi';
 }

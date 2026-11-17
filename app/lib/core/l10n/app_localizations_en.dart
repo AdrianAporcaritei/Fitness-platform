@@ -2358,4 +2358,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mealDayBackToPlan => 'Back to plan';
+
+  @override
+  String get mealDayNone => 'No meal plan for this day';
+
+  @override
+  String get mealWeekPrevious => 'Previous week';
+
+  @override
+  String get mealWeekNext => 'Next week';
+
+  @override
+  String get mealWeekPickDate => 'Pick a date';
+
+  @override
+  String get mealMacroProtein => 'Protein';
+
+  @override
+  String get mealMacroCarbs => 'Carbs';
+
+  @override
+  String get mealMacroFat => 'Fat';
+
+  @override
+  String get mealMacroFibre => 'Fibre';
+
+  @override
+  String get mealMacroProteinShort => 'Prot.';
+
+  @override
+  String get mealMacroCarbsShort => 'Carbs';
+
+  @override
+  String get mealMacroFatShort => 'Fat';
 }
