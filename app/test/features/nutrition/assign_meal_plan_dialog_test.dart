@@ -1,7 +1,6 @@
-import 'package:ana_fit_lab/features/nutrition/client_plans/client_meal_plans_repository.dart';
-
 import 'dart:convert';
 
+import 'package:ana_fit_lab/features/nutrition/client_plans/client_meal_plans_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -170,7 +169,16 @@ void main() {
   });
 
   testWidgets('IN_PAST shows its message under the date', (t) async {
-    await _pump(t, assign: (_) => FakeResponse.problem(400, 'IN_PAST'));
+    await _pump(
+      t,
+      assign: (_) => FakeResponse.problem(
+        400,
+        'VALIDATION_FAILED',
+        errors: [
+          {'field': 'startDate', 'code': 'IN_PAST'},
+        ],
+      ),
+    );
     await _open(t);
     await _chooseClient(t);
     await _submit(t);

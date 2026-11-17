@@ -153,7 +153,8 @@ class _AssignMealPlanDialogState extends ConsumerState<AssignMealPlanDialog> {
     final locale = Localizations.localeOf(context).toString();
     final theme = Theme.of(context);
     final error = _error;
-    final pastError = error?.code == 'IN_PAST';
+    final dateCode = error?.fieldCode('startDate');
+    final pastError = dateCode != null;
     final errorStyle = TextStyle(color: theme.colorScheme.error);
     final VoidCallback? close = _submitting
         ? null
@@ -217,7 +218,7 @@ class _AssignMealPlanDialogState extends ConsumerState<AssignMealPlanDialog> {
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          errorMessage(l, error!),
+                          fieldErrorMessage(l, dateCode),
                           key: const Key('assign-start-error'),
                           style: errorStyle,
                         ),
