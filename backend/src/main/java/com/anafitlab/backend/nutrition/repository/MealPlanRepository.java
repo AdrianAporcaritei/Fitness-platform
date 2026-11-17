@@ -20,6 +20,10 @@ public interface MealPlanRepository extends JpaRepository<MealPlan, UUID> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<MealPlan> findForUpdateByIdAndCoachIdAndClientIdIsNull(UUID id, UUID coachId);
 
+	/** One client plan made by the coach, locked so end, delete and day changes on it queue up. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<MealPlan> findForUpdateByIdAndClientIdAndCoachId(UUID id, UUID clientId, UUID coachId);
+
 	/** Every plan assigned to the client, from any coach, newest start first. */
 	List<MealPlan> findByClientIdOrderByStartDateDesc(UUID clientId);
 

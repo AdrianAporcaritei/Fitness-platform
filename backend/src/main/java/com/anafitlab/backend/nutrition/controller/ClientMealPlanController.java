@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -64,6 +65,17 @@ class ClientMealPlanController {
 	ClientMealDayResponse day(CurrentUser current, @PathVariable UUID clientId, @PathVariable LocalDate date,
 			HttpServletRequest request) {
 		return mealDays.day(current, clientId, date, localeResolver.resolveContentLanguage(request).getLanguage());
+	}
+
+	@PostMapping("/clients/{clientId}/meal-plans/{id}/end")
+	ClientMealPlanResponse end(CurrentUser current, @PathVariable UUID clientId, @PathVariable UUID id) {
+		return plans.end(current, clientId, id);
+	}
+
+	@DeleteMapping("/clients/{clientId}/meal-plans/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(CurrentUser current, @PathVariable UUID clientId, @PathVariable UUID id) {
+		plans.delete(current, clientId, id);
 	}
 
 }

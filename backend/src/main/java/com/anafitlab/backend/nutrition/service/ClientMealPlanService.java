@@ -1,6 +1,8 @@
 package com.anafitlab.backend.nutrition.service;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,14 +42,18 @@ public class ClientMealPlanService {
 
 	private final ClientDates dates;
 
+	private final Clock clock;
+
 	ClientMealPlanService(MealPlanService templates, MealPlanRepository plans, CoachClientRepository links,
-			AppUserRepository users, ClientAccessPolicy access, ClientDates dates) {
+			AppUserRepository users, ClientAccessPolicy access, ClientDates dates,
+			Clock clock) {
 		this.templates = templates;
 		this.plans = plans;
 		this.links = links;
 		this.users = users;
 		this.access = access;
 		this.dates = dates;
+		this.clock = clock;
 	}
 
 	/**
@@ -112,6 +118,44 @@ public class ClientMealPlanService {
 			return all.stream().filter(p -> p.getCoachId().equals(caller.id())).toList();
 		}
 		return all;
+	}
+
+	/**
+	 * Ends a plan today (the client's date): the days after today are removed and the plan keeps its started days.
+	 */
+	@Transactional
+	public ClientMealPlanResponse end(CurrentUser coach, UUID clientId, UUID planId) {
+		MealPlan plan = loadOwnForUpdate(coach, clientId, planId);
+		if (plan.getStatus() == MealPlanStatus.ENDED) {
+			throw new ApiException(HttpStatus.CONFLICT, "PLAN_ENDED");
+		}
+		LocalDate today = dates.today(users.findById(clientId).orElseThrow());
+		if (plan.getStartDate().isAfter(today)) {
+			throw new ApiException(HttpStatus.CONFLICT, "PLAN_NOT_STARTED");
+		}
+		int lastIndex = (int) ChronoUnit.DAYS.between(plan.getStartDate(), today);
+		plan.getDays().removeIf(day -> day.getDayIndex() > lastIndex);
+		plan.setLengthDays(lastIndex + 1);
+		plan.setStatus(MealPlanStatus.ENDED);
+		plan.setEndedAt(clock.instant());
+		return ClientMealPlanResponse.of(plans.saveAndFlush(plan));
+	}
+
+	/** Deletes a plan that has not started yet, with its days. */
+	@Transactional
+	public void delete(CurrentUser coach, UUID clientId, UUID planId) {
+		MealPlan plan = loadOwnForUpdate(coach, clientId, planId);
+		if (!plan.getStartDate().isAfter(dates.today(users.findById(clientId).orElseThrow()))) {
+			throw new ApiException(HttpStatus.CONFLICT, "PLAN_STARTED");
+		}
+		plans.delete(plan);
+		plans.flush();
+	}
+
+	private MealPlan loadOwnForUpdate(CurrentUser coach, UUID clientId, UUID planId) {
+		access.requireWriteAccess(coach, clientId);
+		return plans.findForUpdateByIdAndClientIdAndCoachId(planId, clientId, coach.id())
+			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEAL_PLAN_NOT_FOUND"));
 	}
 
 }

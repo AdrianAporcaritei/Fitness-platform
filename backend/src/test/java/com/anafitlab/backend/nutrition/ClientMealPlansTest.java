@@ -485,6 +485,164 @@ class ClientMealPlansTest extends IntegrationTestBase {
 		list(client, client).andExpect(status().isOk()).andExpect(jsonPath("$[*].id", contains(late, early, old)));
 	}
 
+	// ---- end and delete
+
+	private ResultActions end(AppUser actor, AppUser forClient, String planId) throws Exception {
+		return mockMvc.perform(auth(post("/api/v1/clients/" + forClient.getId() + "/meal-plans/" + planId + "/end"), actor));
+	}
+
+	private ResultActions deletePlan(AppUser actor, AppUser forClient, String planId) throws Exception {
+		return mockMvc.perform(auth(delete("/api/v1/clients/" + forClient.getId() + "/meal-plans/" + planId), actor));
+	}
+
+	private List<Integer> dayIndexes(String planId) {
+		return jdbc.queryForList("SELECT day_index FROM meal_plan_day WHERE meal_plan_id = ?::uuid ORDER BY day_index",
+				Integer.class, planId);
+	}
+
+	/** Assigns from 2026-11-12 and moves the clock so the client's today is 2026-11-15 (started 3 days ago). */
+	private String startedPlan() throws Exception {
+		String id = assigned(coach, template(coach, 2), client, "2026-11-12", 10);
+		clock.set(Instant.parse("2026-11-15T09:00:00Z"));
+		return id;
+	}
+
+	@Test
+	void endShortensToToday() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = startedPlan();
+
+		end(coach, client, id).andExpect(status().isOk())
+			.andExpect(jsonPath("$.id").value(id))
+			.andExpect(jsonPath("$.status").value("ENDED"))
+			.andExpect(jsonPath("$.endedAt").isNotEmpty())
+			.andExpect(jsonPath("$.lengthDays").value(4))
+			.andExpect(jsonPath("$.endDate").value("2026-11-15"));
+
+		assertThat(dayIndexes(id)).containsExactly(0, 1, 2, 3);
+		mockMvc
+			.perform(auth(get("/api/v1/clients/" + client.getId() + "/meal-days?from=2026-11-12&to=2026-11-25"),
+					coach))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.days", hasSize(4)))
+			.andExpect(jsonPath("$.days[3].date").value("2026-11-15"));
+	}
+
+	@Test
+	void endUsesClientToday() throws Exception {
+		client.setTimezone("Pacific/Auckland");
+		users.save(client);
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = assigned(coach, template(coach, 1), client, "2026-11-17", 10);
+		// 12:00 UTC on the 17th is already the 18th in Auckland, so day indexes 0 and 1 stay.
+		clock.set(Instant.parse("2026-11-17T12:00:00Z"));
+
+		end(coach, client, id).andExpect(status().isOk()).andExpect(jsonPath("$.lengthDays").value(2));
+		assertThat(dayIndexes(id)).containsExactly(0, 1);
+	}
+
+	@Test
+	void endOnStartDay() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = assigned(coach, template(coach, 1), client, "2026-11-10", 5);
+
+		end(coach, client, id).andExpect(status().isOk()).andExpect(jsonPath("$.lengthDays").value(1));
+		assertThat(dayIndexes(id)).containsExactly(0);
+	}
+
+	@Test
+	void endBeforeStart409() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = assigned(coach, template(coach, 1), client, "2026-11-11", 5);
+
+		assertCode(end(coach, client, id), 409, "PLAN_NOT_STARTED");
+		assertThat(dayIndexes(id)).hasSize(5);
+	}
+
+	@Test
+	void endTwice409() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = startedPlan();
+
+		end(coach, client, id).andExpect(status().isOk());
+		assertCode(end(coach, client, id), 409, "PLAN_ENDED");
+	}
+
+	@Test
+	void deleteBeforeStart() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = assigned(coach, template(coach, 2), client, "2026-11-11", 4);
+
+		deletePlan(coach, client, id).andExpect(status().isNoContent());
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM meal_plan WHERE id = ?::uuid", Integer.class, id)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM meal_plan_day WHERE meal_plan_id = ?::uuid",
+				Integer.class, id))
+			.isZero();
+		list(coach, client).andExpect(jsonPath("$", hasSize(0)));
+	}
+
+	@Test
+	void deleteAfterStart409() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = assigned(coach, template(coach, 1), client, "2026-11-10", 4);
+
+		assertCode(deletePlan(coach, client, id), 409, "PLAN_STARTED");
+		assertThat(dayIndexes(id)).hasSize(4);
+	}
+
+	@Test
+	void endAndDeleteAccess() throws Exception {
+		CoachClient link = fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = assigned(coach, template(coach, 1), client, "2026-11-10", 4);
+		String future = assigned(coach, template(coach, 1), client, "2026-12-10", 4);
+
+		// A client may not end or delete.
+		end(client, client, id).andExpect(status().isForbidden());
+		deletePlan(client, client, future).andExpect(status().isForbidden());
+		AppUser admin = fixtures.user(Role.ADMIN, UserStatus.ACTIVE, "a@x.test");
+		end(admin, client, id).andExpect(status().isForbidden());
+
+		// A plan id of another client.
+		AppUser otherClient = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "oc@x.test");
+		fixtures.link(coach, otherClient, RelationshipStatus.ACTIVE);
+		assertCode(end(coach, otherClient, id), 404, "MEAL_PLAN_NOT_FOUND");
+		assertCode(deletePlan(coach, otherClient, future), 404, "MEAL_PLAN_NOT_FOUND");
+		assertCode(end(coach, client, UUID.randomUUID().toString()), 404, "MEAL_PLAN_NOT_FOUND");
+		// A template id is not a client plan.
+		assertCode(deletePlan(coach, client, template(coach, 1)), 404, "MEAL_PLAN_NOT_FOUND");
+
+		// A PAUSED link is read-only.
+		jdbc.update("UPDATE coach_client SET status = 'PAUSED' WHERE id = ?", link.getId());
+		assertCode(end(coach, client, id), 404, "CLIENT_NOT_FOUND");
+		assertCode(deletePlan(coach, client, future), 404, "CLIENT_NOT_FOUND");
+		assertThat(dayIndexes(id)).hasSize(4);
+	}
+
+	@Test
+	void previousCoachPlanNotFoundForNewCoach() throws Exception {
+		CoachClient oldLink = fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String old = assigned(coach, template(coach, 1), client, "2026-11-10", 4);
+		String oldFuture = assigned(coach, template(coach, 1), client, "2026-12-10", 4);
+		jdbc.update("UPDATE coach_client SET status = 'ENDED', ended_at = now() WHERE id = ?", oldLink.getId());
+		AppUser next = fixtures.user(Role.COACH, UserStatus.ACTIVE, "next@x.test");
+		fixtures.link(next, client, RelationshipStatus.ACTIVE);
+
+		assertCode(end(next, client, old), 404, "MEAL_PLAN_NOT_FOUND");
+		assertCode(deletePlan(next, client, oldFuture), 404, "MEAL_PLAN_NOT_FOUND");
+		assertThat(dayIndexes(old)).hasSize(4);
+	}
+
+	@Test
+	void endedPlanFreesLaterDates() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String id = startedPlan();
+		String t = template(coach, 1);
+		assertCode(assign(coach, t, client, "2026-11-16", 3), 409, "MEAL_PLAN_OVERLAP");
+
+		end(coach, client, id).andExpect(status().isOk());
+		assign(coach, t, client, "2026-11-16", 3).andExpect(status().isCreated());
+	}
+
 	// ---- concurrency
 
 	@Test
