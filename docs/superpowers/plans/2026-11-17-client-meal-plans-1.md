@@ -344,18 +344,46 @@
 
 ### Task 8: Verification
 
-- [ ] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test`. All green; note the counts.
-- [ ] **Step 2:** Restart the backend (`local` profile) and Flutter web. The user checks in the browser:
+- [x] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test`. All green; note the counts.
+- [x] **Step 2:** Restart the backend (`local` profile) and Flutter web. The user checks in the browser:
   - As the coach: assign a 3-day template to a client for 7 days, starting today.
   - Try an overlapping assignment, and a start date in the past.
   - On the client page, open the Meal plans card, then View days. Day 3 repeats day 0.
   - Delete an upcoming plan, and end the started one.
   - As the client: **Meals**, with the week strip, dots and previous/next week; the summary and meal cards; a day without a plan.
   - Do all of this in RO and EN, at 390 px and on desktop.
-- [ ] **Step 3:** Append "Verification (date)" notes to this plan (counts, browser findings, rulings, notes for 6b-2), then commit `docs: client meal plans 6b-1 verification notes`.
+- [x] **Step 3:** Append "Verification (date)" notes to this plan (counts, browser findings, rulings, notes for 6b-2), then commit `docs: client meal plans 6b-1 verification notes`.
 
 ## Notes for 6b-2 (not in this plan)
 
 - `FoodOwner.relativeTo` reports any non-library, non-own food as `COACH`. Once clients add their own foods, a coach reading a client plan needs `CLIENT`.
 - The `editable` flag, the `original_*` / `addedByClient` / `removed` fields in the item response, `DAY_LOCKED`, the item and ingredient edit endpoints, and library foods in client copies (decision #48).
 - `FOOD_IN_USE` wording: it currently mentions only meal plans.
+
+## Verification (2026-11-21)
+
+- Executed subagent-driven. Fix round: Task 5 (329f3b9), because the assign dialog read `IN_PAST` as a top-level code instead of the `startDate` field error.
+- The final whole-branch review found one Critical issue: ending a plan after its last day made the plan longer. The fix wave 3347b4d (backend: end caps at `min(today − start, lengthDays − 1)`) and eca0889 (app) fixed it together with the Important and minor items. The re-review marked all 9 items addressed.
+- Head eca0889: backend `./mvnw test` 812 tests, 0 failures, 0 errors. `flutter analyze` is clean, and `flutter test` 964 passed.
+- Browser: the backend (local profile) and Flutter web (:5173) were restarted. The user checked the coach and client flows and said "looks correct, let's continue".
+- **Rulings:**
+  - The `MealPlanResponses.meals(day, language, callerId)` helper returns a list, because a day has many meals.
+  - `ClientMealDayQuery.totals(planIds)` returns every day of those plans; the service filters them to the range.
+  - `ClientDates.today` uses `clock.instant().atZone(zone).toLocalDate()`.
+  - The meal-days `from`/`to`/`date` params are `string` + `yyyy-MM-dd` in the contract (as `/calendar`). The wire format is unchanged.
+  - The assign snackbar's View opens `coachClientMeals`.
+  - The status chip in the coach card uses the device date. The server enforces end and delete by the client's timezone.
+  - Ending caps at the last day. An ACTIVE plan whose end date has passed shows Ended and offers no End action.
+  - The empty state uses '>' instead of '→', because a test on the client page forbids arrows.
+  - The assign dialog defaults to tomorrow by the device date, and the server's `IN_PAST` check guards it.
+- **Parked (accepted minors):**
+  - Field codes have no backend messages entries.
+  - There are two Dart status enums.
+  - The service uses `cycle.size()` and not `cycleDays`.
+  - A DTO imports a service record.
+  - A stale javadoc, plus import order.
+  - An extra `AppUser` query.
+  - Loose assertions in a few tests.
+  - The week strip handles out-of-range dates loosely.
+  - The other nutrition pages are still aligned top-left.
+- **For 6b-2:** see "Notes for 6b-2" above.
