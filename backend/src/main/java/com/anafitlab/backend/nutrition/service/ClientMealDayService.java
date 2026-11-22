@@ -18,12 +18,14 @@ import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.nutrition.dto.ClientMealDayResponse;
+import com.anafitlab.backend.nutrition.dto.DayTargetResponse;
 import com.anafitlab.backend.nutrition.dto.MealDayRangeResponse;
 import com.anafitlab.backend.nutrition.dto.MealDaySummaryResponse;
 import com.anafitlab.backend.nutrition.entity.MealPlan;
 import com.anafitlab.backend.nutrition.entity.MealPlanDay;
 import com.anafitlab.backend.nutrition.repository.ClientMealDayQuery;
 import com.anafitlab.backend.nutrition.repository.MealPlanDayRepository;
+import com.anafitlab.backend.nutrition.repository.NutritionTargetRepository;
 
 /** Read-only calendar view of a client's meal plans: totals over a date range and one day in full. */
 @Service
@@ -46,8 +48,11 @@ public class ClientMealDayService {
 
 	private final ClientMealEditGuard guard;
 
+	private final NutritionTargetRepository targets;
+
 	ClientMealDayService(ClientMealPlanService plans, ClientMealDayQuery query, MealPlanDayRepository days,
-			MealPlanResponses responses, AppUserRepository users, ClientDates dates, ClientMealEditGuard guard) {
+			MealPlanResponses responses, AppUserRepository users, ClientDates dates, ClientMealEditGuard guard,
+			NutritionTargetRepository targets) {
 		this.plans = plans;
 		this.query = query;
 		this.days = days;
@@ -55,6 +60,7 @@ public class ClientMealDayService {
 		this.users = users;
 		this.dates = dates;
 		this.guard = guard;
+		this.targets = targets;
 	}
 
 	/** Both dates null means Monday to Sunday of the client's today; only one of them is a validation error. */
@@ -101,7 +107,10 @@ public class ClientMealDayService {
 		return new ClientMealDayResponse(date, today, plan.getId(), plan.getName(), plan.getStatus(), index,
 				day.getNotes(), guard.canEdit(caller, plan, date, today),
 				responses.meals(day, language, caller.id(), clientId),
-				MealPlanResponses.nutrients(MealPlanCalculator.dayTotals(day)));
+				MealPlanResponses.nutrients(MealPlanCalculator.dayTotals(day)),
+				targets.findFirstByClientIdAndValidFromLessThanEqualOrderByValidFromDesc(clientId, date)
+					.map(DayTargetResponse::from)
+					.orElse(null));
 	}
 
 	/** The plan covering the date; plans of one client never overlap. */
