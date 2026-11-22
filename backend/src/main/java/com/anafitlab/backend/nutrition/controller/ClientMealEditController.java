@@ -1,5 +1,6 @@
 package com.anafitlab.backend.nutrition.controller;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -14,11 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.anafitlab.backend.common.error.RequestLocaleResolver;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.nutrition.dto.ClientMealDayResponse;
+import com.anafitlab.backend.nutrition.dto.ClientMealRequest;
 import com.anafitlab.backend.nutrition.dto.MealItemIngredientAddRequest;
 import com.anafitlab.backend.nutrition.dto.MealItemIngredientPatchRequest;
 import com.anafitlab.backend.nutrition.dto.MealItemPatchRequest;
 import com.anafitlab.backend.nutrition.dto.MealItemRequest;
 import com.anafitlab.backend.nutrition.service.ClientMealItemService;
+import com.anafitlab.backend.nutrition.service.ClientMealService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -29,10 +32,14 @@ class ClientMealEditController {
 
 	private final ClientMealItemService items;
 
+	private final ClientMealService meals;
+
 	private final RequestLocaleResolver localeResolver;
 
-	ClientMealEditController(ClientMealItemService items, RequestLocaleResolver localeResolver) {
+	ClientMealEditController(ClientMealItemService items, ClientMealService meals,
+			RequestLocaleResolver localeResolver) {
 		this.items = items;
+		this.meals = meals;
 		this.localeResolver = localeResolver;
 	}
 
@@ -72,6 +79,25 @@ class ClientMealEditController {
 	ClientMealDayResponse deleteIngredient(CurrentUser current, @PathVariable UUID clientId, @PathVariable UUID id,
 			HttpServletRequest request) {
 		return items.deleteIngredient(current, clientId, id, language(request));
+	}
+
+	@PostMapping("/clients/{clientId}/meal-days/{date}/meals")
+	@ResponseStatus(HttpStatus.CREATED)
+	ClientMealDayResponse addMeal(CurrentUser current, @PathVariable UUID clientId, @PathVariable LocalDate date,
+			@Valid @RequestBody ClientMealRequest body, HttpServletRequest request) {
+		return meals.addMeal(current, clientId, date, body, language(request));
+	}
+
+	@PatchMapping("/clients/{clientId}/meals/{id}")
+	ClientMealDayResponse updateMeal(CurrentUser current, @PathVariable UUID clientId, @PathVariable UUID id,
+			@Valid @RequestBody ClientMealRequest body, HttpServletRequest request) {
+		return meals.updateMeal(current, clientId, id, body, language(request));
+	}
+
+	@DeleteMapping("/clients/{clientId}/meals/{id}")
+	ClientMealDayResponse deleteMeal(CurrentUser current, @PathVariable UUID clientId, @PathVariable UUID id,
+			HttpServletRequest request) {
+		return meals.deleteMeal(current, clientId, id, language(request));
 	}
 
 	private String language(HttpServletRequest request) {
