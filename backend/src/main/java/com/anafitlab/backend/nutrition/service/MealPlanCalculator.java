@@ -49,22 +49,27 @@ public class MealPlanCalculator {
 				throw new IllegalStateException("Ingredient food not loaded: " + source.getFoodId());
 			}
 			BigDecimal grams = source.getQuantityG().multiply(servings).divide(recipeServings, 1, RoundingMode.HALF_UP);
-			Nutrients values = NutritionMath.forFood(food, grams);
 			MealItemIngredient ingredient = new MealItemIngredient();
 			ingredient.setMealItem(item);
-			ingredient.setFoodId(food.getId());
 			ingredient.setSourceRecipeIngredientId(source.getId());
-			ingredient.setQuantityG(grams);
 			ingredient.setPosition(position++);
-			ingredient.setKcal(values.kcal());
-			ingredient.setProteinG(values.protein());
-			ingredient.setCarbsG(values.carbs());
-			ingredient.setFatG(values.fat());
-			ingredient.setFibreG(values.fibre());
+			snapshotIngredient(ingredient, food, grams);
 			item.getIngredients().add(ingredient);
-			sum = sum.plus(values);
+			sum = sum.plus(values(ingredient));
 		}
 		apply(item, sum);
+	}
+
+	/** An ingredient: its food, its grams and the food's values for them. */
+	public void snapshotIngredient(MealItemIngredient ingredient, Food food, BigDecimal grams) {
+		Nutrients values = NutritionMath.forFood(food, grams);
+		ingredient.setFoodId(food.getId());
+		ingredient.setQuantityG(grams);
+		ingredient.setKcal(values.kcal());
+		ingredient.setProteinG(values.protein());
+		ingredient.setCarbsG(values.carbs());
+		ingredient.setFatG(values.fat());
+		ingredient.setFibreG(values.fibre());
 	}
 
 	/** A RECIPE item: sets its values to the sum of its non-removed ingredients (not rounded again). */

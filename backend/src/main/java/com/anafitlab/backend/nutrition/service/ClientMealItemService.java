@@ -2,7 +2,6 @@ package com.anafitlab.backend.nutrition.service;
 
 import java.math.BigDecimal;
 import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,6 +24,8 @@ import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.error.FieldValidationException.FieldViolation;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.nutrition.dto.ClientMealDayResponse;
+import com.anafitlab.backend.nutrition.dto.MealItemIngredientAddRequest;
+import com.anafitlab.backend.nutrition.dto.MealItemIngredientPatchRequest;
 import com.anafitlab.backend.nutrition.dto.MealItemPatchRequest;
 import com.anafitlab.backend.nutrition.dto.MealItemRequest;
 import com.anafitlab.backend.nutrition.entity.Food;
@@ -54,6 +55,8 @@ import jakarta.persistence.PersistenceContext;
 public class ClientMealItemService {
 
 	/** The largest stored ingredient amount (the column's check constraint). */
+	private static final int MAX_INGREDIENTS = 50;
+
 	private static final BigDecimal MAX_INGREDIENT_G = BigDecimal.valueOf(100000);
 
 	private final ClientMealEditGuard guard;
@@ -187,6 +190,91 @@ public class ClientMealItemService {
 		return edited(caller, clientId, date, language);
 	}
 
+	/** One change to a recipe ingredient: grams, portions, or the client's removal. */
+	@Transactional
+	public ClientMealDayResponse patchIngredient(CurrentUser caller, UUID clientId, UUID id,
+			MealItemIngredientPatchRequest request, String language) {
+		if (request.fieldCount() != 1) {
+			throw FieldValidationException.of("quantityG", "ONE_FIELD");
+		}
+		MealItemIngredient ingredient = lockIngredient(caller, clientId, id);
+		MealItem item = ingredient.getMealItem();
+		LocalDate date = dateOf(item.getMeal());
+		if (request.removed() != null) {
+			if (caller.role() != Role.CLIENT || ingredient.getAddedByClient()) {
+				throw FieldValidationException.of("removed", "NOT_ALLOWED");
+			}
+			ingredient.setRemoved(request.removed());
+		}
+		else {
+			Food food = foods.findById(ingredient.getFoodId()).orElseThrow();
+			List<FieldViolation> errors = new ArrayList<>();
+			BigDecimal grams = FoodAmounts.grams(food, request.quantityG(), request.portionCount(), "", errors);
+			if (!errors.isEmpty()) {
+				throw new FieldValidationException(errors);
+			}
+			ingredient.setPortionCount(request.portionCount());
+			calculator.snapshotIngredient(ingredient, food, grams);
+			if (caller.role() == Role.COACH && !ingredient.getAddedByClient()) {
+				ingredient.setOriginalQuantityG(grams);
+			}
+		}
+		touch(ingredient, caller);
+		recomputed(item, caller);
+		return edited(caller, clientId, date, language);
+	}
+
+	/** Adds a food to a RECIPE item as its last ingredient. */
+	@Transactional
+	public ClientMealDayResponse addIngredient(CurrentUser caller, UUID clientId, UUID itemId,
+			MealItemIngredientAddRequest request, String language) {
+		MealItem item = lockItem(caller, clientId, itemId);
+		if (item.getKind() != MealItemKind.RECIPE) {
+			throw new ApiException(HttpStatus.NOT_FOUND, "MEAL_ITEM_NOT_FOUND");
+		}
+		LocalDate date = dateOf(item.getMeal());
+		if (item.getIngredients().size() >= MAX_INGREDIENTS) {
+			throw FieldValidationException.of("ingredients", "TOO_MANY");
+		}
+		MealPlan plan = item.getMeal().getDay().getMealPlan();
+		Food food = foods.findById(request.foodId()).orElse(null);
+		List<FieldViolation> errors = new ArrayList<>();
+		if (food == null || !allowedFoods(plan, List.of(food)).contains(food.getId())) {
+			errors.add(new FieldViolation("foodId", "FOOD_NOT_ALLOWED"));
+			food = null;
+		}
+		BigDecimal grams = FoodAmounts.grams(food, request.quantityG(), request.portionCount(), "", errors);
+		if (!errors.isEmpty()) {
+			throw new FieldValidationException(errors);
+		}
+		boolean byClient = caller.role() == Role.CLIENT;
+		MealItemIngredient ingredient = new MealItemIngredient();
+		ingredient.setMealItem(item);
+		ingredient.setPosition(item.getIngredients().stream().mapToInt(MealItemIngredient::getPosition).max().orElse(0) + 1);
+		ingredient.setPortionCount(request.portionCount());
+		calculator.snapshotIngredient(ingredient, food, grams);
+		ingredient.setAddedByClient(byClient);
+		ingredient.setOriginalQuantityG(byClient ? null : grams);
+		touch(ingredient, caller);
+		item.getIngredients().add(ingredient);
+		recomputed(item, caller);
+		return edited(caller, clientId, date, language);
+	}
+
+	/** The coach deletes any ingredient; the client only ingredients they added (a planned one is removed instead). */
+	@Transactional
+	public ClientMealDayResponse deleteIngredient(CurrentUser caller, UUID clientId, UUID id, String language) {
+		MealItemIngredient ingredient = lockIngredient(caller, clientId, id);
+		MealItem item = ingredient.getMealItem();
+		LocalDate date = dateOf(item.getMeal());
+		if (caller.role() == Role.CLIENT && !ingredient.getAddedByClient()) {
+			throw new ApiException(HttpStatus.CONFLICT, "MEAL_ITEM_PLANNED");
+		}
+		item.getIngredients().remove(ingredient);
+		recomputed(item, caller);
+		return edited(caller, clientId, date, language);
+	}
+
 	/**
 	 * Foods allowed in a new row of the plan: live library foods, the client's own live foods and the plan coach's
 	 * live foods.
@@ -229,6 +317,26 @@ public class ClientMealItemService {
 		return item;
 	}
 
+	/** Access, plan lock, then the ingredient and its edit window; the ingredient is loaded only under the lock. */
+	private MealItemIngredient lockIngredient(CurrentUser caller, UUID clientId, UUID id) {
+		guard.requireWriteAccess(caller, clientId);
+		Supplier<ApiException> notFound = () -> new ApiException(HttpStatus.NOT_FOUND, "MEAL_ITEM_NOT_FOUND");
+		UUID planId = days.planIdOfIngredient(id, clientId).orElseThrow(notFound);
+		MealPlan plan = guard.lock(caller, clientId, planId, notFound);
+		MealItemIngredient ingredient = entityManager.find(MealItemIngredient.class, id);
+		if (ingredient == null) {
+			throw notFound.get();
+		}
+		guard.checkWindow(caller, plan, dateOf(ingredient.getMealItem().getMeal()));
+		return ingredient;
+	}
+
+	/** The item's values follow its non-removed ingredients. */
+	private void recomputed(MealItem item, CurrentUser caller) {
+		calculator.applyRecipeSum(item);
+		touch(item, caller);
+	}
+
 	private void changeFoodAmount(MealItem item, MealItemPatchRequest request, boolean movesPlan) {
 		if (request.servings() != null) {
 			throw FieldValidationException.of("servings", "NOT_ALLOWED");
@@ -263,25 +371,17 @@ public class ClientMealItemService {
 		Map<UUID, Food> ingredientFoods = byId(
 				foods.findAllById(rescaled.stream().map(MealItemIngredient::getFoodId).collect(Collectors.toSet())),
 				Food::getId);
-		Instant now = clock.instant();
 		for (MealItemIngredient ingredient : rescaled) {
 			BigDecimal grams = NutritionMath.rescale(ingredient.getQuantityG(), newServings, oldServings);
 			if (grams.compareTo(MAX_INGREDIENT_G) > 0) {
 				throw FieldValidationException.of("servings", "OUT_OF_RANGE");
 			}
-			Nutrients values = NutritionMath.forFood(ingredientFoods.get(ingredient.getFoodId()), grams);
-			ingredient.setQuantityG(grams);
+			calculator.snapshotIngredient(ingredient, ingredientFoods.get(ingredient.getFoodId()), grams);
 			ingredient.setPortionCount(null);
-			ingredient.setKcal(values.kcal());
-			ingredient.setProteinG(values.protein());
-			ingredient.setCarbsG(values.carbs());
-			ingredient.setFatG(values.fat());
-			ingredient.setFibreG(values.fibre());
 			if (movesPlan && !ingredient.getAddedByClient()) {
 				ingredient.setOriginalQuantityG(grams);
 			}
-			ingredient.setModifiedBy(caller.id());
-			ingredient.setModifiedAt(now);
+			touch(ingredient, caller);
 		}
 		item.setServings(newServings);
 		calculator.applyRecipeSum(item);

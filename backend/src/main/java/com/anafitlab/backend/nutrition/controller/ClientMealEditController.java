@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.anafitlab.backend.common.error.RequestLocaleResolver;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.nutrition.dto.ClientMealDayResponse;
+import com.anafitlab.backend.nutrition.dto.MealItemIngredientAddRequest;
+import com.anafitlab.backend.nutrition.dto.MealItemIngredientPatchRequest;
 import com.anafitlab.backend.nutrition.dto.MealItemPatchRequest;
 import com.anafitlab.backend.nutrition.dto.MealItemRequest;
 import com.anafitlab.backend.nutrition.service.ClientMealItemService;
@@ -51,6 +53,25 @@ class ClientMealEditController {
 	ClientMealDayResponse deleteItem(CurrentUser current, @PathVariable UUID clientId, @PathVariable UUID id,
 			HttpServletRequest request) {
 		return items.deleteItem(current, clientId, id, language(request));
+	}
+
+	@PatchMapping("/clients/{clientId}/meal-item-ingredients/{id}")
+	ClientMealDayResponse patchIngredient(CurrentUser current, @PathVariable UUID clientId, @PathVariable UUID id,
+			@Valid @RequestBody MealItemIngredientPatchRequest body, HttpServletRequest request) {
+		return items.patchIngredient(current, clientId, id, body, language(request));
+	}
+
+	@PostMapping("/clients/{clientId}/meal-items/{id}/ingredients")
+	@ResponseStatus(HttpStatus.CREATED)
+	ClientMealDayResponse addIngredient(CurrentUser current, @PathVariable UUID clientId, @PathVariable UUID id,
+			@Valid @RequestBody MealItemIngredientAddRequest body, HttpServletRequest request) {
+		return items.addIngredient(current, clientId, id, body, language(request));
+	}
+
+	@DeleteMapping("/clients/{clientId}/meal-item-ingredients/{id}")
+	ClientMealDayResponse deleteIngredient(CurrentUser current, @PathVariable UUID clientId, @PathVariable UUID id,
+			HttpServletRequest request) {
+		return items.deleteIngredient(current, clientId, id, language(request));
 	}
 
 	private String language(HttpServletRequest request) {
