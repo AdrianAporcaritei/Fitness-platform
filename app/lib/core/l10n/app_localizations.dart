@@ -4567,6 +4567,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add food or recipe'**
   String get mealCardAddItem;
+
+  /// No description provided for @mealSheetRemoveFromMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from meal'**
+  String get mealSheetRemoveFromMeal;
+
+  /// No description provided for @mealSheetPutBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back'**
+  String get mealSheetPutBack;
+
+  /// No description provided for @mealSheetDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get mealSheetDelete;
+
+  /// No description provided for @mealSheetDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this item?'**
+  String get mealSheetDeleteTitle;
+
+  /// No description provided for @mealSheetDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be deleted from the meal.'**
+  String mealSheetDeleteBody(String name);
+
+  /// No description provided for @mealSheetAddIngredient.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Ingredient'**
+  String get mealSheetAddIngredient;
+
+  /// No description provided for @mealSheetIncludeIngredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Include this ingredient'**
+  String get mealSheetIncludeIngredient;
+
+  /// No description provided for @mealSheetAmountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount of {food}'**
+  String mealSheetAmountTitle(String food);
+
+  /// No description provided for @mealSheetAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get mealSheetAdd;
 }
 
 class _AppLocalizationsDelegate

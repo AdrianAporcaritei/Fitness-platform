@@ -10,6 +10,7 @@ import '../../coach/workouts/calendar/calendar_dates.dart';
 import 'client_meal_card.dart';
 import 'client_meal_plans_repository.dart';
 import 'day_summary_card.dart';
+import 'meal_item_sheet.dart';
 import 'week_strip.dart';
 
 /// A client's meal day: a week strip, the day's totals and its meals, with
@@ -142,8 +143,19 @@ class _Day extends ConsumerWidget {
           if (!value.editable) const _LockNote(),
           for (final meal in value.meals) ...[
             const SizedBox(height: 12),
-            // No edit callbacks yet: the cards are read-only.
-            ClientMealCard(meal: meal, asCoach: asCoach),
+            ClientMealCard(
+              meal: meal,
+              asCoach: asCoach,
+              onItemTap: value.editable
+                  ? (item) => showMealItemSheet(
+                      context,
+                      clientId: clientId,
+                      date: date,
+                      itemId: item.id,
+                      asCoach: asCoach,
+                    )
+                  : null,
+            ),
           ],
         ],
       ),

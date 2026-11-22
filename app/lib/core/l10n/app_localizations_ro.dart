@@ -2504,4 +2504,35 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mealCardAddItem => 'Adaugă aliment sau rețetă';
+
+  @override
+  String get mealSheetRemoveFromMeal => 'Scoate din masă';
+
+  @override
+  String get mealSheetPutBack => 'Pune la loc';
+
+  @override
+  String get mealSheetDelete => 'Șterge';
+
+  @override
+  String get mealSheetDeleteTitle => 'Ștergi acest element?';
+
+  @override
+  String mealSheetDeleteBody(String name) {
+    return '\"$name\" va fi șters din masă.';
+  }
+
+  @override
+  String get mealSheetAddIngredient => '+ Ingredient';
+
+  @override
+  String get mealSheetIncludeIngredient => 'Include acest ingredient';
+
+  @override
+  String mealSheetAmountTitle(String food) {
+    return 'Cantitatea de $food';
+  }
+
+  @override
+  String get mealSheetAdd => 'Adaugă';
 }

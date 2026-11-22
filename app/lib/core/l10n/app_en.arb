@@ -959,5 +959,16 @@
   "mealChangeRemovedByClient": "Removed by client",
   "mealChangeRemoved": "Removed",
   "mealDayLocked": "This day can't be changed.",
-  "mealCardAddItem": "Add food or recipe"
+  "mealCardAddItem": "Add food or recipe",
+  "mealSheetRemoveFromMeal": "Remove from meal",
+  "mealSheetPutBack": "Put back",
+  "mealSheetDelete": "Delete",
+  "mealSheetDeleteTitle": "Delete this item?",
+  "mealSheetDeleteBody": "\"{name}\" will be deleted from the meal.",
+  "@mealSheetDeleteBody": {"placeholders": {"name": {"type": "String"}}},
+  "mealSheetAddIngredient": "+ Ingredient",
+  "mealSheetIncludeIngredient": "Include this ingredient",
+  "mealSheetAmountTitle": "Amount of {food}",
+  "@mealSheetAmountTitle": {"placeholders": {"food": {"type": "String"}}},
+  "mealSheetAdd": "Add"
 }

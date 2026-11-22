@@ -1,0 +1,651 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/generated/export.dart' hide MealPlanPage;
+import '../../../core/errors/api_error.dart';
+import '../../../core/errors/error_messages.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/util/decimal.dart';
+import '../../../core/widgets/confirm_dialog.dart';
+import '../../coach/workouts/library/draft_text_field.dart';
+import '../foods/food_amount_input.dart';
+import '../foods/food_item_row.dart';
+import '../foods/food_picker_sheet.dart';
+import '../foods/nutrition_format.dart';
+import '../foods/picker_sheet_scaffold.dart';
+import '../meal_plans/meal_day_view.dart';
+import '../recipes/recipe_draft.dart';
+import 'amount_dialog.dart';
+import 'client_meal_plans_repository.dart';
+
+/// Opens the edit sheet of one meal item (full height on phones, dialog-sized
+/// on wide screens). The sheet works on the latest day the server returned;
+/// closing it reloads the day it was opened from.
+Future<void> showMealItemSheet(
+  BuildContext context, {
+  required String clientId,
+  required DateTime date,
+  required String itemId,
+  required bool asCoach,
+}) async {
+  final container = ProviderScope.containerOf(context);
+  await showPickerSheet<void>(
+    context,
+    _MealItemSheet(
+      clientId: clientId,
+      date: date,
+      itemId: itemId,
+      asCoach: asCoach,
+    ),
+  );
+  container.invalidate(clientMealDayProvider((clientId: clientId, date: date)));
+}
+
+/// Day loads that close the sheet: the day can no longer be changed, or the
+/// item is gone.
+const _closingCodes = {'DAY_LOCKED', 'MEAL_ITEM_NOT_FOUND'};
+
+class _MealItemSheet extends ConsumerStatefulWidget {
+  const _MealItemSheet({
+    required this.clientId,
+    required this.date,
+    required this.itemId,
+    required this.asCoach,
+  });
+
+  final String clientId;
+  final DateTime date;
+  final String itemId;
+  final bool asCoach;
+
+  @override
+  ConsumerState<_MealItemSheet> createState() => _MealItemSheetState();
+}
+
+class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
+  /// The newest day a response returned; until then the loaded day.
+  ClientMealDay? _latest;
+  var _busy = false;
+  late final ScaffoldMessengerState _outer = ScaffoldMessenger.of(context);
+
+  var _initialised = false;
+  late bool _inPortions;
+  late String _amountText;
+  late String _servingsText;
+  String? _amountError;
+  String? _servingsError;
+
+  ClientMealPlansRepository get _repo =>
+      ref.read(clientMealPlansRepositoryProvider);
+
+  MealItem? _find(ClientMealDay? day) {
+    if (day == null) return null;
+    for (final meal in day.meals) {
+      for (final item in meal.items) {
+        if (item.id == widget.itemId) return item;
+      }
+    }
+    return null;
+  }
+
+  void _initFields(MealItem item) {
+    _initialised = true;
+    final separator = nutritionNumber(context).symbols.DECIMAL_SEP;
+    final portions =
+        item.portionCount != null &&
+        item.portionName != null &&
+        item.portionG != null;
+    _inPortions = portions;
+    _amountText = amountToText(
+      (portions ? item.portionCount : item.quantityG) ?? 0,
+      separator,
+    );
+    _servingsText = amountToText(item.servings ?? 1, separator);
+  }
+
+  /// Runs an edit; on success the sheet shows the returned day. Returns
+  /// whether it succeeded.
+  Future<bool> _run(Future<ClientMealDay> Function() call) async {
+    if (_busy) return false;
+    final l = AppLocalizations.of(context);
+    final inner = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    setState(() => _busy = true);
+    try {
+      final day = await call();
+      if (!mounted) return true;
+      ref.invalidate(mealDayRangeProvider);
+      setState(() {
+        _latest = day;
+        _busy = false;
+      });
+      return true;
+    } on ApiError catch (e) {
+      if (!mounted) return false;
+      setState(() => _busy = false);
+      final message = errorMessage(l, e);
+      if (_closingCodes.contains(e.code)) {
+        ref.invalidate(mealDayRangeProvider);
+        _outer
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+        navigator.pop();
+      } else {
+        inner
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      }
+      return false;
+    }
+  }
+
+  Future<void> _saveFoodAmount(MealItem item) async {
+    final l = AppLocalizations.of(context);
+    final errors = <String, String>{};
+    final amount = parseFoodAmount(
+      amountText: _amountText,
+      inPortions: _inPortions,
+      portionG: item.portionG?.toDouble(),
+      path: 'amount',
+      errors: errors,
+    );
+    if (amount == null) {
+      setState(() => _amountError = fieldErrorMessage(l, errors.values.first));
+      return;
+    }
+    await _run(
+      () => _repo.patchItem(
+        widget.clientId,
+        item.id,
+        MealItemPatch(
+          quantityG: amount.quantityG,
+          portionCount: amount.portionCount,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _saveServings(MealItem item) async {
+    final l = AppLocalizations.of(context);
+    final text = _servingsText.trim();
+    final value = parseDecimal(text);
+    final servings = value == null ? null : roundTo(value, 2);
+    if (text.isEmpty || servings == null || servings < 0.25 || servings > 20) {
+      setState(
+        () => _servingsError = fieldErrorMessage(
+          l,
+          text.isEmpty ? 'REQUIRED' : 'OUT_OF_RANGE',
+        ),
+      );
+      return;
+    }
+    await _run(
+      () => _repo.patchItem(
+        widget.clientId,
+        item.id,
+        MealItemPatch(servings: servings),
+      ),
+    );
+  }
+
+  Future<void> _setRemoved(MealItem item, bool removed) async {
+    final ok = await _run(
+      () => _repo.patchItem(
+        widget.clientId,
+        item.id,
+        MealItemPatch(removed: removed),
+      ),
+    );
+    if (ok && removed && mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _delete(MealItem item, String title) async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l.mealSheetDeleteTitle,
+      body: l.mealSheetDeleteBody(title),
+      confirmLabel: l.mealSheetDelete,
+      cancelLabel: l.cancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final ok = await _run(() => _repo.deleteItem(widget.clientId, item.id));
+    if (ok && mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _addIngredient(MealItem item) async {
+    final food = await showFoodPickerSheet(context);
+    if (food == null || !mounted) return;
+    final amount = await showFoodAmountDialog(
+      context,
+      foodName: food.name,
+      portionName: food.portionName,
+      portionG: food.portionG?.toDouble(),
+    );
+    if (amount == null || !mounted) return;
+    await _run(
+      () => _repo.addIngredient(
+        widget.clientId,
+        item.id,
+        MealItemIngredientAdd(
+          foodId: food.id,
+          quantityG: amount.quantityG,
+          portionCount: amount.portionCount,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _patchIngredient(
+    MealItemIngredient ingredient,
+    MealItemIngredientPatch body,
+  ) => _run(() => _repo.patchIngredient(widget.clientId, ingredient.id, body));
+
+  Future<void> _deleteIngredient(MealItemIngredient ingredient) =>
+      _run(() => _repo.deleteIngredient(widget.clientId, ingredient.id));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final loaded = ref
+        .watch(
+          clientMealDayProvider((clientId: widget.clientId, date: widget.date)),
+        )
+        .value;
+    final day = _latest ?? loaded;
+    final item = _find(day);
+    Widget body;
+    if (day == null) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (item == null) {
+      // The item is gone (deleted elsewhere): nothing left to edit.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).pop();
+      });
+      body = const SizedBox.shrink();
+    } else {
+      if (!_initialised) _initFields(item);
+      body = _content(context, l, item);
+    }
+    return ScaffoldMessenger(
+      child: Scaffold(backgroundColor: Colors.transparent, body: body),
+    );
+  }
+
+  Widget _content(BuildContext context, AppLocalizations l, MealItem item) {
+    final n = nutritionNumber(context);
+    final isRecipe = item.kind == MealItemKind.recipe;
+    final title = (isRecipe ? item.recipeTitle : item.foodName) ?? '';
+    final nutrients = item.nutrients;
+    final tags = [
+      ...mealItemTags(
+        l,
+        isRecipe: isRecipe,
+        foodOwner: item.foodOwner,
+        foodDeleted: item.foodDeleted ?? false,
+        recipeDeleted: item.recipeDeleted ?? false,
+      ),
+      ...mealChangeTags(
+        l,
+        addedByClient: item.addedByClient,
+        removed: item.removed,
+        asCoach: widget.asCoach,
+      ),
+    ];
+    final canToggleRemoved = !widget.asCoach && !item.addedByClient;
+    final canDelete = widget.asCoach || item.addedByClient;
+    final editable = !_busy && !item.removed;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 8, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: ItemTitle(
+                  title: title,
+                  tags: tags,
+                  struck: item.removed,
+                ),
+              ),
+              IconButton(
+                tooltip: l.cancel,
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(
+                '${n.format(nutrients.kcal)} kcal',
+                key: const Key('sheet-kcal'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(
+                macroLine(
+                  l,
+                  n,
+                  protein: nutrients.proteinG.toDouble(),
+                  carbs: nutrients.carbsG.toDouble(),
+                  fat: nutrients.fatG.toDouble(),
+                  fibre: nutrients.fibreG.toDouble(),
+                ),
+                style: const TextStyle(color: AppTokens.textMuted),
+              ),
+              const SizedBox(height: 16),
+              if (isRecipe)
+                ..._recipeEditor(context, l, item, editable)
+              else
+                ..._foodEditor(l, item, editable),
+            ],
+          ),
+        ),
+        if (canToggleRemoved || canDelete)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (canToggleRemoved && !item.removed)
+                  OutlinedButton(
+                    onPressed: _busy ? null : () => _setRemoved(item, true),
+                    child: Text(l.mealSheetRemoveFromMeal),
+                  ),
+                if (canToggleRemoved && item.removed)
+                  OutlinedButton(
+                    onPressed: _busy ? null : () => _setRemoved(item, false),
+                    child: Text(l.mealSheetPutBack),
+                  ),
+                if (canDelete)
+                  OutlinedButton(
+                    onPressed: _busy ? null : () => _delete(item, title),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTokens.errorText,
+                    ),
+                    child: Text(l.mealSheetDelete),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _foodEditor(AppLocalizations l, MealItem item, bool enabled) => [
+    FoodAmountInput(
+      amountText: _amountText,
+      inPortions: _inPortions,
+      portionName: item.portionName,
+      portionG: item.portionG?.toDouble(),
+      errorText: _amountError,
+      enabled: enabled,
+      onAmountChanged: (v) => setState(() {
+        _amountText = v;
+        _amountError = null;
+      }),
+      onUnitChanged: (v) => setState(() {
+        _inPortions = v;
+        _amountError = null;
+      }),
+    ),
+    const SizedBox(height: 12),
+    Align(
+      alignment: Alignment.centerLeft,
+      child: FilledButton(
+        onPressed: enabled ? () => _saveFoodAmount(item) : null,
+        child: Text(l.save),
+      ),
+    ),
+  ];
+
+  List<Widget> _recipeEditor(
+    BuildContext context,
+    AppLocalizations l,
+    MealItem item,
+    bool enabled,
+  ) {
+    return [
+      Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          SizedBox(
+            width: 112,
+            child: DraftTextField(
+              value: _servingsText,
+              enabled: enabled,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                labelText: l.mealItemServingsField,
+                errorText: _servingsError,
+              ),
+              onChanged: (v) => setState(() {
+                _servingsText = v;
+                _servingsError = null;
+              }),
+            ),
+          ),
+          FilledButton(
+            onPressed: enabled ? () => _saveServings(item) : null,
+            child: Text(l.save),
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      Text(l.recipeIngredients, style: Theme.of(context).textTheme.titleSmall),
+      for (final ingredient in item.ingredients) ...[
+        const Divider(height: 24),
+        _IngredientRow(
+          key: ValueKey(ingredient.id),
+          ingredient: ingredient,
+          asCoach: widget.asCoach,
+          enabled: !_busy,
+          onAmount: (g) => _patchIngredient(
+            ingredient,
+            MealItemIngredientPatch(quantityG: g),
+          ),
+          onRemoved: (removed) => _patchIngredient(
+            ingredient,
+            MealItemIngredientPatch(removed: removed),
+          ),
+          onDelete: () => _deleteIngredient(ingredient),
+        ),
+      ],
+      if (!item.removed)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: _busy ? null : () => _addIngredient(item),
+            child: Text(l.mealSheetAddIngredient),
+          ),
+        ),
+    ];
+  }
+}
+
+class _IngredientRow extends StatefulWidget {
+  const _IngredientRow({
+    super.key,
+    required this.ingredient,
+    required this.asCoach,
+    required this.enabled,
+    required this.onAmount,
+    required this.onRemoved,
+    required this.onDelete,
+  });
+
+  final MealItemIngredient ingredient;
+  final bool asCoach;
+  final bool enabled;
+  final ValueChanged<double> onAmount;
+  final ValueChanged<bool> onRemoved;
+  final VoidCallback onDelete;
+
+  @override
+  State<_IngredientRow> createState() => _IngredientRowState();
+}
+
+class _IngredientRowState extends State<_IngredientRow> {
+  final _focus = FocusNode();
+  final _controller = TextEditingController();
+  String? _error;
+  var _textSet = false;
+
+  double get _current => widget.ingredient.quantityG.toDouble();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (!_focus.hasFocus) _submit();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_textSet) _showCurrent();
+  }
+
+  @override
+  void didUpdateWidget(_IngredientRow old) {
+    super.didUpdateWidget(old);
+    if (old.ingredient.quantityG != widget.ingredient.quantityG &&
+        !_focus.hasFocus) {
+      _showCurrent();
+    }
+  }
+
+  void _showCurrent() {
+    _textSet = true;
+    _controller.text = amountToText(
+      _current,
+      nutritionNumber(context).symbols.DECIMAL_SEP,
+    );
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Saves the typed grams when they changed and are valid.
+  void _submit() {
+    final l = AppLocalizations.of(context);
+    final errors = <String, String>{};
+    final amount = parseFoodAmount(
+      amountText: _controller.text,
+      inPortions: false,
+      portionG: null,
+      path: 'amount',
+      errors: errors,
+    );
+    if (amount == null) {
+      setState(() => _error = fieldErrorMessage(l, errors.values.first));
+      return;
+    }
+    setState(() => _error = null);
+    if (amount.quantityG != _current) widget.onAmount(amount.quantityG!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final n = nutritionNumber(context);
+    final i = widget.ingredient;
+    final tags = [
+      ...mealItemTags(
+        l,
+        isRecipe: false,
+        foodOwner: i.foodOwner,
+        foodDeleted: i.foodDeleted,
+        recipeDeleted: false,
+      ),
+      ...mealChangeTags(
+        l,
+        addedByClient: i.addedByClient,
+        removed: i.removed,
+        asCoach: widget.asCoach,
+      ),
+    ];
+    final plannedAmount =
+        i.originalQuantityG != null && i.originalQuantityG != i.quantityG;
+    // A client can only switch a planned ingredient off; anything else they
+    // added, or any ingredient for the coach, is deleted.
+    final useSwitch = !widget.asCoach && !i.addedByClient;
+    return Opacity(
+      opacity: i.removed ? 0.5 : 1,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ItemTitle(title: i.foodName, tags: tags, struck: i.removed),
+                Text(
+                  '${n.format(i.nutrients.kcal)} kcal',
+                  style: const TextStyle(color: AppTokens.textMuted),
+                ),
+                if (plannedAmount && !i.removed)
+                  ChangedAmount(
+                    current: '${n.format(i.quantityG)} g',
+                    planned: '${n.format(i.originalQuantityG)} g',
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 92,
+            child: TextField(
+              controller: _controller,
+              focusNode: _focus,
+              enabled: widget.enabled && !i.removed,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                isDense: true,
+                suffixText: 'g',
+                error: _error == null ? null : const SizedBox.shrink(),
+              ),
+            ),
+          ),
+          if (useSwitch)
+            Tooltip(
+              message: l.mealSheetIncludeIngredient,
+              child: Switch(
+                value: !i.removed,
+                onChanged: widget.enabled
+                    ? (include) => widget.onRemoved(!include)
+                    : null,
+              ),
+            )
+          else
+            IconButton(
+              tooltip: l.recipeRemoveIngredient,
+              color: AppTokens.errorText,
+              onPressed: widget.enabled ? widget.onDelete : null,
+              icon: const Icon(Icons.delete_outline),
+            ),
+        ],
+      ),
+    );
+  }
+}

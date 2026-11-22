@@ -867,5 +867,16 @@
   "mealChangeRemovedByClient": "Scos de client",
   "mealChangeRemoved": "Scos",
   "mealDayLocked": "Această zi nu mai poate fi modificată.",
-  "mealCardAddItem": "Adaugă aliment sau rețetă"
+  "mealCardAddItem": "Adaugă aliment sau rețetă",
+  "mealSheetRemoveFromMeal": "Scoate din masă",
+  "mealSheetPutBack": "Pune la loc",
+  "mealSheetDelete": "Șterge",
+  "mealSheetDeleteTitle": "Ștergi acest element?",
+  "mealSheetDeleteBody": "\"{name}\" va fi șters din masă.",
+  "@mealSheetDeleteBody": {"placeholders": {"name": {"type": "String"}}},
+  "mealSheetAddIngredient": "+ Ingredient",
+  "mealSheetIncludeIngredient": "Include acest ingredient",
+  "mealSheetAmountTitle": "Cantitatea de {food}",
+  "@mealSheetAmountTitle": {"placeholders": {"food": {"type": "String"}}},
+  "mealSheetAdd": "Adaugă"
 }

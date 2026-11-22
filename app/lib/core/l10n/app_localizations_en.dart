@@ -2475,4 +2475,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mealCardAddItem => 'Add food or recipe';
+
+  @override
+  String get mealSheetRemoveFromMeal => 'Remove from meal';
+
+  @override
+  String get mealSheetPutBack => 'Put back';
+
+  @override
+  String get mealSheetDelete => 'Delete';
+
+  @override
+  String get mealSheetDeleteTitle => 'Delete this item?';
+
+  @override
+  String mealSheetDeleteBody(String name) {
+    return '\"$name\" will be deleted from the meal.';
+  }
+
+  @override
+  String get mealSheetAddIngredient => '+ Ingredient';
+
+  @override
+  String get mealSheetIncludeIngredient => 'Include this ingredient';
+
+  @override
+  String mealSheetAmountTitle(String food) {
+    return 'Amount of $food';
+  }
+
+  @override
+  String get mealSheetAdd => 'Add';
 }
