@@ -6,6 +6,7 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../client_profile/section_card.dart';
+import '../client_plans/client_meal_plans_repository.dart';
 import '../foods/nutrition_format.dart';
 import 'manual_target_dialog.dart';
 import 'nutrition_targets_repository.dart';
@@ -36,7 +37,11 @@ class NutritionTargetCard extends ConsumerWidget {
   ) async {
     final container = ProviderScope.containerOf(context);
     final saved = await show(context, clientId);
-    if (saved) container.invalidate(nutritionTargetsProvider(clientId));
+    if (!saved) return;
+    container.invalidate(nutritionTargetsProvider(clientId));
+    // Meal days show the target; the family is keyed by (client, date), so
+    // every loaded day is reloaded.
+    container.invalidate(clientMealDayProvider);
   }
 
   @override

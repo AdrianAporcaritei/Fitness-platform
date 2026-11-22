@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../client_profile/client_test_support.dart';
 
@@ -105,6 +106,39 @@ void main() {
     await openClient(t, size: _tall, targets: [nutritionTargetJson()]);
     expect(find.text('Calculate'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Set manually'), findsOneWidget);
+  });
+
+  testWidgets('manualSaveReloadsCard', (t) async {
+    var saved = false;
+    final api = await openClient(
+      t,
+      size: _tall,
+      more: (api) {
+        api.on(
+          'GET',
+          '/clients/c1/nutrition-targets',
+          (_) => FakeResponse.json(200, [
+            if (saved)
+              nutritionTargetJson(kcal: 1900, origin: 'MANUAL_OVERRIDE'),
+          ]),
+        );
+        api.on('POST', '/clients/c1/nutrition-targets', (_) {
+          saved = true;
+          return FakeResponse.json(201, nutritionTargetJson(kcal: 1900));
+        });
+      },
+    );
+    expect(find.text('No nutrition target yet.'), findsOneWidget);
+    await t.tap(find.widgetWithText(OutlinedButton, 'Set manually'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('manual-kcal')), '1900');
+    await t.enterText(find.byKey(const Key('manual-protein')), '150');
+    await t.enterText(find.byKey(const Key('manual-carbs')), '200');
+    await t.enterText(find.byKey(const Key('manual-fat')), '70');
+    await t.tap(find.byKey(const Key('manual-save')));
+    await t.pumpAndSettle();
+    expect(api.count('POST', '/clients/c1/nutrition-targets'), 1);
+    expect(find.text('1900 kcal'), findsOneWidget);
   });
 
   testWidgets('pausedCoachHasNoActions', (t) async {

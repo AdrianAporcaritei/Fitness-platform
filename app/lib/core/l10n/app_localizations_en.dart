@@ -2580,4 +2580,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nutritionTargetShowAll => 'Show all';
+
+  @override
+  String get nutritionTargetCalculatorTitle => 'Calculate nutrition target';
+
+  @override
+  String get nutritionTargetManualTitle => 'Set target manually';
+
+  @override
+  String nutritionTargetFormula(String name) {
+    return 'Formula: $name';
+  }
+
+  @override
+  String nutritionTargetInputWeight(String kg, String date) {
+    return 'Weight: $kg kg ($date)';
+  }
+
+  @override
+  String nutritionTargetInputBodyFat(String pct, String date) {
+    return 'Body fat: $pct % ($date)';
+  }
+
+  @override
+  String nutritionTargetInputHeight(String cm) {
+    return 'Height: $cm cm';
+  }
+
+  @override
+  String nutritionTargetInputAge(int years) {
+    return 'Age: $years';
+  }
+
+  @override
+  String nutritionTargetInputSex(String sex) {
+    return 'Sex: $sex';
+  }
+
+  @override
+  String nutritionTargetInputActivity(String level) {
+    return 'Activity: $level';
+  }
+
+  @override
+  String get nutritionTargetAdjustmentPct => 'Adjustment (%)';
+
+  @override
+  String get nutritionTargetProteinPerKg => 'Protein (g/kg)';
+
+  @override
+  String get nutritionTargetFatPerKg => 'Fat (g/kg)';
+
+  @override
+  String get nutritionTargetBmr => 'BMR';
+
+  @override
+  String get nutritionTargetTdee => 'TDEE';
+
+  @override
+  String get nutritionTargetAdjustment => 'Adjustment';
+
+  @override
+  String get nutritionTargetResult => 'Target';
+
+  @override
+  String get nutritionTargetFinal => 'Final target';
+
+  @override
+  String get nutritionTargetKcalField => 'Calories (kcal)';
+
+  @override
+  String get nutritionTargetSavedAsManual => 'Saved as set manually';
+
+  @override
+  String get nutritionTargetResetToCalculated => 'Reset to calculated';
+
+  @override
+  String get nutritionTargetHintProfile => 'Change it in the client\'s profile';
+
+  @override
+  String get nutritionTargetHintProgress => 'Add a measurement in Progress';
 }

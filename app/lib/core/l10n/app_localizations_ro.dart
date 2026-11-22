@@ -2609,4 +2609,84 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get nutritionTargetShowAll => 'Arată tot';
+
+  @override
+  String get nutritionTargetCalculatorTitle => 'Calculează ținta nutrițională';
+
+  @override
+  String get nutritionTargetManualTitle => 'Setează ținta manual';
+
+  @override
+  String nutritionTargetFormula(String name) {
+    return 'Formula: $name';
+  }
+
+  @override
+  String nutritionTargetInputWeight(String kg, String date) {
+    return 'Greutate: $kg kg ($date)';
+  }
+
+  @override
+  String nutritionTargetInputBodyFat(String pct, String date) {
+    return 'Grăsime corporală: $pct % ($date)';
+  }
+
+  @override
+  String nutritionTargetInputHeight(String cm) {
+    return 'Înălțime: $cm cm';
+  }
+
+  @override
+  String nutritionTargetInputAge(int years) {
+    return 'Vârstă: $years';
+  }
+
+  @override
+  String nutritionTargetInputSex(String sex) {
+    return 'Sex: $sex';
+  }
+
+  @override
+  String nutritionTargetInputActivity(String level) {
+    return 'Activitate: $level';
+  }
+
+  @override
+  String get nutritionTargetAdjustmentPct => 'Ajustare (%)';
+
+  @override
+  String get nutritionTargetProteinPerKg => 'Proteine (g/kg)';
+
+  @override
+  String get nutritionTargetFatPerKg => 'Grăsimi (g/kg)';
+
+  @override
+  String get nutritionTargetBmr => 'RMB';
+
+  @override
+  String get nutritionTargetTdee => 'Consum zilnic total';
+
+  @override
+  String get nutritionTargetAdjustment => 'Ajustare';
+
+  @override
+  String get nutritionTargetResult => 'Țintă';
+
+  @override
+  String get nutritionTargetFinal => 'Ținta finală';
+
+  @override
+  String get nutritionTargetKcalField => 'Calorii (kcal)';
+
+  @override
+  String get nutritionTargetSavedAsManual => 'Se salvează ca setată manual';
+
+  @override
+  String get nutritionTargetResetToCalculated => 'Revino la valorile calculate';
+
+  @override
+  String get nutritionTargetHintProfile => 'Modific-o în profilul clientului';
+
+  @override
+  String get nutritionTargetHintProgress => 'Adaugă o măsurătoare în Progres';
 }
