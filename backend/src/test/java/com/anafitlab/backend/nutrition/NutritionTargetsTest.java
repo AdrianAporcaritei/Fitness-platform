@@ -378,6 +378,70 @@ class NutritionTargetsTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$[0].kcal").value(1900));
 	}
 
+	private void timezone(String zone) {
+		jdbc.update("UPDATE app_user SET timezone = ? WHERE id = ?", zone, client.getId());
+	}
+
+	private List<String> ranges() {
+		return jdbc.queryForList("""
+				SELECT valid_from || '..' || coalesce(valid_to::text, 'null') || ' ' || kcal
+				FROM nutrition_target WHERE client_id = ? ORDER BY valid_from
+				""", String.class, client.getId());
+	}
+
+	@Test
+	void timezoneRoundTripReplacesEverythingFromToday() throws Exception {
+		testClock.set(Instant.parse("2026-11-22T11:30:00Z"));
+		timezone("UTC");
+		save(coach, client.getId(), HAND_TYPED).andExpect(status().isCreated());
+		timezone("Pacific/Auckland");
+		save(coach, client.getId(), HAND_TYPED.replace("2000", "1900")).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.validFrom").value("2026-11-23"));
+		assertThat(ranges()).containsExactly("2026-11-22..2026-11-22 2000", "2026-11-23..null 1900");
+
+		timezone("UTC");
+		save(coach, client.getId(), HAND_TYPED.replace("2000", "1800")).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.validFrom").value("2026-11-22"));
+		assertThat(ranges()).containsExactly("2026-11-22..null 1800");
+	}
+
+	@Test
+	void timezoneRoundTripTrimsEarlierTarget() throws Exception {
+		testClock.set(Instant.parse("2026-11-20T11:30:00Z"));
+		timezone("UTC");
+		save(coach, client.getId(), HAND_TYPED).andExpect(status().isCreated());
+		testClock.set(Instant.parse("2026-11-22T11:30:00Z"));
+		timezone("Pacific/Auckland");
+		save(coach, client.getId(), HAND_TYPED.replace("2000", "1900")).andExpect(status().isCreated());
+		assertThat(ranges()).containsExactly("2026-11-20..2026-11-22 2000", "2026-11-23..null 1900");
+
+		timezone("UTC");
+		save(coach, client.getId(), HAND_TYPED.replace("2000", "1800")).andExpect(status().isCreated());
+		assertThat(ranges()).containsExactly("2026-11-20..2026-11-21 2000", "2026-11-22..null 1800");
+	}
+
+	@Test
+	void onlyFatDiffersIsManualOverride() throws Exception {
+		ready();
+
+		save(coach, client.getId(), CALCULATED.replace("\"fatG\":64", "\"fatG\":65"))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.origin").value("MANUAL_OVERRIDE"))
+			.andExpect(jsonPath("$.calculation.fatG").value(64));
+	}
+
+	@Test
+	void savedNumbersHaveOneDecimal() throws Exception {
+		String created = save(coach, client.getId(), HAND_TYPED).andExpect(status().isCreated())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		String listed = list(coach, client.getId()).andReturn().getResponse().getContentAsString();
+
+		assertThat(created).contains("\"proteinG\":150.0", "\"carbsG\":200.0", "\"fatG\":70.0");
+		assertThat(listed).contains("\"proteinG\":150.0", "\"carbsG\":200.0", "\"fatG\":70.0");
+	}
+
 	@Test
 	void concurrentSavesLeaveOneCurrent() throws Exception {
 		ready();

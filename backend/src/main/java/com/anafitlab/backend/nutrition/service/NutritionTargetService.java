@@ -1,6 +1,7 @@
 package com.anafitlab.backend.nutrition.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.anafitlab.backend.auth.entity.Role;
+import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
@@ -86,15 +88,18 @@ public class NutritionTargetService {
 	}
 
 	/**
-	 * Saves a target from the client's today. Serialized on the coach-client link row: a current target that started
-	 * today or later (the client's today can move back with their timezone) is replaced, an earlier one is closed the
-	 * day before. The origin is CALCULATED only when all four numbers equal the recalculation.
+	 * Saves a target from the client's today. Serialized on the coach-client link row: every target that starts today
+	 * or later (the client's today can move back with their timezone) is replaced, and the newest earlier one is
+	 * closed the day before. The origin is CALCULATED only when all four numbers equal the recalculation.
 	 */
 	@Transactional
 	public NutritionTargetResponse create(CurrentUser caller, UUID clientId, NutritionTargetRequest request) {
-		requireCoachWriteAccess(caller, clientId);
-		links.findCurrentByClientIdForUpdate(clientId)
-			.filter(l -> l.getStatus() == RelationshipStatus.ACTIVE && l.getCoachId().equals(caller.id()))
+		// Lock first, so the status check reads the row as locked, not an instance loaded before the lock.
+		Optional<CoachClient> link = links.findCurrentByClientIdForUpdate(clientId);
+		if (caller.role() != Role.COACH) {
+			throw new AccessDeniedException("Only coaches set nutrition targets");
+		}
+		link.filter(l -> l.getStatus() == RelationshipStatus.ACTIVE && l.getCoachId().equals(caller.id()))
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLIENT_NOT_FOUND"));
 		LocalDate today = clientToday.of(clientId);
 
@@ -107,24 +112,20 @@ public class NutritionTargetService {
 		TargetOrigin origin = result != null && matches(request, result) ? TargetOrigin.CALCULATED
 				: TargetOrigin.MANUAL_OVERRIDE;
 
-		Optional<NutritionTarget> current = targets.findByClientIdAndValidToIsNull(clientId);
-		if (current.isPresent()) {
-			if (!current.get().getValidFrom().isBefore(today)) {
-				targets.delete(current.get());
-			}
-			else {
-				current.get().setValidTo(today.minusDays(1));
-			}
-			targets.flush();
-		}
+		// Today can move back with the client's timezone, so more than one target may start on or after it.
+		targets.deleteStartingOnOrAfter(clientId, today);
+		targets.findFirstByClientIdAndValidFromLessThanEqualOrderByValidFromDesc(clientId, today)
+			.filter(previous -> previous.getValidTo() == null || !previous.getValidTo().isBefore(today))
+			.ifPresent(previous -> previous.setValidTo(today.minusDays(1)));
+		targets.flush();
 
 		NutritionTarget target = new NutritionTarget();
 		target.setClientId(clientId);
 		target.setValidFrom(today);
 		target.setKcal(request.kcal());
-		target.setProteinG(request.proteinG());
-		target.setCarbsG(request.carbsG());
-		target.setFatG(request.fatG());
+		target.setProteinG(grams(request.proteinG()));
+		target.setCarbsG(grams(request.carbsG()));
+		target.setFatG(grams(request.fatG()));
 		target.setOrigin(origin);
 		target.setSetBy(caller.id());
 		target.setCreatedAt(clock.instant());
@@ -143,6 +144,11 @@ public class NutritionTargetService {
 	private static boolean matches(NutritionTargetRequest request, CalculationResult result) {
 		return request.kcal() == result.kcal() && equal(request.proteinG(), result.proteinG())
 				&& equal(request.carbsG(), result.carbsG()) && equal(request.fatG(), result.fatG());
+	}
+
+	/** The stored scale, so the create response and the list show the same numbers. */
+	private static BigDecimal grams(BigDecimal value) {
+		return value.setScale(1, RoundingMode.HALF_UP);
 	}
 
 	private static boolean equal(BigDecimal sent, int calculated) {
