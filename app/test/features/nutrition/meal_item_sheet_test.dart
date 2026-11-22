@@ -420,6 +420,9 @@ void main() {
       await t.pumpAndSettle();
       expect(api.count('DELETE', '/clients/$_client/meal-items/mi1'), 1);
       expect(_sheetKcal, findsNothing);
+      // Only the sheet closed, not the page under it.
+      expect(find.byType(MealDayScreen), findsOneWidget);
+      expect(t.takeException(), isNull);
     });
 
     testWidgets('coachCanDeleteAnyItemButNeverRemove', (t) async {
@@ -472,7 +475,98 @@ void main() {
     await t.tap(find.text('Save'));
     await t.pumpAndSettle();
     expect(_sheetKcal, findsOneWidget);
-    expect(find.textContaining('coaching relationship'), findsOneWidget);
+    // The snackbar belongs to the sheet's own Scaffold, not the page's.
+    final sheetScaffold = find
+        .ancestor(of: _sheetKcal, matching: find.byType(Scaffold))
+        .first;
+    expect(
+      find.descendant(
+        of: sheetScaffold,
+        matching: find.textContaining('coaching relationship'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('itemNotFoundClosesTheSheetAndKeepsThePage', (t) async {
+    await _pump(
+      t,
+      _foodItem(),
+      handlers: (api) => api.on(
+        'PATCH',
+        '/clients/$_client/meal-items/mi1',
+        (_) => FakeResponse.problem(404, 'MEAL_ITEM_NOT_FOUND'),
+      ),
+    );
+    await t.tap(find.text('Oats'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(_sheetKcal, findsNothing);
+    expect(find.text('This item no longer exists.'), findsOneWidget);
+    expect(find.byType(MealDayScreen), findsOneWidget);
+  });
+
+  testWidgets('itemVanishingFromTheReturnedDayClosesTheSheetOnce', (t) async {
+    await _pump(
+      t,
+      _foodItem(),
+      handlers: (api) => api.on(
+        'PATCH',
+        '/clients/$_client/meal-items/mi1',
+        (_) => FakeResponse.json(200, {
+          ...clientMealDayJson(date: _date),
+          'editable': true,
+        }),
+      ),
+    );
+    await t.tap(find.text('Oats'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(_sheetKcal, findsNothing);
+    expect(find.byType(MealDayScreen), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('typingGramsThenTappingDeleteDoesNotDropTheDelete', (t) async {
+    final api = await _pump(
+      t,
+      _recipeItem(),
+      asCoach: true,
+      handlers: (api) {
+        api.on('PATCH', '/clients/$_client/meal-item-ingredients/ing1', (
+          _,
+        ) async {
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+          return FakeResponse.json(
+            200,
+            _day(_recipeItem(ingredients: [_ingredient(grams: 150)])),
+          );
+        });
+        api.on(
+          'DELETE',
+          '/clients/$_client/meal-item-ingredients/ing1',
+          (_) => FakeResponse.json(200, _day(_recipeItem(ingredients: []))),
+        );
+      },
+    );
+    await t.tap(find.text('Chicken rice'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(1), '150');
+    // Leaving the field saves it; the tap on delete follows at once.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await t.tap(find.byIcon(Icons.delete_outline));
+    await t.pumpAndSettle();
+    expect(
+      api.count('PATCH', '/clients/$_client/meal-item-ingredients/ing1'),
+      1,
+    );
+    expect(
+      api.count('DELETE', '/clients/$_client/meal-item-ingredients/ing1'),
+      1,
+    );
+    expect(find.byIcon(Icons.delete_outline), findsNothing);
   });
 
   testWidgets('phoneWidthShowsTheSheetWithoutOverflow', (t) async {

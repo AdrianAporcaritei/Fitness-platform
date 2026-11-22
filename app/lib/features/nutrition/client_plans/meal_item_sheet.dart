@@ -66,8 +66,13 @@ class _MealItemSheet extends ConsumerStatefulWidget {
 class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
   /// The newest day a response returned; until then the loaded day.
   ClientMealDay? _latest;
-  var _busy = false;
+  var _closing = false;
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final ScaffoldMessengerState _outer = ScaffoldMessenger.of(context);
+  late final ProviderContainer _container = ProviderScope.containerOf(context);
+  late final ClientMealPlansRepository _repo = ref.read(
+    clientMealPlansRepositoryProvider,
+  );
 
   var _initialised = false;
   late bool _inPortions;
@@ -75,9 +80,6 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
   late String _servingsText;
   String? _amountError;
   String? _servingsError;
-
-  ClientMealPlansRepository get _repo =>
-      ref.read(clientMealPlansRepositoryProvider);
 
   MealItem? _find(ClientMealDay? day) {
     if (day == null) return null;
@@ -104,40 +106,50 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
     _servingsText = amountToText(item.servings ?? 1, separator);
   }
 
-  /// Runs an edit; on success the sheet shows the returned day. Returns
-  /// whether it succeeded.
-  Future<bool> _run(Future<ClientMealDay> Function() call) async {
-    if (_busy) return false;
-    final l = AppLocalizations.of(context);
-    final inner = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    setState(() => _busy = true);
+  /// Edits run one after another: a blur-triggered save followed at once by a
+  /// tap on another control must not drop the tap.
+  Future<void> _queue = Future.value();
+
+  /// Runs an edit once the earlier ones are done; on success the sheet shows
+  /// the returned day. Returns whether it succeeded.
+  Future<bool> _run(Future<ClientMealDay> Function() call) {
+    final done = _queue.then((_) => _exec(call));
+    _queue = done.then((_) {});
+    return done;
+  }
+
+  Future<bool> _exec(Future<ClientMealDay> Function() call) async {
+    if (_closing) return false;
     try {
       final day = await call();
+      // Also when the sheet was closed meanwhile: the week totals changed.
+      _container.invalidate(mealDayRangeProvider);
       if (!mounted) return true;
-      ref.invalidate(mealDayRangeProvider);
-      setState(() {
-        _latest = day;
-        _busy = false;
-      });
+      setState(() => _latest = day);
       return true;
     } on ApiError catch (e) {
       if (!mounted) return false;
-      setState(() => _busy = false);
-      final message = errorMessage(l, e);
+      final message = errorMessage(AppLocalizations.of(context), e);
       if (_closingCodes.contains(e.code)) {
-        ref.invalidate(mealDayRangeProvider);
+        _container.invalidate(mealDayRangeProvider);
         _outer
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(message)));
-        navigator.pop();
+        _close();
       } else {
-        inner
-          ..hideCurrentSnackBar()
+        _messenger.currentState
+          ?..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(message)));
       }
       return false;
     }
+  }
+
+  /// The only way the sheet closes itself, so it pops at most once.
+  void _close() {
+    if (_closing) return;
+    _closing = true;
+    Navigator.of(context).pop();
   }
 
   Future<void> _saveFoodAmount(MealItem item) async {
@@ -197,7 +209,7 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
         MealItemPatch(removed: removed),
       ),
     );
-    if (ok && removed && mounted) Navigator.of(context).pop();
+    if (ok && removed && mounted) _close();
   }
 
   Future<void> _delete(MealItem item, String title) async {
@@ -212,7 +224,7 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
     );
     if (!confirmed || !mounted) return;
     final ok = await _run(() => _repo.deleteItem(widget.clientId, item.id));
-    if (ok && mounted) Navigator.of(context).pop();
+    if (ok && mounted) _close();
   }
 
   Future<void> _addIngredient(MealItem item) async {
@@ -262,7 +274,7 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
     } else if (item == null) {
       // The item is gone (deleted elsewhere): nothing left to edit.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).pop();
+        if (mounted) _close();
       });
       body = const SizedBox.shrink();
     } else {
@@ -270,6 +282,7 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
       body = _content(context, l, item);
     }
     return ScaffoldMessenger(
+      key: _messenger,
       child: Scaffold(backgroundColor: Colors.transparent, body: body),
     );
   }
@@ -296,7 +309,7 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
     ];
     final canToggleRemoved = !widget.asCoach && !item.addedByClient;
     final canDelete = widget.asCoach || item.addedByClient;
-    final editable = !_busy && !item.removed;
+    final editable = !item.removed;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -356,17 +369,17 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
               children: [
                 if (canToggleRemoved && !item.removed)
                   OutlinedButton(
-                    onPressed: _busy ? null : () => _setRemoved(item, true),
+                    onPressed: () => _setRemoved(item, true),
                     child: Text(l.mealSheetRemoveFromMeal),
                   ),
                 if (canToggleRemoved && item.removed)
                   OutlinedButton(
-                    onPressed: _busy ? null : () => _setRemoved(item, false),
+                    onPressed: () => _setRemoved(item, false),
                     child: Text(l.mealSheetPutBack),
                   ),
                 if (canDelete)
                   OutlinedButton(
-                    onPressed: _busy ? null : () => _delete(item, title),
+                    onPressed: () => _delete(item, title),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTokens.errorText,
                     ),
@@ -451,7 +464,6 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
           key: ValueKey(ingredient.id),
           ingredient: ingredient,
           asCoach: widget.asCoach,
-          enabled: !_busy,
           onAmount: (g) => _patchIngredient(
             ingredient,
             MealItemIngredientPatch(quantityG: g),
@@ -467,7 +479,7 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
-            onPressed: _busy ? null : () => _addIngredient(item),
+            onPressed: () => _addIngredient(item),
             child: Text(l.mealSheetAddIngredient),
           ),
         ),
@@ -480,7 +492,6 @@ class _IngredientRow extends StatefulWidget {
     super.key,
     required this.ingredient,
     required this.asCoach,
-    required this.enabled,
     required this.onAmount,
     required this.onRemoved,
     required this.onDelete,
@@ -488,7 +499,6 @@ class _IngredientRow extends StatefulWidget {
 
   final MealItemIngredient ingredient;
   final bool asCoach;
-  final bool enabled;
   final ValueChanged<double> onAmount;
   final ValueChanged<bool> onRemoved;
   final VoidCallback onDelete;
@@ -615,7 +625,7 @@ class _IngredientRowState extends State<_IngredientRow> {
             child: TextField(
               controller: _controller,
               focusNode: _focus,
-              enabled: widget.enabled && !i.removed,
+              enabled: !i.removed,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
@@ -632,16 +642,14 @@ class _IngredientRowState extends State<_IngredientRow> {
               message: l.mealSheetIncludeIngredient,
               child: Switch(
                 value: !i.removed,
-                onChanged: widget.enabled
-                    ? (include) => widget.onRemoved(!include)
-                    : null,
+                onChanged: (include) => widget.onRemoved(!include),
               ),
             )
           else
             IconButton(
               tooltip: l.recipeRemoveIngredient,
               color: AppTokens.errorText,
-              onPressed: widget.enabled ? widget.onDelete : null,
+              onPressed: widget.onDelete,
               icon: const Icon(Icons.delete_outline),
             ),
         ],
