@@ -953,5 +953,11 @@
   "error_MEAL_ITEM_NOT_FOUND": "This item no longer exists.",
   "error_MEAL_NOT_FOUND": "This meal no longer exists.",
   "error_MEAL_ITEM_PLANNED": "This is part of the plan. Remove it instead.",
-  "error_ONE_FIELD": "Change one value at a time."
+  "error_ONE_FIELD": "Change one value at a time.",
+  "mealChangeAddedByClient": "Added by client",
+  "mealChangeAddedByYou": "Added by you",
+  "mealChangeRemovedByClient": "Removed by client",
+  "mealChangeRemoved": "Removed",
+  "mealDayLocked": "This day can't be changed.",
+  "mealCardAddItem": "Add food or recipe"
 }

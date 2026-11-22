@@ -12,8 +12,8 @@ import 'client_meal_plans_repository.dart';
 import 'day_summary_card.dart';
 import 'week_strip.dart';
 
-/// A client's meal day, read-only: a week strip, the day's totals and its
-/// meals. The page owns the selected date ([date], null = the client's
+/// A client's meal day: a week strip, the day's totals and its meals, with
+/// the client's changes marked ([asCoach] picks the wording). The page owns the selected date ([date], null = the client's
 /// today) and the URL; this screen reports a new choice through
 /// [onDateChanged]. [headerAction] sits above the strip.
 class MealDayScreen extends ConsumerStatefulWidget {
@@ -22,10 +22,12 @@ class MealDayScreen extends ConsumerStatefulWidget {
     required this.clientId,
     this.date,
     required this.onDateChanged,
+    required this.asCoach,
     this.headerAction,
   });
 
   final String clientId;
+  final bool asCoach;
   final DateTime? date;
   final ValueChanged<DateTime> onDateChanged;
   final Widget? headerAction;
@@ -105,7 +107,11 @@ class _MealDayScreenState extends ConsumerState<MealDayScreen> {
                 onRetry: () => ref.invalidate(mealDayRangeProvider(rangeKey)),
               ),
             ),
-          _Day(clientId: widget.clientId, date: selected),
+          _Day(
+            clientId: widget.clientId,
+            date: selected,
+            asCoach: widget.asCoach,
+          ),
         ],
       ],
     );
@@ -113,10 +119,15 @@ class _MealDayScreenState extends ConsumerState<MealDayScreen> {
 }
 
 class _Day extends ConsumerWidget {
-  const _Day({required this.clientId, required this.date});
+  const _Day({
+    required this.clientId,
+    required this.date,
+    required this.asCoach,
+  });
 
   final String clientId;
   final DateTime date;
+  final bool asCoach;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -128,9 +139,11 @@ class _Day extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DaySummaryCard(totals: value.totals),
+          if (!value.editable) const _LockNote(),
           for (final meal in value.meals) ...[
             const SizedBox(height: 12),
-            ClientMealCard(meal: meal),
+            // No edit callbacks yet: the cards are read-only.
+            ClientMealCard(meal: meal, asCoach: asCoach),
           ],
         ],
       ),
@@ -154,6 +167,27 @@ class _Day extends ConsumerWidget {
 
   static bool _isNoDay(Object error) =>
       error is ApiError && error.code == 'MEAL_DAY_NOT_FOUND';
+}
+
+class _LockNote extends StatelessWidget {
+  const _LockNote();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Row(
+      children: [
+        const Icon(Icons.lock_outline, size: 16, color: AppTokens.textMuted),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            AppLocalizations.of(context).mealDayLocked,
+            style: const TextStyle(color: AppTokens.textMuted),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Loading extends StatelessWidget {

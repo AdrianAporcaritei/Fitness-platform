@@ -36,6 +36,93 @@ class ClientMealPlansRepository {
         _api.openapi.getClientMealDay(clientId: clientId, date: isoDate(date)),
   );
 
+  // The edits below return the updated day.
+
+  Future<ClientMealDay> patchItem(
+    String clientId,
+    String itemId,
+    MealItemPatch body,
+  ) => apiCall(
+    () => _api.openapi.patchClientMealItem(
+      clientId: clientId,
+      id: itemId,
+      body: body,
+    ),
+  );
+
+  Future<ClientMealDay> addItem(
+    String clientId,
+    String mealId,
+    MealItemRequest body,
+  ) => apiCall(
+    () => _api.openapi.addClientMealItem(
+      clientId: clientId,
+      mealId: mealId,
+      body: body,
+    ),
+  );
+
+  Future<ClientMealDay> deleteItem(String clientId, String itemId) => apiCall(
+    () => _api.openapi.deleteClientMealItem(clientId: clientId, id: itemId),
+  );
+
+  Future<ClientMealDay> patchIngredient(
+    String clientId,
+    String id,
+    MealItemIngredientPatch body,
+  ) => apiCall(
+    () => _api.openapi.patchClientMealItemIngredient(
+      clientId: clientId,
+      id: id,
+      body: body,
+    ),
+  );
+
+  Future<ClientMealDay> addIngredient(
+    String clientId,
+    String itemId,
+    MealItemIngredientAdd body,
+  ) => apiCall(
+    () => _api.openapi.addClientMealItemIngredient(
+      clientId: clientId,
+      id: itemId,
+      body: body,
+    ),
+  );
+
+  Future<ClientMealDay> deleteIngredient(String clientId, String id) => apiCall(
+    () =>
+        _api.openapi.deleteClientMealItemIngredient(clientId: clientId, id: id),
+  );
+
+  Future<ClientMealDay> addMeal(
+    String clientId,
+    DateTime date,
+    ClientMealRequest body,
+  ) => apiCall(
+    () => _api.openapi.addClientMeal(
+      clientId: clientId,
+      date: isoDate(date),
+      body: body,
+    ),
+  );
+
+  Future<ClientMealDay> updateMeal(
+    String clientId,
+    String mealId,
+    ClientMealRequest body,
+  ) => apiCall(
+    () => _api.openapi.updateClientMeal(
+      clientId: clientId,
+      id: mealId,
+      body: body,
+    ),
+  );
+
+  Future<ClientMealDay> deleteMeal(String clientId, String mealId) => apiCall(
+    () => _api.openapi.deleteClientMeal(clientId: clientId, id: mealId),
+  );
+
   Future<ClientMealPlan> end(String clientId, String planId) => apiCall(
     () => _api.openapi.endClientMealPlan(clientId: clientId, id: planId),
   );

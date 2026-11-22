@@ -2486,4 +2486,22 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get error_ONE_FIELD => 'Modifică o singură valoare odată.';
+
+  @override
+  String get mealChangeAddedByClient => 'Adăugat de client';
+
+  @override
+  String get mealChangeAddedByYou => 'Adăugat de tine';
+
+  @override
+  String get mealChangeRemovedByClient => 'Scos de client';
+
+  @override
+  String get mealChangeRemoved => 'Scos';
+
+  @override
+  String get mealDayLocked => 'Această zi nu mai poate fi modificată.';
+
+  @override
+  String get mealCardAddItem => 'Adaugă aliment sau rețetă';
 }

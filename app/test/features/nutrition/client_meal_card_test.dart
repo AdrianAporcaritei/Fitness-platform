@@ -23,6 +23,7 @@ void main() {
       Column(
         children: [
           ClientMealCard(
+            asCoach: false,
             meal: _meal(
               mealJson(
                 name: 'Pre-workout',
@@ -32,6 +33,7 @@ void main() {
             ),
           ),
           ClientMealCard(
+            asCoach: false,
             meal: _meal(
               mealJson(id: 'm2', mealType: 'LUNCH', totals: _totals()),
             ),
@@ -47,7 +49,7 @@ void main() {
   testWidgets('ringShowsKcalAndPercentagesSumToAbout100', (t) async {
     await pumpMealDayWidget(
       t,
-      ClientMealCard(meal: _meal(mealJson(totals: _totals()))),
+      ClientMealCard(asCoach: false, meal: _meal(mealJson(totals: _totals()))),
     );
     expect(find.byKey(const Key('meal-ring')), findsOneWidget);
     expect(find.text('327'), findsOneWidget);
@@ -71,7 +73,7 @@ void main() {
   testWidgets('zeroMealDoesNotDivideByZero', (t) async {
     await pumpMealDayWidget(
       t,
-      ClientMealCard(meal: _meal(mealJson(items: []))),
+      ClientMealCard(asCoach: false, meal: _meal(mealJson(items: []))),
     );
     expect(find.text('0%'), findsNWidgets(3));
   });
@@ -80,6 +82,7 @@ void main() {
     await pumpMealDayWidget(
       t,
       ClientMealCard(
+        asCoach: false,
         meal: _meal(
           mealJson(
             totals: _totals(),
@@ -118,6 +121,7 @@ void main() {
     await pumpMealDayWidget(
       t,
       ClientMealCard(
+        asCoach: false,
         meal: _meal(
           mealJson(
             items: [
@@ -143,6 +147,7 @@ void main() {
     await pumpMealDayWidget(
       t,
       ClientMealCard(
+        asCoach: false,
         meal: _meal(
           mealJson(
             items: [
@@ -186,6 +191,7 @@ void main() {
     await pumpMealDayWidget(
       t,
       ClientMealCard(
+        asCoach: false,
         meal: _meal(
           mealJson(
             items: [
@@ -205,5 +211,158 @@ void main() {
     );
     expect(find.text('Deleted recipe'), findsOneWidget);
     expect(find.text('Deleted food'), findsOneWidget);
+  });
+
+  group('changeMarkers', () {
+    Map<String, dynamic> item(
+      Map<String, dynamic> base,
+      Map<String, dynamic> o,
+    ) => {...base, ...o};
+
+    Future<void> pumpItem(
+      WidgetTester t,
+      Map<String, dynamic> json, {
+      bool asCoach = false,
+      ValueChanged<MealItem>? onTap,
+    }) => pumpMealDayWidget(
+      t,
+      ClientMealCard(
+        asCoach: asCoach,
+        onItemTap: onTap,
+        meal: _meal(mealJson(items: [json])),
+      ),
+    );
+
+    testWidgets('changedGramsShowPlannedStruckThenCurrent', (t) async {
+      await pumpItem(
+        t,
+        item(mealItemJson(quantityG: 120), {'originalQuantityG': 80}),
+      );
+      final planned = t.widget<Text>(find.text('80 g'));
+      expect(planned.style?.decoration, TextDecoration.lineThrough);
+      expect(find.text('120 g'), findsOneWidget);
+    });
+
+    testWidgets('changedServingsShowPlannedStruck', (t) async {
+      await pumpItem(
+        t,
+        item(mealItemJson(kind: 'RECIPE', recipeTitle: 'Soup', servings: 3), {
+          'originalServings': 2,
+        }),
+      );
+      expect(
+        t.widget<Text>(find.text('2 servings')).style?.decoration,
+        TextDecoration.lineThrough,
+      );
+      expect(find.text('3 servings'), findsOneWidget);
+    });
+
+    testWidgets('unchangedHasNoStrikeThrough', (t) async {
+      await pumpItem(t, mealItemJson(quantityG: 80));
+      expect(
+        t.widget<Text>(find.text('80 g')).style?.decoration,
+        isNot(TextDecoration.lineThrough),
+      );
+    });
+
+    testWidgets('addedTagFollowsTheView', (t) async {
+      final added = item(mealItemJson(), {
+        'addedByClient': true,
+        'originalQuantityG': null,
+      });
+      await pumpItem(t, added, asCoach: true);
+      expect(find.text('Added by client'), findsOneWidget);
+      await pumpItem(t, added);
+      expect(find.text('Added by you'), findsOneWidget);
+      expect(find.text('80 g').evaluate().length, 1);
+    });
+
+    testWidgets('removedIsDimmedStruckAndTagged', (t) async {
+      final removed = item(mealItemJson(foodName: 'Oats'), {'removed': true});
+      await pumpItem(t, removed, asCoach: true);
+      expect(find.text('Removed by client'), findsOneWidget);
+      expect(
+        t.widget<Text>(find.text('Oats')).style?.decoration,
+        TextDecoration.lineThrough,
+      );
+      expect(
+        t.widget<Opacity>(find.byKey(const Key('meal-item-removed'))).opacity,
+        0.5,
+      );
+      await pumpItem(t, removed);
+      expect(find.text('Removed'), findsOneWidget);
+    });
+
+    testWidgets('ingredientMarkers', (t) async {
+      ingredient(Map<String, dynamic> o) => {
+        'id': 'i1',
+        'foodId': 'f1',
+        'foodName': 'Oats',
+        'foodOwner': 'OWN',
+        'foodDeleted': false,
+        'quantityG': 100,
+        'portionCount': null,
+        'originalQuantityG': 100,
+        'addedByClient': false,
+        'removed': false,
+        'nutrients': nutrientsJson(kcal: 300),
+        ...o,
+      };
+      await pumpItem(
+        t,
+        mealItemJson(
+          kind: 'RECIPE',
+          recipeTitle: 'Soup',
+          servings: 1,
+          ingredients: [
+            ingredient({'quantityG': 150}),
+            ingredient({'id': 'i2', 'foodName': 'Milk', 'removed': true}),
+            ingredient({
+              'id': 'i3',
+              'foodName': 'Nuts',
+              'addedByClient': true,
+              'originalQuantityG': null,
+            }),
+          ],
+        ),
+        asCoach: true,
+      );
+      await t.tap(find.text('Soup'));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<Text>(find.text('100 g').first).style?.decoration,
+        TextDecoration.lineThrough,
+      );
+      expect(find.text('150 g'), findsOneWidget);
+      expect(find.text('Removed by client'), findsOneWidget);
+      expect(find.text('Added by client'), findsOneWidget);
+      expect(
+        t.widget<Text>(find.text('Milk')).style?.decoration,
+        TextDecoration.lineThrough,
+      );
+    });
+
+    testWidgets('tapCallsOnItemTapOnlyWhenGiven', (t) async {
+      final taps = <String>[];
+      await pumpItem(t, mealItemJson(id: 'a'), onTap: (i) => taps.add(i.id));
+      await t.tap(find.text('Oats'));
+      expect(taps, ['a']);
+      await pumpItem(t, mealItemJson(id: 'a'));
+      expect(find.byType(InkWell), findsNothing);
+    });
+
+    testWidgets('addButtonAndMenuOnlyWhenGiven', (t) async {
+      await pumpMealDayWidget(
+        t,
+        ClientMealCard(
+          asCoach: true,
+          meal: _meal(mealJson()),
+          onAdd: () {},
+          menu: const Icon(Icons.more_vert),
+        ),
+      );
+      expect(find.text('Add food or recipe'), findsOneWidget);
+      expect(find.byIcon(Icons.more_vert), findsOneWidget);
+    });
   });
 }

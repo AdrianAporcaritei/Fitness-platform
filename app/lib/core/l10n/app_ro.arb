@@ -861,5 +861,11 @@
   "error_MEAL_ITEM_NOT_FOUND": "Acest element nu mai există.",
   "error_MEAL_NOT_FOUND": "Această masă nu mai există.",
   "error_MEAL_ITEM_PLANNED": "Face parte din plan. Scoate-l în loc să-l ștergi.",
-  "error_ONE_FIELD": "Modifică o singură valoare odată."
+  "error_ONE_FIELD": "Modifică o singură valoare odată.",
+  "mealChangeAddedByClient": "Adăugat de client",
+  "mealChangeAddedByYou": "Adăugat de tine",
+  "mealChangeRemovedByClient": "Scos de client",
+  "mealChangeRemoved": "Scos",
+  "mealDayLocked": "Această zi nu mai poate fi modificată.",
+  "mealCardAddItem": "Adaugă aliment sau rețetă"
 }

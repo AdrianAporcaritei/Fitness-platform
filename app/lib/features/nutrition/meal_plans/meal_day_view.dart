@@ -170,11 +170,90 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
-/// A recipe item's ingredients, indented and small: name and grams.
+/// Whether the amount of a planned (not client-added) item differs from the
+/// plan.
+bool mealItemAmountChanged(MealItem item) {
+  if (item.addedByClient) return false;
+  return item.kind == MealItemKind.recipe
+      ? item.originalServings != item.servings
+      : item.originalQuantityG != item.quantityG ||
+            item.originalPortionCount != item.portionCount;
+}
+
+/// The planned amount of [item], formatted like [mealItemAmount].
+String mealItemPlannedAmount(
+  AppLocalizations l,
+  NumberFormat n,
+  MealItem item,
+) => mealItemAmount(
+  l,
+  n,
+  item.kind == MealItemKind.recipe
+      ? item.copyWith(servings: item.originalServings)
+      : item.copyWith(
+          quantityG: item.originalQuantityG,
+          portionCount: item.originalPortionCount,
+        ),
+);
+
+/// Tags for a client's change: added or removed. The wording follows the
+/// viewer ([asCoach]).
+List<ItemTag> mealChangeTags(
+  AppLocalizations l, {
+  required bool addedByClient,
+  required bool removed,
+  required bool asCoach,
+}) => [
+  if (addedByClient)
+    ItemTag(asCoach ? l.mealChangeAddedByClient : l.mealChangeAddedByYou),
+  if (removed)
+    ItemTag(asCoach ? l.mealChangeRemovedByClient : l.mealChangeRemoved),
+];
+
+/// An amount; when [planned] is given it comes first, struck through.
+class ChangedAmount extends StatelessWidget {
+  const ChangedAmount({
+    super.key,
+    required this.current,
+    this.planned,
+    this.style = const TextStyle(color: AppTokens.textMuted),
+  });
+
+  final String current;
+  final String? planned;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final planned = this.planned;
+    if (planned == null) return Text(current, style: style);
+    return Wrap(
+      spacing: 6,
+      children: [
+        Text(
+          planned,
+          style: style.copyWith(decoration: TextDecoration.lineThrough),
+        ),
+        Text(current, style: style),
+      ],
+    );
+  }
+}
+
+/// A recipe item's ingredients, indented and small: name and grams. With
+/// [showChanges] it marks what the client changed ([asCoach] picks the
+/// wording): a changed amount, an added ingredient, a removed one.
 class MealItemIngredientsList extends StatelessWidget {
-  const MealItemIngredientsList({super.key, required this.ingredients});
+  const MealItemIngredientsList({
+    super.key,
+    required this.ingredients,
+    this.showChanges = false,
+    this.asCoach = false,
+  });
 
   final List<MealItemIngredient> ingredients;
+  final bool showChanges;
+  final bool asCoach;
 
   @override
   Widget build(BuildContext context) {
@@ -185,28 +264,74 @@ class MealItemIngredientsList extends StatelessWidget {
       padding: const EdgeInsets.only(left: 16, top: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (final i in ingredients) _row(l, n, small, i)],
+      ),
+    );
+  }
+
+  Widget _row(
+    AppLocalizations l,
+    NumberFormat n,
+    TextStyle small,
+    MealItemIngredient i,
+  ) {
+    final removed = showChanges && i.removed;
+    final changed =
+        showChanges &&
+        !i.addedByClient &&
+        !removed &&
+        i.originalQuantityG != null &&
+        i.originalQuantityG != i.quantityG;
+    final tags = showChanges
+        ? mealChangeTags(
+            l,
+            addedByClient: i.addedByClient,
+            removed: i.removed,
+            asCoach: asCoach,
+          )
+        : const <ItemTag>[];
+    final name = i.foodDeleted
+        ? '${i.foodName} (${l.recipeFoodDeleted})'
+        : i.foodName;
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final i in ingredients)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 1),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      i.foodDeleted
-                          ? '${i.foodName} (${l.recipeFoodDeleted})'
-                          : i.foodName,
-                      style: small,
-                    ),
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  name,
+                  style: removed
+                      ? small.copyWith(decoration: TextDecoration.lineThrough)
+                      : small,
+                ),
+                for (final t in tags)
+                  Chip(
+                    label: Text(t.label),
+                    visualDensity: VisualDensity.compact,
                   ),
-                  const SizedBox(width: 8),
-                  Text('${n.format(i.quantityG)} g', style: small),
-                ],
-              ),
+              ],
             ),
+          ),
+          const SizedBox(width: 8),
+          ChangedAmount(
+            current: '${n.format(i.quantityG)} g',
+            planned: changed ? '${n.format(i.originalQuantityG)} g' : null,
+            style: small,
+          ),
         ],
       ),
     );
+    return removed
+        ? Opacity(
+            key: const Key('meal-ingredient-removed'),
+            opacity: 0.5,
+            child: row,
+          )
+        : row;
   }
 }

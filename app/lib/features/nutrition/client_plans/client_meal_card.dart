@@ -11,12 +11,27 @@ import '../meal_plans/meal_day_view.dart';
 import '../meal_plans/meal_plan_labels.dart';
 import 'macro_shares.dart';
 
-/// One meal of a client's day, read-only: name or type, time, a kcal ring with
-/// the macro split, then its items. A recipe item expands to its ingredients.
+/// One meal of a client's day: name or type, time, a kcal ring with the macro
+/// split, then its items. A recipe item expands to its ingredients. What the
+/// client changed is marked, worded for the viewer ([asCoach]).
+///
+/// Read-only unless given callbacks: [onItemTap] makes items tappable,
+/// [onAdd] shows the add button, [menu] sits at the end of the title row.
 class ClientMealCard extends StatelessWidget {
-  const ClientMealCard({super.key, required this.meal});
+  const ClientMealCard({
+    super.key,
+    required this.meal,
+    required this.asCoach,
+    this.onItemTap,
+    this.onAdd,
+    this.menu,
+  });
 
   final Meal meal;
+  final bool asCoach;
+  final ValueChanged<MealItem>? onItemTap;
+  final VoidCallback? onAdd;
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -47,13 +62,25 @@ class ClientMealCard extends StatelessWidget {
                   time.substring(0, 5),
                   style: const TextStyle(color: AppTokens.textMuted),
                 ),
+              ?menu,
             ],
           ),
           const SizedBox(height: 10),
           _Summary(totals: meal.totals),
           for (final item in meal.items) ...[
             const Divider(height: 24),
-            _Item(item: item),
+            _Item(item: item, asCoach: asCoach, onTap: onItemTap),
+          ],
+          if (onAdd != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add),
+                label: Text(l.mealCardAddItem),
+              ),
+            ),
           ],
         ],
       ),
@@ -213,9 +240,11 @@ class _RingPainter extends CustomPainter {
 }
 
 class _Item extends StatelessWidget {
-  const _Item({required this.item});
+  const _Item({required this.item, required this.asCoach, this.onTap});
 
   final MealItem item;
+  final bool asCoach;
+  final ValueChanged<MealItem>? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -224,27 +253,44 @@ class _Item extends StatelessWidget {
     final isRecipe = item.kind == MealItemKind.recipe;
     final title = (isRecipe ? item.recipeTitle : item.foodName) ?? '';
     final amount = mealItemAmount(l, n, item);
-    final tags = mealItemTags(
-      l,
-      isRecipe: isRecipe,
-      foodOwner: item.foodOwner,
-      foodDeleted: item.foodDeleted ?? false,
-      recipeDeleted: item.recipeDeleted ?? false,
-    );
+    final tags = [
+      ...mealItemTags(
+        l,
+        isRecipe: isRecipe,
+        foodOwner: item.foodOwner,
+        foodDeleted: item.foodDeleted ?? false,
+        recipeDeleted: item.recipeDeleted ?? false,
+      ),
+      ...mealChangeTags(
+        l,
+        addedByClient: item.addedByClient,
+        removed: item.removed,
+        asCoach: asCoach,
+      ),
+    ];
     final nutrients = item.nutrients;
-    final header = Row(
+    Widget header = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: ItemTitle(title: title, tags: tags),
+          child: ItemTitle(title: title, tags: tags, struck: item.removed),
         ),
         const SizedBox(width: 8),
         Text('${n.format(nutrients.kcal)} kcal'),
       ],
     );
+    final tap = onTap;
+    if (tap != null) {
+      header = InkWell(onTap: () => tap(item), child: header);
+    }
     final details = [
       if (amount.isNotEmpty)
-        Text(amount, style: const TextStyle(color: AppTokens.textMuted)),
+        ChangedAmount(
+          current: amount,
+          planned: !item.removed && mealItemAmountChanged(item)
+              ? mealItemPlannedAmount(l, n, item)
+              : null,
+        ),
       Text(
         macroLine(
           l,
@@ -257,29 +303,44 @@ class _Item extends StatelessWidget {
         style: const TextStyle(color: AppTokens.textMuted),
       ),
     ];
+    final Widget body;
     if (!isRecipe || item.ingredients.isEmpty) {
-      return Column(
+      body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [header, ...details],
       );
-    }
-    // Material: the tile's ink must not paint under the card's background.
-    return Material(
-      type: MaterialType.transparency,
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          childrenPadding: EdgeInsets.zero,
-          expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          title: header,
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: details,
+    } else {
+      // Material: the tile's ink must not paint under the card's background.
+      body = Material(
+        type: MaterialType.transparency,
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: EdgeInsets.zero,
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            title: header,
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: details,
+            ),
+            children: [
+              MealItemIngredientsList(
+                ingredients: item.ingredients,
+                showChanges: true,
+                asCoach: asCoach,
+              ),
+            ],
           ),
-          children: [MealItemIngredientsList(ingredients: item.ingredients)],
         ),
-      ),
-    );
+      );
+    }
+    return item.removed
+        ? Opacity(
+            key: const Key('meal-item-removed'),
+            opacity: 0.5,
+            child: body,
+          )
+        : body;
   }
 }

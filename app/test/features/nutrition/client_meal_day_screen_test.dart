@@ -43,6 +43,7 @@ Future<FakeApi> _pump(
     MealDayScreen(
       clientId: _client,
       date: date,
+      asCoach: false,
       onDateChanged: onDate ?? (_) {},
       headerAction: const Text('header-action'),
     ),
@@ -163,5 +164,23 @@ void main() {
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.byIcon(Icons.close), findsNothing);
     expect(find.byIcon(Icons.edit), findsNothing);
+  });
+
+  testWidgets('lockNoteShownOnlyWhenNotEditable', (t) async {
+    await _pump(t, date: DateTime(2026, 11, 17));
+    expect(find.text("This day can't be changed."), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+  });
+
+  testWidgets('noLockNoteOnEditableDay', (t) async {
+    await _pump(
+      t,
+      date: DateTime(2026, 11, 17),
+      day: (r) => FakeResponse.json(200, {
+        ...clientMealDayJson(date: r.uri.path.split('/').last),
+        'editable': true,
+      }),
+    );
+    expect(find.text("This day can't be changed."), findsNothing);
   });
 }

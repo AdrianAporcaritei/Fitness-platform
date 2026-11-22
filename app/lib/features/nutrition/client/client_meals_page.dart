@@ -38,6 +38,7 @@ class ClientMealsPage extends ConsumerWidget {
                 const SizedBox(height: 8),
                 if (clientId != null)
                   MealDayScreen(
+                    asCoach: false,
                     clientId: clientId,
                     date: date,
                     onDateChanged: (d) =>

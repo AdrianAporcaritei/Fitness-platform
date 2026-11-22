@@ -2457,4 +2457,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_ONE_FIELD => 'Change one value at a time.';
+
+  @override
+  String get mealChangeAddedByClient => 'Added by client';
+
+  @override
+  String get mealChangeAddedByYou => 'Added by you';
+
+  @override
+  String get mealChangeRemovedByClient => 'Removed by client';
+
+  @override
+  String get mealChangeRemoved => 'Removed';
+
+  @override
+  String get mealDayLocked => 'This day can\'t be changed.';
+
+  @override
+  String get mealCardAddItem => 'Add food or recipe';
 }

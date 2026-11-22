@@ -16,10 +16,18 @@ class ItemTag {
 
 /// An item's name in bold followed by its tags.
 class ItemTitle extends StatelessWidget {
-  const ItemTitle({super.key, required this.title, this.tags = const []});
+  const ItemTitle({
+    super.key,
+    required this.title,
+    this.tags = const [],
+    this.struck = false,
+  });
 
   final String title;
   final List<ItemTag> tags;
+
+  /// Strikes the name through (a removed item).
+  final bool struck;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -27,7 +35,13 @@ class ItemTitle extends StatelessWidget {
     runSpacing: 4,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      Text(
+        title,
+        style: TextStyle(
+          fontWeight: FontWeight.w600,
+          decoration: struck ? TextDecoration.lineThrough : null,
+        ),
+      ),
       for (final tag in tags)
         Chip(
           label: Text(

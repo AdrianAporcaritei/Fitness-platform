@@ -4531,6 +4531,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change one value at a time.'**
   String get error_ONE_FIELD;
+
+  /// No description provided for @mealChangeAddedByClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by client'**
+  String get mealChangeAddedByClient;
+
+  /// No description provided for @mealChangeAddedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by you'**
+  String get mealChangeAddedByYou;
+
+  /// No description provided for @mealChangeRemovedByClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed by client'**
+  String get mealChangeRemovedByClient;
+
+  /// No description provided for @mealChangeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get mealChangeRemoved;
+
+  /// No description provided for @mealDayLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This day can\'t be changed.'**
+  String get mealDayLocked;
+
+  /// No description provided for @mealCardAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food or recipe'**
+  String get mealCardAddItem;
 }
 
 class _AppLocalizationsDelegate
