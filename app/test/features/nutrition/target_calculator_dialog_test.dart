@@ -19,6 +19,9 @@ Finder get _dialogSurface => find
     .descendant(of: find.byType(Dialog), matching: find.byType(Material))
     .first;
 
+bool _saveEnabled(WidgetTester t) =>
+    t.widget<FilledButton>(_save).onPressed != null;
+
 Finder get _save => find.byKey(const Key('target-save'));
 
 void main() {
@@ -72,6 +75,8 @@ void main() {
     await t.enterText(find.byKey(const Key('target-adjustment')), '-10');
     await t.pump(const Duration(milliseconds: 300));
     expect(repo.previews, hasLength(1));
+    // Waiting for the debounce: Save is off.
+    expect(_saveEnabled(t), isFalse);
     await t.pump(const Duration(milliseconds: 100));
     expect(repo.previews, hasLength(2));
     expect(
@@ -102,6 +107,8 @@ void main() {
     await t.enterText(find.byKey(const Key('target-adjustment')), '-10');
     await t.pump(const Duration(milliseconds: 400));
     expect(pending, hasLength(2));
+    // Requests in flight: Save is off.
+    expect(_saveEnabled(t), isFalse);
     pending[1].complete(fakeCalculation(repo.previews[2]));
     await t.pump();
     pending[0].complete(fakeCalculation(repo.previews[1]));
@@ -186,6 +193,53 @@ void main() {
     );
     expect(find.text("Change it in the client's profile"), findsOneWidget);
     expect(t.widget<FilledButton>(_save).onPressed, isNull);
+  });
+
+  testWidgets('failedPreviewDisablesSave', (t) async {
+    final repo = FakeTargetsRepo();
+    await _open(t, repo);
+    expect(_saveEnabled(t), isTrue);
+    repo.onPreview = (_) async => throw const ApiError(
+      status: 400,
+      code: 'VALIDATION_FAILED',
+      fieldErrors: [FieldError('kcal', 'MACROS_EXCEED_KCAL')],
+    );
+    await t.enterText(find.byKey(const Key('target-protein-per-kg')), '4');
+    await t.pumpAndSettle(const Duration(milliseconds: 500));
+    expect(
+      find.text(
+        'Protein and fat already exceed these kcal. Lower them or raise the kcal.',
+      ),
+      findsOneWidget,
+    );
+    expect(_saveEnabled(t), isFalse);
+    // The next successful preview enables it again.
+    repo.onPreview = null;
+    await t.enterText(find.byKey(const Key('target-protein-per-kg')), '2');
+    await t.pumpAndSettle(const Duration(milliseconds: 500));
+    expect(_saveEnabled(t), isTrue);
+  });
+
+  testWidgets('openingErrorRetries', (t) async {
+    final repo = FakeTargetsRepo()
+      ..onPreview = (_) async => throw const ApiError(code: 'NETWORK');
+    await _open(t, repo);
+    expect(_saveEnabled(t), isFalse);
+    expect(fieldText(t, 'target-adjustment'), '');
+    repo.onPreview = null;
+    await t.tap(find.byKey(const Key('target-retry')));
+    await t.pumpAndSettle();
+    expect(repo.previews, [
+      const NutritionCalculationRequest(),
+      const NutritionCalculationRequest(),
+    ]);
+    // The first successful preview prefills the parameters.
+    expect(fieldText(t, 'target-adjustment'), '-20');
+    expect(fieldText(t, 'target-protein-per-kg'), '1.8');
+    expect(fieldText(t, 'target-fat-per-kg'), '0.8');
+    expect(fieldText(t, 'target-kcal'), '2207');
+    expect(find.byKey(const Key('target-retry')), findsNothing);
+    expect(_saveEnabled(t), isTrue);
   });
 
   testWidgets('previewErrorStaysOpen', (t) async {

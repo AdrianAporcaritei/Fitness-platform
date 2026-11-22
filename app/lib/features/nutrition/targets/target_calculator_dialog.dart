@@ -81,6 +81,12 @@ class _TargetCalculatorDialogState
   /// A 409 missing-data answer; it replaces the result.
   ApiError? _missing;
 
+  /// Any other failure of the newest preview; Save waits for a success.
+  Object? _previewError;
+
+  /// The parameter fields got the server's values from a first success.
+  var _prefilled = false;
+
   /// The coach typed a final number: new results no longer overwrite them.
   var _manual = false;
   var _saving = false;
@@ -89,7 +95,7 @@ class _TargetCalculatorDialogState
   void initState() {
     super.initState();
     // The body is required; empty asks for the server's defaults.
-    _preview(const NutritionCalculationRequest(), prefill: true);
+    _preview(const NutritionCalculationRequest());
   }
 
   @override
@@ -156,12 +162,10 @@ class _TargetCalculatorDialogState
 
   // --- preview and save ---------------------------------------------------
 
-  Future<void> _preview(
-    NutritionCalculationRequest body, {
-    bool prefill = false,
-  }) async {
+  Future<void> _preview(NutritionCalculationRequest body) async {
     final seq = ++_seq;
-    if (mounted && !prefill) setState(() => _loading = true);
+    // The first one runs from initState, where _loading starts true.
+    if (seq > 1) setState(() => _loading = true);
     try {
       final result = await _repo.preview(widget.clientId, body);
       if (!mounted || seq != _seq) return;
@@ -169,12 +173,8 @@ class _TargetCalculatorDialogState
         _loading = false;
         _result = result;
         _missing = null;
-        final number = targetFieldNumber(context);
-        if (prefill) {
-          _adjustment.text = '${result.inputs.adjustmentPct}';
-          _proteinPerKg.text = number.format(result.inputs.proteinGPerKg);
-          _fatPerKg.text = number.format(result.inputs.fatGPerKg);
-        }
+        _previewError = null;
+        if (!_prefilled) _prefill(result.inputs);
         if (!_manual) _copyResult(result);
       });
     } catch (e) {
@@ -186,11 +186,27 @@ class _TargetCalculatorDialogState
         _loading = false;
         if (missing) {
           _missing = e;
+          _previewError = null;
           _result = null;
+        } else {
+          _previewError = e;
         }
       });
       if (!missing) _showError(e);
     }
+  }
+
+  /// The server's parameter values, into the fields the coach left empty.
+  void _prefill(NutritionCalculationInputs inputs) {
+    _prefilled = true;
+    final number = targetFieldNumber(context);
+    void fill(TextEditingController c, String text) {
+      if (c.text.trim().isEmpty) c.text = text;
+    }
+
+    fill(_adjustment, '${inputs.adjustmentPct}');
+    fill(_proteinPerKg, number.format(inputs.proteinGPerKg));
+    fill(_fatPerKg, number.format(inputs.fatGPerKg));
   }
 
   void _copyResult(NutritionCalculation r) {
@@ -226,6 +242,7 @@ class _TargetCalculatorDialogState
       !(_timer?.isActive ?? false) &&
       _result != null &&
       _missing == null &&
+      _previewError == null &&
       _paramsValid(l) &&
       _final.valid(l);
 
@@ -331,6 +348,14 @@ class _TargetCalculatorDialogState
           _MissingData(error: missing)
         else if (result != null)
           _Result(calculation: result)
+        else if (_previewError != null && !_loading)
+          _PreviewFailed(
+            error: _previewError!,
+            onRetry: () {
+              _timer?.cancel();
+              if (_paramsValid(l)) _preview(_paramsRequest());
+            },
+          )
         else if (_loading)
           const Center(child: CircularProgressIndicator()),
         const SizedBox(height: 16),
@@ -564,6 +589,34 @@ class _MissingData extends StatelessWidget {
               ? l.nutritionTargetHintProfile
               : l.nutritionTargetHintProgress,
           style: const TextStyle(color: AppTokens.textMuted),
+        ),
+      ],
+    );
+  }
+}
+
+/// The opening preview failed for another reason than missing data.
+class _PreviewFailed extends StatelessWidget {
+  const _PreviewFailed({required this.error, required this.onRetry});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          detailedErrorMessage(l, error),
+          style: const TextStyle(color: AppTokens.errorText),
+        ),
+        const SizedBox(height: 4),
+        TextButton(
+          key: const Key('target-retry'),
+          onPressed: onRetry,
+          child: Text(l.retry),
         ),
       ],
     );
