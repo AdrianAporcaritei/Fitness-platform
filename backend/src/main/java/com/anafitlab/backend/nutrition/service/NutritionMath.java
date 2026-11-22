@@ -27,6 +27,11 @@ public final class NutritionMath {
 				forAmount(food.getFibre100g(), grams));
 	}
 
+	/** Grams scaled from {@code oldServings} to {@code newServings}: grams x new / old, scale 1 HALF_UP. */
+	public static BigDecimal rescale(BigDecimal grams, BigDecimal newServings, BigDecimal oldServings) {
+		return grams.multiply(newServings).divide(oldServings, 1, RoundingMode.HALF_UP);
+	}
+
 	public static BigDecimal gramsFromPortions(BigDecimal portionG, BigDecimal count) {
 		return portionG.multiply(count).setScale(1, RoundingMode.HALF_UP);
 	}

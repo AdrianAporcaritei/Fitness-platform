@@ -75,19 +75,31 @@ public class MealPlanContentValidator {
 		return meals;
 	}
 
+	/** Resolves one item of a single-item request, with bare field names, or throws its field errors. */
+	public ResolvedItem resolveItem(MealItemRequest item, Map<UUID, Food> foods, Set<UUID> allowedFoodIds,
+			Map<UUID, Recipe> recipes, Set<UUID> allowedRecipeIds) {
+		List<FieldViolation> errors = new ArrayList<>();
+		ResolvedItem resolved = item.kind() == MealItemKind.FOOD ? food(item, "", foods, allowedFoodIds, errors)
+				: recipe(item, "", recipes, allowedRecipeIds, errors);
+		if (!errors.isEmpty()) {
+			throw new FieldValidationException(errors);
+		}
+		return resolved;
+	}
+
 	private static ResolvedItem food(MealItemRequest item, String path, Map<UUID, Food> foods, Set<UUID> allowed,
 			List<FieldViolation> errors) {
-		notAllowed(item.recipeId(), path + ".recipeId", errors);
-		notAllowed(item.servings(), path + ".servings", errors);
+		notAllowed(item.recipeId(), FoodAmounts.field(path, "recipeId"), errors);
+		notAllowed(item.servings(), FoodAmounts.field(path, "servings"), errors);
 		Food food = null;
 		if (item.foodId() == null) {
-			errors.add(new FieldViolation(path + ".foodId", "REQUIRED"));
+			errors.add(new FieldViolation(FoodAmounts.field(path, "foodId"), "REQUIRED"));
 		}
 		else if (allowed.contains(item.foodId()) && foods.containsKey(item.foodId())) {
 			food = foods.get(item.foodId());
 		}
 		else {
-			errors.add(new FieldViolation(path + ".foodId", "FOOD_NOT_ALLOWED"));
+			errors.add(new FieldViolation(FoodAmounts.field(path, "foodId"), "FOOD_NOT_ALLOWED"));
 		}
 		BigDecimal grams = FoodAmounts.grams(food, item.quantityG(), item.portionCount(), path, errors);
 		return new ResolvedItem(MealItemKind.FOOD, food, grams, item.portionCount(), null, null);
@@ -95,21 +107,21 @@ public class MealPlanContentValidator {
 
 	private static ResolvedItem recipe(MealItemRequest item, String path, Map<UUID, Recipe> recipes,
 			Set<UUID> allowed, List<FieldViolation> errors) {
-		notAllowed(item.foodId(), path + ".foodId", errors);
-		notAllowed(item.quantityG(), path + ".quantityG", errors);
-		notAllowed(item.portionCount(), path + ".portionCount", errors);
+		notAllowed(item.foodId(), FoodAmounts.field(path, "foodId"), errors);
+		notAllowed(item.quantityG(), FoodAmounts.field(path, "quantityG"), errors);
+		notAllowed(item.portionCount(), FoodAmounts.field(path, "portionCount"), errors);
 		Recipe recipe = null;
 		if (item.recipeId() == null) {
-			errors.add(new FieldViolation(path + ".recipeId", "REQUIRED"));
+			errors.add(new FieldViolation(FoodAmounts.field(path, "recipeId"), "REQUIRED"));
 		}
 		else if (allowed.contains(item.recipeId()) && recipes.containsKey(item.recipeId())) {
 			recipe = recipes.get(item.recipeId());
 		}
 		else {
-			errors.add(new FieldViolation(path + ".recipeId", "RECIPE_NOT_ALLOWED"));
+			errors.add(new FieldViolation(FoodAmounts.field(path, "recipeId"), "RECIPE_NOT_ALLOWED"));
 		}
 		if (item.servings() == null) {
-			errors.add(new FieldViolation(path + ".servings", "REQUIRED"));
+			errors.add(new FieldViolation(FoodAmounts.field(path, "servings"), "REQUIRED"));
 		}
 		return new ResolvedItem(MealItemKind.RECIPE, null, null, null, recipe, item.servings());
 	}

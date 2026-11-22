@@ -63,4 +63,14 @@ class NutritionMathTest {
 		assertThat(Nutrients.ZERO.plus(a).kcal()).isEqualByComparingTo("0.04");
 	}
 
+	@Test
+	void rescale() {
+		assertThat(NutritionMath.rescale(d("150"), d("3"), d("2"))).isEqualByComparingTo("225.0");
+		assertThat(NutritionMath.rescale(d("33.3"), d("1"), d("3"))).isEqualByComparingTo("11.1");
+		assertThat(NutritionMath.rescale(d("33.3"), d("1"), d("3")).scale()).isEqualTo(1);
+		assertThat(NutritionMath.rescale(d("10"), d("1"), d("3"))).isEqualByComparingTo("3.3");
+		assertThat(NutritionMath.rescale(d("25"), d("1"), d("2"))).isEqualByComparingTo("12.5");
+		assertThat(NutritionMath.rescale(d("0.5"), d("0.25"), d("2"))).isEqualByComparingTo("0.1");
+	}
+
 }

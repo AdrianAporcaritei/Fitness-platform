@@ -5422,7 +5422,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClientMealDay'
         '400':
-          description: MALFORMED_REQUEST or VALIDATION_FAILED (item fields, FOOD_NOT_ALLOWED, RECIPE_NOT_ALLOWED, TOO_MANY).
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (item fields, TOO_MANY; FOOD_NOT_ALLOWED or RECIPE_NOT_ALLOWED also for an unknown id).
           content:
             application/problem+json:
               schema:
@@ -5440,7 +5440,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: CLIENT_NOT_FOUND (no write access), MEAL_NOT_FOUND, FOOD_NOT_FOUND or RECIPE_NOT_FOUND.
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_NOT_FOUND.
           content:
             application/problem+json:
               schema:

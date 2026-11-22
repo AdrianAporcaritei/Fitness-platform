@@ -67,6 +67,17 @@ public class MealPlanCalculator {
 		apply(item, sum);
 	}
 
+	/** A RECIPE item: sets its values to the sum of its non-removed ingredients (not rounded again). */
+	public void applyRecipeSum(MealItem item) {
+		Nutrients sum = NONE;
+		for (MealItemIngredient ingredient : item.getIngredients()) {
+			if (!ingredient.getRemoved()) {
+				sum = sum.plus(values(ingredient));
+			}
+		}
+		apply(item, sum);
+	}
+
 	public static Nutrients values(MealItem item) {
 		return new Nutrients(item.getKcal(), item.getProteinG(), item.getCarbsG(), item.getFatG(), item.getFibreG());
 	}

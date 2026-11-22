@@ -71,6 +71,13 @@ class SecurityConfig {
 						.requestMatchers(HttpMethod.DELETE, API + "/clients/*/meal-plans/*").hasRole("COACH")
 						.requestMatchers(HttpMethod.GET, API + "/clients/*/meal-plans", API + "/clients/*/meal-days",
 								API + "/clients/*/meal-days/*").hasAnyRole("COACH", "CLIENT")
+						// Item and ingredient edits are open to both roles; this rule precedes the coach-only meal rules.
+						.requestMatchers(HttpMethod.POST, API + "/clients/*/meals/*/items").hasAnyRole("COACH", "CLIENT")
+						.requestMatchers(API + "/clients/*/meal-items/**", API + "/clients/*/meal-item-ingredients/**")
+							.hasAnyRole("COACH", "CLIENT")
+						.requestMatchers(HttpMethod.POST, API + "/clients/*/meal-days/*/meals").hasRole("COACH")
+						.requestMatchers(HttpMethod.PATCH, API + "/clients/*/meals/*").hasRole("COACH")
+						.requestMatchers(HttpMethod.DELETE, API + "/clients/*/meals/*").hasRole("COACH")
 						.anyRequest().authenticated())
 				.exceptionHandling(e -> e.authenticationEntryPoint(entryPoint).accessDeniedHandler(accessDeniedHandler))
 				.oauth2ResourceServer(o -> o.authenticationEntryPoint(entryPoint)
