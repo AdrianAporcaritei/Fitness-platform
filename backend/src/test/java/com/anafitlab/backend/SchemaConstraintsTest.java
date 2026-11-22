@@ -1068,4 +1068,61 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM food WHERE id = ?", Integer.class, library)).isOne();
 	}
 
+
+	private void insertTarget(UUID client, String validFrom, String validTo, String origin) {
+		jdbc.update("""
+				INSERT INTO nutrition_target (client_id, valid_from, valid_to, kcal, protein_g, carbs_g, fat_g, origin)
+				VALUES (?, ?::date, ?::date, 2000, 140, 220, 60, ?)
+				""", client, validFrom, validTo, origin);
+	}
+
+	@Test
+	void oneCurrentNutritionTargetPerClient() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		insertTarget(client, "2026-11-01", null, "CALCULATED");
+		assertThatThrownBy(() -> insertTarget(client, "2026-11-10", null, "CALCULATED"))
+				.isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("ux_nutrition_target_current");
+	}
+
+	@Test
+	void nutritionTargetRangeMustNotEndBeforeItStarts() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertTarget(client, "2026-11-10", "2026-11-09", "CALCULATED"))
+				.hasMessageContaining("ck_nutrition_target_range");
+		insertTarget(client, "2026-11-10", "2026-11-10", "CALCULATED");
+	}
+
+	@Test
+	void nutritionTargetOriginIsChecked() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		assertThatThrownBy(() -> insertTarget(client, "2026-11-10", null, "GUESSED"))
+				.hasMessageContaining("ck_nutrition_target_origin");
+	}
+
+	@Test
+	void nutritionTargetOnePerStartDay() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		insertTarget(client, "2026-11-10", "2026-11-10", "CALCULATED");
+		assertThatThrownBy(() -> insertTarget(client, "2026-11-10", null, "MANUAL_OVERRIDE"))
+				.hasMessageContaining("uq_nutrition_target_day");
+	}
+
+	@Test
+	void nutritionTargetAndCalculationCascadeWithClient() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		insertTarget(client, "2026-11-10", null, "CALCULATED");
+		jdbc.update("""
+				INSERT INTO calculation (nutrition_target_id, formula, inputs, bmr, tdee, goal_adjustment_kcal,
+				    macro_split, calculated_at)
+				SELECT id, 'MIFFLIN_ST_JEOR', '{}'::jsonb, 1780.0, 2759.0, -552, '{}'::jsonb, now()
+				FROM nutrition_target
+				""");
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM calculation", Integer.class)).isEqualTo(1);
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", client);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM nutrition_target", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM calculation", Integer.class)).isZero();
+	}
+
 }
