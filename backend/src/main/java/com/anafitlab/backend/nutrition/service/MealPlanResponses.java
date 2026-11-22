@@ -46,19 +46,19 @@ public class MealPlanResponses {
 
 	/** One food lookup and one recipe lookup for the whole tree. */
 	public MealPlanResponse of(MealPlan plan, String language, UUID callerId) {
-		Context context = context(plan.getDays(), language, callerId);
+		Context context = context(plan.getDays(), language, callerId, null);
 		List<MealPlanDayResponse> days = plan.getDays().stream().map(context::day).toList();
 		return new MealPlanResponse(plan.getId(), plan.getName(), plan.getDescription(), plan.getCycleDays(), days,
 				plan.getCreatedAt(), plan.getUpdatedAt());
 	}
 
 	/** The meals of one day, with one food lookup and one recipe lookup for that day. */
-	public List<MealResponse> meals(MealPlanDay day, String language, UUID callerId) {
-		Context context = context(List.of(day), language, callerId);
+	public List<MealResponse> meals(MealPlanDay day, String language, UUID callerId, UUID clientId) {
+		Context context = context(List.of(day), language, callerId, clientId);
 		return day.getMeals().stream().map(context::meal).toList();
 	}
 
-	private Context context(List<MealPlanDay> days, String language, UUID callerId) {
+	private Context context(List<MealPlanDay> days, String language, UUID callerId, UUID clientId) {
 		Set<UUID> foodIds = new HashSet<>();
 		Set<UUID> recipeIds = new HashSet<>();
 		for (MealPlanDay day : days) {
@@ -78,14 +78,14 @@ public class MealPlanResponses {
 		Map<UUID, Recipe> recipesById = recipes.findAllById(recipeIds)
 			.stream()
 			.collect(Collectors.toMap(Recipe::getId, Function.identity()));
-		return new Context(refs, recipesById, callerId);
+		return new Context(refs, recipesById, callerId, clientId);
 	}
 
 	static NutrientsResponse nutrients(Nutrients n) {
 		return new NutrientsResponse(n.kcal(), n.protein(), n.carbs(), n.fat(), n.fibre());
 	}
 
-	private record Context(Map<UUID, FoodRef> refs, Map<UUID, Recipe> recipes, UUID callerId) {
+	private record Context(Map<UUID, FoodRef> refs, Map<UUID, Recipe> recipes, UUID callerId, UUID clientId) {
 
 		MealPlanDayResponse day(MealPlanDay day) {
 			return new MealPlanDayResponse(day.getDayIndex(), day.getNotes(), day.getMeals().stream().map(this::meal).toList(),
@@ -106,18 +106,23 @@ public class MealPlanResponses {
 				FoodRef ref = refs.get(item.getFoodId());
 				return new MealItemResponse(item.getId(), item.getKind(), item.getFoodId(), name(ref), owner(ref),
 						deleted(ref), ref == null ? null : ref.portionName(), ref == null ? null : ref.portionG(),
-						item.getQuantityG(), item.getPortionCount(), null, null, null, null, values, ingredients);
+						item.getQuantityG(), item.getPortionCount(), null, null, null, null, item.getOriginalQuantityG(),
+						item.getOriginalPortionCount(), item.getOriginalServings(), item.getAddedByClient(),
+						item.getRemoved(), values, ingredients);
 			}
 			Recipe recipe = recipes.get(item.getRecipeId());
 			return new MealItemResponse(item.getId(), item.getKind(), null, null, null, null, null, null, null, null,
 					item.getRecipeId(), recipe == null ? null : recipe.getTitle(),
-					recipe == null || recipe.getDeletedAt() != null, item.getServings(), values, ingredients);
+					recipe == null || recipe.getDeletedAt() != null, item.getServings(),
+					item.getOriginalQuantityG(), item.getOriginalPortionCount(), item.getOriginalServings(),
+					item.getAddedByClient(), item.getRemoved(), values, ingredients);
 		}
 
 		MealItemIngredientResponse ingredient(MealItemIngredient i) {
 			FoodRef ref = refs.get(i.getFoodId());
 			return new MealItemIngredientResponse(i.getId(), i.getFoodId(), name(ref), owner(ref), deleted(ref),
-					i.getQuantityG(), nutrients(MealPlanCalculator.values(i)));
+					i.getQuantityG(), i.getPortionCount(), i.getOriginalQuantityG(), i.getAddedByClient(),
+					i.getRemoved(), nutrients(MealPlanCalculator.values(i)));
 		}
 
 		private static String name(FoodRef ref) {
@@ -125,7 +130,7 @@ public class MealPlanResponses {
 		}
 
 		private FoodOwner owner(FoodRef ref) {
-			return ref == null ? null : FoodOwner.relativeTo(ref.library(), ref.ownerId(), callerId);
+			return ref == null ? null : FoodOwner.relativeTo(ref.library(), ref.ownerId(), callerId, clientId);
 		}
 
 		private static boolean deleted(FoodRef ref) {

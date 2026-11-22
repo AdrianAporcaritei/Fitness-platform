@@ -44,14 +44,17 @@ public class ClientMealDayService {
 
 	private final ClientDates dates;
 
+	private final ClientMealEditGuard guard;
+
 	ClientMealDayService(ClientMealPlanService plans, ClientMealDayQuery query, MealPlanDayRepository days,
-			MealPlanResponses responses, AppUserRepository users, ClientDates dates) {
+			MealPlanResponses responses, AppUserRepository users, ClientDates dates, ClientMealEditGuard guard) {
 		this.plans = plans;
 		this.query = query;
 		this.days = days;
 		this.responses = responses;
 		this.users = users;
 		this.dates = dates;
+		this.guard = guard;
 	}
 
 	/** Both dates null means Monday to Sunday of the client's today; only one of them is a validation error. */
@@ -94,8 +97,10 @@ public class ClientMealDayService {
 		}
 		int index = (int) ChronoUnit.DAYS.between(plan.getStartDate(), date);
 		MealPlanDay day = days.findByPlanAndIndex(plan.getId(), index).orElseThrow(ClientMealDayService::notFound);
-		return new ClientMealDayResponse(date, today(clientId), plan.getId(), plan.getName(), plan.getStatus(), index,
-				day.getNotes(), responses.meals(day, language, caller.id()),
+		LocalDate today = today(clientId);
+		return new ClientMealDayResponse(date, today, plan.getId(), plan.getName(), plan.getStatus(), index,
+				day.getNotes(), guard.canEdit(caller, plan, date, today),
+				responses.meals(day, language, caller.id(), clientId),
 				MealPlanResponses.nutrients(MealPlanCalculator.dayTotals(day)));
 	}
 

@@ -54,6 +54,9 @@ class ClientMealDaysTest extends IntegrationTestBase {
 	JdbcTemplate jdbc;
 
 	@Autowired
+	com.anafitlab.backend.nutrition.repository.MealPlanDayRepository dayRepository;
+
+	@Autowired
 	ObjectMapper json;
 
 	@Autowired
@@ -321,6 +324,122 @@ class ClientMealDaysTest extends IntegrationTestBase {
 				client.getId());
 		assertCode(day(coach, client, "2026-11-18"), 404, "CLIENT_NOT_FOUND");
 		assertCode(range(coach, client, ""), 404, "CLIENT_NOT_FOUND");
+	}
+
+	// ---- markers, editable, food owners
+
+	private String longPlan(AppUser forClient, Food... items) throws Exception {
+		String t = template(coach, 1);
+		saveDay(coach, t, 0, null, java.util.Arrays.stream(items).map(f -> grams(f.getId(), "150")).toArray(String[]::new));
+		clock.set(Instant.parse("2026-11-10T09:00:00Z"));
+		String plan = assigned(coach, t, forClient, "2026-11-10", 12);
+		clock.set(NOW);
+		return plan;
+	}
+
+	private ResultActions assertEditable(AppUser actor, String date, boolean expected) throws Exception {
+		return day(actor, client, date).andExpect(status().isOk()).andExpect(jsonPath("$.editable").value(expected));
+	}
+
+	@Test
+	void dayShowsMarkers() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		String t = template(coach, 1);
+		saveDay(coach, t, 0, null, grams(a.getId(), "150"), grams(a.getId(), "200"));
+		String plan = assigned(coach, t, client, "2026-11-18", 1);
+		jdbc.update("""
+				UPDATE meal_item SET quantity_g = 120 WHERE position = 1 AND meal_id IN (SELECT m.id FROM meal m
+				JOIN meal_plan_day d ON d.id = m.meal_plan_day_id WHERE d.meal_plan_id = ?::uuid)""", plan);
+		jdbc.update("""
+				UPDATE meal_item SET is_removed = true WHERE position = 2 AND meal_id IN (SELECT m.id FROM meal m
+				JOIN meal_plan_day d ON d.id = m.meal_plan_day_id WHERE d.meal_plan_id = ?::uuid)""", plan);
+		jdbc.update("""
+				INSERT INTO meal_item (id, meal_id, kind, position, food_id, quantity_g, kcal, protein_g, carbs_g, fat_g,
+				fibre_g, added_by_client, is_removed)
+				SELECT gen_random_uuid(), meal_id, 'FOOD', 3, food_id, 50, 50, 5, 10, 2.5, 0, true, false
+				FROM meal_item WHERE position = 1 AND meal_id IN (SELECT m.id FROM meal m
+				JOIN meal_plan_day d ON d.id = m.meal_plan_day_id WHERE d.meal_plan_id = ?::uuid)""", plan);
+
+		day(client, client, "2026-11-18").andExpect(status().isOk())
+			.andExpect(jsonPath("$.meals[0].items", hasSize(3)))
+			.andExpect(jsonPath("$.meals[0].items[0].quantityG").value(120.0))
+			.andExpect(jsonPath("$.meals[0].items[0].originalQuantityG").value(150.0))
+			.andExpect(jsonPath("$.meals[0].items[0].addedByClient").value(false))
+			.andExpect(jsonPath("$.meals[0].items[0].removed").value(false))
+			.andExpect(jsonPath("$.meals[0].items[1].removed").value(true))
+			.andExpect(jsonPath("$.meals[0].items[2].addedByClient").value(true))
+			.andExpect(jsonPath("$.meals[0].items[2].originalQuantityG").value(nullValue()))
+			.andExpect(jsonPath("$.totals.kcal").value(200.0))
+			.andExpect(jsonPath("$.meals[0].totals.kcal").value(200.0));
+	}
+
+	@Test
+	void editableMatrix() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		longPlan(client, a);
+		assertEditable(client, "2026-11-17", true);
+		assertEditable(client, "2026-11-16", false);
+		assertEditable(client, "2026-11-18", true);
+		assertEditable(client, "2026-11-21", true);
+		assertEditable(coach, "2026-11-18", true);
+		assertEditable(coach, "2026-11-17", false);
+
+		jdbc.update("UPDATE coach_client SET status = 'PAUSED' WHERE client_id = ?", client.getId());
+		assertEditable(client, "2026-11-18", false);
+		assertEditable(coach, "2026-11-18", false);
+
+		jdbc.update("UPDATE coach_client SET status = 'ENDED', ended_at = now() WHERE client_id = ?", client.getId());
+		AppUser other = fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach2@x.test");
+		fixtures.link(other, client, RelationshipStatus.ACTIVE);
+		assertEditable(client, "2026-11-18", false);
+	}
+
+	@Test
+	void editWindowsUseClientTimezone() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		jdbc.update("UPDATE app_user SET timezone = 'Pacific/Auckland' WHERE id = ?", client.getId());
+		longPlan(client, a);
+		clock.set(Instant.parse("2026-11-17T12:00:00Z"));
+		day(client, client, "2026-11-18").andExpect(jsonPath("$.today").value("2026-11-18"));
+		assertEditable(client, "2026-11-17", true);
+		assertEditable(client, "2026-11-16", false);
+		assertEditable(coach, "2026-11-18", true);
+		assertEditable(coach, "2026-11-17", false);
+	}
+
+	@Test
+	void foodOwnerCLIENT() throws Exception {
+		Food mine = food(client, "Mine", "100.0");
+		Food theirs = food(coach, "Theirs", "100.0");
+		String plan = longPlan(client, theirs);
+		jdbc.update("""
+				INSERT INTO meal_item (id, meal_id, kind, position, food_id, quantity_g, kcal, protein_g, carbs_g, fat_g,
+				fibre_g, added_by_client, is_removed)
+				SELECT gen_random_uuid(), m.id, 'FOOD', 2, ?, 50, 50, 5, 10, 2.5, 0, true, false FROM meal m
+				JOIN meal_plan_day d ON d.id = m.meal_plan_day_id WHERE d.meal_plan_id = ?::uuid""",
+				mine.getId(), plan);
+
+		day(coach, client, "2026-11-18").andExpect(jsonPath("$.meals[0].items[0].foodOwner").value("OWN"))
+			.andExpect(jsonPath("$.meals[0].items[1].foodOwner").value("CLIENT"));
+		day(client, client, "2026-11-18").andExpect(jsonPath("$.meals[0].items[0].foodOwner").value("COACH"))
+			.andExpect(jsonPath("$.meals[0].items[1].foodOwner").value("OWN"));
+	}
+
+	@Test
+	void planIdLookupsAreScopedToTheClient() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		String plan = longPlan(client, a);
+		java.util.UUID meal = jdbc.queryForObject("""
+				SELECT m.id FROM meal m JOIN meal_plan_day d ON d.id = m.meal_plan_day_id
+				WHERE d.meal_plan_id = ?::uuid AND d.day_index = 0""", java.util.UUID.class, plan);
+		java.util.UUID item = jdbc.queryForObject("SELECT id FROM meal_item WHERE meal_id = ?", java.util.UUID.class,
+				meal);
+		org.assertj.core.api.Assertions.assertThat(dayRepository.planIdOfMeal(meal, client.getId()))
+			.contains(java.util.UUID.fromString(plan));
+		org.assertj.core.api.Assertions.assertThat(dayRepository.planIdOfItem(item, client.getId()))
+			.contains(java.util.UUID.fromString(plan));
+		org.assertj.core.api.Assertions.assertThat(dayRepository.planIdOfItem(item, coach.getId())).isEmpty();
+		org.assertj.core.api.Assertions.assertThat(dayRepository.planIdOfIngredient(item, client.getId())).isEmpty();
 	}
 
 }
