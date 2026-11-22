@@ -14,6 +14,7 @@ Future<FakeApi> _pump(
   ValueChanged<DateTime>? onDate,
   FakeHandler? day,
   FakeHandler? range,
+  bool asCoach = false,
 }) async {
   final api = FakeApi();
   api.on(
@@ -43,7 +44,7 @@ Future<FakeApi> _pump(
     MealDayScreen(
       clientId: _client,
       date: date,
-      asCoach: false,
+      asCoach: asCoach,
       onDateChanged: onDate ?? (_) {},
       headerAction: const Text('header-action'),
     ),
@@ -53,6 +54,30 @@ Future<FakeApi> _pump(
 }
 
 void main() {
+  for (final asCoach in [true, false]) {
+    testWidgets('dayTargetShowsRatios asCoach=$asCoach', (t) async {
+      await _pump(
+        t,
+        date: DateTime(2026, 11, 17),
+        asCoach: asCoach,
+        day: (r) => FakeResponse.json(
+          200,
+          clientMealDayJson(
+            date: r.uri.path.split('/').last,
+            target: {
+              'kcal': 2100,
+              'proteinG': 150.0,
+              'carbsG': 250.0,
+              'fatG': 70.0,
+            },
+          ),
+        ),
+      );
+      expect(find.text('1850 / 2100'), findsOneWidget);
+      expect(find.text('128 / 150 g'), findsOneWidget);
+    });
+  }
+
   testWidgets('opensOnTheGivenDate', (t) async {
     final api = await _pump(t, date: DateTime(2026, 11, 17));
     expect(lastMealDayRequested(api), '2026-11-17');

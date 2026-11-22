@@ -1,5 +1,6 @@
 import 'package:ana_fit_lab/core/api/generated/export.dart' hide MealPlanPage;
 import 'package:ana_fit_lab/features/nutrition/client_plans/day_summary_card.dart';
+import 'package:ana_fit_lab/core/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,5 +43,72 @@ void main() {
     expect(_bar(t, 'summary-bar-carbs'), 0);
     expect(_bar(t, 'summary-bar-fat'), 0);
     expect(find.text('0'), findsOneWidget);
+  });
+
+  const target = DayTarget(kcal: 2100, proteinG: 150, carbsG: 250, fatG: 70);
+
+  testWidgets('withTargetShowsRatios', (t) async {
+    await pumpMealDayWidget(
+      t,
+      DaySummaryCard(totals: _n(1850, 120, 200, 60, 10), target: target),
+    );
+    expect(find.text('1850 / 2100'), findsOneWidget);
+    expect(find.text('120 / 150 g'), findsOneWidget);
+    expect(_bar(t, 'summary-bar-kcal'), closeTo(1850 / 2100, 1e-9));
+    expect(_bar(t, 'summary-bar-protein'), closeTo(0.8, 1e-9));
+    expect(find.text('10 g'), findsOneWidget); // fibre unchanged
+  });
+
+  testWidgets('overTargetUsesErrorColour', (t) async {
+    await pumpMealDayWidget(
+      t,
+      DaySummaryCard(totals: _n(1850, 120, 260, 60, 10), target: target),
+    );
+    expect(_bar(t, 'summary-bar-carbs'), 1.0);
+    expect(
+      t.widget<Text>(find.text('260 / 250 g')).style?.color,
+      AppTokens.errorText,
+    );
+    expect(
+      t.widget<Text>(find.text('120 / 150 g')).style?.color,
+      isNot(AppTokens.errorText),
+    );
+  });
+
+  testWidgets('zeroTarget', (t) async {
+    await pumpMealDayWidget(
+      t,
+      DaySummaryCard(
+        totals: _n(1000, 100, 100, 10, 0),
+        target: const DayTarget(
+          kcal: 2000,
+          proteinG: 150,
+          carbsG: 250,
+          fatG: 0,
+        ),
+      ),
+    );
+    expect(_bar(t, 'summary-bar-fat'), 1.0);
+    expect(
+      t
+          .widget<LinearProgressIndicator>(
+            find.byKey(const Key('summary-bar-fat')),
+          )
+          .color,
+      AppTokens.errorText,
+    );
+    expect(
+      t.widget<Text>(find.text('10 / 0 g')).style?.color,
+      AppTokens.errorText,
+    );
+  });
+
+  testWidgets('romanianComma', (t) async {
+    await pumpMealDayWidget(
+      t,
+      DaySummaryCard(totals: _n(1850, 120.5, 200, 60, 10), target: target),
+      locale: 'ro',
+    );
+    expect(find.text('120,5 / 150 g'), findsOneWidget);
   });
 }
