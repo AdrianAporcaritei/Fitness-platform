@@ -986,3 +986,58 @@ Map<String, dynamic> clientWorkoutJson({
     'exercises': list,
   };
 }
+
+Map<String, dynamic> nutritionCalculationJson({
+  int kcal = 2100,
+  num proteinG = 150,
+  num carbsG = 200,
+  num fatG = 70,
+}) => {
+  'formula': 'MIFFLIN_ST_JEOR',
+  'inputs': {
+    'weightKg': 72.4,
+    'weightMeasuredOn': '2026-11-02',
+    'heightCm': 172.5,
+    'ageYears': 36,
+    'sex': 'MALE',
+    'activityLevel': 'MODERATE',
+    'adjustmentPct': 0,
+    'proteinGPerKg': 1.8,
+    'fatGPerKg': 0.8,
+  },
+  'bmr': 1650.5,
+  'tdee': 2557.8,
+  'adjustmentKcal': 0,
+  'kcal': kcal,
+  'proteinG': proteinG,
+  'carbsG': carbsG,
+  'fatG': fatG,
+};
+
+Map<String, dynamic> nutritionTargetJson({
+  String id = 't1',
+  String validFrom = '2026-11-22',
+  String? validTo,
+  int kcal = 2100,
+  num proteinG = 150,
+  num carbsG = 200,
+  num fatG = 70,
+  String origin = 'CALCULATED',
+}) => {
+  'id': id,
+  'validFrom': validFrom,
+  'validTo': validTo,
+  'kcal': kcal,
+  'proteinG': proteinG,
+  'carbsG': carbsG,
+  'fatG': fatG,
+  'origin': origin,
+  'setBy': {
+    'id': '11111111-1111-1111-1111-111111111111',
+    'firstName': 'Ana',
+    'lastName': 'Popescu',
+    'role': 'COACH',
+  },
+  'createdAt': '${validFrom}T08:00:00Z',
+  'calculation': origin == 'CALCULATED' ? nutritionCalculationJson() : null,
+};

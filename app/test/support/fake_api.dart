@@ -65,6 +65,9 @@ class FakeApi implements HttpClientAdapter {
     _handlers['GET /clients/11111111-1111-1111-1111-111111111111/profile'] = (
       _,
     ) => FakeResponse.problem(404, 'CLIENT_PROFILE_NOT_FOUND');
+    // ... and the profile page its nutrition targets (none yet).
+    _handlers['GET /clients/11111111-1111-1111-1111-111111111111/nutrition-targets'] =
+        (_) => FakeResponse.json(200, <Object>[]);
     // ... and the client home loads today's workouts (nothing planned).
     _handlers['GET /me/workouts/today'] = (_) => FakeResponse.json(200, {
       'inProgress': null,

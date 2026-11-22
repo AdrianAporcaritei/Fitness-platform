@@ -4645,6 +4645,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{meal} and its items will be removed from this day.'**
   String mealDeleteBody(String meal);
+
+  /// No description provided for @error_PROFILE_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the client\'s profile first (birth date, sex, height, activity).'**
+  String get error_PROFILE_REQUIRED;
+
+  /// No description provided for @error_WEIGHT_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a measurement with the client\'s weight first.'**
+  String get error_WEIGHT_REQUIRED;
+
+  /// No description provided for @error_BODY_FAT_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'This formula needs body fat %. Add it in a measurement or choose another formula.'**
+  String get error_BODY_FAT_REQUIRED;
+
+  /// No description provided for @error_MACROS_EXCEED_KCAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein and fat already exceed these kcal. Lower them or raise the kcal.'**
+  String get error_MACROS_EXCEED_KCAL;
+
+  /// No description provided for @nutritionTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition target'**
+  String get nutritionTargetTitle;
+
+  /// No description provided for @nutritionTargetEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No nutrition target yet.'**
+  String get nutritionTargetEmpty;
+
+  /// No description provided for @nutritionTargetKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String nutritionTargetKcal(int kcal);
+
+  /// No description provided for @nutritionTargetMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'P {protein} g · C {carbs} g · F {fat} g'**
+  String nutritionTargetMacros(String protein, String carbs, String fat);
+
+  /// No description provided for @nutritionTargetSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {date}'**
+  String nutritionTargetSince(String date);
+
+  /// No description provided for @nutritionTargetRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String nutritionTargetRange(String from, String to);
+
+  /// No description provided for @nutritionTargetCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated'**
+  String get nutritionTargetCalculated;
+
+  /// No description provided for @nutritionTargetManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Set manually'**
+  String get nutritionTargetManual;
+
+  /// No description provided for @nutritionTargetCalculate.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate'**
+  String get nutritionTargetCalculate;
+
+  /// No description provided for @nutritionTargetSetManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Set manually'**
+  String get nutritionTargetSetManually;
+
+  /// No description provided for @nutritionTargetHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get nutritionTargetHistory;
+
+  /// No description provided for @nutritionTargetShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get nutritionTargetShowAll;
 }
 
 class _AppLocalizationsDelegate

@@ -2520,4 +2520,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String mealDeleteBody(String meal) {
     return '$meal and its items will be removed from this day.';
   }
+
+  @override
+  String get error_PROFILE_REQUIRED =>
+      'Fill in the client\'s profile first (birth date, sex, height, activity).';
+
+  @override
+  String get error_WEIGHT_REQUIRED =>
+      'Add a measurement with the client\'s weight first.';
+
+  @override
+  String get error_BODY_FAT_REQUIRED =>
+      'This formula needs body fat %. Add it in a measurement or choose another formula.';
+
+  @override
+  String get error_MACROS_EXCEED_KCAL =>
+      'Protein and fat already exceed these kcal. Lower them or raise the kcal.';
+
+  @override
+  String get nutritionTargetTitle => 'Nutrition target';
+
+  @override
+  String get nutritionTargetEmpty => 'No nutrition target yet.';
+
+  @override
+  String nutritionTargetKcal(int kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String nutritionTargetMacros(String protein, String carbs, String fat) {
+    return 'P $protein g · C $carbs g · F $fat g';
+  }
+
+  @override
+  String nutritionTargetSince(String date) {
+    return 'since $date';
+  }
+
+  @override
+  String nutritionTargetRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get nutritionTargetCalculated => 'Calculated';
+
+  @override
+  String get nutritionTargetManual => 'Set manually';
+
+  @override
+  String get nutritionTargetCalculate => 'Calculate';
+
+  @override
+  String get nutritionTargetSetManually => 'Set manually';
+
+  @override
+  String get nutritionTargetHistory => 'History';
+
+  @override
+  String get nutritionTargetShowAll => 'Show all';
 }

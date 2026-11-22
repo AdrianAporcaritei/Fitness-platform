@@ -2549,4 +2549,64 @@ class AppLocalizationsRo extends AppLocalizations {
   String mealDeleteBody(String meal) {
     return '$meal și alimentele ei vor fi scoase din această zi.';
   }
+
+  @override
+  String get error_PROFILE_REQUIRED =>
+      'Completează mai întâi profilul clientului (data nașterii, sexul, înălțimea, activitatea).';
+
+  @override
+  String get error_WEIGHT_REQUIRED =>
+      'Adaugă mai întâi o măsurătoare cu greutatea clientului.';
+
+  @override
+  String get error_BODY_FAT_REQUIRED =>
+      'Această formulă are nevoie de procentul de grăsime. Adaugă-l într-o măsurătoare sau alege altă formulă.';
+
+  @override
+  String get error_MACROS_EXCEED_KCAL =>
+      'Proteinele și grăsimile depășesc deja aceste kcal. Scade-le sau mărește caloriile.';
+
+  @override
+  String get nutritionTargetTitle => 'Țintă nutrițională';
+
+  @override
+  String get nutritionTargetEmpty => 'Nu există încă o țintă nutrițională.';
+
+  @override
+  String nutritionTargetKcal(int kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String nutritionTargetMacros(String protein, String carbs, String fat) {
+    return 'P $protein g · C $carbs g · G $fat g';
+  }
+
+  @override
+  String nutritionTargetSince(String date) {
+    return 'din $date';
+  }
+
+  @override
+  String nutritionTargetRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get nutritionTargetCalculated => 'Calculată';
+
+  @override
+  String get nutritionTargetManual => 'Setată manual';
+
+  @override
+  String get nutritionTargetCalculate => 'Calculează';
+
+  @override
+  String get nutritionTargetSetManually => 'Setează manual';
+
+  @override
+  String get nutritionTargetHistory => 'Istoric';
+
+  @override
+  String get nutritionTargetShowAll => 'Arată tot';
 }

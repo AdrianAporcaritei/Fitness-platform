@@ -57,6 +57,11 @@ Future<FakeApi> _openOwn(
     '/clients/$_id/measurements',
     (_) => FakeResponse.json(200, measurementListJson([])),
   );
+  api.on(
+    'GET',
+    '/clients/$_id/nutrition-targets',
+    (_) => FakeResponse.json(200, <Object>[]),
+  );
   more?.call(api);
   await pumpApp(t, api: api, store: store, initialLocation: '/profile');
   return api;
