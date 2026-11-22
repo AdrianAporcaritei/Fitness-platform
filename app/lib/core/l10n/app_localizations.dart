@@ -3347,7 +3347,7 @@ abstract class AppLocalizations {
   /// No description provided for @error_RELATIONSHIP_NOT_ACTIVE.
   ///
   /// In en, this message translates to:
-  /// **'Your coaching relationship is not active, so this workout can\'t be changed right now.'**
+  /// **'Your coaching relationship is not active, so this can\'t be changed right now.'**
   String get error_RELATIONSHIP_NOT_ACTIVE;
 
   /// No description provided for @error_WORKOUT_STATUS_CONFLICT.
@@ -4501,6 +4501,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to client'**
   String get coachClientMealsBack;
+
+  /// No description provided for @error_DAY_LOCKED.
+  ///
+  /// In en, this message translates to:
+  /// **'This day can no longer be changed.'**
+  String get error_DAY_LOCKED;
+
+  /// No description provided for @error_MEAL_ITEM_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This item no longer exists.'**
+  String get error_MEAL_ITEM_NOT_FOUND;
+
+  /// No description provided for @error_MEAL_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This meal no longer exists.'**
+  String get error_MEAL_NOT_FOUND;
+
+  /// No description provided for @error_MEAL_ITEM_PLANNED.
+  ///
+  /// In en, this message translates to:
+  /// **'This is part of the plan. Remove it instead.'**
+  String get error_MEAL_ITEM_PLANNED;
+
+  /// No description provided for @error_ONE_FIELD.
+  ///
+  /// In en, this message translates to:
+  /// **'Change one value at a time.'**
+  String get error_ONE_FIELD;
 }
 
 class _AppLocalizationsDelegate

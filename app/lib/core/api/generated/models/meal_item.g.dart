@@ -23,6 +23,11 @@ _MealItem _$MealItemFromJson(Map<String, dynamic> json) => _MealItem(
   recipeTitle: json['recipeTitle'] as String?,
   recipeDeleted: json['recipeDeleted'] as bool?,
   servings: json['servings'] as num?,
+  originalQuantityG: json['originalQuantityG'] as num?,
+  originalPortionCount: json['originalPortionCount'] as num?,
+  originalServings: json['originalServings'] as num?,
+  addedByClient: json['addedByClient'] as bool,
+  removed: json['removed'] as bool,
   nutrients: Nutrients.fromJson(json['nutrients'] as Map<String, dynamic>),
   ingredients: (json['ingredients'] as List<dynamic>)
       .map((e) => MealItemIngredient.fromJson(e as Map<String, dynamic>))
@@ -44,6 +49,11 @@ Map<String, dynamic> _$MealItemToJson(_MealItem instance) => <String, dynamic>{
   'recipeTitle': instance.recipeTitle,
   'recipeDeleted': instance.recipeDeleted,
   'servings': instance.servings,
+  'originalQuantityG': instance.originalQuantityG,
+  'originalPortionCount': instance.originalPortionCount,
+  'originalServings': instance.originalServings,
+  'addedByClient': instance.addedByClient,
+  'removed': instance.removed,
   'nutrients': instance.nutrients.toJson(),
   'ingredients': instance.ingredients.map((e) => e.toJson()).toList(),
 };

@@ -1798,7 +1798,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_RELATIONSHIP_NOT_ACTIVE =>
-      'Your coaching relationship is not active, so this workout can\'t be changed right now.';
+      'Your coaching relationship is not active, so this can\'t be changed right now.';
 
   @override
   String get error_WORKOUT_STATUS_CONFLICT =>
@@ -2441,4 +2441,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachClientMealsBack => 'Back to client';
+
+  @override
+  String get error_DAY_LOCKED => 'This day can no longer be changed.';
+
+  @override
+  String get error_MEAL_ITEM_NOT_FOUND => 'This item no longer exists.';
+
+  @override
+  String get error_MEAL_NOT_FOUND => 'This meal no longer exists.';
+
+  @override
+  String get error_MEAL_ITEM_PLANNED =>
+      'This is part of the plan. Remove it instead.';
+
+  @override
+  String get error_ONE_FIELD => 'Change one value at a time.';
 }

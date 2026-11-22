@@ -19,6 +19,7 @@ import '../models/client_list_page.dart';
 import '../models/client_list_status.dart';
 import '../models/client_meal_day.dart';
 import '../models/client_meal_plan.dart';
+import '../models/client_meal_request.dart';
 import '../models/client_profile.dart';
 import '../models/client_summary.dart';
 import '../models/client_today_response.dart';
@@ -48,6 +49,10 @@ import '../models/log_set_request.dart';
 import '../models/login_request.dart';
 import '../models/logout_request.dart';
 import '../models/meal_day_range.dart';
+import '../models/meal_item_ingredient_add.dart';
+import '../models/meal_item_ingredient_patch.dart';
+import '../models/meal_item_patch.dart';
+import '../models/meal_item_request.dart';
 import '../models/meal_plan.dart';
 import '../models/meal_plan_create_request.dart';
 import '../models/meal_plan_day_request.dart';
@@ -1028,6 +1033,95 @@ abstract class OpenapiClient {
   /// Coach only, ACTIVE relationship. Only while `startDate` is after the client's today; a plan that has started must be ended instead. Deletes the plan and all its days.
   @DELETE('/clients/{clientId}/meal-plans/{id}')
   Future<void> deleteClientMealPlan({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// Change one value of a meal item.
+  ///
+  /// Send exactly one of quantityG, portionCount, servings or removed (ONE_FIELD otherwise). A FOOD item takes quantityG or portionCount, a RECIPE item takes servings; other fields give NOT_ALLOWED. A recipe servings change rescales the non-removed ingredients. `removed` is for the client on planned items only; a coach never sends it. A coach's change on a planned item also replaces the original values. Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+  @PATCH('/clients/{clientId}/meal-items/{id}')
+  Future<ClientMealDay> patchClientMealItem({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required MealItemPatch body,
+  });
+
+  /// Delete a meal item.
+  ///
+  /// A coach deletes any item. A client deletes only items they added; a planned item must be removed instead (MEAL_ITEM_PLANNED). Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+  @DELETE('/clients/{clientId}/meal-items/{id}')
+  Future<ClientMealDay> deleteClientMealItem({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// Add an item to a meal.
+  ///
+  /// Adds a FOOD or RECIPE item as the last item of the meal. A client's item is marked addedByClient; a coach's item becomes part of the plan. The food or recipe must be allowed (FOOD_NOT_ALLOWED, RECIPE_NOT_ALLOWED); a meal holds at most 30 items (TOO_MANY on `items`). Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+  @POST('/clients/{clientId}/meals/{mealId}/items')
+  Future<ClientMealDay> addClientMealItem({
+    @Path('clientId') required String clientId,
+    @Path('mealId') required String mealId,
+    @Body() required MealItemRequest body,
+  });
+
+  /// Change one value of a recipe ingredient.
+  ///
+  /// Send exactly one of quantityG, portionCount or removed (ONE_FIELD otherwise). Recomputes the item's values from its non-removed ingredients. `removed` is for the client on planned ingredients only; a coach never sends it. Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+  @PATCH('/clients/{clientId}/meal-item-ingredients/{id}')
+  Future<ClientMealDay> patchClientMealItemIngredient({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required MealItemIngredientPatch body,
+  });
+
+  /// Delete a recipe ingredient.
+  ///
+  /// A coach deletes any ingredient. A client deletes only ingredients they added; a planned one must be removed instead (MEAL_ITEM_PLANNED). Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+  @DELETE('/clients/{clientId}/meal-item-ingredients/{id}')
+  Future<ClientMealDay> deleteClientMealItemIngredient({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// Add an ingredient to a recipe item.
+  ///
+  /// Adds a food to a RECIPE item and recomputes the item's values. A recipe item holds at most 50 ingredients (TOO_MANY on `ingredients`). Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+  @POST('/clients/{clientId}/meal-items/{id}/ingredients')
+  Future<ClientMealDay> addClientMealItemIngredient({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required MealItemIngredientAdd body,
+  });
+
+  /// Add a meal to a day.
+  ///
+  /// Coach only. Adds an empty meal as the last meal of the day (at most 8 meals, TOO_MANY on `meals`). A coach's write access and the day's edit window (today or later) are required. Returns the updated day.
+  ///
+  /// [date] - The day, as yyyy-MM-dd.
+  @POST('/clients/{clientId}/meal-days/{date}/meals')
+  Future<ClientMealDay> addClientMeal({
+    @Path('clientId') required String clientId,
+    @Path('date') required String date,
+    @Body() required ClientMealRequest body,
+  });
+
+  /// Change a meal.
+  ///
+  /// Coach only. Replaces the meal's type, name and time; its items are untouched. Returns the updated day.
+  @PATCH('/clients/{clientId}/meals/{id}')
+  Future<ClientMealDay> updateClientMeal({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required ClientMealRequest body,
+  });
+
+  /// Delete a meal.
+  ///
+  /// Coach only. Deletes the meal with its items. Returns the updated day.
+  @DELETE('/clients/{clientId}/meals/{id}')
+  Future<ClientMealDay> deleteClientMeal({
     @Path('clientId') required String clientId,
     @Path('id') required String id,
   });

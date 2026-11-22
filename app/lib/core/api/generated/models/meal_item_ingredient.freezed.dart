@@ -17,7 +17,10 @@ T _$identity<T>(T value) => value;
 mixin _$MealItemIngredient {
 
  String get id; String get foodId;/// In the request's language.
- String get foodName; FoodOwner get foodOwner; bool get foodDeleted; num get quantityG; Nutrients get nutrients;
+ String get foodName; FoodOwner get foodOwner; bool get foodDeleted; num get quantityG;/// Set when the ingredient was entered in portions.
+ num? get portionCount;/// The planned grams; null when the client added the ingredient (and always null in templates).
+ num? get originalQuantityG; bool get addedByClient;/// The client removed this planned ingredient; it no longer counts toward the item's values.
+ bool get removed; Nutrients get nutrients;
 /// Create a copy of MealItemIngredient
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +34,20 @@ $MealItemIngredientCopyWith<MealItemIngredient> get copyWith => _$MealItemIngred
 @override
 bool operator ==(Object other) {
   final _this = this as MealItemIngredient;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealItemIngredient&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.foodId, _this.foodId) || other.foodId == _this.foodId)&&(identical(other.foodName, _this.foodName) || other.foodName == _this.foodName)&&(identical(other.foodOwner, _this.foodOwner) || other.foodOwner == _this.foodOwner)&&(identical(other.foodDeleted, _this.foodDeleted) || other.foodDeleted == _this.foodDeleted)&&(identical(other.quantityG, _this.quantityG) || other.quantityG == _this.quantityG)&&(identical(other.nutrients, _this.nutrients) || other.nutrients == _this.nutrients));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MealItemIngredient&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.foodId, _this.foodId) || other.foodId == _this.foodId)&&(identical(other.foodName, _this.foodName) || other.foodName == _this.foodName)&&(identical(other.foodOwner, _this.foodOwner) || other.foodOwner == _this.foodOwner)&&(identical(other.foodDeleted, _this.foodDeleted) || other.foodDeleted == _this.foodDeleted)&&(identical(other.quantityG, _this.quantityG) || other.quantityG == _this.quantityG)&&(identical(other.portionCount, _this.portionCount) || other.portionCount == _this.portionCount)&&(identical(other.originalQuantityG, _this.originalQuantityG) || other.originalQuantityG == _this.originalQuantityG)&&(identical(other.addedByClient, _this.addedByClient) || other.addedByClient == _this.addedByClient)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.nutrients, _this.nutrients) || other.nutrients == _this.nutrients));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MealItemIngredient;
-  return Object.hash(runtimeType,_this.id,_this.foodId,_this.foodName,_this.foodOwner,_this.foodDeleted,_this.quantityG,_this.nutrients);
+  return Object.hash(runtimeType,_this.id,_this.foodId,_this.foodName,_this.foodOwner,_this.foodDeleted,_this.quantityG,_this.portionCount,_this.originalQuantityG,_this.addedByClient,_this.removed,_this.nutrients);
 }
 
 @override
 String toString() {
   final _this = this as MealItemIngredient;
-  return 'MealItemIngredient(id: ${_this.id}, foodId: ${_this.foodId}, foodName: ${_this.foodName}, foodOwner: ${_this.foodOwner}, foodDeleted: ${_this.foodDeleted}, quantityG: ${_this.quantityG}, nutrients: ${_this.nutrients})';
+  return 'MealItemIngredient(id: ${_this.id}, foodId: ${_this.foodId}, foodName: ${_this.foodName}, foodOwner: ${_this.foodOwner}, foodDeleted: ${_this.foodDeleted}, quantityG: ${_this.quantityG}, portionCount: ${_this.portionCount}, originalQuantityG: ${_this.originalQuantityG}, addedByClient: ${_this.addedByClient}, removed: ${_this.removed}, nutrients: ${_this.nutrients})';
 }
 
 
@@ -55,7 +58,7 @@ abstract mixin class $MealItemIngredientCopyWith<$Res>  {
   factory $MealItemIngredientCopyWith(MealItemIngredient value, $Res Function(MealItemIngredient) _then) = _$MealItemIngredientCopyWithImpl;
 @useResult
 $Res call({
- String id, String foodId, String foodName, FoodOwner foodOwner, bool foodDeleted, num quantityG, Nutrients nutrients
+ String id, String foodId, String foodName, FoodOwner foodOwner, bool foodDeleted, num quantityG, num? portionCount, num? originalQuantityG, bool addedByClient, bool removed, Nutrients nutrients
 });
 
 
@@ -72,7 +75,7 @@ class _$MealItemIngredientCopyWithImpl<$Res>
 
 /// Create a copy of MealItemIngredient
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? foodId = null,Object? foodName = null,Object? foodOwner = null,Object? foodDeleted = null,Object? quantityG = null,Object? nutrients = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? foodId = null,Object? foodName = null,Object? foodOwner = null,Object? foodDeleted = null,Object? quantityG = null,Object? portionCount = freezed,Object? originalQuantityG = freezed,Object? addedByClient = null,Object? removed = null,Object? nutrients = null,}) {
   return _then(MealItemIngredient(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,foodId: null == foodId ? _self.foodId : foodId // ignore: cast_nullable_to_non_nullable
@@ -80,7 +83,11 @@ as String,foodName: null == foodName ? _self.foodName : foodName // ignore: cast
 as String,foodOwner: null == foodOwner ? _self.foodOwner : foodOwner // ignore: cast_nullable_to_non_nullable
 as FoodOwner,foodDeleted: null == foodDeleted ? _self.foodDeleted : foodDeleted // ignore: cast_nullable_to_non_nullable
 as bool,quantityG: null == quantityG ? _self.quantityG : quantityG // ignore: cast_nullable_to_non_nullable
-as num,nutrients: null == nutrients ? _self.nutrients : nutrients // ignore: cast_nullable_to_non_nullable
+as num,portionCount: freezed == portionCount ? _self.portionCount : portionCount // ignore: cast_nullable_to_non_nullable
+as num?,originalQuantityG: freezed == originalQuantityG ? _self.originalQuantityG : originalQuantityG // ignore: cast_nullable_to_non_nullable
+as num?,addedByClient: null == addedByClient ? _self.addedByClient : addedByClient // ignore: cast_nullable_to_non_nullable
+as bool,removed: null == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
+as bool,nutrients: null == nutrients ? _self.nutrients : nutrients // ignore: cast_nullable_to_non_nullable
 as Nutrients,
   ));
 }
@@ -175,10 +182,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String foodId,  String foodName,  FoodOwner foodOwner,  bool foodDeleted,  num quantityG,  Nutrients nutrients)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String foodId,  String foodName,  FoodOwner foodOwner,  bool foodDeleted,  num quantityG,  num? portionCount,  num? originalQuantityG,  bool addedByClient,  bool removed,  Nutrients nutrients)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MealItemIngredient() when $default != null:
-return $default(_that.id,_that.foodId,_that.foodName,_that.foodOwner,_that.foodDeleted,_that.quantityG,_that.nutrients);case _:
+return $default(_that.id,_that.foodId,_that.foodName,_that.foodOwner,_that.foodDeleted,_that.quantityG,_that.portionCount,_that.originalQuantityG,_that.addedByClient,_that.removed,_that.nutrients);case _:
   return orElse();
 
 }
@@ -196,10 +203,10 @@ return $default(_that.id,_that.foodId,_that.foodName,_that.foodOwner,_that.foodD
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String foodId,  String foodName,  FoodOwner foodOwner,  bool foodDeleted,  num quantityG,  Nutrients nutrients)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String foodId,  String foodName,  FoodOwner foodOwner,  bool foodDeleted,  num quantityG,  num? portionCount,  num? originalQuantityG,  bool addedByClient,  bool removed,  Nutrients nutrients)  $default,) {final _that = this;
 switch (_that) {
 case _MealItemIngredient():
-return $default(_that.id,_that.foodId,_that.foodName,_that.foodOwner,_that.foodDeleted,_that.quantityG,_that.nutrients);case _:
+return $default(_that.id,_that.foodId,_that.foodName,_that.foodOwner,_that.foodDeleted,_that.quantityG,_that.portionCount,_that.originalQuantityG,_that.addedByClient,_that.removed,_that.nutrients);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -216,10 +223,10 @@ return $default(_that.id,_that.foodId,_that.foodName,_that.foodOwner,_that.foodD
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String foodId,  String foodName,  FoodOwner foodOwner,  bool foodDeleted,  num quantityG,  Nutrients nutrients)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String foodId,  String foodName,  FoodOwner foodOwner,  bool foodDeleted,  num quantityG,  num? portionCount,  num? originalQuantityG,  bool addedByClient,  bool removed,  Nutrients nutrients)?  $default,) {final _that = this;
 switch (_that) {
 case _MealItemIngredient() when $default != null:
-return $default(_that.id,_that.foodId,_that.foodName,_that.foodOwner,_that.foodDeleted,_that.quantityG,_that.nutrients);case _:
+return $default(_that.id,_that.foodId,_that.foodName,_that.foodOwner,_that.foodDeleted,_that.quantityG,_that.portionCount,_that.originalQuantityG,_that.addedByClient,_that.removed,_that.nutrients);case _:
   return null;
 
 }
@@ -231,7 +238,7 @@ return $default(_that.id,_that.foodId,_that.foodName,_that.foodOwner,_that.foodD
 @JsonSerializable()
 
 class _MealItemIngredient implements MealItemIngredient {
-  const _MealItemIngredient({required this.id, required this.foodId, required this.foodName, required this.foodOwner, required this.foodDeleted, required this.quantityG, required this.nutrients});
+  const _MealItemIngredient({required this.id, required this.foodId, required this.foodName, required this.foodOwner, required this.foodDeleted, required this.quantityG, required this.portionCount, required this.originalQuantityG, required this.addedByClient, required this.removed, required this.nutrients});
   factory _MealItemIngredient.fromJson(Map<String, dynamic> json) => _$MealItemIngredientFromJson(json);
 
 @override final  String id;
@@ -241,6 +248,13 @@ class _MealItemIngredient implements MealItemIngredient {
 @override final  FoodOwner foodOwner;
 @override final  bool foodDeleted;
 @override final  num quantityG;
+/// Set when the ingredient was entered in portions.
+@override final  num? portionCount;
+/// The planned grams; null when the client added the ingredient (and always null in templates).
+@override final  num? originalQuantityG;
+@override final  bool addedByClient;
+/// The client removed this planned ingredient; it no longer counts toward the item's values.
+@override final  bool removed;
 @override final  Nutrients nutrients;
 
 /// Create a copy of MealItemIngredient
@@ -256,18 +270,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealItemIngredient&&(identical(other.id, id) || other.id == id)&&(identical(other.foodId, foodId) || other.foodId == foodId)&&(identical(other.foodName, foodName) || other.foodName == foodName)&&(identical(other.foodOwner, foodOwner) || other.foodOwner == foodOwner)&&(identical(other.foodDeleted, foodDeleted) || other.foodDeleted == foodDeleted)&&(identical(other.quantityG, quantityG) || other.quantityG == quantityG)&&(identical(other.nutrients, nutrients) || other.nutrients == nutrients));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MealItemIngredient&&(identical(other.id, id) || other.id == id)&&(identical(other.foodId, foodId) || other.foodId == foodId)&&(identical(other.foodName, foodName) || other.foodName == foodName)&&(identical(other.foodOwner, foodOwner) || other.foodOwner == foodOwner)&&(identical(other.foodDeleted, foodDeleted) || other.foodDeleted == foodDeleted)&&(identical(other.quantityG, quantityG) || other.quantityG == quantityG)&&(identical(other.portionCount, portionCount) || other.portionCount == portionCount)&&(identical(other.originalQuantityG, originalQuantityG) || other.originalQuantityG == originalQuantityG)&&(identical(other.addedByClient, addedByClient) || other.addedByClient == addedByClient)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.nutrients, nutrients) || other.nutrients == nutrients));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,foodId,foodName,foodOwner,foodDeleted,quantityG,nutrients);
+    return Object.hash(runtimeType,id,foodId,foodName,foodOwner,foodDeleted,quantityG,portionCount,originalQuantityG,addedByClient,removed,nutrients);
 }
 
 @override
 String toString() {
-    return 'MealItemIngredient(id: $id, foodId: $foodId, foodName: $foodName, foodOwner: $foodOwner, foodDeleted: $foodDeleted, quantityG: $quantityG, nutrients: $nutrients)';
+    return 'MealItemIngredient(id: $id, foodId: $foodId, foodName: $foodName, foodOwner: $foodOwner, foodDeleted: $foodDeleted, quantityG: $quantityG, portionCount: $portionCount, originalQuantityG: $originalQuantityG, addedByClient: $addedByClient, removed: $removed, nutrients: $nutrients)';
 }
 
 
@@ -278,7 +292,7 @@ abstract mixin class _$MealItemIngredientCopyWith<$Res> implements $MealItemIngr
   factory _$MealItemIngredientCopyWith(_MealItemIngredient value, $Res Function(_MealItemIngredient) _then) = __$MealItemIngredientCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String foodId, String foodName, FoodOwner foodOwner, bool foodDeleted, num quantityG, Nutrients nutrients
+ String id, String foodId, String foodName, FoodOwner foodOwner, bool foodDeleted, num quantityG, num? portionCount, num? originalQuantityG, bool addedByClient, bool removed, Nutrients nutrients
 });
 
 
@@ -295,7 +309,7 @@ class __$MealItemIngredientCopyWithImpl<$Res>
 
 /// Create a copy of MealItemIngredient
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? foodId = null,Object? foodName = null,Object? foodOwner = null,Object? foodDeleted = null,Object? quantityG = null,Object? nutrients = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? foodId = null,Object? foodName = null,Object? foodOwner = null,Object? foodDeleted = null,Object? quantityG = null,Object? portionCount = freezed,Object? originalQuantityG = freezed,Object? addedByClient = null,Object? removed = null,Object? nutrients = null,}) {
   return _then(_MealItemIngredient(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,foodId: null == foodId ? _self.foodId : foodId // ignore: cast_nullable_to_non_nullable
@@ -303,7 +317,11 @@ as String,foodName: null == foodName ? _self.foodName : foodName // ignore: cast
 as String,foodOwner: null == foodOwner ? _self.foodOwner : foodOwner // ignore: cast_nullable_to_non_nullable
 as FoodOwner,foodDeleted: null == foodDeleted ? _self.foodDeleted : foodDeleted // ignore: cast_nullable_to_non_nullable
 as bool,quantityG: null == quantityG ? _self.quantityG : quantityG // ignore: cast_nullable_to_non_nullable
-as num,nutrients: null == nutrients ? _self.nutrients : nutrients // ignore: cast_nullable_to_non_nullable
+as num,portionCount: freezed == portionCount ? _self.portionCount : portionCount // ignore: cast_nullable_to_non_nullable
+as num?,originalQuantityG: freezed == originalQuantityG ? _self.originalQuantityG : originalQuantityG // ignore: cast_nullable_to_non_nullable
+as num?,addedByClient: null == addedByClient ? _self.addedByClient : addedByClient // ignore: cast_nullable_to_non_nullable
+as bool,removed: null == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
+as bool,nutrients: null == nutrients ? _self.nutrients : nutrients // ignore: cast_nullable_to_non_nullable
 as Nutrients,
   ));
 }

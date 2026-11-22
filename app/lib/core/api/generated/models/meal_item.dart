@@ -40,6 +40,19 @@ abstract class MealItem with _$MealItem {
     required String? recipeTitle,
     required bool? recipeDeleted,
     required num? servings,
+
+    /// The planned grams; null when the client added the item (and always null in templates).
+    required num? originalQuantityG,
+
+    /// The planned portions; null when the client added the item.
+    required num? originalPortionCount,
+
+    /// The planned servings; null when the client added the item.
+    required num? originalServings,
+    required bool addedByClient,
+
+    /// The client removed this planned item; it no longer counts toward the totals.
+    required bool removed,
     required Nutrients nutrients,
 
     /// The copied recipe ingredients; empty for a FOOD item.

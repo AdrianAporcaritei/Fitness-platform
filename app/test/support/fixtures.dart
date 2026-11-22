@@ -437,6 +437,11 @@ Map<String, dynamic> mealItemJson({
     'recipeTitle': isFood ? null : recipeTitle,
     'recipeDeleted': isFood ? null : recipeDeleted,
     'servings': isFood ? null : servings,
+    'originalQuantityG': isFood ? quantityG : null,
+    'originalPortionCount': isFood ? portionCount : null,
+    'originalServings': isFood ? null : servings,
+    'addedByClient': false,
+    'removed': false,
     'nutrients': nutrients ?? nutrientsJson(),
     'ingredients': ingredients,
   };

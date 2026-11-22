@@ -17,6 +17,7 @@ _ClientMealDay _$ClientMealDayFromJson(Map<String, dynamic> json) =>
       ),
       dayIndex: (json['dayIndex'] as num).toInt(),
       notes: json['notes'] as String?,
+      editable: json['editable'] as bool,
       meals: (json['meals'] as List<dynamic>)
           .map((e) => Meal.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -32,6 +33,7 @@ Map<String, dynamic> _$ClientMealDayToJson(_ClientMealDay instance) =>
       'planStatus': instance.planStatus.toJson(),
       'dayIndex': instance.dayIndex,
       'notes': instance.notes,
+      'editable': instance.editable,
       'meals': instance.meals.map((e) => e.toJson()).toList(),
       'totals': instance.totals.toJson(),
     };

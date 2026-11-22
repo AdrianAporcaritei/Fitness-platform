@@ -1815,7 +1815,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get error_RELATIONSHIP_NOT_ACTIVE =>
-      'Colaborarea cu antrenorul nu este activă, deci acest antrenament nu poate fi modificat acum.';
+      'Colaborarea cu antrenorul nu este activă, deci acest lucru nu poate fi modificat acum.';
 
   @override
   String get error_WORKOUT_STATUS_CONFLICT =>
@@ -2470,4 +2470,20 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get coachClientMealsBack => 'Înapoi la client';
+
+  @override
+  String get error_DAY_LOCKED => 'Această zi nu mai poate fi modificată.';
+
+  @override
+  String get error_MEAL_ITEM_NOT_FOUND => 'Acest element nu mai există.';
+
+  @override
+  String get error_MEAL_NOT_FOUND => 'Această masă nu mai există.';
+
+  @override
+  String get error_MEAL_ITEM_PLANNED =>
+      'Face parte din plan. Scoate-l în loc să-l ștergi.';
+
+  @override
+  String get error_ONE_FIELD => 'Modifică o singură valoare odată.';
 }

@@ -25,6 +25,9 @@ abstract class ClientMealDay with _$ClientMealDay {
     /// Zero-based, startDate + dayIndex = date.
     required int dayIndex,
     required String? notes,
+
+    /// Whether the caller can edit this day now (write access, own plan, and inside the edit window).
+    required bool editable,
     required List<Meal> meals,
     required Nutrients totals,
   }) = _ClientMealDay;

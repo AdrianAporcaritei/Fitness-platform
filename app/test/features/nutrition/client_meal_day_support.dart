@@ -72,6 +72,7 @@ Map<String, dynamic> clientMealDayJson({
   'planStatus': 'ACTIVE',
   'dayIndex': 0,
   'notes': null,
+  'editable': false,
   'meals': meals,
   'totals':
       totals ??

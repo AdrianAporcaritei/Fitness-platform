@@ -22,6 +22,16 @@ abstract class MealItemIngredient with _$MealItemIngredient {
     required FoodOwner foodOwner,
     required bool foodDeleted,
     required num quantityG,
+
+    /// Set when the ingredient was entered in portions.
+    required num? portionCount,
+
+    /// The planned grams; null when the client added the ingredient (and always null in templates).
+    required num? originalQuantityG,
+    required bool addedByClient,
+
+    /// The client removed this planned ingredient; it no longer counts toward the item's values.
+    required bool removed,
     required Nutrients nutrients,
   }) = _MealItemIngredient;
   
