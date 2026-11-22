@@ -3916,7 +3916,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/NutritionCalculation'
         '400':
-          description: Validation failed (VALIDATION_FAILED: OUT_OF_RANGE on `adjustmentPct`, `proteinGPerKg` or `fatGPerKg`; MACROS_EXCEED_KCAL on `kcal` when protein and fat already exceed the calculated kcal) or MALFORMED_REQUEST.
+          description: >-
+            Validation failed (VALIDATION_FAILED: OUT_OF_RANGE on `adjustmentPct`, `proteinGPerKg` or `fatGPerKg`; MACROS_EXCEED_KCAL on `kcal` when protein and fat already exceed the calculated kcal) or MALFORMED_REQUEST.
           content:
             application/problem+json:
               schema:
@@ -3980,7 +3981,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/NutritionTarget'
         '400':
-          description: Validation failed (VALIDATION_FAILED: REQUIRED on `kcal`, `proteinG`, `carbsG` or `fatG`; OUT_OF_RANGE on any number; MACROS_EXCEED_KCAL on `kcal` when the recalculation's protein and fat already exceed its kcal) or MALFORMED_REQUEST.
+          description: >-
+            Validation failed (VALIDATION_FAILED: REQUIRED on `kcal`, `proteinG`, `carbsG` or `fatG`; OUT_OF_RANGE on any number; MACROS_EXCEED_KCAL on `kcal` when the recalculation's protein and fat already exceed its kcal) or MALFORMED_REQUEST.
           content:
             application/problem+json:
               schema:
@@ -4004,7 +4006,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Only with `calculation`: PROFILE_REQUIRED (the client has no profile), WEIGHT_REQUIRED (no measurement with a weight on or before the client's today) or BODY_FAT_REQUIRED (KATCH_MCARDLE or CUNNINGHAM without a body fat measurement on or before today), checked in that order.
+          description: >-
+            Only with `calculation`: PROFILE_REQUIRED (the client has no profile), WEIGHT_REQUIRED (no measurement with a weight on or before the client's today) or BODY_FAT_REQUIRED (KATCH_MCARDLE or CUNNINGHAM without a body fat measurement on or before today), checked in that order.
           content:
             application/problem+json:
               schema:
