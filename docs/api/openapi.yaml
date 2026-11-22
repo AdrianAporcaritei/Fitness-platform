@@ -5263,6 +5263,571 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-items/{id}:
+    patch:
+      operationId: patchClientMealItem
+      summary: Change one value of a meal item.
+      description: >-
+        Send exactly one of quantityG, portionCount, servings or removed (ONE_FIELD otherwise). A FOOD item takes quantityG or portionCount, a RECIPE item takes servings; other fields give NOT_ALLOWED. A recipe servings change rescales the non-removed ingredients. `removed` is for the client on planned items only; a coach never sends it. A coach's change on a planned item also replaces the original values. Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealItemPatch'
+      responses:
+        '200':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST, VALIDATION_FAILED (ONE_FIELD, ONE_AMOUNT, REQUIRED, NO_PORTION, OUT_OF_RANGE, NOT_ALLOWED on a field).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: COACH and CLIENT accounts only; ADMIN has no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_ITEM_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE (client only) or DAY_LOCKED (the day is outside the edit window).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteClientMealItem
+      summary: Delete a meal item.
+      description: >-
+        A coach deletes any item. A client deletes only items they added; a planned item must be removed instead (MEAL_ITEM_PLANNED). Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_ITEM_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE (client only), DAY_LOCKED or MEAL_ITEM_PLANNED (client deleting a planned item).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meals/{mealId}/items:
+    post:
+      operationId: addClientMealItem
+      summary: Add an item to a meal.
+      description: >-
+        Adds a FOOD or RECIPE item as the last item of the meal. A client's item is marked addedByClient; a coach's item becomes part of the plan. The food or recipe must be allowed (FOOD_NOT_ALLOWED, RECIPE_NOT_ALLOWED); a meal holds at most 30 items (TOO_MANY on `items`). Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: mealId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealItemRequest'
+      responses:
+        '201':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (item fields, FOOD_NOT_ALLOWED, RECIPE_NOT_ALLOWED, TOO_MANY).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access), MEAL_NOT_FOUND, FOOD_NOT_FOUND or RECIPE_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE (client only) or DAY_LOCKED (the day is outside the edit window).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-item-ingredients/{id}:
+    patch:
+      operationId: patchClientMealItemIngredient
+      summary: Change one value of a recipe ingredient.
+      description: >-
+        Send exactly one of quantityG, portionCount or removed (ONE_FIELD otherwise). Recomputes the item's values from its non-removed ingredients. `removed` is for the client on planned ingredients only; a coach never sends it. Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealItemIngredientPatch'
+      responses:
+        '200':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (ONE_FIELD, ONE_AMOUNT, NO_PORTION, OUT_OF_RANGE, NOT_ALLOWED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: COACH and CLIENT accounts only; ADMIN has no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_ITEM_NOT_FOUND (the ingredient).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE (client only) or DAY_LOCKED (the day is outside the edit window).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteClientMealItemIngredient
+      summary: Delete a recipe ingredient.
+      description: >-
+        A coach deletes any ingredient. A client deletes only ingredients they added; a planned one must be removed instead (MEAL_ITEM_PLANNED). Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_ITEM_NOT_FOUND (the ingredient).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE (client only), DAY_LOCKED or MEAL_ITEM_PLANNED (client deleting a planned ingredient).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-items/{id}/ingredients:
+    post:
+      operationId: addClientMealItemIngredient
+      summary: Add an ingredient to a recipe item.
+      description: >-
+        Adds a food to a RECIPE item and recomputes the item's values. A recipe item holds at most 50 ingredients (TOO_MANY on `ingredients`). Write access is checked first: a PAUSED or ENDED coach, or a client or coach not linked to the client, gets CLIENT_NOT_FOUND. The target must belong to a plan of this client (and, for a coach, to a plan they assigned). A client needs an ACTIVE relationship with the plan's coach (RELATIONSHIP_NOT_ACTIVE). Edit window: the client may edit dates from yesterday on, the coach from today on (DAY_LOCKED). Returns the updated day.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealItemIngredientAdd'
+      responses:
+        '201':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (ONE_AMOUNT, REQUIRED, NO_PORTION, OUT_OF_RANGE, FOOD_NOT_ALLOWED, TOO_MANY).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access), MEAL_ITEM_NOT_FOUND or FOOD_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE (client only) or DAY_LOCKED (the day is outside the edit window).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-days/{date}/meals:
+    post:
+      operationId: addClientMeal
+      summary: Add a meal to a day.
+      description: >-
+        Coach only. Adds an empty meal as the last meal of the day (at most 8 meals, TOO_MANY on `meals`). A coach's write access and the day's edit window (today or later) are required. Returns the updated day.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientMealRequest'
+      responses:
+        '201':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (mealType, name, timeOfDay, TOO_MANY).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN and CLIENT accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_DAY_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: DAY_LOCKED (the day is in the past).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meals/{id}:
+    patch:
+      operationId: updateClientMeal
+      summary: Change a meal.
+      description: >-
+        Coach only. Replaces the meal's type, name and time; its items are untouched. Returns the updated day.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientMealRequest'
+      responses:
+        '200':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (mealType, name, timeOfDay).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN and CLIENT accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: DAY_LOCKED (the day is in the past).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteClientMeal
+      summary: Delete a meal.
+      description: >-
+        Coach only. Deletes the meal with its items. Returns the updated day.
+      tags: [client-meal-plans]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMealDay'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN and CLIENT accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access) or MEAL_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: DAY_LOCKED (the day is in the past).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -5889,6 +6454,75 @@ components:
           minimum: 0.25
           maximum: 20
           description: Rounded to 2 decimals.
+    MealItemPatch:
+      type: object
+      description: Exactly one field. quantityG or portionCount for a FOOD item, servings for a RECIPE item, removed (client only, planned items only).
+      properties:
+        quantityG:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5000
+          description: Rounded to 1 decimal.
+        portionCount:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 50
+          description: Rounded to 2 decimals. The food must have a portion.
+        servings:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 20
+          description: Rounded to 2 decimals.
+        removed:
+          type: [boolean, 'null']
+    MealItemIngredientPatch:
+      type: object
+      description: Exactly one field.
+      properties:
+        quantityG:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5000
+          description: Rounded to 1 decimal.
+        portionCount:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 50
+          description: Rounded to 2 decimals. The food must have a portion.
+        removed:
+          type: [boolean, 'null']
+    MealItemIngredientAdd:
+      type: object
+      required: [foodId]
+      description: A food plus exactly one of quantityG or portionCount.
+      properties:
+        foodId:
+          type: string
+          format: uuid
+        quantityG:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5000
+          description: Rounded to 1 decimal.
+        portionCount:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 50
+          description: Rounded to 2 decimals. The food must have a portion.
+    ClientMealRequest:
+      type: object
+      required: [mealType]
+      properties:
+        mealType:
+          $ref: '#/components/schemas/MealType'
+        name:
+          type: [string, 'null']
+          maxLength: 60
+          description: Trimmed; blank is stored as null.
+        timeOfDay:
+          type: [string, 'null']
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+          description: HH:mm, the client's wall-clock time.
     Nutrients:
       type: object
       required: [kcal, proteinG, carbsG, fatG, fibreG]
@@ -5905,7 +6539,7 @@ components:
           type: number
     MealItemIngredient:
       type: object
-      required: [id, foodId, foodName, foodOwner, foodDeleted, quantityG, nutrients]
+      required: [id, foodId, foodName, foodOwner, foodDeleted, quantityG, portionCount, originalQuantityG, addedByClient, removed, nutrients]
       description: One ingredient of a RECIPE item, copied from the recipe when the day was saved.
       properties:
         id:
@@ -5923,11 +6557,22 @@ components:
           type: boolean
         quantityG:
           type: number
+        portionCount:
+          type: [number, 'null']
+          description: Set when the ingredient was entered in portions.
+        originalQuantityG:
+          type: [number, 'null']
+          description: The planned grams; null when the client added the ingredient (and always null in templates).
+        addedByClient:
+          type: boolean
+        removed:
+          type: boolean
+          description: The client removed this planned ingredient; it no longer counts toward the item's values.
         nutrients:
           $ref: '#/components/schemas/Nutrients'
     MealItem:
       type: object
-      required: [id, kind, foodId, foodName, foodOwner, foodDeleted, portionName, portionG, quantityG, portionCount, recipeId, recipeTitle, recipeDeleted, servings, nutrients, ingredients]
+      required: [id, kind, foodId, foodName, foodOwner, foodDeleted, portionName, portionG, quantityG, portionCount, recipeId, recipeTitle, recipeDeleted, servings, originalQuantityG, originalPortionCount, originalServings, addedByClient, removed, nutrients, ingredients]
       description: The food fields are null for a RECIPE item and the recipe fields are null for a FOOD item.
       properties:
         id:
@@ -5968,6 +6613,20 @@ components:
           type: [boolean, 'null']
         servings:
           type: [number, 'null']
+        originalQuantityG:
+          type: [number, 'null']
+          description: The planned grams; null when the client added the item (and always null in templates).
+        originalPortionCount:
+          type: [number, 'null']
+          description: The planned portions; null when the client added the item.
+        originalServings:
+          type: [number, 'null']
+          description: The planned servings; null when the client added the item.
+        addedByClient:
+          type: boolean
+        removed:
+          type: boolean
+          description: The client removed this planned item; it no longer counts toward the totals.
         nutrients:
           $ref: '#/components/schemas/Nutrients'
         ingredients:
@@ -6092,7 +6751,7 @@ components:
             $ref: '#/components/schemas/MealDaySummary'
     ClientMealDay:
       type: object
-      required: [date, today, planId, planName, planStatus, dayIndex, notes, meals, totals]
+      required: [date, today, planId, planName, planStatus, dayIndex, notes, editable, meals, totals]
       properties:
         date:
           type: string
@@ -6114,6 +6773,9 @@ components:
           description: Zero-based, startDate + dayIndex = date.
         notes:
           type: [string, 'null']
+        editable:
+          type: boolean
+          description: Whether the caller can edit this day now (write access, own plan, and inside the edit window).
         meals:
           type: array
           items:

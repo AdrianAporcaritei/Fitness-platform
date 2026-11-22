@@ -653,7 +653,7 @@
   "bookingFromPlan": "Din planul {name}",
   "@bookingFromPlan": {"placeholders": {"name": {"type": "String"}}},
   "error_WORKOUT_SET_NOT_FOUND": "Seria nu a fost găsită.",
-  "error_RELATIONSHIP_NOT_ACTIVE": "Colaborarea cu antrenorul nu este activă, deci acest antrenament nu poate fi modificat acum.",
+  "error_RELATIONSHIP_NOT_ACTIVE": "Colaborarea cu antrenorul nu este activă, deci acest lucru nu poate fi modificat acum.",
   "error_WORKOUT_STATUS_CONFLICT": "Acțiunea nu este posibilă în starea actuală a antrenamentului. Reîncarcă și încearcă din nou.",
   "error_WORKOUT_NOT_STARTED_YET": "Acest antrenament este programat pentru o zi viitoare.",
   "error_ANOTHER_WORKOUT_IN_PROGRESS": "Ai deja un antrenament în desfășurare. Termină-l sau anulează-l mai întâi.",
@@ -856,5 +856,10 @@
   "@clientMealPlanDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
   "coachClientMealsTitle": "Mese · {name}",
   "@coachClientMealsTitle": {"placeholders": {"name": {"type": "String"}}},
-  "coachClientMealsBack": "Înapoi la client"
+  "coachClientMealsBack": "Înapoi la client",
+  "error_DAY_LOCKED": "Această zi nu mai poate fi modificată.",
+  "error_MEAL_ITEM_NOT_FOUND": "Acest element nu mai există.",
+  "error_MEAL_NOT_FOUND": "Această masă nu mai există.",
+  "error_MEAL_ITEM_PLANNED": "Face parte din plan. Scoate-l în loc să-l ștergi.",
+  "error_ONE_FIELD": "Modifică o singură valoare odată."
 }

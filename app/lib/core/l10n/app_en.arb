@@ -738,7 +738,7 @@
   "bookingFromPlan": "From plan {name}",
   "@bookingFromPlan": {"placeholders": {"name": {"type": "String"}}},
   "error_WORKOUT_SET_NOT_FOUND": "Set not found.",
-  "error_RELATIONSHIP_NOT_ACTIVE": "Your coaching relationship is not active, so this workout can't be changed right now.",
+  "error_RELATIONSHIP_NOT_ACTIVE": "Your coaching relationship is not active, so this can't be changed right now.",
   "error_WORKOUT_STATUS_CONFLICT": "This isn't possible for the workout in its current state. Refresh and try again.",
   "error_WORKOUT_NOT_STARTED_YET": "This workout is scheduled for a later day.",
   "error_ANOTHER_WORKOUT_IN_PROGRESS": "You already have a workout in progress. Finish or cancel it first.",
@@ -948,5 +948,10 @@
   "@clientMealPlanDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
   "coachClientMealsTitle": "Meals · {name}",
   "@coachClientMealsTitle": {"placeholders": {"name": {"type": "String"}}},
-  "coachClientMealsBack": "Back to client"
+  "coachClientMealsBack": "Back to client",
+  "error_DAY_LOCKED": "This day can no longer be changed.",
+  "error_MEAL_ITEM_NOT_FOUND": "This item no longer exists.",
+  "error_MEAL_NOT_FOUND": "This meal no longer exists.",
+  "error_MEAL_ITEM_PLANNED": "This is part of the plan. Remove it instead.",
+  "error_ONE_FIELD": "Change one value at a time."
 }

@@ -84,6 +84,11 @@ const knownErrorCodes = <String>[
   'PLAN_STARTED',
   'PLAN_NOT_STARTED',
   'IN_PAST',
+  'DAY_LOCKED',
+  'MEAL_ITEM_NOT_FOUND',
+  'MEAL_NOT_FOUND',
+  'MEAL_ITEM_PLANNED',
+  'ONE_FIELD',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -172,6 +177,11 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'PLAN_STARTED' => l.error_PLAN_STARTED,
   'PLAN_NOT_STARTED' => l.error_PLAN_NOT_STARTED,
   'IN_PAST' => l.error_IN_PAST,
+  'DAY_LOCKED' => l.error_DAY_LOCKED,
+  'MEAL_ITEM_NOT_FOUND' => l.error_MEAL_ITEM_NOT_FOUND,
+  'MEAL_NOT_FOUND' => l.error_MEAL_NOT_FOUND,
+  'MEAL_ITEM_PLANNED' => l.error_MEAL_ITEM_PLANNED,
+  'ONE_FIELD' => l.error_ONE_FIELD,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };
