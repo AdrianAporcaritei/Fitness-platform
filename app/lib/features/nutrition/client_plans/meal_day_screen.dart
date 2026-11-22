@@ -326,14 +326,9 @@ class _Day extends ConsumerWidget {
     } catch (e) {
       // Field errors (items TOO_MANY, name TOO_LONG...) carry the useful
       // message; the day may have changed under us.
-      final code = e is! ApiError
-          ? 'UNKNOWN'
-          : e.fieldErrors.isEmpty
-          ? e.code
-          : e.fieldErrors.first.code;
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(fieldErrorMessage(l, code))));
+        ..showSnackBar(SnackBar(content: Text(detailedErrorMessage(l, e))));
       if (e is ApiError &&
           const {
             'DAY_LOCKED',

@@ -69,10 +69,18 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
   var _closing = false;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final ScaffoldMessengerState _outer = ScaffoldMessenger.of(context);
-  late final ProviderContainer _container = ProviderScope.containerOf(context);
+  // Resolved up front: an edit that finishes after the sheet closed still
+  // invalidates providers through it.
+  late final ProviderContainer _container;
   late final ClientMealPlansRepository _repo = ref.read(
     clientMealPlansRepositoryProvider,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _container = ProviderScope.containerOf(context, listen: false);
+  }
 
   var _initialised = false;
   late bool _inPortions;
@@ -125,12 +133,19 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
       final day = await call();
       // Also when the sheet was closed meanwhile: the week totals changed.
       _container.invalidate(mealDayRangeProvider);
-      if (!mounted) return true;
+      if (!mounted) {
+        // The close-time reload may have been served before this edit
+        // landed; load the day again.
+        _container.invalidate(
+          clientMealDayProvider((clientId: widget.clientId, date: widget.date)),
+        );
+        return true;
+      }
       setState(() => _latest = day);
       return true;
     } on ApiError catch (e) {
       if (!mounted) return false;
-      final message = errorMessage(AppLocalizations.of(context), e);
+      final message = detailedErrorMessage(AppLocalizations.of(context), e);
       if (_closingCodes.contains(e.code)) {
         _container.invalidate(mealDayRangeProvider);
         _outer
@@ -649,11 +664,13 @@ class _IngredientRowState extends State<_IngredientRow> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              onSubmitted: (_) => _submit(),
+              // No onSubmitted: the done action unfocuses the field and the
+              // focus listener saves, so Enter sends one request.
               decoration: InputDecoration(
                 isDense: true,
                 suffixText: 'g',
-                error: _error == null ? null : const SizedBox.shrink(),
+                errorText: _error,
+                errorMaxLines: 4,
               ),
             ),
           ),

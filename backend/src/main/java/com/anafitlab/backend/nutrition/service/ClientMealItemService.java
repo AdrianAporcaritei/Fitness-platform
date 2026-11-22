@@ -54,9 +54,10 @@ import jakarta.persistence.PersistenceContext;
 @Service
 public class ClientMealItemService {
 
-	/** The largest stored ingredient amount (the column's check constraint). */
+	/** The most ingredients one recipe item may hold. */
 	private static final int MAX_INGREDIENTS = 50;
 
+	/** The largest stored ingredient amount (the column's check constraint). */
 	private static final BigDecimal MAX_INGREDIENT_G = BigDecimal.valueOf(100000);
 
 	private final ClientMealEditGuard guard;

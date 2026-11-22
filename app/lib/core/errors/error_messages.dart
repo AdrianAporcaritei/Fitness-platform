@@ -99,6 +99,15 @@ String errorMessage(AppLocalizations l, ApiError e) {
   return fieldErrorMessage(l, e.code);
 }
 
+/// The message for any caught error: the first field error's code when the
+/// server sent some (`VALIDATION_FAILED` itself has no text), else the
+/// error's own code.
+String detailedErrorMessage(AppLocalizations l, Object e) {
+  if (e is! ApiError) return fieldErrorMessage(l, 'UNKNOWN');
+  if (e.fieldErrors.isEmpty) return errorMessage(l, e);
+  return fieldErrorMessage(l, e.fieldErrors.first.code);
+}
+
 String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'NETWORK' => l.error_NETWORK,
   'INTERNAL_ERROR' => l.error_INTERNAL_ERROR,

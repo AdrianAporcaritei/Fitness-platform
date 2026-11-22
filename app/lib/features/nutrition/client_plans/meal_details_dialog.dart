@@ -29,7 +29,11 @@ class _MealDetailsDialog extends StatefulWidget {
 }
 
 class _MealDetailsDialogState extends State<_MealDetailsDialog> {
-  late MealType _type = widget.initial?.mealType ?? MealType.breakfast;
+  // The generated enum's unknown fallback is not a dropdown item.
+  late MealType _type = switch (widget.initial?.mealType) {
+    null || MealType.$unknown => MealType.breakfast,
+    final type => type,
+  };
   late final _name = TextEditingController(text: widget.initial?.name ?? '');
   late final _time = TextEditingController(text: _initialTime());
   String? _nameCode;

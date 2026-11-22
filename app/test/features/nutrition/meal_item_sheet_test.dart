@@ -595,6 +595,116 @@ void main() {
     expect(find.byIcon(Icons.delete_outline), findsNothing);
   });
 
+  for (final (code, field, text) in [
+    ('TOO_MANY', 'ingredients', 'Too many items.'),
+    ('FOOD_NOT_ALLOWED', 'foodId', "This food can't be used here."),
+    ('OUT_OF_RANGE', 'servings', 'This value is out of the allowed range.'),
+    ('NO_PORTION', 'amount', 'This food has no portion; enter grams.'),
+  ]) {
+    testWidgets('fieldError${code}ShowsItsOwnMessageInTheSheet', (t) async {
+      await _pump(
+        t,
+        _foodItem(),
+        handlers: (api) => api.on(
+          'PATCH',
+          '/clients/$_client/meal-items/mi1',
+          (_) => FakeResponse.problem(
+            400,
+            'VALIDATION_FAILED',
+            errors: [
+              {'field': field, 'code': code},
+            ],
+          ),
+        ),
+      );
+      await t.tap(find.text('Oats'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+      expect(find.text(text), findsOneWidget);
+      expect(find.textContaining('Something went wrong'), findsNothing);
+    });
+  }
+
+  testWidgets('anEditSavedAfterTheSheetClosedStillReloadsTheDay', (t) async {
+    final api = await _pump(
+      t,
+      _recipeItem(),
+      handlers: (api) => api.on(
+        'PATCH',
+        '/clients/$_client/meal-item-ingredients/ing1',
+        (_) async {
+          await Future<void>.delayed(const Duration(seconds: 2));
+          return FakeResponse.json(
+            200,
+            _day(_recipeItem(ingredients: [_ingredient(grams: 150)])),
+          );
+        },
+      ),
+    );
+    await t.tap(find.text('Chicken rice'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(1), '150');
+    // Closing blurs the field, which queues the save while the sheet pops.
+    await t.tap(find.byIcon(Icons.close));
+    await t.pumpAndSettle();
+    expect(_sheetKcal, findsNothing);
+    await t.pump(const Duration(seconds: 3));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pumpAndSettle();
+    expect(
+      api.count('PATCH', '/clients/$_client/meal-item-ingredients/ing1'),
+      1,
+    );
+    final gets = api.requests
+        .where(
+          (r) => r.method == 'GET' && r.uri.path.endsWith('/meal-days/$_date'),
+        )
+        .length;
+    // Opened (1) + close reload (2) + reload after the late save (3).
+    expect(gets, greaterThanOrEqualTo(3));
+  });
+
+  testWidgets('enterInAnIngredientFieldSendsOneRequest', (t) async {
+    final api = await _pump(
+      t,
+      _recipeItem(),
+      handlers: (api) => api.on(
+        'PATCH',
+        '/clients/$_client/meal-item-ingredients/ing1',
+        (_) async {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          return FakeResponse.json(
+            200,
+            _day(_recipeItem(ingredients: [_ingredient(grams: 150)])),
+          );
+        },
+      ),
+    );
+    await t.tap(find.text('Chicken rice'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(1), '150');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(
+      api.count('PATCH', '/clients/$_client/meal-item-ingredients/ing1'),
+      1,
+    );
+  });
+
+  testWidgets('invalidIngredientAmountShowsTheMessageAndSendsNothing', (
+    t,
+  ) async {
+    final api = await _pump(t, _recipeItem());
+    await t.tap(find.text('Chicken rice'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(1), '999999');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(find.text('This value is out of the allowed range.'), findsOne);
+    expect(api.requests.where((r) => r.method == 'PATCH'), isEmpty);
+  });
+
   testWidgets('phoneWidthShowsTheSheetWithoutOverflow', (t) async {
     await _pump(t, _recipeItem());
     t.view.physicalSize = const Size(390, 800);
