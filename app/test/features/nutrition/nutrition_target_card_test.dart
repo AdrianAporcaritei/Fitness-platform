@@ -69,8 +69,7 @@ void main() {
     expect(find.text('Nutrition target'), findsOneWidget);
     expect(find.text('2100 kcal'), findsWidgets);
     expect(find.textContaining('P 150 g · C 200 g · F 70 g'), findsWidgets);
-    // Once in the current block, once as the first history row.
-    expect(find.text('since 22 Nov 2026'), findsNWidgets(2));
+    expect(find.text('since 22 Nov 2026'), findsOneWidget);
     expect(
       find.descendant(of: _chip, matching: find.text('Calculated')),
       findsOneWidget,
@@ -79,7 +78,14 @@ void main() {
     await t.ensureVisible(find.text('Show all'));
     await t.tap(find.text('Show all'));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('nutritionTargetRow')), findsNWidgets(7));
+    expect(find.byKey(const Key('nutritionTargetRow')), findsNWidgets(6));
+    expect(find.text('Show all'), findsNothing);
+  });
+
+  testWidgets('singleTargetHasNoHistory', (t) async {
+    await openClient(t, size: _tall, targets: [nutritionTargetJson()]);
+    expect(find.text('History'), findsNothing);
+    expect(find.byKey(const Key('nutritionTargetRow')), findsNothing);
     expect(find.text('Show all'), findsNothing);
   });
 

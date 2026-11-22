@@ -99,7 +99,8 @@ class _BodyState extends State<_Body> {
     final l = AppLocalizations.of(context);
     final items = widget.items;
     const muted = TextStyle(color: AppTokens.textMuted);
-    final rows = _showAll ? items : items.take(_historyLimit).toList();
+    final history = items.skip(1).toList();
+    final rows = _showAll ? history : history.take(_historyLimit).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -107,7 +108,7 @@ class _BodyState extends State<_Body> {
           Text(l.nutritionTargetEmpty, style: muted)
         else ...[
           _Current(target: items.first),
-          if (widget.isCoach) ...[
+          if (widget.isCoach && history.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(
               l.nutritionTargetHistory,
@@ -116,7 +117,7 @@ class _BodyState extends State<_Body> {
             ),
             const SizedBox(height: 4),
             for (final target in rows) _HistoryRow(target: target),
-            if (!_showAll && items.length > _historyLimit)
+            if (!_showAll && history.length > _historyLimit)
               TextButton(
                 onPressed: () => setState(() => _showAll = true),
                 child: Text(l.nutritionTargetShowAll),
