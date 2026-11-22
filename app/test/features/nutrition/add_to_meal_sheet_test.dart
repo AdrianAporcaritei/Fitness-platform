@@ -194,6 +194,16 @@ void main() {
     expect(body['quantityG'], 100);
   });
 
+  testWidgets('coachFlowSendsTheClientIdToTheFoodQuery', (t) async {
+    final api = await _pumpDay(t, asCoach: true);
+    await t.tap(find.text('Add food or recipe'));
+    await t.pumpAndSettle();
+    final query = api.requests
+        .lastWhere((r) => r.method == 'GET' && r.path.endsWith('/foods'))
+        .queryParameters;
+    expect(query['clientId'], _client);
+  });
+
   testWidgets('recipeFlowPostsServings', (t) async {
     final api = await _pumpDay(
       t,

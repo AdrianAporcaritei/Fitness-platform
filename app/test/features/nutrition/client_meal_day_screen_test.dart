@@ -183,4 +183,212 @@ void main() {
     );
     expect(find.text("This day can't be changed."), findsNothing);
   });
+
+  group('meal management', () {
+    const meals = '/clients/$_client/meal-days/2026-11-18/meals';
+
+    Map<String, dynamic> day({bool editable = true}) => {
+      ...clientMealDayJson(
+        date: '2026-11-18',
+        meals: [
+          mealJson(
+            name: 'Breakfast bowl',
+            timeOfDay: '08:30:00',
+            items: [mealItemJson(foodName: 'Oats')],
+          ),
+        ],
+      ),
+      'editable': editable,
+    };
+
+    Future<FakeApi> pumpDay(
+      WidgetTester t, {
+      bool asCoach = true,
+      bool editable = true,
+      void Function(FakeApi api)? handlers,
+    }) async {
+      final api = FakeApi();
+      api.on(
+        'GET',
+        '/clients/$_client/meal-days',
+        (_) => FakeResponse.json(200, mealDayRangeJson()),
+      );
+      onMealDays(
+        api,
+        _client,
+        (_) => FakeResponse.json(200, day(editable: editable)),
+      );
+      handlers?.call(api);
+      await pumpMealDayWidget(
+        t,
+        MealDayScreen(
+          clientId: _client,
+          date: DateTime(2026, 11, 18),
+          asCoach: asCoach,
+          onDateChanged: (_) {},
+        ),
+        api: api,
+      );
+      return api;
+    }
+
+    Map body(FakeApi api, String method) =>
+        api.requests.lastWhere((r) => r.method == method).data as Map;
+
+    testWidgets('addMealPostsTheDialogsValuesAndRefreshes', (t) async {
+      final api = await pumpDay(
+        t,
+        handlers: (api) =>
+            api.on('POST', meals, (_) => FakeResponse.json(200, day())),
+      );
+      final daysBefore = api.count(
+        'GET',
+        '/clients/$_client/meal-days/2026-11-18',
+      );
+      await t.tap(find.byKey(const Key('meal-add')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('meal-details-type')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Snack').last);
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('meal-details-name')), ' Late ');
+      await t.enterText(find.byKey(const Key('meal-details-time')), '21:15');
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+      expect(body(api, 'POST'), {
+        'mealType': 'SNACK',
+        'name': 'Late',
+        'timeOfDay': '21:15',
+      });
+      expect(
+        api.count('GET', '/clients/$_client/meal-days/2026-11-18'),
+        daysBefore + 1,
+      );
+    });
+
+    testWidgets('editMealPatchesWithTheCurrentValuesPrefilled', (t) async {
+      final api = await pumpDay(
+        t,
+        handlers: (api) => api.on(
+          'PATCH',
+          '/clients/$_client/meals/m1',
+          (_) => FakeResponse.json(200, day()),
+        ),
+      );
+      await t.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Edit'));
+      await t.pumpAndSettle();
+      expect(find.text('Breakfast bowl'), findsWidgets);
+      expect(find.widgetWithText(TextField, '08:30'), findsOneWidget);
+      await t.enterText(find.byKey(const Key('meal-details-name')), 'Brunch');
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+      expect(body(api, 'PATCH'), {
+        'mealType': 'BREAKFAST',
+        'name': 'Brunch',
+        'timeOfDay': '08:30',
+      });
+    });
+
+    testWidgets('deleteConfirmsByNameThenDeletes', (t) async {
+      final api = await pumpDay(
+        t,
+        handlers: (api) => api.on(
+          'DELETE',
+          '/clients/$_client/meals/m1',
+          (_) => FakeResponse.json(200, day()),
+        ),
+      );
+      await t.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Delete'));
+      await t.pumpAndSettle();
+      expect(
+        find.textContaining('Breakfast bowl and its items'),
+        findsOneWidget,
+      );
+      expect(api.count('DELETE', '/clients/$_client/meals/m1'), 0);
+      await t.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await t.pumpAndSettle();
+      expect(api.count('DELETE', '/clients/$_client/meals/m1'), 1);
+    });
+
+    testWidgets('cancellingTheDeleteSendsNothing', (t) async {
+      final api = await pumpDay(t);
+      await t.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Delete'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Cancel'));
+      await t.pumpAndSettle();
+      expect(api.count('DELETE', '/clients/$_client/meals/m1'), 0);
+    });
+
+    testWidgets('controlsAreHiddenForTheClientAndOnLockedDays', (t) async {
+      await pumpDay(t, asCoach: false);
+      expect(find.byKey(const Key('meal-add')), findsNothing);
+      expect(find.byType(PopupMenuButton<VoidCallback>), findsNothing);
+      await pumpDay(t, editable: false);
+      expect(find.byKey(const Key('meal-add')), findsNothing);
+      expect(find.byType(PopupMenuButton<VoidCallback>), findsNothing);
+    });
+
+    testWidgets('nameOverSixtyShowsAFieldErrorInTheDialog', (t) async {
+      final api = await pumpDay(t);
+      await t.tap(find.byKey(const Key('meal-add')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('meal-details-name')), 'x' * 61);
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+      expect(find.text('Too long'), findsOneWidget);
+      expect(find.byKey(const Key('meal-details-name')), findsOneWidget);
+      expect(api.count('POST', meals), 0);
+    });
+
+    testWidgets('badTimeShowsAFieldErrorInTheDialog', (t) async {
+      await pumpDay(t);
+      await t.tap(find.byKey(const Key('meal-add')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('meal-details-time')), '25:00');
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+      expect(find.text('Use HH:mm, e.g. 08:30'), findsOneWidget);
+    });
+
+    testWidgets('serverFieldErrorAndUnknownFailuresShowInASnackbar', (t) async {
+      var calls = 0;
+      await pumpDay(
+        t,
+        handlers: (api) => api.on('POST', meals, (_) {
+          calls++;
+          return calls == 1
+              ? FakeResponse.problem(
+                  400,
+                  'VALIDATION_FAILED',
+                  errors: [
+                    {'field': 'name', 'code': 'TOO_LONG'},
+                  ],
+                )
+              : FakeResponse.json(200, {'unexpected': true});
+        }),
+      );
+      for (final expected in ['Too long', 'Something went wrong']) {
+        await t.tap(find.byKey(const Key('meal-add')));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Save'));
+        await t.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byType(SnackBar),
+            matching: find.textContaining(expected),
+          ),
+          findsOneWidget,
+        );
+        ScaffoldMessenger.of(t.element(find.byType(MealDayScreen)))
+            .hideCurrentSnackBar();
+        await t.pumpAndSettle();
+      }
+    });
+  });
 }

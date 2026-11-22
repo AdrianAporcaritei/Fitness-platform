@@ -2538,4 +2538,15 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mealSheetAdd => 'Adaugă';
+
+  @override
+  String get mealDetailsEditTitle => 'Editează masa';
+
+  @override
+  String get mealDeleteTitle => 'Ștergi masa?';
+
+  @override
+  String mealDeleteBody(String meal) {
+    return '$meal și alimentele ei vor fi scoase din această zi.';
+  }
 }

@@ -879,5 +879,9 @@
   "mealSheetIncludeIngredient": "Include acest ingredient",
   "mealSheetAmountTitle": "Cantitatea de {food}",
   "@mealSheetAmountTitle": {"placeholders": {"food": {"type": "String"}}},
-  "mealSheetAdd": "Adaugă"
+  "mealSheetAdd": "Adaugă",
+  "mealDetailsEditTitle": "Editează masa",
+  "mealDeleteTitle": "Ștergi masa?",
+  "mealDeleteBody": "{meal} și alimentele ei vor fi scoase din această zi.",
+  "@mealDeleteBody": {"placeholders": {"meal": {"type": "String"}}}
 }

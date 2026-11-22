@@ -7,11 +7,14 @@ import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
+import '../../../core/widgets/confirm_dialog.dart';
+import '../meal_plans/meal_plan_labels.dart';
 import 'add_to_meal_sheet.dart';
 import 'amount_dialog.dart';
 import 'client_meal_card.dart';
 import 'client_meal_plans_repository.dart';
 import 'day_summary_card.dart';
+import 'meal_details_dialog.dart';
 import 'meal_item_sheet.dart';
 import 'week_strip.dart';
 
@@ -158,6 +161,24 @@ class _Day extends ConsumerWidget {
                     )
                   : null,
               onAdd: value.editable ? () => _add(context, ref, meal) : null,
+              menu: asCoach && value.editable
+                  ? _MealMenu(
+                      onEdit: () => _editMeal(context, ref, meal),
+                      onDelete: () => _deleteMeal(context, ref, meal),
+                    )
+                  : null,
+            ),
+          ],
+          if (asCoach && value.editable) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: const Key('meal-add'),
+                onPressed: () => _addMeal(context, ref),
+                icon: const Icon(Icons.add),
+                label: Text(l.mealAdd),
+              ),
             ),
           ],
         ],
@@ -182,9 +203,10 @@ class _Day extends ConsumerWidget {
 
   /// Picks a food or recipe, asks for its amount and adds it to [meal].
   Future<void> _add(BuildContext context, WidgetRef ref, Meal meal) async {
+    final container = ProviderScope.containerOf(context);
     final messenger = ScaffoldMessenger.of(context);
     final l = AppLocalizations.of(context);
-    final repo = ref.read(clientMealPlansRepositoryProvider);
+    final repo = container.read(clientMealPlansRepositoryProvider);
     final choice = await showAddToMealSheet(
       context,
       clientId: asCoach ? clientId : null,
@@ -215,32 +237,138 @@ class _Day extends ConsumerWidget {
           servings: servings,
         );
     }
+    await _run(
+      container,
+      messenger,
+      l,
+      () => repo.addItem(clientId, meal.id, request),
+    );
+  }
+
+  Future<void> _addMeal(BuildContext context, WidgetRef ref) async {
+    final container = ProviderScope.containerOf(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
+    final request = await showMealDetailsDialog(context);
+    if (request == null) return;
+    await _run(
+      container,
+      messenger,
+      l,
+      () => container
+          .read(clientMealPlansRepositoryProvider)
+          .addMeal(clientId, date, request),
+    );
+  }
+
+  Future<void> _editMeal(BuildContext context, WidgetRef ref, Meal meal) async {
+    final container = ProviderScope.containerOf(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
+    final request = await showMealDetailsDialog(context, initial: meal);
+    if (request == null) return;
+    await _run(
+      container,
+      messenger,
+      l,
+      () => container
+          .read(clientMealPlansRepositoryProvider)
+          .updateMeal(clientId, meal.id, request),
+    );
+  }
+
+  Future<void> _deleteMeal(
+    BuildContext context,
+    WidgetRef ref,
+    Meal meal,
+  ) async {
+    final container = ProviderScope.containerOf(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
+    final name = meal.name?.trim() ?? '';
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l.mealDeleteTitle,
+      body: l.mealDeleteBody(
+        name.isEmpty ? mealTypeLabel(l, meal.mealType) : name,
+      ),
+      confirmLabel: l.mealSheetDelete,
+      cancelLabel: l.cancel,
+      destructive: true,
+    );
+    if (!confirmed) return;
+    await _run(
+      container,
+      messenger,
+      l,
+      () => container
+          .read(clientMealPlansRepositoryProvider)
+          .deleteMeal(clientId, meal.id),
+    );
+  }
+
+  /// Runs [action], then refreshes the day. Everything it needs after the
+  /// await is captured up front, so a disposed widget does no harm.
+  Future<void> _run(
+    ProviderContainer container,
+    ScaffoldMessengerState messenger,
+    AppLocalizations l,
+    Future<Object?> Function() action,
+  ) async {
     final key = (clientId: clientId, date: date);
+    void refresh() {
+      container.invalidate(mealDayRangeProvider);
+      container.invalidate(clientMealDayProvider(key));
+    }
+
     try {
-      await repo.addItem(clientId, meal.id, request);
-    } on ApiError catch (e) {
-      // Field errors (items TOO_MANY, foodId FOOD_NOT_ALLOWED...) carry the
-      // useful message; the day may have changed under us.
-      final code = e.fieldErrors.isEmpty ? e.code : e.fieldErrors.first.code;
+      await action();
+    } catch (e) {
+      // Field errors (items TOO_MANY, name TOO_LONG...) carry the useful
+      // message; the day may have changed under us.
+      final code = e is! ApiError
+          ? 'UNKNOWN'
+          : e.fieldErrors.isEmpty
+          ? e.code
+          : e.fieldErrors.first.code;
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(fieldErrorMessage(l, code))));
-      if (const {
-        'DAY_LOCKED',
-        'MEAL_NOT_FOUND',
-        'MEAL_DAY_NOT_FOUND',
-      }.contains(e.code)) {
-        ref.invalidate(mealDayRangeProvider);
-        ref.invalidate(clientMealDayProvider(key));
+      if (e is ApiError &&
+          const {
+            'DAY_LOCKED',
+            'MEAL_NOT_FOUND',
+            'MEAL_DAY_NOT_FOUND',
+          }.contains(e.code)) {
+        refresh();
       }
       return;
     }
-    ref.invalidate(mealDayRangeProvider);
-    ref.invalidate(clientMealDayProvider(key));
+    refresh();
   }
 
   static bool _isNoDay(Object error) =>
       error is ApiError && error.code == 'MEAL_DAY_NOT_FOUND';
+}
+
+class _MealMenu extends StatelessWidget {
+  const _MealMenu({required this.onEdit, required this.onDelete});
+
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return PopupMenuButton<VoidCallback>(
+      tooltip: l.openMenu,
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        PopupMenuItem(value: onEdit, child: Text(l.edit)),
+        PopupMenuItem(value: onDelete, child: Text(l.mealSheetDelete)),
+      ],
+    );
+  }
 }
 
 class _LockNote extends StatelessWidget {

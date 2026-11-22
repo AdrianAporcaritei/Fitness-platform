@@ -4627,6 +4627,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add'**
   String get mealSheetAdd;
+
+  /// No description provided for @mealDetailsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit meal'**
+  String get mealDetailsEditTitle;
+
+  /// No description provided for @mealDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete meal?'**
+  String get mealDeleteTitle;
+
+  /// No description provided for @mealDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{meal} and its items will be removed from this day.'**
+  String mealDeleteBody(String meal);
 }
 
 class _AppLocalizationsDelegate

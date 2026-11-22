@@ -2509,4 +2509,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mealSheetAdd => 'Add';
+
+  @override
+  String get mealDetailsEditTitle => 'Edit meal';
+
+  @override
+  String get mealDeleteTitle => 'Delete meal?';
+
+  @override
+  String mealDeleteBody(String meal) {
+    return '$meal and its items will be removed from this day.';
+  }
 }

@@ -971,5 +971,9 @@
   "mealSheetIncludeIngredient": "Include this ingredient",
   "mealSheetAmountTitle": "Amount of {food}",
   "@mealSheetAmountTitle": {"placeholders": {"food": {"type": "String"}}},
-  "mealSheetAdd": "Add"
+  "mealSheetAdd": "Add",
+  "mealDetailsEditTitle": "Edit meal",
+  "mealDeleteTitle": "Delete meal?",
+  "mealDeleteBody": "{meal} and its items will be removed from this day.",
+  "@mealDeleteBody": {"placeholders": {"meal": {"type": "String"}}}
 }
