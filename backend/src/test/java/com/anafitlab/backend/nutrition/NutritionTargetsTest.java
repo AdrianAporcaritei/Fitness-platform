@@ -2,12 +2,17 @@ package com.anafitlab.backend.nutrition;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +31,7 @@ import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
+import com.anafitlab.backend.support.RowLockRace;
 import com.anafitlab.backend.support.TestFixtures;
 import com.anafitlab.backend.support.TestSupportConfig;
 
@@ -45,6 +51,14 @@ class NutritionTargetsTest extends IntegrationTestBase {
 
 	@Autowired
 	JdbcTemplate jdbc;
+
+	@Autowired
+	DataSource dataSource;
+
+	/** The preview's numbers for {@link #ready()}, sent with the default calculation parameters. */
+	private static final String CALCULATED = "{\"kcal\":2207,\"proteinG\":144,\"carbsG\":264,\"fatG\":64,\"calculation\":{}}";
+
+	private static final String HAND_TYPED = "{\"kcal\":2000,\"proteinG\":150,\"carbsG\":200,\"fatG\":70}";
 
 	private AppUser coach;
 	private AppUser client;
@@ -233,6 +247,227 @@ class NutritionTargetsTest extends IntegrationTestBase {
 		changeStatus(link, RelationshipStatus.ENDED);
 		preview(coach, client.getId(), "{}").andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
+	}
+
+	/** Male, Mifflin-St Jeor, 80 kg on 2026-11-20, losing weight: the preview gives 2207 kcal, 144/264/64 g. */
+	private void ready() {
+		maleProfile("MIFFLIN_ST_JEOR");
+		measurement(client, "2026-11-20", "80", null);
+		goal(client, "WEIGHT_LOSS", "ACTIVE", "2026-11-01T00:00:00Z");
+	}
+
+	private ResultActions save(AppUser actor, UUID clientId, String body) throws Exception {
+		return mockMvc.perform(post("/api/v1/clients/{id}/nutrition-targets", clientId)
+			.header(HttpHeaders.AUTHORIZATION, fixtures.bearer(actor))
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(body));
+	}
+
+	private ResultActions list(AppUser actor, UUID clientId) throws Exception {
+		return mockMvc.perform(get("/api/v1/clients/{id}/nutrition-targets", clientId)
+			.header(HttpHeaders.AUTHORIZATION, fixtures.bearer(actor)));
+	}
+
+	private int count(String table) {
+		return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
+	}
+
+	@Test
+	void saveCalculatedTarget() throws Exception {
+		ready();
+
+		save(coach, client.getId(), CALCULATED).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.id").exists())
+			.andExpect(jsonPath("$.origin").value("CALCULATED"))
+			.andExpect(jsonPath("$.validFrom").value("2026-11-22"))
+			.andExpect(jsonPath("$.validTo").value(nullValue()))
+			.andExpect(jsonPath("$.kcal").value(2207))
+			.andExpect(jsonPath("$.proteinG").value(144))
+			.andExpect(jsonPath("$.setBy.id").value(coach.getId().toString()))
+			.andExpect(jsonPath("$.setBy.firstName").value(coach.getFirstName()))
+			.andExpect(jsonPath("$.calculation.formula").value("MIFFLIN_ST_JEOR"))
+			.andExpect(jsonPath("$.calculation.bmr").value(1780.0))
+			.andExpect(jsonPath("$.calculation.kcal").value(2207))
+			.andExpect(jsonPath("$.calculation.inputs.weightMeasuredOn").value("2026-11-20"))
+			.andExpect(jsonPath("$.calculation.inputs.adjustmentPct").value(-20));
+
+		list(coach, client.getId()).andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].origin").value("CALCULATED"))
+			.andExpect(jsonPath("$[0].proteinG").value(144.0))
+			.andExpect(jsonPath("$[0].calculation.bmr").value(1780.0))
+			.andExpect(jsonPath("$[0].calculation.tdee").exists())
+			.andExpect(jsonPath("$[0].calculation.carbsG").value(264))
+			.andExpect(jsonPath("$[0].calculation.inputs.weightMeasuredOn").value("2026-11-20"))
+			.andExpect(jsonPath("$[0].calculation.inputs.sex").value("MALE"));
+		assertThat(count("calculation")).isEqualTo(1);
+	}
+
+	@Test
+	void editedNumbersAreManualOverride() throws Exception {
+		ready();
+
+		save(coach, client.getId(), CALCULATED.replace("2207", "2100")).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.origin").value("MANUAL_OVERRIDE"))
+			.andExpect(jsonPath("$.kcal").value(2100))
+			.andExpect(jsonPath("$.calculation.kcal").value(2207));
+	}
+
+	@Test
+	void decimalEqualIsStillCalculated() throws Exception {
+		ready();
+
+		save(coach, client.getId(), CALCULATED.replace("\"proteinG\":144", "\"proteinG\":144.0"))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.origin").value("CALCULATED"));
+	}
+
+	@Test
+	void handTypedTarget() throws Exception {
+		save(coach, client.getId(), HAND_TYPED).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.origin").value("MANUAL_OVERRIDE"))
+			.andExpect(jsonPath("$.calculation").value(nullValue()));
+
+		assertThat(count("nutrition_target")).isEqualTo(1);
+		assertThat(count("calculation")).isZero();
+	}
+
+	@Test
+	void newTargetClosesPrevious() throws Exception {
+		save(coach, client.getId(), HAND_TYPED).andExpect(status().isCreated());
+		testClock.set(Instant.parse("2026-11-25T10:00:00Z"));
+		save(coach, client.getId(), HAND_TYPED.replace("2000", "1900")).andExpect(status().isCreated());
+
+		list(client, client.getId()).andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(2))
+			.andExpect(jsonPath("$[0].validFrom").value("2026-11-25"))
+			.andExpect(jsonPath("$[0].validTo").value(nullValue()))
+			.andExpect(jsonPath("$[0].kcal").value(1900))
+			.andExpect(jsonPath("$[1].validFrom").value("2026-11-22"))
+			.andExpect(jsonPath("$[1].validTo").value("2026-11-24"))
+			.andExpect(jsonPath("$[1].kcal").value(2000));
+	}
+
+	@Test
+	void sameDaySaveReplaces() throws Exception {
+		ready();
+		save(coach, client.getId(), CALCULATED).andExpect(status().isCreated());
+		save(coach, client.getId(), CALCULATED.replace("2207", "2100")).andExpect(status().isCreated());
+
+		list(coach, client.getId()).andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].kcal").value(2100))
+			.andExpect(jsonPath("$[0].validTo").value(nullValue()));
+		assertThat(count("calculation")).isEqualTo(1);
+	}
+
+	@Test
+	void todayMovedBackReplaces() throws Exception {
+		testClock.set(Instant.parse("2026-11-22T11:30:00Z"));
+		jdbc.update("UPDATE app_user SET timezone = 'Pacific/Auckland' WHERE id = ?", client.getId());
+		save(coach, client.getId(), HAND_TYPED).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.validFrom").value("2026-11-23"));
+
+		jdbc.update("UPDATE app_user SET timezone = 'UTC' WHERE id = ?", client.getId());
+		save(coach, client.getId(), HAND_TYPED.replace("2000", "1900")).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.validFrom").value("2026-11-22"));
+
+		list(coach, client.getId()).andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].validFrom").value("2026-11-22"))
+			.andExpect(jsonPath("$[0].kcal").value(1900));
+	}
+
+	@Test
+	void concurrentSavesLeaveOneCurrent() throws Exception {
+		ready();
+		List<AtomicInteger> statuses = List.of(new AtomicInteger(), new AtomicInteger());
+		Runnable[] saves = new Runnable[2];
+		for (int i = 0; i < 2; i++) {
+			int n = i;
+			saves[i] = () -> {
+				try {
+					statuses.get(n).set(save(coach, client.getId(), CALCULATED).andReturn().getResponse().getStatus());
+				}
+				catch (Exception e) {
+					throw new IllegalStateException(e);
+				}
+			};
+		}
+
+		List<Throwable> outcomes = RowLockRace.runAll(dataSource,
+				"SELECT 1 FROM coach_client WHERE client_id = ? FOR UPDATE", client.getId(), saves);
+
+		assertThat(outcomes).containsOnlyNulls();
+		assertThat(List.of(statuses.get(0).get(), statuses.get(1).get())).containsExactly(201, 201);
+		assertThat(count("nutrition_target")).isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM nutrition_target WHERE valid_to IS NULL", Integer.class))
+			.isEqualTo(1);
+		assertThat(count("calculation")).isEqualTo(1);
+	}
+
+	@Test
+	void savedTargetIgnoresLaterMeasurements() throws Exception {
+		ready();
+		save(coach, client.getId(), CALCULATED).andExpect(status().isCreated());
+		measurement(client, "2026-11-22", "70", null);
+
+		list(client, client.getId()).andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].kcal").value(2207))
+			.andExpect(jsonPath("$[0].calculation.kcal").value(2207))
+			.andExpect(jsonPath("$[0].calculation.inputs.weightKg").value(80));
+	}
+
+	@Test
+	void saveValidation() throws Exception {
+		ready();
+
+		expectField(save(coach, client.getId(), HAND_TYPED.replace("2000", "799")), "kcal", "OUT_OF_RANGE");
+		expectField(save(coach, client.getId(), HAND_TYPED.replace("2000", "6001")), "kcal", "OUT_OF_RANGE");
+		expectField(save(coach, client.getId(), HAND_TYPED.replace("150", "-1")), "proteinG", "OUT_OF_RANGE");
+		expectField(save(coach, client.getId(), HAND_TYPED.replace("150", "1000.1")), "proteinG", "OUT_OF_RANGE");
+		expectField(save(coach, client.getId(), HAND_TYPED.replace("150", "12.34")), "proteinG", "OUT_OF_RANGE");
+		expectField(save(coach, client.getId(), HAND_TYPED.replace(",\"fatG\":70", "")), "fatG", "REQUIRED");
+		expectField(save(coach, client.getId(), HAND_TYPED.replace("}",
+				",\"calculation\":{\"adjustmentPct\":-40,\"proteinGPerKg\":4.0,\"fatGPerKg\":2.0}}")), "kcal",
+				"MACROS_EXCEED_KCAL");
+		assertThat(count("nutrition_target")).isZero();
+
+		// Hand-typed numbers need not add up: 4*10 + 4*10 + 9*10 is far from 3000.
+		save(coach, client.getId(), "{\"kcal\":3000,\"proteinG\":10,\"carbsG\":10,\"fatG\":10}")
+			.andExpect(status().isCreated());
+	}
+
+	@Test
+	void listAccess() throws Exception {
+		AppUser admin = fixtures.user(Role.ADMIN, UserStatus.ACTIVE, "a@x.test");
+		save(coach, client.getId(), HAND_TYPED).andExpect(status().isCreated());
+
+		list(client, client.getId()).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+		save(client, client.getId(), HAND_TYPED).andExpect(status().isForbidden());
+		list(admin, client.getId()).andExpect(status().isForbidden());
+		save(admin, client.getId(), HAND_TYPED).andExpect(status().isForbidden());
+
+		CoachClient link = links.findCurrentByCoachIdAndClientId(coach.getId(), client.getId()).orElseThrow();
+		changeStatus(link, RelationshipStatus.PAUSED);
+		list(coach, client.getId()).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+		save(coach, client.getId(), HAND_TYPED).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
+
+		changeStatus(link, RelationshipStatus.ENDED);
+		list(coach, client.getId()).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
+
+		AppUser newCoach = fixtures.user(Role.COACH, UserStatus.ACTIVE, "n@x.test");
+		fixtures.link(newCoach, client, RelationshipStatus.ACTIVE);
+		list(newCoach, client.getId()).andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].setBy.id").value(coach.getId().toString()))
+			.andExpect(jsonPath("$[0].setBy.role").value("COACH"));
+
+		fixtures.delete(coach);
+		list(newCoach, client.getId()).andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].setBy").value(nullValue()));
 	}
 
 }

@@ -1,8 +1,12 @@
 package com.anafitlab.backend.nutrition.service;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -11,11 +15,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.anafitlab.backend.auth.entity.Role;
+import com.anafitlab.backend.client.entity.RelationshipStatus;
+import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.nutrition.dto.NutritionCalculationRequest;
 import com.anafitlab.backend.nutrition.dto.NutritionCalculationResponse;
+import com.anafitlab.backend.nutrition.dto.NutritionTargetRequest;
+import com.anafitlab.backend.nutrition.dto.NutritionTargetResponse;
+import com.anafitlab.backend.nutrition.entity.NutritionTarget;
+import com.anafitlab.backend.nutrition.entity.TargetOrigin;
+import com.anafitlab.backend.nutrition.repository.CalculationRows;
+import com.anafitlab.backend.nutrition.repository.NutritionTargetRepository;
+import com.anafitlab.backend.profile.dto.AuthorResponse;
 import com.anafitlab.backend.profile.entity.BmrFormula;
 import com.anafitlab.backend.profile.entity.ClientProfile;
 import com.anafitlab.backend.profile.entity.GoalStatus;
@@ -23,6 +36,7 @@ import com.anafitlab.backend.profile.entity.ProgressMeasurement;
 import com.anafitlab.backend.profile.repository.ClientProfileRepository;
 import com.anafitlab.backend.profile.repository.GoalRepository;
 import com.anafitlab.backend.profile.repository.ProgressMeasurementRepository;
+import com.anafitlab.backend.profile.service.AuthorLookup;
 import com.anafitlab.backend.profile.service.ClientToday;
 
 @Service
@@ -36,14 +50,103 @@ public class NutritionTargetService {
 	private final ProgressMeasurementRepository measurements;
 	private final GoalRepository goals;
 	private final ClientToday clientToday;
+	private final CoachClientRepository links;
+	private final NutritionTargetRepository targets;
+	private final CalculationRows calculations;
+	private final AuthorLookup authors;
+	private final Clock clock;
 
 	NutritionTargetService(ClientAccessPolicy policy, ClientProfileRepository profiles,
-			ProgressMeasurementRepository measurements, GoalRepository goals, ClientToday clientToday) {
+			ProgressMeasurementRepository measurements, GoalRepository goals, ClientToday clientToday,
+			CoachClientRepository links, NutritionTargetRepository targets, CalculationRows calculations,
+			AuthorLookup authors, Clock clock) {
 		this.policy = policy;
 		this.profiles = profiles;
 		this.measurements = measurements;
 		this.goals = goals;
 		this.clientToday = clientToday;
+		this.links = links;
+		this.targets = targets;
+		this.calculations = calculations;
+		this.authors = authors;
+		this.clock = clock;
+	}
+
+	/** All of the client's targets, whoever set them, newest {@code validFrom} first. */
+	@Transactional(readOnly = true)
+	public List<NutritionTargetResponse> list(CurrentUser caller, UUID clientId) {
+		policy.requireReadAccess(caller, clientId);
+		List<NutritionTarget> found = targets.findByClientIdOrderByValidFromDesc(clientId);
+		Map<UUID, AuthorResponse> setBy = authors.byIds(found.stream().map(NutritionTarget::getSetBy).toList());
+		Map<UUID, NutritionCalculationResponse> calculated = calculations
+			.byTargetIds(found.stream().map(NutritionTarget::getId).toList());
+		return found.stream()
+			.map(t -> NutritionTargetResponse.from(t, setBy.get(t.getSetBy()), calculated.get(t.getId())))
+			.toList();
+	}
+
+	/**
+	 * Saves a target from the client's today. Serialized on the coach-client link row: a current target that started
+	 * today or later (the client's today can move back with their timezone) is replaced, an earlier one is closed the
+	 * day before. The origin is CALCULATED only when all four numbers equal the recalculation.
+	 */
+	@Transactional
+	public NutritionTargetResponse create(CurrentUser caller, UUID clientId, NutritionTargetRequest request) {
+		requireCoachWriteAccess(caller, clientId);
+		links.findCurrentByClientIdForUpdate(clientId)
+			.filter(l -> l.getStatus() == RelationshipStatus.ACTIVE && l.getCoachId().equals(caller.id()))
+			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLIENT_NOT_FOUND"));
+		LocalDate today = clientToday.of(clientId);
+
+		TargetInputs inputs = null;
+		CalculationResult result = null;
+		if (request.calculation() != null) {
+			inputs = inputs(clientId, today, request.calculation());
+			result = NutritionCalculator.calculate(inputs.input());
+		}
+		TargetOrigin origin = result != null && matches(request, result) ? TargetOrigin.CALCULATED
+				: TargetOrigin.MANUAL_OVERRIDE;
+
+		Optional<NutritionTarget> current = targets.findByClientIdAndValidToIsNull(clientId);
+		if (current.isPresent()) {
+			if (!current.get().getValidFrom().isBefore(today)) {
+				targets.delete(current.get());
+			}
+			else {
+				current.get().setValidTo(today.minusDays(1));
+			}
+			targets.flush();
+		}
+
+		NutritionTarget target = new NutritionTarget();
+		target.setClientId(clientId);
+		target.setValidFrom(today);
+		target.setKcal(request.kcal());
+		target.setProteinG(request.proteinG());
+		target.setCarbsG(request.carbsG());
+		target.setFatG(request.fatG());
+		target.setOrigin(origin);
+		target.setSetBy(caller.id());
+		target.setCreatedAt(clock.instant());
+		target = targets.saveAndFlush(target);
+
+		NutritionCalculationResponse calculation = null;
+		if (result != null) {
+			BmrFormula formula = inputs.input().formula();
+			calculations.insert(target.getId(), formula, inputs, result, target.getCreatedAt());
+			calculation = NutritionCalculationResponse.from(formula, inputs, result);
+		}
+		AuthorResponse setBy = authors.byIds(List.of(caller.id())).get(caller.id());
+		return NutritionTargetResponse.from(target, setBy, calculation);
+	}
+
+	private static boolean matches(NutritionTargetRequest request, CalculationResult result) {
+		return request.kcal() == result.kcal() && equal(request.proteinG(), result.proteinG())
+				&& equal(request.carbsG(), result.carbsG()) && equal(request.fatG(), result.fatG());
+	}
+
+	private static boolean equal(BigDecimal sent, int calculated) {
+		return sent.compareTo(BigDecimal.valueOf(calculated)) == 0;
 	}
 
 	/** Calculates a target for the client without saving anything. */
