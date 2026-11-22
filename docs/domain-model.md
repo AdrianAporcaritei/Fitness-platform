@@ -1,7 +1,7 @@
 # Domain Model – Fitness Platform (v0.23)
 
 Identificatorii (tabele, câmpuri) sunt în engleză, descrierile în română.
-**Statut:** v0.25 – actualizat după deciziile din secțiunea 9 (ultimele: #43, compoziția corporală; #44, alimente, rețete și planuri alimentare; #45, biblioteca de alimente; #46, ingredientele rețetelor; #47, șabloanele de plan alimentar; #48, planurile alimentare ale clienților; #49, modificările din planul clientului). Întrebările rămase deschise sunt în secțiunea 10.
+**Statut:** v0.26 – actualizat după deciziile din secțiunea 9 (ultimele: #43, compoziția corporală; #44, alimente, rețete și planuri alimentare; #45, biblioteca de alimente; #46, ingredientele rețetelor; #47, șabloanele de plan alimentar; #48, planurile alimentare ale clienților; #49, modificările din planul clientului; #50, ținta nutrițională). Întrebările rămase deschise sunt în secțiunea 10.
 
 ---
 
@@ -201,31 +201,35 @@ Câmp de informații generale utile antrenorului. **Nu** se colectează date med
 
 Vizibile doar clientului și coach-ului curent; accesul se face prin URL-uri semnate cu expirare scurtă, nu prin linkuri publice.
 
-### nutrition_target
+### nutrition_target  *(decizia #50)*
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| client_id | uuid FK | |
-| valid_from, valid_to | date | `valid_to` null = în vigoare; istoricul se păstrează |
-| kcal | int | |
-| protein_g, carbs_g, fat_g | numeric | |
-| set_by | uuid FK → app_user | |
+| client_id | uuid FK → app_user, `ON DELETE CASCADE` | |
+| valid_from | date | ziua de azi a clientului la salvare |
+| valid_to | date, null | null = în vigoare; setat (ieri) când o țintă nouă o înlocuiește; `valid_to >= valid_from` |
+| kcal | int | 800–6000 |
+| protein_g, carbs_g, fat_g | numeric(5,1) | 0–1000 |
 | origin | varchar | `CALCULATED`, `MANUAL_OVERRIDE` |
+| set_by | uuid, null FK → app_user, `ON DELETE SET NULL` | coach-ul; null = contul lui a fost șters |
+| created_at | timestamptz | |
+
+Cel mult o țintă în vigoare per client (index unic parțial pe `client_id` unde `valid_to` e null) și o țintă per zi (UNIQUE `client_id, valid_from`).
 
 ### calculation
-Trasabilitatea modului în care s-a obținut ținta.
+Trasabilitatea modului în care s-a obținut ținta. Cel mult una per țintă; o țintă introdusă manual nu are calcul.
 | Câmp | Tip | Note |
 |---|---|---|
 | id | uuid PK | |
-| nutrition_target_id | uuid FK | |
+| nutrition_target_id | uuid UNIQUE FK → nutrition_target, `ON DELETE CASCADE` | |
 | formula | varchar | `MIFFLIN_ST_JEOR`, `HARRIS_BENEDICT_ORIGINAL`, `HARRIS_BENEDICT_REVISED`, `KATCH_MCARDLE`, `CUNNINGHAM`, `SCHOFIELD`, `OXFORD` |
-| inputs | jsonb | greutate, înălțime, vârstă, sex, activitate, % grăsime, obiectiv |
-| bmr, tdee | numeric | |
-| goal_adjustment_kcal | numeric | deficit/surplus |
-| macro_split | jsonb | |
+| inputs | jsonb | greutate (+ data), înălțime, vârstă, sex, activitate, % grăsime (+ data, null dacă nu e folosit), ajustare %, proteine g/kg, grăsimi g/kg |
+| bmr, tdee | numeric(6,1) | |
+| goal_adjustment_kcal | int | deficit/surplus |
+| macro_split | jsonb | kcal, proteine, carbohidrați, grăsimi calculate (pot diferi de țintă dacă coach-ul le-a modificat) |
 | calculated_at | timestamptz | |
 
-**Reguli:** formula se alege per client (`client_profile.bmr_formula`). `KATCH_MCARDLE` și `CUNNINGHAM` cer `body_fat_pct` din ultima `progress_measurement`; dacă lipsește, API-ul întoarce eroare de validare cu mesaj clar. Logica de calcul stă într-un serviciu dedicat, cu teste unitare pe fiecare formulă.
+**Reguli (decizia #50):** formula se alege per client (`client_profile.bmr_formula`). Greutatea și `body_fat_pct` vin din ultima `progress_measurement` care le are (până la ziua de azi a clientului). `KATCH_MCARDLE` și `CUNNINGHAM` cer `body_fat_pct`; dacă lipsește, API-ul întoarce 409 `BODY_FAT_REQUIRED`. Logica de calcul stă într-un serviciu dedicat, cu teste unitare pe fiecare formulă. Doar coach-ul cu relație `ACTIVE` calculează și salvează ținte; clientul și coach-ul (`ACTIVE` sau `PAUSED`) le văd.
 
 ---
 
@@ -737,6 +741,7 @@ Notă: copiile din backup-uri dispar abia la rotația backup-urilor; politica de
 | 47 | Șabloanele de plan alimentar (6a) | Mesele din șablon folosesc alimentele proprii nesterse ale coach-ului, alimente din bibliotecă și rețetele proprii nesterse. Elementul rețetă are doar porții (0,25–20), ingredientele copiate sunt doar pentru citire în șablon. Salvarea zilei înlocuiește ziua și refotografiază valorile. Zilele: adaugă la sfârșit, duplică la sfârșit, șterge oricare (mutare; ultima zi rămâne), maximum 14. FK-urile către `food` / `recipe` din plan sunt amânate (`DEFERRABLE INITIALLY DEFERRED`), iar `FOOD_IN_USE` se verifică explicit în service |
 | 48 | Planurile alimentare ale clienților (6b) | Livrare în două etape: 6b-1 = atribuirea șablonului (copie datată, ciclul se repetă: ziua `d` din ziua `d mod cycle_days`, valorile copiate devin `original_*`), lista planurilor clientului, încheierea și ștergerea, ecranul zilei doar pentru citire (client și coach); 6b-2 = modificările clientului și ale coach-ului, marcajele, `DAY_LOCKED`. Suprapunerea se verifică față de toate planurile clientului (ACTIVE și ENDED, orice coach), sub blocarea legăturii coach–client. Într-o copie a clientului se pot adăuga și alimente din bibliotecă (`SYSTEM`), pe lângă alimentele clientului și ale coach-ului |
 | 49 | Modificările din planul clientului (6b-2) | Alimente permise într-o copie: din bibliotecă, ale clientului și cele nesterse ale coach-ului planului; rețete: cele nesterse ale coach-ului planului (clientul doar pe cele `SHARED_WITH_CLIENTS`). Clientul modifică doar planurile coach-ului său actual, cu relație `ACTIVE` (altfel 409 `RELATIONSHIP_NOT_ACTIVE`). Modificarea coach-ului pe un element sau ingredient **adăugat de client** schimbă doar valorile curente: rândul rămâne „adăugat de client” (`original_*` null). Clientul scoate un rând planificat cu `is_removed` (și îl poate pune la loc), dar nu-l poate șterge (409 `MEAL_ITEM_PLANNED`); coach-ul nu folosește `is_removed`, ci șterge. Schimbarea porțiilor unei rețete rescalează ingredientele nescoase și le golește `portion_count`. Fiecare modificare răspunde cu ziua întreagă |
+| 50 | Ținta nutrițională și calculul (7) | Coach-ul cu relație `ACTIVE` calculează ținta pe server (previzualizare fără salvare, apoi salvare): BMR cu formula clientului × factorul de activitate (1,2 / 1,375 / 1,55 / 1,725 / 1,9) = TDEE; ajustare în % din TDEE (−40…+40, propusă din obiectivul activ: `WEIGHT_LOSS` −20, `MUSCLE_GAIN` +10, altfel 0); proteine și grăsimi în g/kg (implicit 1,8 și 0,8), carbohidrații primesc restul de kcal (sub 0 → `MACROS_EXCEED_KCAL`). Coach-ul poate modifica valorile finale (`MANUAL_OVERRIDE`, calculul se păstrează) sau poate introduce ținta manual (fără calcul). Ținta nouă e valabilă din ziua de azi a clientului, cea veche se închide ieri; a doua salvare în aceeași zi o înlocuiește. Lipsă profil / greutate / % grăsime → 409 `PROFILE_REQUIRED` / `WEIGHT_REQUIRED` / `BODY_FAT_REQUIRED`. Clientul vede ținta pe profil, iar ziua din Mese compară totalurile planificate cu ținta valabilă în acea zi. |
 
 ### Notă privind datele personale
 Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează și așa date cu caracter personal (nume, email, greutate, măsurători corporale, fotografii de progres, mesaje, note despre accidentări), iar dacă utilizatorii sunt în UE, GDPR se aplică indiferent de cât de puține date se colectează. Nu e o problemă de arhitectură, dar pentru un lansament public merită un minim practic: politică de confidențialitate și termeni, acord la înregistrare, posibilitatea ca utilizatorul să-și șteargă contul și să-și exporte datele, acces strict pe roluri, HTTPS și parole hash-uite. Acestea nu schimbă modelul de mai sus (sunt în mare parte funcționalități de cont), dar e bine de știut. Pentru certitudine, consultă un specialist juridic; acesta nu este sfat juridic.
@@ -781,5 +786,5 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
    - 6a: `meal_plan`, `meal_plan_day`, `meal`, `meal_item`, `meal_item_ingredient` (șabloane: ciclu de zile)
    - 6b: atribuirea la client (copie pe zile datate), ecranul zilei pentru client, vizualizarea coach-ului cu diferențe
    - mai târziu: `food_diary`, `food_diary_entry`
-7. `nutrition_target`, `calculation` (toate formulele)
+7. `nutrition_target`, `calculation` (toate formulele; decizia #50)
 8. `task`, `calendar_event`, `appointment`, `reschedule_request`, `notification`
