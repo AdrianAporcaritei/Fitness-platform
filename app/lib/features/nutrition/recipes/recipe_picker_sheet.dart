@@ -15,16 +15,33 @@ import 'recipes_repository.dart';
 /// Opens the recipe picker. Returns the tapped recipe, or null when
 /// dismissed.
 Future<RecipeSummary?> showRecipePickerSheet(BuildContext context) =>
-    showPickerSheet<RecipeSummary>(context, const _RecipePicker());
+    showPickerSheet<RecipeSummary>(
+      context,
+      Column(
+        children: [
+          PickerSheetHeader(
+            title: AppLocalizations.of(context).recipePickerTitle,
+          ),
+          Expanded(
+            child: RecipePickerList(
+              onPick: (recipe) => Navigator.of(context).pop(recipe),
+            ),
+          ),
+        ],
+      ),
+    );
 
-class _RecipePicker extends ConsumerStatefulWidget {
-  const _RecipePicker();
+/// The searchable recipe list of the picker. [onPick] gets the tapped recipe.
+class RecipePickerList extends ConsumerStatefulWidget {
+  const RecipePickerList({super.key, required this.onPick});
+
+  final ValueChanged<RecipeSummary> onPick;
 
   @override
-  ConsumerState<_RecipePicker> createState() => _RecipePickerState();
+  ConsumerState<RecipePickerList> createState() => _RecipePickerListState();
 }
 
-class _RecipePickerState extends ConsumerState<_RecipePicker> {
+class _RecipePickerListState extends ConsumerState<RecipePickerList> {
   var _query = const RecipeListQuery();
 
   @override
@@ -35,7 +52,6 @@ class _RecipePickerState extends ConsumerState<_RecipePicker> {
     final page = result.value;
     const muted = TextStyle(color: AppTokens.textMuted);
     return PickerSheetScaffold(
-      title: l.recipePickerTitle,
       searchHint: l.recipeSearch,
       onSearch: (v) => setState(() => _query = _query.withSearch(v)),
       children: [
@@ -73,7 +89,7 @@ class _RecipePickerState extends ConsumerState<_RecipePicker> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
-                  onTap: () => Navigator.of(context).pop(recipe),
+                  onTap: () => widget.onPick(recipe),
                   title: Text(recipe.title, overflow: TextOverflow.ellipsis),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

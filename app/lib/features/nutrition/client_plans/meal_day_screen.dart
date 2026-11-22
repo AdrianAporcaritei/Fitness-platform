@@ -7,6 +7,8 @@ import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
+import 'add_to_meal_sheet.dart';
+import 'amount_dialog.dart';
 import 'client_meal_card.dart';
 import 'client_meal_plans_repository.dart';
 import 'day_summary_card.dart';
@@ -155,6 +157,7 @@ class _Day extends ConsumerWidget {
                       asCoach: asCoach,
                     )
                   : null,
+              onAdd: value.editable ? () => _add(context, ref, meal) : null,
             ),
           ],
         ],
@@ -175,6 +178,65 @@ class _Day extends ConsumerWidget {
       ),
       _ => const _Loading(),
     };
+  }
+
+  /// Picks a food or recipe, asks for its amount and adds it to [meal].
+  Future<void> _add(BuildContext context, WidgetRef ref, Meal meal) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(clientMealPlansRepositoryProvider);
+    final choice = await showAddToMealSheet(
+      context,
+      clientId: asCoach ? clientId : null,
+    );
+    if (choice == null || !context.mounted) return;
+    final MealItemRequest request;
+    switch (choice) {
+      case AddFood(:final food):
+        final amount = await showFoodAmountDialog(
+          context,
+          foodName: food.name,
+          portionName: food.portionName,
+          portionG: food.portionG?.toDouble(),
+        );
+        if (amount == null) return;
+        request = MealItemRequest(
+          kind: MealItemKind.food,
+          foodId: food.id,
+          quantityG: amount.quantityG,
+          portionCount: amount.portionCount,
+        );
+      case AddRecipe(:final recipe):
+        final servings = await showServingsDialog(context);
+        if (servings == null) return;
+        request = MealItemRequest(
+          kind: MealItemKind.recipe,
+          recipeId: recipe.id,
+          servings: servings,
+        );
+    }
+    final key = (clientId: clientId, date: date);
+    try {
+      await repo.addItem(clientId, meal.id, request);
+    } on ApiError catch (e) {
+      // Field errors (items TOO_MANY, foodId FOOD_NOT_ALLOWED...) carry the
+      // useful message; the day may have changed under us.
+      final code = e.fieldErrors.isEmpty ? e.code : e.fieldErrors.first.code;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(fieldErrorMessage(l, code))));
+      if (const {
+        'DAY_LOCKED',
+        'MEAL_NOT_FOUND',
+        'MEAL_DAY_NOT_FOUND',
+      }.contains(e.code)) {
+        ref.invalidate(mealDayRangeProvider);
+        ref.invalidate(clientMealDayProvider(key));
+      }
+      return;
+    }
+    ref.invalidate(mealDayRangeProvider);
+    ref.invalidate(clientMealDayProvider(key));
   }
 
   static bool _isNoDay(Object error) =>

@@ -867,6 +867,7 @@
   "mealChangeRemovedByClient": "Scos de client",
   "mealChangeRemoved": "Scos",
   "mealDayLocked": "Această zi nu mai poate fi modificată.",
+  "addToMealTitle": "Adaugă la masă",
   "mealCardAddItem": "Adaugă aliment sau rețetă",
   "mealSheetRemoveFromMeal": "Scoate din masă",
   "mealSheetPutBack": "Pune la loc",

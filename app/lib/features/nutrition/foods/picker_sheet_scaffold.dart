@@ -19,20 +19,41 @@ Future<T?> showPickerSheet<T>(BuildContext context, Widget picker) {
   );
 }
 
-/// The layout shared by the picker sheets: title with a close button, a
-/// debounced search field, an optional [filter] and a scrolling list of
+/// The title row of a picker sheet, with a close button.
+class PickerSheetHeader extends StatelessWidget {
+  const PickerSheetHeader({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 8, 0),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        ),
+        IconButton(
+          tooltip: AppLocalizations.of(context).cancel,
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The layout shared by the picker lists: a debounced search field, an optional [filter] and a scrolling list of
 /// [children].
 class PickerSheetScaffold extends StatefulWidget {
   const PickerSheetScaffold({
     super.key,
-    required this.title,
     required this.searchHint,
     required this.onSearch,
     required this.children,
     this.filter,
   });
 
-  final String title;
   final String searchHint;
 
   /// Called with the search text 300 ms after the last keystroke.
@@ -66,28 +87,9 @@ class _PickerSheetScaffoldState extends State<PickerSheetScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 8, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  widget.title,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              IconButton(
-                tooltip: l.cancel,
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: ListSearchField(

@@ -15,18 +15,45 @@ import 'picker_sheet_scaffold.dart';
 
 /// Opens the food picker: a full-height sheet on phones, a dialog-sized one
 /// on wide screens. Returns the tapped food, or null when dismissed.
-Future<Food?> showFoodPickerSheet(BuildContext context) =>
-    showPickerSheet<Food>(context, const _FoodPicker());
+/// [clientId] makes a coach also see that client's foods.
+Future<Food?> showFoodPickerSheet(BuildContext context, {String? clientId}) =>
+    showPickerSheet<Food>(
+      context,
+      Column(
+        children: [
+          PickerSheetHeader(
+            title: AppLocalizations.of(context).foodPickerTitle,
+          ),
+          Expanded(
+            child: FoodPickerList(
+              clientId: clientId,
+              onPick: (food) => Navigator.of(context).pop(food),
+            ),
+          ),
+        ],
+      ),
+    );
 
-class _FoodPicker extends ConsumerStatefulWidget {
-  const _FoodPicker();
+/// The searchable, filterable food list of the picker. [onPick] gets the
+/// tapped food; [action] sits above the list.
+class FoodPickerList extends ConsumerStatefulWidget {
+  const FoodPickerList({
+    super.key,
+    this.clientId,
+    required this.onPick,
+    this.action,
+  });
+
+  final String? clientId;
+  final ValueChanged<Food> onPick;
+  final Widget? action;
 
   @override
-  ConsumerState<_FoodPicker> createState() => _FoodPickerState();
+  ConsumerState<FoodPickerList> createState() => _FoodPickerListState();
 }
 
-class _FoodPickerState extends ConsumerState<_FoodPicker> {
-  var _query = const FoodListQuery();
+class _FoodPickerListState extends ConsumerState<FoodPickerList> {
+  late var _query = FoodListQuery(clientId: widget.clientId);
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +61,6 @@ class _FoodPickerState extends ConsumerState<_FoodPicker> {
     final result = ref.watch(foodListProvider(_query));
     final page = result.value;
     return PickerSheetScaffold(
-      title: l.foodPickerTitle,
       searchHint: l.foodSearch,
       onSearch: (v) => setState(() => _query = _query.withSearch(v)),
       filter: FoodScopeFilter(
@@ -47,6 +73,11 @@ class _FoodPickerState extends ConsumerState<_FoodPicker> {
         onChanged: (s) => setState(() => _query = _query.withScope(s)),
       ),
       children: [
+        if (widget.action != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: widget.action,
+          ),
         if (result.hasError && !result.isLoading)
           ListMessage(
             icon: Icons.cloud_off_outlined,
@@ -81,7 +112,7 @@ class _FoodPickerState extends ConsumerState<_FoodPicker> {
                 child: FoodTile(
                   food: food,
                   showOwner: true,
-                  onTap: () => Navigator.of(context).pop(food),
+                  onTap: () => widget.onPick(food),
                 ),
               ),
             ),

@@ -2503,6 +2503,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get mealDayLocked => 'Această zi nu mai poate fi modificată.';
 
   @override
+  String get addToMealTitle => 'Adaugă la masă';
+
+  @override
   String get mealCardAddItem => 'Adaugă aliment sau rețetă';
 
   @override

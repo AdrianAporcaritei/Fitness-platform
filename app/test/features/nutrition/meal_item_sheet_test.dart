@@ -488,6 +488,32 @@ void main() {
     );
   });
 
+  testWidgets('anEditThatFailsToDecodeDoesNotBlockTheNextEdit', (t) async {
+    var calls = 0;
+    final api = await _pump(
+      t,
+      _foodItem(),
+      handlers: (api) =>
+          api.on('PATCH', '/clients/$_client/meal-items/mi1', (_) {
+            calls++;
+            // First answer is not a day at all (decoding throws a TypeError).
+            return calls == 1
+                ? FakeResponse.json(200, {'unexpected': true})
+                : FakeResponse.json(200, _day(_foodItem(kcal: 400)));
+          }),
+    );
+    await t.tap(find.text('Oats'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(_sheetKcal, findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(api.count('PATCH', '/clients/$_client/meal-items/mi1'), 2);
+    expect(find.textContaining('400'), findsWidgets);
+  });
+
   testWidgets('itemNotFoundClosesTheSheetAndKeepsThePage', (t) async {
     await _pump(
       t,

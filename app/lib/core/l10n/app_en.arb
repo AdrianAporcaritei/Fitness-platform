@@ -959,6 +959,7 @@
   "mealChangeRemovedByClient": "Removed by client",
   "mealChangeRemoved": "Removed",
   "mealDayLocked": "This day can't be changed.",
+  "addToMealTitle": "Add to meal",
   "mealCardAddItem": "Add food or recipe",
   "mealSheetRemoveFromMeal": "Remove from meal",
   "mealSheetPutBack": "Put back",

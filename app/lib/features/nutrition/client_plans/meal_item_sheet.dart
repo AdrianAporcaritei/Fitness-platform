@@ -114,7 +114,8 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
   /// the returned day. Returns whether it succeeded.
   Future<bool> _run(Future<ClientMealDay> Function() call) {
     final done = _queue.then((_) => _exec(call));
-    _queue = done.then((_) {});
+    // Whatever an edit throws, the next one still runs.
+    _queue = done.then((_) {}, onError: (_) {});
     return done;
   }
 
@@ -141,6 +142,22 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
           ?..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(message)));
       }
+      return false;
+    } catch (_) {
+      // A response that doesn't decode: show the generic message.
+      if (!mounted) return false;
+      _messenger.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              errorMessage(
+                AppLocalizations.of(context),
+                const ApiError(code: 'UNKNOWN'),
+              ),
+            ),
+          ),
+        );
       return false;
     }
   }
@@ -228,7 +245,10 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
   }
 
   Future<void> _addIngredient(MealItem item) async {
-    final food = await showFoodPickerSheet(context);
+    final food = await showFoodPickerSheet(
+      context,
+      clientId: widget.asCoach ? widget.clientId : null,
+    );
     if (food == null || !mounted) return;
     final amount = await showFoodAmountDialog(
       context,

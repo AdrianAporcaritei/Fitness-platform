@@ -4562,6 +4562,12 @@ abstract class AppLocalizations {
   /// **'This day can\'t be changed.'**
   String get mealDayLocked;
 
+  /// No description provided for @addToMealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to meal'**
+  String get addToMealTitle;
+
   /// No description provided for @mealCardAddItem.
   ///
   /// In en, this message translates to:

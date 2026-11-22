@@ -2474,6 +2474,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mealDayLocked => 'This day can\'t be changed.';
 
   @override
+  String get addToMealTitle => 'Add to meal';
+
+  @override
   String get mealCardAddItem => 'Add food or recipe';
 
   @override
