@@ -437,8 +437,8 @@ The coach sees every change as a marker ("~~150 g~~ 120 g", "Added by client", "
 
 ### Task 10: Verification
 
-- [ ] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test`. All green; note the counts.
-- [ ] **Step 2:** Restart the backend (`local` profile) and Flutter web. The user checks in the browser:
+- [x] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter analyze && flutter test`. All green; note the counts.
+- [x] **Step 2:** Restart the backend (`local` profile) and Flutter web. The user checks in the browser:
   - **As the client, today:**
     - change grams, and switch to portions;
     - remove a planned item, then put it back;
@@ -453,4 +453,33 @@ The coach sees every change as a marker ("~~150 g~~ 120 g", "Added by client", "
     - add, rename and delete a meal;
     - yesterday is locked.
   - Do all of this in RO and EN, at 390 px and on desktop.
-- [ ] **Step 3:** Append "Verification (date)" notes to this plan (counts, browser findings, rulings), then commit `docs: client meal plans 6b-2 verification notes`.
+- [x] **Step 3:** Append "Verification (date)" notes to this plan (counts, browser findings, rulings), then commit `docs: client meal plans 6b-2 verification notes`.
+
+## Verification (2026-11-22)
+
+- Executed subagent-driven. One task needed a fix round: Task 7 (67b226f). The sheet's error snackbar went to the page behind a full-height sheet; Delete closed the sheet twice; a follow-up tap was dropped while a save ran; and the week totals went stale after a close.
+- The final whole-branch review found no Critical issues and two Important ones, both in the item sheet:
+  - field errors (`VALIDATION_FAILED`) showed the generic message;
+  - an ingredient save on blur while the sheet closed raced the reload of the day.
+- Fix wave 5182d90 fixed both, plus four minors: a Javadoc on the wrong constant, Enter sending the PATCH twice, a missing message for an invalid ingredient amount, and an unknown meal type in the dialog. The re-review marked all six addressed.
+- Head 5182d90: backend `./mvnw test` 839 tests, 0 failures, 0 errors. `flutter analyze` is clean, and `flutter test` 1028 passed.
+- Browser: the backend (local profile) and Flutter web (:5173) were restarted. The user checked the client and coach flows and said "looks good, let's continue".
+- **Rulings:**
+  - **Edit guard:** `requireWriteAccess`, then a scalar plan-id lookup, then `lock`, then load the row, then `checkWindow`; `canEdit` gives `editable`. This replaces `lockForEdit`.
+  - **Unknown food or recipe ids** when adding answer 400 `FOOD_NOT_ALLOWED` / `RECIPE_NOT_ALLOWED`, as the 6a day save does. The 404s were removed from the contract.
+  - **Recipe ingredients** take the item's markers: a client-added recipe brings client-added ingredients. A coach-added ingredient on a client-added recipe stays planned.
+  - **`allowedFoods`** has no role parameter.
+  - **Servings rescale over the 100000 g column limit** → 400 `servings` `OUT_OF_RANGE`.
+  - **An ingredient added to a FOOD item** → 404 after the window check.
+  - **Recipe item tap:** on an editable day, tapping the title opens the sheet, and the chevron still expands it.
+  - **Ingredients in the sheet** are edited in grams only; adding one accepts portions.
+  - **Coach "+ Ingredient":** the picker gets the coach's client id, so it shows the client's foods.
+  - **The lock note** has one wording for an old day and for an inactive relationship.
+- **Parked (accepted minors):**
+  - `ONE_FIELD` is checked before the access check.
+  - A queued edit on a row deleted moments earlier answers "no longer exists".
+  - Switching tabs in the add sheet resets its search.
+  - Some guard branches are covered by shared tests only (another coach's meal, adding past an ENDED plan's end).
+  - Ingredient tags are raw Chips.
+  - The non-ApiError branch is not tested directly.
+  - Import order and comment widths.
