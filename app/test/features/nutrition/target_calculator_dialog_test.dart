@@ -213,10 +213,37 @@ void main() {
       findsOneWidget,
     );
     expect(_saveEnabled(t), isFalse);
+    // The reason stays on screen (inline, with Retry), not only in a SnackBar.
+    await t.pump(const Duration(seconds: 10));
+    expect(find.byType(SnackBar), findsNothing);
+    expect(
+      find.text(
+        'Protein and fat already exceed these kcal. Lower them or raise the kcal.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('target-retry')), findsOneWidget);
+    expect(_saveEnabled(t), isFalse);
     // The next successful preview enables it again.
     repo.onPreview = null;
     await t.enterText(find.byKey(const Key('target-protein-per-kg')), '2');
     await t.pumpAndSettle(const Duration(milliseconds: 500));
+    expect(_saveEnabled(t), isTrue);
+  });
+
+  testWidgets('networkFailureAfterResultStaysVisible', (t) async {
+    final repo = FakeTargetsRepo();
+    await _open(t, repo);
+    repo.onPreview = (_) async => throw const ApiError(code: 'NETWORK');
+    await t.enterText(find.byKey(const Key('target-protein-per-kg')), '3');
+    await t.pumpAndSettle(const Duration(milliseconds: 500));
+    await t.pump(const Duration(seconds: 10));
+    expect(find.byKey(const Key('target-retry')), findsOneWidget);
+    expect(_saveEnabled(t), isFalse);
+    repo.onPreview = null;
+    await t.tap(find.byKey(const Key('target-retry')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('target-retry')), findsNothing);
     expect(_saveEnabled(t), isTrue);
   });
 

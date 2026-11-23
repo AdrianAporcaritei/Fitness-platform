@@ -801,7 +801,7 @@ abstract class OpenapiClient {
 
   /// Set the client's nutrition target.
   ///
-  /// Callable by a coach with an ACTIVE relationship. The new target takes effect on the client's today and the caller becomes its author (`setBy`). A current target from an earlier day is closed the day before; a current target that already started today is replaced. With `calculation` the server recalculates (same errors as the preview) and stores the calculation; `origin` is CALCULATED when kcal, protein, carbs and fat equal the calculated values, otherwise MANUAL_OVERRIDE. Without `calculation` the target is a MANUAL_OVERRIDE. Hand-typed numbers need not satisfy 4P + 4C + 9F = kcal.
+  /// Callable by a coach with an ACTIVE relationship. The new target takes effect on the client's today and the caller becomes its author (`setBy`). A current target from an earlier day is closed the day before; a current target that already started today is replaced. Targets starting on or after the client's today (possible after a timezone change) are replaced, and the newest earlier target is closed the day before. With `calculation` the server recalculates (same errors as the preview) and stores the calculation; `origin` is CALCULATED when kcal, protein, carbs and fat equal the calculated values, otherwise MANUAL_OVERRIDE. Without `calculation` the target is a MANUAL_OVERRIDE. Hand-typed numbers need not satisfy 4P + 4C + 9F = kcal.
   @POST('/clients/{clientId}/nutrition-targets')
   Future<NutritionTarget> createNutritionTarget({
     @Path('clientId') required String clientId,

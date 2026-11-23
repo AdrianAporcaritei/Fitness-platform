@@ -32,7 +32,6 @@ class NutritionTargetCard extends ConsumerWidget {
 
   Future<void> _open(
     BuildContext context,
-    WidgetRef ref,
     Future<bool> Function(BuildContext, String) show,
   ) async {
     final container = ProviderScope.containerOf(context);
@@ -65,12 +64,12 @@ class NutritionTargetCard extends ConsumerWidget {
                 children: [
                   FilledButton(
                     onPressed: () =>
-                        _open(context, ref, showTargetCalculatorDialog),
+                        _open(context, showTargetCalculatorDialog),
                     child: Text(l.nutritionTargetCalculate),
                   ),
                   OutlinedButton(
                     onPressed: () =>
-                        _open(context, ref, showManualTargetDialog),
+                        _open(context, showManualTargetDialog),
                     child: Text(l.nutritionTargetSetManually),
                   ),
                 ],

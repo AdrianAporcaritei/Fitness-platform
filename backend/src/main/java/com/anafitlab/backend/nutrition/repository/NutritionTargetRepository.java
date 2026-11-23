@@ -14,8 +14,6 @@ import com.anafitlab.backend.nutrition.entity.NutritionTarget;
 
 public interface NutritionTargetRepository extends JpaRepository<NutritionTarget, UUID> {
 
-	Optional<NutritionTarget> findByClientIdAndValidToIsNull(UUID clientId);
-
 	List<NutritionTarget> findByClientIdOrderByValidFromDesc(UUID clientId);
 
 	/** The target in force on a day: the newest one that started on or before it. */

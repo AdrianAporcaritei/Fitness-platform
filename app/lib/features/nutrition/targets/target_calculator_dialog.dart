@@ -192,7 +192,6 @@ class _TargetCalculatorDialogState
           _previewError = e;
         }
       });
-      if (!missing) _showError(e);
     }
   }
 
@@ -346,8 +345,6 @@ class _TargetCalculatorDialogState
         const SizedBox(height: 16),
         if (missing != null)
           _MissingData(error: missing)
-        else if (result != null)
-          _Result(calculation: result)
         else if (_previewError != null && !_loading)
           _PreviewFailed(
             error: _previewError!,
@@ -356,6 +353,8 @@ class _TargetCalculatorDialogState
               if (_paramsValid(l)) _preview(_paramsRequest());
             },
           )
+        else if (result != null)
+          _Result(calculation: result)
         else if (_loading)
           const Center(child: CircularProgressIndicator()),
         const SizedBox(height: 16),
