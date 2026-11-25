@@ -19,7 +19,8 @@ mixin _$ClientMealDay {
  DateTime get date;/// The client's today.
  DateTime get today; String get planId; String get planName; ClientMealDayPlanStatus get planStatus;/// Zero-based, startDate + dayIndex = date.
  int get dayIndex; String? get notes;/// Whether the caller can edit this day now (write access, own plan, and inside the edit window).
- bool get editable; List<Meal> get meals; Nutrients get totals;
+ bool get editable; List<Meal> get meals; Nutrients get totals;/// The nutrition target in force on `date`; null when none covers it.
+ DayTarget? get target;
 /// Create a copy of ClientMealDay
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +34,20 @@ $ClientMealDayCopyWith<ClientMealDay> get copyWith => _$ClientMealDayCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ClientMealDay;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClientMealDay&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.today, _this.today) || other.today == _this.today)&&(identical(other.planId, _this.planId) || other.planId == _this.planId)&&(identical(other.planName, _this.planName) || other.planName == _this.planName)&&(identical(other.planStatus, _this.planStatus) || other.planStatus == _this.planStatus)&&(identical(other.dayIndex, _this.dayIndex) || other.dayIndex == _this.dayIndex)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&(identical(other.editable, _this.editable) || other.editable == _this.editable)&&const DeepCollectionEquality().equals(other.meals, _this.meals)&&(identical(other.totals, _this.totals) || other.totals == _this.totals));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClientMealDay&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.today, _this.today) || other.today == _this.today)&&(identical(other.planId, _this.planId) || other.planId == _this.planId)&&(identical(other.planName, _this.planName) || other.planName == _this.planName)&&(identical(other.planStatus, _this.planStatus) || other.planStatus == _this.planStatus)&&(identical(other.dayIndex, _this.dayIndex) || other.dayIndex == _this.dayIndex)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&(identical(other.editable, _this.editable) || other.editable == _this.editable)&&const DeepCollectionEquality().equals(other.meals, _this.meals)&&(identical(other.totals, _this.totals) || other.totals == _this.totals)&&(identical(other.target, _this.target) || other.target == _this.target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ClientMealDay;
-  return Object.hash(runtimeType,_this.date,_this.today,_this.planId,_this.planName,_this.planStatus,_this.dayIndex,_this.notes,_this.editable,const DeepCollectionEquality().hash(_this.meals),_this.totals);
+  return Object.hash(runtimeType,_this.date,_this.today,_this.planId,_this.planName,_this.planStatus,_this.dayIndex,_this.notes,_this.editable,const DeepCollectionEquality().hash(_this.meals),_this.totals,_this.target);
 }
 
 @override
 String toString() {
   final _this = this as ClientMealDay;
-  return 'ClientMealDay(date: ${_this.date}, today: ${_this.today}, planId: ${_this.planId}, planName: ${_this.planName}, planStatus: ${_this.planStatus}, dayIndex: ${_this.dayIndex}, notes: ${_this.notes}, editable: ${_this.editable}, meals: ${_this.meals}, totals: ${_this.totals})';
+  return 'ClientMealDay(date: ${_this.date}, today: ${_this.today}, planId: ${_this.planId}, planName: ${_this.planName}, planStatus: ${_this.planStatus}, dayIndex: ${_this.dayIndex}, notes: ${_this.notes}, editable: ${_this.editable}, meals: ${_this.meals}, totals: ${_this.totals}, target: ${_this.target})';
 }
 
 
@@ -57,11 +58,11 @@ abstract mixin class $ClientMealDayCopyWith<$Res>  {
   factory $ClientMealDayCopyWith(ClientMealDay value, $Res Function(ClientMealDay) _then) = _$ClientMealDayCopyWithImpl;
 @useResult
 $Res call({
- DateTime date, DateTime today, String planId, String planName, ClientMealDayPlanStatus planStatus, int dayIndex, String? notes, bool editable, List<Meal> meals, Nutrients totals
+ DateTime date, DateTime today, String planId, String planName, ClientMealDayPlanStatus planStatus, int dayIndex, String? notes, bool editable, List<Meal> meals, Nutrients totals, DayTarget? target
 });
 
 
-$NutrientsCopyWith<$Res> get totals;
+$NutrientsCopyWith<$Res> get totals;$DayTargetCopyWith<$Res>? get target;
 
 }
 /// @nodoc
@@ -74,7 +75,7 @@ class _$ClientMealDayCopyWithImpl<$Res>
 
 /// Create a copy of ClientMealDay
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? today = null,Object? planId = null,Object? planName = null,Object? planStatus = null,Object? dayIndex = null,Object? notes = freezed,Object? editable = null,Object? meals = null,Object? totals = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? today = null,Object? planId = null,Object? planName = null,Object? planStatus = null,Object? dayIndex = null,Object? notes = freezed,Object? editable = null,Object? meals = null,Object? totals = null,Object? target = freezed,}) {
   return _then(ClientMealDay(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,today: null == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
@@ -86,7 +87,8 @@ as int,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to
 as String?,editable: null == editable ? _self.editable : editable // ignore: cast_nullable_to_non_nullable
 as bool,meals: null == meals ? _self.meals : meals // ignore: cast_nullable_to_non_nullable
 as List<Meal>,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
-as Nutrients,
+as Nutrients,target: freezed == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+as DayTarget?,
   ));
 }
 /// Create a copy of ClientMealDay
@@ -97,6 +99,18 @@ $NutrientsCopyWith<$Res> get totals {
   
   return $NutrientsCopyWith<$Res>(_self.totals, (value) {
     return _then(_self.copyWith(totals: value));
+  });
+}/// Create a copy of ClientMealDay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DayTargetCopyWith<$Res>? get target {
+    if (_self.target == null) {
+    return null;
+  }
+
+  return $DayTargetCopyWith<$Res>(_self.target!, (value) {
+    return _then(_self.copyWith(target: value));
   });
 }
 }
@@ -180,10 +194,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime date,  DateTime today,  String planId,  String planName,  ClientMealDayPlanStatus planStatus,  int dayIndex,  String? notes,  bool editable,  List<Meal> meals,  Nutrients totals)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime date,  DateTime today,  String planId,  String planName,  ClientMealDayPlanStatus planStatus,  int dayIndex,  String? notes,  bool editable,  List<Meal> meals,  Nutrients totals,  DayTarget? target)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ClientMealDay() when $default != null:
-return $default(_that.date,_that.today,_that.planId,_that.planName,_that.planStatus,_that.dayIndex,_that.notes,_that.editable,_that.meals,_that.totals);case _:
+return $default(_that.date,_that.today,_that.planId,_that.planName,_that.planStatus,_that.dayIndex,_that.notes,_that.editable,_that.meals,_that.totals,_that.target);case _:
   return orElse();
 
 }
@@ -201,10 +215,10 @@ return $default(_that.date,_that.today,_that.planId,_that.planName,_that.planSta
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime date,  DateTime today,  String planId,  String planName,  ClientMealDayPlanStatus planStatus,  int dayIndex,  String? notes,  bool editable,  List<Meal> meals,  Nutrients totals)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime date,  DateTime today,  String planId,  String planName,  ClientMealDayPlanStatus planStatus,  int dayIndex,  String? notes,  bool editable,  List<Meal> meals,  Nutrients totals,  DayTarget? target)  $default,) {final _that = this;
 switch (_that) {
 case _ClientMealDay():
-return $default(_that.date,_that.today,_that.planId,_that.planName,_that.planStatus,_that.dayIndex,_that.notes,_that.editable,_that.meals,_that.totals);case _:
+return $default(_that.date,_that.today,_that.planId,_that.planName,_that.planStatus,_that.dayIndex,_that.notes,_that.editable,_that.meals,_that.totals,_that.target);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -221,10 +235,10 @@ return $default(_that.date,_that.today,_that.planId,_that.planName,_that.planSta
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime date,  DateTime today,  String planId,  String planName,  ClientMealDayPlanStatus planStatus,  int dayIndex,  String? notes,  bool editable,  List<Meal> meals,  Nutrients totals)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime date,  DateTime today,  String planId,  String planName,  ClientMealDayPlanStatus planStatus,  int dayIndex,  String? notes,  bool editable,  List<Meal> meals,  Nutrients totals,  DayTarget? target)?  $default,) {final _that = this;
 switch (_that) {
 case _ClientMealDay() when $default != null:
-return $default(_that.date,_that.today,_that.planId,_that.planName,_that.planStatus,_that.dayIndex,_that.notes,_that.editable,_that.meals,_that.totals);case _:
+return $default(_that.date,_that.today,_that.planId,_that.planName,_that.planStatus,_that.dayIndex,_that.notes,_that.editable,_that.meals,_that.totals,_that.target);case _:
   return null;
 
 }
@@ -236,7 +250,7 @@ return $default(_that.date,_that.today,_that.planId,_that.planName,_that.planSta
 @JsonSerializable()
 
 class _ClientMealDay implements ClientMealDay {
-  const _ClientMealDay({required this.date, required this.today, required this.planId, required this.planName, required this.planStatus, required this.dayIndex, required this.notes, required this.editable, required  List<Meal> meals, required this.totals}): _meals = meals;
+  const _ClientMealDay({required this.date, required this.today, required this.planId, required this.planName, required this.planStatus, required this.dayIndex, required this.notes, required this.editable, required  List<Meal> meals, required this.totals, this.target}): _meals = meals;
   factory _ClientMealDay.fromJson(Map<String, dynamic> json) => _$ClientMealDayFromJson(json);
 
 @override final  DateTime date;
@@ -258,6 +272,8 @@ class _ClientMealDay implements ClientMealDay {
 }
 
 @override final  Nutrients totals;
+/// The nutrition target in force on `date`; null when none covers it.
+@override final  DayTarget? target;
 
 /// Create a copy of ClientMealDay
 /// with the given fields replaced by the non-null parameter values.
@@ -272,18 +288,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClientMealDay&&(identical(other.date, date) || other.date == date)&&(identical(other.today, today) || other.today == today)&&(identical(other.planId, planId) || other.planId == planId)&&(identical(other.planName, planName) || other.planName == planName)&&(identical(other.planStatus, planStatus) || other.planStatus == planStatus)&&(identical(other.dayIndex, dayIndex) || other.dayIndex == dayIndex)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.editable, editable) || other.editable == editable)&&const DeepCollectionEquality().equals(other.meals, _meals)&&(identical(other.totals, totals) || other.totals == totals));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClientMealDay&&(identical(other.date, date) || other.date == date)&&(identical(other.today, today) || other.today == today)&&(identical(other.planId, planId) || other.planId == planId)&&(identical(other.planName, planName) || other.planName == planName)&&(identical(other.planStatus, planStatus) || other.planStatus == planStatus)&&(identical(other.dayIndex, dayIndex) || other.dayIndex == dayIndex)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.editable, editable) || other.editable == editable)&&const DeepCollectionEquality().equals(other.meals, _meals)&&(identical(other.totals, totals) || other.totals == totals)&&(identical(other.target, target) || other.target == target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,date,today,planId,planName,planStatus,dayIndex,notes,editable,const DeepCollectionEquality().hash(_meals),totals);
+    return Object.hash(runtimeType,date,today,planId,planName,planStatus,dayIndex,notes,editable,const DeepCollectionEquality().hash(_meals),totals,target);
 }
 
 @override
 String toString() {
-    return 'ClientMealDay(date: $date, today: $today, planId: $planId, planName: $planName, planStatus: $planStatus, dayIndex: $dayIndex, notes: $notes, editable: $editable, meals: $meals, totals: $totals)';
+    return 'ClientMealDay(date: $date, today: $today, planId: $planId, planName: $planName, planStatus: $planStatus, dayIndex: $dayIndex, notes: $notes, editable: $editable, meals: $meals, totals: $totals, target: $target)';
 }
 
 
@@ -294,11 +310,11 @@ abstract mixin class _$ClientMealDayCopyWith<$Res> implements $ClientMealDayCopy
   factory _$ClientMealDayCopyWith(_ClientMealDay value, $Res Function(_ClientMealDay) _then) = __$ClientMealDayCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime date, DateTime today, String planId, String planName, ClientMealDayPlanStatus planStatus, int dayIndex, String? notes, bool editable, List<Meal> meals, Nutrients totals
+ DateTime date, DateTime today, String planId, String planName, ClientMealDayPlanStatus planStatus, int dayIndex, String? notes, bool editable, List<Meal> meals, Nutrients totals, DayTarget? target
 });
 
 
-@override $NutrientsCopyWith<$Res> get totals;
+@override $NutrientsCopyWith<$Res> get totals;@override $DayTargetCopyWith<$Res>? get target;
 
 }
 /// @nodoc
@@ -311,7 +327,7 @@ class __$ClientMealDayCopyWithImpl<$Res>
 
 /// Create a copy of ClientMealDay
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? today = null,Object? planId = null,Object? planName = null,Object? planStatus = null,Object? dayIndex = null,Object? notes = freezed,Object? editable = null,Object? meals = null,Object? totals = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? today = null,Object? planId = null,Object? planName = null,Object? planStatus = null,Object? dayIndex = null,Object? notes = freezed,Object? editable = null,Object? meals = null,Object? totals = null,Object? target = freezed,}) {
   return _then(_ClientMealDay(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,today: null == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
@@ -323,7 +339,8 @@ as int,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to
 as String?,editable: null == editable ? _self.editable : editable // ignore: cast_nullable_to_non_nullable
 as bool,meals: null == meals ? _self._meals : meals // ignore: cast_nullable_to_non_nullable
 as List<Meal>,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
-as Nutrients,
+as Nutrients,target: freezed == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+as DayTarget?,
   ));
 }
 
@@ -335,6 +352,18 @@ $NutrientsCopyWith<$Res> get totals {
   
   return $NutrientsCopyWith<$Res>(_self.totals, (value) {
     return _then(_self.copyWith(totals: value));
+  });
+}/// Create a copy of ClientMealDay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DayTargetCopyWith<$Res>? get target {
+    if (_self.target == null) {
+    return null;
+  }
+
+  return $DayTargetCopyWith<$Res>(_self.target!, (value) {
+    return _then(_self.copyWith(target: value));
   });
 }
 }

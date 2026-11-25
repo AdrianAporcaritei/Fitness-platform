@@ -89,6 +89,10 @@ const knownErrorCodes = <String>[
   'MEAL_NOT_FOUND',
   'MEAL_ITEM_PLANNED',
   'ONE_FIELD',
+  'PROFILE_REQUIRED',
+  'WEIGHT_REQUIRED',
+  'BODY_FAT_REQUIRED',
+  'MACROS_EXCEED_KCAL',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -191,6 +195,10 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'MEAL_NOT_FOUND' => l.error_MEAL_NOT_FOUND,
   'MEAL_ITEM_PLANNED' => l.error_MEAL_ITEM_PLANNED,
   'ONE_FIELD' => l.error_ONE_FIELD,
+  'PROFILE_REQUIRED' => l.error_PROFILE_REQUIRED,
+  'WEIGHT_REQUIRED' => l.error_WEIGHT_REQUIRED,
+  'BODY_FAT_REQUIRED' => l.error_BODY_FAT_REQUIRED,
+  'MACROS_EXCEED_KCAL' => l.error_MACROS_EXCEED_KCAL,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

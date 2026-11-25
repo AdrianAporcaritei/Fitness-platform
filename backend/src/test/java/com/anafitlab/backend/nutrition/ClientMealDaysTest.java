@@ -150,6 +150,41 @@ class ClientMealDaysTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.errors[?(@.field=='" + field + "')].code").value(hasItem(code)));
 	}
 
+	private void target(String from, String to, int kcal) {
+		jdbc.update("""
+				INSERT INTO nutrition_target (client_id, valid_from, valid_to, kcal, protein_g, carbs_g, fat_g, origin)
+				VALUES (?, ?::date, ?::date, ?, 150.0, 200.5, 60.0, 'CALCULATED')""", client.getId(), from, to, kcal);
+	}
+
+	private void targetPlan() throws Exception {
+		String t = template(coach, 1);
+		saveDay(coach, t, 0, null);
+		assigned(coach, t, client, "2026-11-18", 10);
+		clock.set(Instant.parse("2026-11-18T09:00:00Z"));
+		target("2026-11-20", "2026-11-24", 2000);
+		target("2026-11-25", null, 2200);
+	}
+
+	@Test
+	void dayCarriesTargetValidOnDate() throws Exception {
+		targetPlan();
+		day(coach, client, "2026-11-19").andExpect(status().isOk()).andExpect(jsonPath("$.target").value(nullValue()));
+		day(coach, client, "2026-11-20").andExpect(jsonPath("$.target.kcal").value(2000))
+			.andExpect(jsonPath("$.target.proteinG").value(150.0))
+			.andExpect(jsonPath("$.target.carbsG").value(200.5))
+			.andExpect(jsonPath("$.target.fatG").value(60.0));
+		day(coach, client, "2026-11-24").andExpect(jsonPath("$.target.kcal").value(2000));
+		day(coach, client, "2026-11-25").andExpect(jsonPath("$.target.kcal").value(2200));
+	}
+
+	@Test
+	void clientSeesTargetOnDay() throws Exception {
+		targetPlan();
+		day(client, client, "2026-11-19").andExpect(jsonPath("$.target").value(nullValue()));
+		day(client, client, "2026-11-22").andExpect(jsonPath("$.target.kcal").value(2000));
+		day(client, client, "2026-11-26").andExpect(jsonPath("$.target.kcal").value(2200));
+	}
+
 	// ---- range
 
 	@Test

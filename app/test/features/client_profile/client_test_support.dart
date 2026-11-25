@@ -18,7 +18,13 @@ void clientRoutes(
   FakeHandler? goals,
   List<Map<String, dynamic>> measurements = const [],
   FakeHandler? measurementsHandler,
+  List<Map<String, dynamic>> targets = const [],
 }) {
+  api.on(
+    'GET',
+    '/clients/c1/nutrition-targets',
+    (_) => FakeResponse.json(200, targets),
+  );
   api.on(
     'GET',
     '/clients/c1/meal-plans',
@@ -66,6 +72,7 @@ Future<FakeApi> openClient(
   FakeHandler? goals,
   List<Map<String, dynamic>> measurements = const [],
   FakeHandler? measurementsHandler,
+  List<Map<String, dynamic>> targets = const [],
   void Function(FakeApi api)? more,
   Size? size,
   String locale = 'en',
@@ -85,6 +92,7 @@ Future<FakeApi> openClient(
       goals: goals,
       measurements: measurements,
       measurementsHandler: measurementsHandler,
+      targets: targets,
     );
     more?.call(api);
   },

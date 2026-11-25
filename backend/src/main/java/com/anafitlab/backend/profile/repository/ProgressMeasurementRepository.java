@@ -16,6 +16,12 @@ public interface ProgressMeasurementRepository extends JpaRepository<ProgressMea
 	List<ProgressMeasurement> findByClientIdAndMeasuredOnGreaterThanEqualOrderByMeasuredOnDescCreatedAtDesc(UUID clientId,
 			LocalDate from);
 
+	Optional<ProgressMeasurement> findFirstByClientIdAndWeightKgIsNotNullAndMeasuredOnLessThanEqualOrderByMeasuredOnDescCreatedAtDesc(
+			UUID clientId, LocalDate date);
+
+	Optional<ProgressMeasurement> findFirstByClientIdAndBodyFatPctIsNotNullAndMeasuredOnLessThanEqualOrderByMeasuredOnDescCreatedAtDesc(
+			UUID clientId, LocalDate date);
+
 	Optional<ProgressMeasurement> findByIdAndClientId(UUID id, UUID clientId);
 
 }

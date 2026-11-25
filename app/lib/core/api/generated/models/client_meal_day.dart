@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'client_meal_day_plan_status.dart';
+import 'day_target.dart';
 import 'meal.dart';
 import 'nutrients.dart';
 
@@ -30,6 +31,9 @@ abstract class ClientMealDay with _$ClientMealDay {
     required bool editable,
     required List<Meal> meals,
     required Nutrients totals,
+
+    /// The nutrition target in force on `date`; null when none covers it.
+    DayTarget? target,
   }) = _ClientMealDay;
   
   factory ClientMealDay.fromJson(Map<String, Object?> json) => _$ClientMealDayFromJson(json);

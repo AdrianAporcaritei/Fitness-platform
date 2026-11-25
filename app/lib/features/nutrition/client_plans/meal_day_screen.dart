@@ -144,7 +144,7 @@ class _Day extends ConsumerWidget {
       AsyncValue(:final value?) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DaySummaryCard(totals: value.totals),
+          DaySummaryCard(totals: value.totals, target: value.target),
           if (!value.editable) const _LockNote(),
           for (final meal in value.meals) ...[
             const SizedBox(height: 12),

@@ -78,6 +78,9 @@ class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, API + "/clients/*/meal-days/*/meals").hasRole("COACH")
 						.requestMatchers(HttpMethod.PATCH, API + "/clients/*/meals/*").hasRole("COACH")
 						.requestMatchers(HttpMethod.DELETE, API + "/clients/*/meals/*").hasRole("COACH")
+						.requestMatchers(HttpMethod.GET, API + "/clients/*/nutrition-targets").hasAnyRole("COACH", "CLIENT")
+						.requestMatchers(HttpMethod.POST, API + "/clients/*/nutrition-targets",
+								API + "/clients/*/nutrition-targets/preview").hasRole("COACH")
 						.anyRequest().authenticated())
 				.exceptionHandling(e -> e.authenticationEntryPoint(entryPoint).accessDeniedHandler(accessDeniedHandler))
 				.oauth2ResourceServer(o -> o.authenticationEntryPoint(entryPoint)

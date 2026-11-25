@@ -64,6 +64,10 @@ import '../models/measurement_request.dart';
 import '../models/move_plan_workout_request.dart';
 import '../models/muscle_group.dart';
 import '../models/my_coach_response.dart';
+import '../models/nutrition_calculation.dart';
+import '../models/nutrition_calculation_request.dart';
+import '../models/nutrition_target.dart';
+import '../models/nutrition_target_request.dart';
 import '../models/password_reset_confirm_request.dart';
 import '../models/password_reset_request.dart';
 import '../models/plan_workout.dart';
@@ -784,6 +788,32 @@ abstract class OpenapiClient {
   Future<void> deleteMeasurement({
     @Path('clientId') required String clientId,
     @Path('id') required String id,
+  });
+
+  /// Calculate a nutrition target without saving it.
+  ///
+  /// Callable by a coach with an ACTIVE relationship. Calculates kcal and macros from the client's profile (BMR formula chosen per client), latest weight and, for KATCH_MCARDLE and CUNNINGHAM, latest body fat, all on or before the client's today. Absent parameters default to the goal-based adjustment (newest ACTIVE goal: WEIGHT_LOSS -20, MUSCLE_GAIN +10, otherwise 0), 1.8 g/kg protein and 0.8 g/kg fat. The response returns the values used. Nothing is saved.
+  @POST('/clients/{clientId}/nutrition-targets/preview')
+  Future<NutritionCalculation> previewNutritionTarget({
+    @Path('clientId') required String clientId,
+    @Body() required NutritionCalculationRequest body,
+  });
+
+  /// Set the client's nutrition target.
+  ///
+  /// Callable by a coach with an ACTIVE relationship. The new target takes effect on the client's today and the caller becomes its author (`setBy`). A current target from an earlier day is closed the day before; a current target that already started today is replaced. Targets starting on or after the client's today (possible after a timezone change) are replaced, and the newest earlier target is closed the day before. With `calculation` the server recalculates (same errors as the preview) and stores the calculation; `origin` is CALCULATED when kcal, protein, carbs and fat equal the calculated values, otherwise MANUAL_OVERRIDE. Without `calculation` the target is a MANUAL_OVERRIDE. Hand-typed numbers need not satisfy 4P + 4C + 9F = kcal.
+  @POST('/clients/{clientId}/nutrition-targets')
+  Future<NutritionTarget> createNutritionTarget({
+    @Path('clientId') required String clientId,
+    @Body() required NutritionTargetRequest body,
+  });
+
+  /// The client's nutrition targets.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. All of the client's targets, whoever set them, newest `validFrom` first.
+  @GET('/clients/{clientId}/nutrition-targets')
+  Future<List<NutritionTarget>> listNutritionTargets({
+    @Path('clientId') required String clientId,
   });
 
   /// The foods the caller can see, paginated.

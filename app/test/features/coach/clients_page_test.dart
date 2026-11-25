@@ -306,6 +306,11 @@ void main() {
           );
           api.on(
             'GET',
+            '/clients/$id/nutrition-targets',
+            (_) => FakeResponse.json(200, <Object>[]),
+          );
+          api.on(
+            'GET',
             '/clients/$id/meal-plans',
             (_) => FakeResponse.json(200, <Object>[]),
           );
