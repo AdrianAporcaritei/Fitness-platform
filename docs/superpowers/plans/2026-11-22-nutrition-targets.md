@@ -417,3 +417,31 @@ if calc != null: calculationRows.insert(...)
   4. Switch the client's formula to Katch-McArdle without body fat → the message shows.
   5. At 390 px width, the calculator is full screen.
 - [ ] **Step 4:** After the user's OK, append verification notes (the counts, rulings, parked minors) to this plan. Commit: `docs: nutrition targets verification notes`.
+
+## Verification notes (2026-11-25)
+
+- Suites on 0086836: backend 911 tests, 0 failures; Flutter 1072 tests pass; `flutter analyze` clean.
+- Final whole-branch review (opus): ready after fixes, 0 Critical, 1 Important (I1: a failed re-preview left the old result on screen with Save disabled and no visible reason). Fixed in 0086836 with M1 (unused `findByClientIdAndValidToIsNull` removed), M2 (unused `WidgetRef` parameter removed) and M3 (`createNutritionTarget` description explains the replace/trim on save). Scoped re-review: all four addressed, no regressions.
+- Browser check by the user against the five-step walkthrough: OK.
+
+### Rulings
+- `setBy` is an author object (`id`, `name`, `role`), as `Measurement.recordedBy`, instead of the spec's `setByName`.
+- The calculator's missing-data state shows hint text, not a link to the profile form.
+- Out-of-precision decimals (1.85 g/kg, 12.34 g) answer `OUT_OF_RANGE` on their field.
+- Saving deletes every target with `valid_from >= today` and closes the newest remaining one the day before (timezone move-back safe); the link row is locked first.
+- History rows exclude the current target (5 shown, 6 after Show all).
+- Save is disabled while a preview is pending, after a failed preview, or with invalid params.
+- Preview errors show inline with Retry, no SnackBar; save errors keep the SnackBar.
+- Invalidating every cached meal day after a save is acceptable.
+- The meal-day kcal unit is a separate muted text ("1850 / 2100 kcal").
+
+### Parked minors
+- A macro over by less than the rounding (250.04 g) shows red as "250 / 250 g"; kcal compares rounded values.
+- While a re-preview loads after an error, the old result shows briefly (Save stays disabled).
+- "Saved as set manually" can show when the coach types the calculated value back; the server stores CALCULATED.
+- A calculated kcal outside 800–6000 disables Save with the field's OUT_OF_RANGE message.
+- The save path checks ACTIVE + coach inline on the locked row instead of calling `ClientAccessPolicy`.
+- `adjustmentPct: 1.5` is coerced to 1 by Jackson (project-wide for Integer fields).
+- Test gaps: carbs zero boundary, age 100+, nested `calculation.*` ranges, meal-day invalidation, the RO date on the card, a day on/before today with a target, other-client isolation.
+- Docs polish: unit descriptions on calculation inputs, long yaml line, `ClientMealDay.target` not in `required`.
+- Romanian strings still need a native read.
