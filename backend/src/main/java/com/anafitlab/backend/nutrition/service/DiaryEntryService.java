@@ -15,10 +15,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.repository.AppUserRepository;
 import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
-import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.error.FieldValidationException.FieldViolation;
@@ -52,8 +52,6 @@ public class DiaryEntryService {
 	/** The most extras one day may hold. */
 	static final int MAX_ENTRIES = 60;
 
-	private final ClientAccessPolicy access;
-
 	private final DiaryWindow window;
 
 	private final AppUserRepository users;
@@ -77,11 +75,10 @@ public class DiaryEntryService {
 	@PersistenceContext
 	private EntityManager entityManager;
 
-	DiaryEntryService(ClientAccessPolicy access, DiaryWindow window, AppUserRepository users,
+	DiaryEntryService(DiaryWindow window, AppUserRepository users,
 			FoodDiaryRepository diaries, FoodDiaryEntryRepository entries, FoodRepository foods,
 			FoodListQuery foodQuery, RecipeRepository recipes, CoachClientRepository links, DiaryService day,
 			Clock clock) {
-		this.access = access;
 		this.window = window;
 		this.users = users;
 		this.diaries = diaries;
@@ -94,10 +91,17 @@ public class DiaryEntryService {
 		this.clock = clock;
 	}
 
+	/** Only the client writes their diary: any other caller, a coach included, gets 404 CLIENT_NOT_FOUND. */
+	private static void requireClient(CurrentUser caller, UUID clientId) {
+		if (caller.role() != Role.CLIENT || !caller.id().equals(clientId)) {
+			throw new ApiException(HttpStatus.NOT_FOUND, "CLIENT_NOT_FOUND");
+		}
+	}
+
 	@Transactional
 	public DiaryDayResponse add(CurrentUser caller, UUID clientId, LocalDate date, DiaryEntryRequest request,
 			String language) {
-		access.requireWriteAccess(caller, clientId);
+		requireClient(caller, clientId);
 		window.requireLoggable(clientId, date);
 		FoodDiary diary = lockedDiary(clientId, date, true);
 
@@ -164,7 +168,7 @@ public class DiaryEntryService {
 	@Transactional
 	public DiaryDayResponse patch(CurrentUser caller, UUID clientId, LocalDate date, UUID entryId,
 			DiaryEntryPatchRequest request, String language) {
-		access.requireWriteAccess(caller, clientId);
+		requireClient(caller, clientId);
 		window.requireLoggable(clientId, date);
 		if (request.isEmpty()) {
 			throw FieldValidationException.of("mealType", "REQUIRED");
@@ -184,7 +188,7 @@ public class DiaryEntryService {
 
 	@Transactional
 	public DiaryDayResponse delete(CurrentUser caller, UUID clientId, LocalDate date, UUID entryId, String language) {
-		access.requireWriteAccess(caller, clientId);
+		requireClient(caller, clientId);
 		window.requireLoggable(clientId, date);
 		entries.delete(lockedEntry(clientId, date, entryId));
 		return reply(caller, clientId, date, language);
@@ -194,7 +198,7 @@ public class DiaryEntryService {
 	@Transactional
 	public DiaryDayResponse saveNotes(CurrentUser caller, UUID clientId, LocalDate date, String notes,
 			String language) {
-		access.requireWriteAccess(caller, clientId);
+		requireClient(caller, clientId);
 		window.requireLoggable(clientId, date);
 		FoodDiary diary = lockedDiary(clientId, date, notes != null);
 		if (diary != null) {
@@ -274,7 +278,7 @@ public class DiaryEntryService {
 
 	private String foodName(UUID foodId, String language) {
 		FoodRef ref = foodQuery.findRefs(Set.of(foodId), language).get(foodId);
-		return ref.name();
+		return ref == null ? foods.findById(foodId).orElseThrow().getName() : ref.name();
 	}
 
 	private static void snapshotFood(FoodDiaryEntry entry, Food food, BigDecimal grams, BigDecimal portionCount) {

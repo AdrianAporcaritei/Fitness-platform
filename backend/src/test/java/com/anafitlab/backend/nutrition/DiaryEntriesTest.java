@@ -67,6 +67,9 @@ class DiaryEntriesTest extends IntegrationTestBase {
 	DataSource dataSource;
 
 	@Autowired
+	com.anafitlab.backend.nutrition.service.DiaryEntryService service;
+
+	@Autowired
 	ObjectMapper json;
 
 	@Autowired
@@ -300,10 +303,19 @@ class DiaryEntriesTest extends IntegrationTestBase {
 				"RECIPE_NOT_ALLOWED");
 		assertField(add("{\"mealType\":\"LUNCH\",\"recipeId\":\"" + otherRecipe + "\",\"servings\":1}"), "recipeId",
 				"RECIPE_NOT_ALLOWED");
+		String shared = recipe(coach, "SHARED_WITH_CLIENTS", coachFood);
+		String goneRecipe = recipe(coach, "SHARED_WITH_CLIENTS", coachFood);
+		jdbc.update("UPDATE recipe SET deleted_at = now() WHERE id = ?::uuid", goneRecipe);
+		assertField(add("{\"mealType\":\"LUNCH\",\"recipeId\":\"" + goneRecipe + "\",\"servings\":1}"),
+				"recipeId", "RECIPE_NOT_ALLOWED");
+		add("{\"mealType\":\"LUNCH\",\"recipeId\":\"" + shared + "\",\"servings\":1}")
+			.andExpect(status().isCreated());
 		add(foodBody("LUNCH", coachFood.getId(), "\"quantityG\":10")).andExpect(status().isCreated());
 
 		jdbc.update("UPDATE coach_client SET status = 'ENDED' WHERE client_id = ?", client.getId());
 		assertField(add(foodBody("LUNCH", coachFood.getId(), "\"quantityG\":10")), "foodId", "FOOD_NOT_ALLOWED");
+		assertField(add("{\"mealType\":\"LUNCH\",\"recipeId\":\"" + shared + "\",\"servings\":1}"), "recipeId",
+				"RECIPE_NOT_ALLOWED");
 		add(foodBody("LUNCH", library.getId(), "\"quantityG\":10")).andExpect(status().isCreated());
 		add(foodBody("LUNCH", own.getId(), "\"quantityG\":10")).andExpect(status().isCreated());
 	}
@@ -461,6 +473,52 @@ class DiaryEntriesTest extends IntegrationTestBase {
 			assertCode(deleteEntry(actor, TODAY, id), 403, "FORBIDDEN");
 			assertCode(notes(actor, TODAY, "{\"notes\":\"x\"}"), 403, "FORBIDDEN");
 		}
+	}
+
+	@Test
+	void serviceRejectsActiveCoach() {
+		var asCoach = new com.anafitlab.backend.common.security.CurrentUser(coach.getId(), Role.COACH);
+		var request = new com.anafitlab.backend.nutrition.dto.DiaryNotesRequest("x");
+		org.assertj.core.api.Assertions
+			.assertThatThrownBy(() -> service.saveNotes(asCoach, client.getId(), java.time.LocalDate.parse(TODAY),
+					request.notes(), "en"))
+			.isInstanceOfSatisfying(com.anafitlab.backend.common.error.ApiException.class,
+					e -> assertThat(e.code()).isEqualTo("CLIENT_NOT_FOUND"));
+	}
+
+	@Test
+	void lockedRecipeEntries() throws Exception {
+		Food f = food(coach, "Oats", "100.0");
+		for (String how : List.of("unshare", "delete", "ended")) {
+			jdbc.update("DELETE FROM food_diary");
+			jdbc.update("UPDATE coach_client SET status = 'ACTIVE' WHERE client_id = ?", client.getId());
+			loggedIds.clear();
+			String recipe = recipe(coach, "SHARED_WITH_CLIENTS", f);
+			add("{\"mealType\":\"DINNER\",\"recipeId\":\"" + recipe + "\",\"servings\":1}")
+				.andExpect(status().isCreated());
+			String id = jdbc.queryForObject("SELECT id::text FROM food_diary_entry", String.class);
+			switch (how) {
+				case "unshare" -> jdbc.update("UPDATE recipe SET visibility = 'PRIVATE' WHERE id = ?::uuid", recipe);
+				case "delete" -> jdbc.update("UPDATE recipe SET deleted_at = now() WHERE id = ?::uuid", recipe);
+				default -> jdbc.update("UPDATE coach_client SET status = 'ENDED' WHERE client_id = ?", client.getId());
+			}
+			day(TODAY).andExpect(jsonPath("$.extras[0].editable").value(false));
+			assertCode(patchEntry(client, TODAY, id, "{\"servings\":2}"), 409, "DIARY_ENTRY_LOCKED");
+			patchEntry(client, TODAY, id, "{\"mealType\":\"LUNCH\"}").andExpect(status().isOk())
+				.andExpect(jsonPath("$.extras[0].mealType").value("LUNCH"));
+			assertField(add("{\"mealType\":\"LUNCH\",\"recipeId\":\"" + recipe + "\",\"servings\":1}"), "recipeId",
+					"RECIPE_NOT_ALLOWED");
+		}
+	}
+
+	@Test
+	void lockedCoachFoodAfterEnded() throws Exception {
+		Food f = food(coach, "Apple", "50.0");
+		String id = addFood("SNACK", f, "100");
+		jdbc.update("UPDATE coach_client SET status = 'ENDED' WHERE client_id = ?", client.getId());
+		day(TODAY).andExpect(jsonPath("$.extras[0].editable").value(false));
+		assertCode(patchEntry(client, TODAY, id, "{\"quantityG\":10}"), 409, "DIARY_ENTRY_LOCKED");
+		patchEntry(client, TODAY, id, "{\"mealType\":\"LUNCH\"}").andExpect(status().isOk());
 	}
 
 	@Test
