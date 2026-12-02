@@ -4897,6 +4897,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a measurement in Progress'**
   String get nutritionTargetHintProgress;
+
+  /// No description provided for @diaryBreakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get diaryBreakfast;
+
+  /// No description provided for @diaryLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get diaryLunch;
+
+  /// No description provided for @diaryDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get diaryDinner;
+
+  /// No description provided for @diarySnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get diarySnack;
+
+  /// No description provided for @diaryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get diaryAdd;
+
+  /// No description provided for @diaryChangeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Change amount'**
+  String get diaryChangeAmount;
+
+  /// No description provided for @diaryMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to…'**
+  String get diaryMoveTo;
+
+  /// No description provided for @diaryDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get diaryDelete;
+
+  /// No description provided for @diaryPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned {kcal} kcal'**
+  String diaryPlanned(int kcal);
+
+  /// No description provided for @diaryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This day can no longer be changed'**
+  String get diaryLocked;
+
+  /// No description provided for @diaryFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'You can log this day once it starts'**
+  String get diaryFuture;
+
+  /// No description provided for @diaryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the day'**
+  String get diaryNote;
+
+  /// No description provided for @diaryServings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} servings'**
+  String diaryServings(String count);
+
+  /// No description provided for @diaryPortions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} portions · {grams} g'**
+  String diaryPortions(String count, String grams);
+
+  /// No description provided for @diaryPortionUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'portions'**
+  String get diaryPortionUnit;
 }
 
 class _AppLocalizationsDelegate

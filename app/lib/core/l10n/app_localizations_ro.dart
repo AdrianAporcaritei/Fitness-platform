@@ -2702,4 +2702,55 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get nutritionTargetHintProgress => 'Adaugă o măsurătoare în Progres';
+
+  @override
+  String get diaryBreakfast => 'Mic dejun';
+
+  @override
+  String get diaryLunch => 'Prânz';
+
+  @override
+  String get diaryDinner => 'Cină';
+
+  @override
+  String get diarySnack => 'Gustare';
+
+  @override
+  String get diaryAdd => 'Adaugă';
+
+  @override
+  String get diaryChangeAmount => 'Schimbă cantitatea';
+
+  @override
+  String get diaryMoveTo => 'Mută la…';
+
+  @override
+  String get diaryDelete => 'Șterge';
+
+  @override
+  String diaryPlanned(int kcal) {
+    return 'Planificat $kcal kcal';
+  }
+
+  @override
+  String get diaryLocked => 'Această zi nu mai poate fi modificată';
+
+  @override
+  String get diaryFuture => 'Poți completa ziua când începe';
+
+  @override
+  String get diaryNote => 'Nota zilei';
+
+  @override
+  String diaryServings(String count) {
+    return '$count porții de rețetă';
+  }
+
+  @override
+  String diaryPortions(String count, String grams) {
+    return '$count porții · $grams g';
+  }
+
+  @override
+  String get diaryPortionUnit => 'porții';
 }

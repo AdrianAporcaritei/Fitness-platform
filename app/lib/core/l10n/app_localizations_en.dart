@@ -2673,4 +2673,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nutritionTargetHintProgress => 'Add a measurement in Progress';
+
+  @override
+  String get diaryBreakfast => 'Breakfast';
+
+  @override
+  String get diaryLunch => 'Lunch';
+
+  @override
+  String get diaryDinner => 'Dinner';
+
+  @override
+  String get diarySnack => 'Snack';
+
+  @override
+  String get diaryAdd => 'Add';
+
+  @override
+  String get diaryChangeAmount => 'Change amount';
+
+  @override
+  String get diaryMoveTo => 'Move to…';
+
+  @override
+  String get diaryDelete => 'Delete';
+
+  @override
+  String diaryPlanned(int kcal) {
+    return 'Planned $kcal kcal';
+  }
+
+  @override
+  String get diaryLocked => 'This day can no longer be changed';
+
+  @override
+  String get diaryFuture => 'You can log this day once it starts';
+
+  @override
+  String get diaryNote => 'Note for the day';
+
+  @override
+  String diaryServings(String count) {
+    return '$count servings';
+  }
+
+  @override
+  String diaryPortions(String count, String grams) {
+    return '$count portions · $grams g';
+  }
+
+  @override
+  String get diaryPortionUnit => 'portions';
 }

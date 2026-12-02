@@ -21,7 +21,7 @@ void _profileRoutes(FakeApi api) {
     '$own/measurements',
     (_) => FakeResponse.json(200, measurementListJson([])),
   );
-  // The meals page loads the week and today's day (none planned).
+  // The meals page loads the week and today's diary (no plan).
   api.on(
     'GET',
     '$own/meal-days',
@@ -29,8 +29,11 @@ void _profileRoutes(FakeApi api) {
   );
   api.on(
     'GET',
-    '$own/meal-days/2026-11-18',
-    (_) => FakeResponse.problem(404, 'MEAL_DAY_NOT_FOUND'),
+    '$own/diary/2026-11-18',
+    (_) => FakeResponse.json(
+      200,
+      diaryDayJson(date: '2026-11-18', today: '2026-11-18'),
+    ),
   );
   // Home loads today's workouts.
   api.on(
@@ -162,7 +165,8 @@ void main() {
       t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       2,
     );
-    expect(find.text('No meal plan for this day'), findsOneWidget);
+    // Today's diary, open for logging.
+    expect(find.byKey(const Key('diary-add-BREAKFAST')), findsOneWidget);
   });
 
   testWidgets('mealsPageLinksToMyFoods', (t) async {

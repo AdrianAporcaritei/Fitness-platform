@@ -6,6 +6,7 @@ import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 import 'client_meal_day_support.dart';
+import 'diary_day_support.dart';
 
 // The signed-in test client's id (userJson).
 const _me = '11111111-1111-1111-1111-111111111111';
@@ -17,24 +18,30 @@ void _routes(FakeApi api) {
     '/clients/$_me/meal-days',
     (_) => FakeResponse.json(200, mealDayRangeJson()),
   );
-  onMealDays(
+  onDiaryDays(
     api,
     _me,
-    (r) => FakeResponse.json(
-      200,
-      clientMealDayJson(
-        date: r.uri.path.split('/').last,
-        meals: [mealJson(name: 'Breakfast bowl')],
+    diaryFromMealDays(
+      (r) => FakeResponse.json(
+        200,
+        clientMealDayJson(
+          date: r.uri.path.split('/').last,
+          meals: [mealJson(name: 'Breakfast bowl')],
+        ),
       ),
+      loggable: true,
     ),
   );
 }
 
 void main() {
-  testWidgets('keepsMyFoodsAndOpensToday', (t) async {
+  testWidgets('keepsMyFoodsAndOpensTodaysDiary', (t) async {
     final api = await pumpClientApp(t, location: '/meals', setup: _routes);
     expect(find.text('My foods'), findsOneWidget);
-    expect(lastMealDayRequested(api), '2026-11-18');
+    expect(lastDiaryDayRequested(api), '2026-11-18');
+    expect(find.text('Breakfast bowl'), findsOneWidget);
+    expect(find.byKey(const Key('diary-add-SNACK')), findsOneWidget);
+    expect(find.byKey(const Key('diary-note')), findsOneWidget);
     await t.tap(find.text('My foods'));
     await t.pumpAndSettle();
     expect(currentLocation(t), '/meals/foods');
@@ -46,7 +53,7 @@ void main() {
       location: '/meals?date=2026-11-19',
       setup: _routes,
     );
-    expect(lastMealDayRequested(api), '2026-11-19');
+    expect(lastDiaryDayRequested(api), '2026-11-19');
   });
 
   testWidgets('invalidDateFallsBackToToday', (t) async {
@@ -55,7 +62,7 @@ void main() {
       location: '/meals?date=2026-02-31',
       setup: _routes,
     );
-    expect(lastMealDayRequested(api), '2026-11-18');
+    expect(lastDiaryDayRequested(api), '2026-11-18');
   });
 
   testWidgets('selectingADayUpdatesTheUrl', (t) async {

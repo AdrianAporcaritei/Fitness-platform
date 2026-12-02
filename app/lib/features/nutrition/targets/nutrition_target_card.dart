@@ -7,6 +7,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../client_profile/section_card.dart';
 import '../client_plans/client_meal_plans_repository.dart';
+import '../diary/diary_repository.dart';
 import '../foods/nutrition_format.dart';
 import 'manual_target_dialog.dart';
 import 'nutrition_targets_repository.dart';
@@ -38,9 +39,12 @@ class NutritionTargetCard extends ConsumerWidget {
     final saved = await show(context, clientId);
     if (!saved) return;
     container.invalidate(nutritionTargetsProvider(clientId));
-    // Meal days show the target; the family is keyed by (client, date), so
-    // every loaded day is reloaded.
-    container.invalidate(clientMealDayProvider);
+    // Meal and diary days show the target; the families are keyed by
+    // (client, date), so every loaded day is reloaded.
+    container
+      ..invalidate(clientMealDayProvider)
+      ..invalidate(diaryDayProvider)
+      ..invalidate(diaryRangeProvider);
   }
 
   @override
@@ -63,13 +67,11 @@ class NutritionTargetCard extends ConsumerWidget {
                 runSpacing: 8,
                 children: [
                   FilledButton(
-                    onPressed: () =>
-                        _open(context, showTargetCalculatorDialog),
+                    onPressed: () => _open(context, showTargetCalculatorDialog),
                     child: Text(l.nutritionTargetCalculate),
                   ),
                   OutlinedButton(
-                    onPressed: () =>
-                        _open(context, showManualTargetDialog),
+                    onPressed: () => _open(context, showManualTargetDialog),
                     child: Text(l.nutritionTargetSetManually),
                   ),
                 ],

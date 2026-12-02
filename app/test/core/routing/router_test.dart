@@ -504,8 +504,11 @@ void main() {
           );
           api.on(
             'GET',
-            '/clients/c1/meal-days/2026-11-04',
-            (_) => FakeResponse.problem(404, 'MEAL_DAY_NOT_FOUND'),
+            '/clients/c1/diary/2026-11-04',
+            (_) => FakeResponse.json(
+              200,
+              diaryDayJson(date: '2026-11-04', loggable: false),
+            ),
           );
         },
       );

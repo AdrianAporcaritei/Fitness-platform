@@ -93,8 +93,11 @@ Future<FakeApi> _pump(
     );
     api.on(
       'GET',
-      '/clients/$_client/meal-days/2026-10-11',
-      (_) => FakeResponse.problem(404, 'MEAL_DAY_NOT_FOUND'),
+      '/clients/$_client/diary/2026-10-11',
+      (_) => FakeResponse.json(
+        200,
+        diaryDayJson(date: '2026-10-11', today: '2026-10-11', loggable: false),
+      ),
     );
     api.on(
       'GET',
