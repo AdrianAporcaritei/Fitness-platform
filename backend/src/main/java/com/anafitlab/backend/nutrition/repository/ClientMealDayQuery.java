@@ -1,5 +1,6 @@
 package com.anafitlab.backend.nutrition.repository;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -44,6 +45,35 @@ public class ClientMealDayQuery {
 			result.computeIfAbsent(rs.getObject("meal_plan_id", UUID.class), k -> new HashMap<>())
 				.put(rs.getInt("day_index"), new Nutrients(rs.getBigDecimal("kcal"), rs.getBigDecimal("protein"),
 						rs.getBigDecimal("carbs"), rs.getBigDecimal("fat"), rs.getBigDecimal("fibre")));
+		});
+		return result;
+	}
+
+	/**
+	 * The totals of the ticked meals of the plans by date (plan start plus day index), within the range: the sum of
+	 * the items that are not removed, zero for a ticked meal without items. Dates without a ticked meal are absent.
+	 */
+	public Map<LocalDate, Nutrients> tickedTotals(Collection<UUID> planIds, LocalDate from, LocalDate to) {
+		Map<LocalDate, Nutrients> result = new HashMap<>();
+		if (planIds.isEmpty()) {
+			return result;
+		}
+		jdbc.query("""
+				SELECT p.start_date + d.day_index AS date,
+				       COALESCE(SUM(i.kcal), 0.0) AS kcal, COALESCE(SUM(i.protein_g), 0.0) AS protein,
+				       COALESCE(SUM(i.carbs_g), 0.0) AS carbs, COALESCE(SUM(i.fat_g), 0.0) AS fat,
+				       COALESCE(SUM(i.fibre_g), 0.0) AS fibre
+				FROM meal m
+				JOIN meal_plan_day d ON d.id = m.meal_plan_day_id
+				JOIN meal_plan p ON p.id = d.meal_plan_id
+				LEFT JOIN meal_item i ON i.meal_id = m.id AND i.is_removed = false
+				WHERE p.id IN (:planIds) AND m.eaten_at IS NOT NULL
+				  AND p.start_date + d.day_index BETWEEN :from AND :to
+				GROUP BY p.start_date + d.day_index
+				""", new MapSqlParameterSource("planIds", planIds).addValue("from", from).addValue("to", to), rs -> {
+			result.put(rs.getObject("date", LocalDate.class), new Nutrients(rs.getBigDecimal("kcal"),
+					rs.getBigDecimal("protein"), rs.getBigDecimal("carbs"), rs.getBigDecimal("fat"),
+					rs.getBigDecimal("fibre")));
 		});
 		return result;
 	}

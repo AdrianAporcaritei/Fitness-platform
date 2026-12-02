@@ -14,6 +14,8 @@ public interface FoodDiaryEntryRepository extends JpaRepository<FoodDiaryEntry, 
 
 	List<FoodDiaryEntry> findByDiaryIdOrderByMealTypeAscPositionAscLoggedAtAsc(UUID diaryId);
 
+	List<FoodDiaryEntry> findByDiaryIdIn(java.util.Collection<UUID> diaryIds);
+
 	long countByDiaryId(UUID diaryId);
 
 	/** The highest position in a meal type of a diary, or -1 when it has none. */
