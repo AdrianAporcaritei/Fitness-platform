@@ -95,6 +95,7 @@ public class MealPlanResponses {
 		MealResponse meal(Meal meal) {
 			String time = meal.getTimeOfDay() == null ? null : meal.getTimeOfDay().format(HH_MM);
 			return new MealResponse(meal.getId(), meal.getMealType(), meal.getName(), time,
+					meal.getEatenAt(),
 					meal.getItems().stream().map(this::item).toList(),
 					nutrients(MealPlanCalculator.totals(meal.getItems())));
 		}
