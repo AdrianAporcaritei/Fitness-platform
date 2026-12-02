@@ -68,7 +68,7 @@ Meal replies (`Meal` in `ClientMealDay`) gain `eatenAt: date-time|null` (require
 
 Errors:
 
-- 400 `VALIDATION_FAILED`: REQUIRED / OUT_OF_RANGE / INVALID per field; both or neither of `foodId`/`recipeId` (`foodId` INVALID); both or neither amount (`quantityG` INVALID); `portionCount` on a food without a portion size (`portionCount` INVALID); amount field of the wrong kind (INVALID); a food or recipe the client may not use (`foodId` FOOD_NOT_ALLOWED / `recipeId` RECIPE_NOT_ALLOWED, the 6b field codes); notes over 1000 (`notes` OUT_OF_RANGE); empty patch (`mealType` REQUIRED). MALFORMED_REQUEST for a bad UUID/date.
+- 400 `VALIDATION_FAILED`: REQUIRED / OUT_OF_RANGE per field; both `foodId` and `recipeId` (`foodId` ONE_FIELD), neither (`foodId` REQUIRED); both amounts (`portionCount` ONE_AMOUNT), no food amount (`quantityG` REQUIRED); `portionCount` on a food without a portion size (`portionCount` NO_PORTION); an amount field of the wrong kind (that field NOT_ALLOWED); a food or recipe the client may not use (`foodId` FOOD_NOT_ALLOWED / `recipeId` RECIPE_NOT_ALLOWED, the 6b field codes); notes over 1000 (`notes` OUT_OF_RANGE); empty patch (`mealType` REQUIRED). MALFORMED_REQUEST for a bad UUID/date.
 - 403 `FORBIDDEN`: a coach or admin writes; admin reads.
 - 404: `CLIENT_NOT_FOUND` (no access), `DIARY_ENTRY_NOT_FOUND` (not on that client and date), `MEAL_NOT_FOUND` (not a meal of the client's plan copy on that date).
 - 409: `DAY_NOT_LOGGABLE` (date outside today−7…today), `RELATIONSHIP_NOT_ACTIVE` (tick without ACTIVE relationship with the plan's coach), `DIARY_DAY_FULL` (61st extra), `DIARY_ENTRY_LOCKED` (amount change on an entry whose source is gone or not allowed).
