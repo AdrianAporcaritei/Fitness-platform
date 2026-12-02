@@ -5884,6 +5884,462 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/diary/{date}:
+    get:
+      operationId: getDiaryDay
+      summary: One day of the food diary.
+      description: >-
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship; any date. Combines the plan day (if any), the ticked meals, the extras, the notes and the totals eaten and planned.
+      tags: [food-diary]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        '200':
+          description: The day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryDay'
+        '400':
+          description: MALFORMED_REQUEST (clientId is not a UUID or date is not yyyy-MM-dd).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/diary:
+    get:
+      operationId: listDiaryDays
+      summary: Daily eaten totals over a date range.
+      description: >-
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship. With neither `from` nor `to` the range is Monday to Sunday of the client's today. Only one of them is a 400 (REQUIRED on the missing one). The range is at most 62 days inclusive. `days` holds only the dates that have a diary row or a ticked meal, ascending.
+      tags: [food-diary]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          required: false
+          description: First date of the range, as yyyy-MM-dd. Send together with `to`.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+        - name: to
+          in: query
+          required: false
+          description: Last date of the range (inclusive), as yyyy-MM-dd. Send together with `from`.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        '200':
+          description: The range.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryRange'
+        '400':
+          description: VALIDATION_FAILED (`from` or `to` REQUIRED when only the other is sent; `to` OUT_OF_RANGE when before `from` or the range is over 62 days) or MALFORMED_REQUEST (clientId is not a UUID or a date is not yyyy-MM-dd).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/diary/{date}/entries:
+    post:
+      operationId: addDiaryEntry
+      summary: Log an extra food or recipe.
+      description: >-
+        Client only. Needs `today - 7 <= date <= today` (DAY_NOT_LOGGABLE otherwise). Returns the whole day. The entry stores a snapshot of the nutrients and the name in the client's language. At most 60 extras per day. Exactly one of `foodId`/`recipeId`; for a food exactly one of `quantityG`/`portionCount`; for a recipe `servings`.
+      tags: [food-diary]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiaryEntryRequest'
+      responses:
+        '201':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryDay'
+        '400':
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (REQUIRED / OUT_OF_RANGE / INVALID per field; `foodId` INVALID when both or neither of foodId/recipeId; `quantityG` INVALID when both or neither amount; `portionCount` INVALID on a food without a portion size; INVALID for an amount field of the wrong kind; `foodId` FOOD_NOT_ALLOWED; `recipeId` RECIPE_NOT_ALLOWED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Coach and ADMIN accounts cannot write (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: DAY_NOT_LOGGABLE (date outside today-7 to today) or DIARY_DAY_FULL (the 61st extra).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/diary/{date}/entries/{entryId}:
+    patch:
+      operationId: patchDiaryEntry
+      summary: Change an extra.
+      description: >-
+        Client only. Needs `today - 7 <= date <= today` (DAY_NOT_LOGGABLE otherwise). Returns the whole day. Any of `mealType`, `quantityG`, `portionCount`, `servings` (at least one). An amount change recalculates the snapshot from the current source; moving to another meal type always works and appends at the end of that type.
+      tags: [food-diary]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiaryEntryPatchRequest'
+      responses:
+        '200':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryDay'
+        '400':
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (empty patch, `mealType` REQUIRED; amount field of the wrong kind INVALID; grams and portions together `quantityG` INVALID; `portionCount` INVALID on a food without a portion size; OUT_OF_RANGE; `foodId` FOOD_NOT_ALLOWED; `recipeId` RECIPE_NOT_ALLOWED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Coach and ADMIN accounts cannot write (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND or DIARY_ENTRY_NOT_FOUND (not on that client and date).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: DAY_NOT_LOGGABLE or DIARY_ENTRY_LOCKED (amount change on an entry whose source is gone or no longer allowed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteDiaryEntry
+      summary: Delete an extra.
+      description: >-
+        Client only. Needs `today - 7 <= date <= today` (DAY_NOT_LOGGABLE otherwise). Returns the whole day.
+      tags: [food-diary]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryDay'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID or date is not yyyy-MM-dd).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Coach and ADMIN accounts cannot write (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND or DIARY_ENTRY_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: DAY_NOT_LOGGABLE.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/diary/{date}/notes:
+    put:
+      operationId: saveDiaryNotes
+      summary: Save the day's notes.
+      description: >-
+        Client only. Needs `today - 7 <= date <= today` (DAY_NOT_LOGGABLE otherwise). Returns the whole day. Notes are trimmed; blank or null clears them.
+      tags: [food-diary]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiaryNotesRequest'
+      responses:
+        '200':
+          description: The updated day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryDay'
+        '400':
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (`notes` OUT_OF_RANGE over 1000 characters).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Coach and ADMIN accounts cannot write (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: DAY_NOT_LOGGABLE.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/meal-days/{date}/meals/{mealId}/eaten:
+    put:
+      operationId: setMealEaten
+      summary: Tick or untick a meal as eaten.
+      description: >-
+        Client only. Sets `eatenAt` to now (UTC) or clears it, on a meal of the client's plan copy on that date. Needs the client's current relationship to be ACTIVE with the plan's coach. The 6b edit window does not apply. Ticking an already ticked meal keeps its time. Returns the whole diary day.
+      tags: [food-diary]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+        - name: mealId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealEatenRequest'
+      responses:
+        '200':
+          description: The updated diary day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryDay'
+        '400':
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (`eaten` REQUIRED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Coach and ADMIN accounts cannot write (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND or MEAL_NOT_FOUND (not a meal of the plan copy of that client on that date).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: RELATIONSHIP_NOT_ACTIVE (no ACTIVE relationship with the coach of the plan).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /clients/{clientId}/meals/{id}:
     patch:
       operationId: updateClientMeal
@@ -6815,7 +7271,7 @@ components:
             $ref: '#/components/schemas/MealItemIngredient'
     Meal:
       type: object
-      required: [id, mealType, name, timeOfDay, items, totals]
+      required: [id, mealType, name, timeOfDay, eatenAt, items, totals]
       properties:
         id:
           type: string
@@ -6827,6 +7283,10 @@ components:
         timeOfDay:
           type: [string, 'null']
           description: HH:mm.
+        eatenAt:
+          type: [string, 'null']
+          format: date-time
+          description: Set only on client plan copies; null on templates and when not ticked.
         items:
           type: array
           items:
@@ -8298,6 +8758,179 @@ components:
           type: number
         fatG:
           type: number
+    DiaryEntry:
+      type: object
+      required: [id, mealType, kind, foodId, recipeId, name, quantityG, portionCount, servings, nutrients, editable, loggedAt]
+      description: An extra food or recipe the client logged, with a nutrient snapshot taken at logging time.
+      properties:
+        id:
+          type: string
+          format: uuid
+        mealType:
+          $ref: '#/components/schemas/MealType'
+        kind:
+          $ref: '#/components/schemas/MealItemKind'
+        foodId:
+          type: [string, 'null']
+          format: uuid
+          description: Informative link; null for a recipe entry or after the food was deleted.
+        recipeId:
+          type: [string, 'null']
+          format: uuid
+          description: Informative link; null for a food entry or after the recipe was deleted.
+        name:
+          type: string
+          description: Name snapshot in the client's language at logging time.
+        quantityG:
+          type: [number, 'null']
+          description: Grams (FOOD only).
+        portionCount:
+          type: [number, 'null']
+          description: Portions (FOOD only, when entered as portions).
+        servings:
+          type: [number, 'null']
+          description: Servings (RECIPE only).
+        nutrients:
+          $ref: '#/components/schemas/Nutrients'
+        editable:
+          type: boolean
+          description: False when the source is gone or no longer allowed, so the amount cannot change.
+        loggedAt:
+          type: string
+          format: date-time
+    DiaryEntryRequest:
+      type: object
+      required: [mealType]
+      description: >-
+        Exactly one of `foodId` / `recipeId`. For a food, exactly one of `quantityG` (1-5000) / `portionCount` (0.25-50, only for foods with a portion size).
+        For a recipe, `servings` (0.25-20) is required; `quantityG` and `portionCount` are not allowed.
+      properties:
+        mealType:
+          $ref: '#/components/schemas/MealType'
+        foodId:
+          type: [string, 'null']
+          format: uuid
+        recipeId:
+          type: [string, 'null']
+          format: uuid
+        quantityG:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5000
+        portionCount:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 50
+        servings:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 20
+    DiaryEntryPatchRequest:
+      type: object
+      description: >-
+        At least one field. Amount fields must match the entry kind; `quantityG` and `portionCount` are mutually exclusive.
+      properties:
+        mealType:
+          $ref: '#/components/schemas/MealType'
+        quantityG:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5000
+        portionCount:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 50
+        servings:
+          type: [number, 'null']
+          minimum: 0.25
+          maximum: 20
+    DiaryNotesRequest:
+      type: object
+      required: [notes]
+      properties:
+        notes:
+          type: [string, 'null']
+          maxLength: 1000
+          description: Trimmed; blank or null clears the notes.
+    MealEatenRequest:
+      type: object
+      required: [eaten]
+      properties:
+        eaten:
+          type: boolean
+    DiaryTotals:
+      type: object
+      required: [eaten, planned]
+      properties:
+        eaten:
+          $ref: '#/components/schemas/Nutrients'
+          description: Non-removed items of ticked meals on the date plus the extras.
+        planned:
+          oneOf:
+            - $ref: '#/components/schemas/Nutrients'
+            - type: 'null'
+          description: The plan day totals; null without a plan day.
+    DiaryDay:
+      type: object
+      required: [date, today, loggable, mealDay, extras, notes, totals, target]
+      properties:
+        date:
+          type: string
+          format: date
+        today:
+          type: string
+          format: date
+          description: The client's today.
+        loggable:
+          type: boolean
+          description: True when the caller is the client and `today - 7 <= date <= today`.
+        mealDay:
+          oneOf:
+            - $ref: '#/components/schemas/ClientMealDay'
+            - type: 'null'
+          description: The plan day; null when no plan day is visible on that date.
+        extras:
+          type: array
+          description: Ordered by meal type (BREAKFAST, LUNCH, DINNER, SNACK) then position.
+          items:
+            $ref: '#/components/schemas/DiaryEntry'
+        notes:
+          type: [string, 'null']
+        totals:
+          $ref: '#/components/schemas/DiaryTotals'
+        target:
+          oneOf:
+            - $ref: '#/components/schemas/DayTarget'
+            - type: 'null'
+          description: The nutrition target in force on `date`; null when none covers it.
+    DiaryDaySummary:
+      type: object
+      required: [date, eaten, target]
+      properties:
+        date:
+          type: string
+          format: date
+        eaten:
+          $ref: '#/components/schemas/Nutrients'
+        target:
+          oneOf:
+            - $ref: '#/components/schemas/DayTarget'
+            - type: 'null'
+    DiaryRange:
+      type: object
+      required: [from, to, days]
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        days:
+          type: array
+          description: Only dates with a diary row or a ticked meal, ascending.
+          items:
+            $ref: '#/components/schemas/DiaryDaySummary'
     Problem:
       type: object
       required: [type, title, status, code]

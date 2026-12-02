@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$Meal {
 
  String get id; MealType get mealType; String? get name;/// HH:mm.
- String? get timeOfDay; List<MealItem> get items; Nutrients get totals;
+ String? get timeOfDay;/// Set only on client plan copies; null on templates and when not ticked.
+ DateTime? get eatenAt; List<MealItem> get items; Nutrients get totals;
 /// Create a copy of Meal
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $MealCopyWith<Meal> get copyWith => _$MealCopyWithImpl<Meal>(this as Meal, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Meal;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Meal&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.mealType, _this.mealType) || other.mealType == _this.mealType)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.timeOfDay, _this.timeOfDay) || other.timeOfDay == _this.timeOfDay)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.totals, _this.totals) || other.totals == _this.totals));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Meal&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.mealType, _this.mealType) || other.mealType == _this.mealType)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.timeOfDay, _this.timeOfDay) || other.timeOfDay == _this.timeOfDay)&&(identical(other.eatenAt, _this.eatenAt) || other.eatenAt == _this.eatenAt)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.totals, _this.totals) || other.totals == _this.totals));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Meal;
-  return Object.hash(runtimeType,_this.id,_this.mealType,_this.name,_this.timeOfDay,const DeepCollectionEquality().hash(_this.items),_this.totals);
+  return Object.hash(runtimeType,_this.id,_this.mealType,_this.name,_this.timeOfDay,_this.eatenAt,const DeepCollectionEquality().hash(_this.items),_this.totals);
 }
 
 @override
 String toString() {
   final _this = this as Meal;
-  return 'Meal(id: ${_this.id}, mealType: ${_this.mealType}, name: ${_this.name}, timeOfDay: ${_this.timeOfDay}, items: ${_this.items}, totals: ${_this.totals})';
+  return 'Meal(id: ${_this.id}, mealType: ${_this.mealType}, name: ${_this.name}, timeOfDay: ${_this.timeOfDay}, eatenAt: ${_this.eatenAt}, items: ${_this.items}, totals: ${_this.totals})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $MealCopyWith<$Res>  {
   factory $MealCopyWith(Meal value, $Res Function(Meal) _then) = _$MealCopyWithImpl;
 @useResult
 $Res call({
- String id, MealType mealType, String? name, String? timeOfDay, List<MealItem> items, Nutrients totals
+ String id, MealType mealType, String? name, String? timeOfDay, DateTime? eatenAt, List<MealItem> items, Nutrients totals
 });
 
 
@@ -72,13 +73,14 @@ class _$MealCopyWithImpl<$Res>
 
 /// Create a copy of Meal
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? mealType = null,Object? name = freezed,Object? timeOfDay = freezed,Object? items = null,Object? totals = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? mealType = null,Object? name = freezed,Object? timeOfDay = freezed,Object? eatenAt = freezed,Object? items = null,Object? totals = null,}) {
   return _then(Meal(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,mealType: null == mealType ? _self.mealType : mealType // ignore: cast_nullable_to_non_nullable
 as MealType,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,timeOfDay: freezed == timeOfDay ? _self.timeOfDay : timeOfDay // ignore: cast_nullable_to_non_nullable
-as String?,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as String?,eatenAt: freezed == eatenAt ? _self.eatenAt : eatenAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<MealItem>,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
 as Nutrients,
   ));
@@ -174,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  MealType mealType,  String? name,  String? timeOfDay,  List<MealItem> items,  Nutrients totals)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  MealType mealType,  String? name,  String? timeOfDay,  DateTime? eatenAt,  List<MealItem> items,  Nutrients totals)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Meal() when $default != null:
-return $default(_that.id,_that.mealType,_that.name,_that.timeOfDay,_that.items,_that.totals);case _:
+return $default(_that.id,_that.mealType,_that.name,_that.timeOfDay,_that.eatenAt,_that.items,_that.totals);case _:
   return orElse();
 
 }
@@ -195,10 +197,10 @@ return $default(_that.id,_that.mealType,_that.name,_that.timeOfDay,_that.items,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  MealType mealType,  String? name,  String? timeOfDay,  List<MealItem> items,  Nutrients totals)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  MealType mealType,  String? name,  String? timeOfDay,  DateTime? eatenAt,  List<MealItem> items,  Nutrients totals)  $default,) {final _that = this;
 switch (_that) {
 case _Meal():
-return $default(_that.id,_that.mealType,_that.name,_that.timeOfDay,_that.items,_that.totals);case _:
+return $default(_that.id,_that.mealType,_that.name,_that.timeOfDay,_that.eatenAt,_that.items,_that.totals);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -215,10 +217,10 @@ return $default(_that.id,_that.mealType,_that.name,_that.timeOfDay,_that.items,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  MealType mealType,  String? name,  String? timeOfDay,  List<MealItem> items,  Nutrients totals)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  MealType mealType,  String? name,  String? timeOfDay,  DateTime? eatenAt,  List<MealItem> items,  Nutrients totals)?  $default,) {final _that = this;
 switch (_that) {
 case _Meal() when $default != null:
-return $default(_that.id,_that.mealType,_that.name,_that.timeOfDay,_that.items,_that.totals);case _:
+return $default(_that.id,_that.mealType,_that.name,_that.timeOfDay,_that.eatenAt,_that.items,_that.totals);case _:
   return null;
 
 }
@@ -230,7 +232,7 @@ return $default(_that.id,_that.mealType,_that.name,_that.timeOfDay,_that.items,_
 @JsonSerializable()
 
 class _Meal implements Meal {
-  const _Meal({required this.id, required this.mealType, required this.name, required this.timeOfDay, required  List<MealItem> items, required this.totals}): _items = items;
+  const _Meal({required this.id, required this.mealType, required this.name, required this.timeOfDay, required this.eatenAt, required  List<MealItem> items, required this.totals}): _items = items;
   factory _Meal.fromJson(Map<String, dynamic> json) => _$MealFromJson(json);
 
 @override final  String id;
@@ -238,6 +240,8 @@ class _Meal implements Meal {
 @override final  String? name;
 /// HH:mm.
 @override final  String? timeOfDay;
+/// Set only on client plan copies; null on templates and when not ticked.
+@override final  DateTime? eatenAt;
  final  List<MealItem> _items;
 @override List<MealItem> get items {
   if (_items is EqualUnmodifiableListView) return _items;
@@ -260,18 +264,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Meal&&(identical(other.id, id) || other.id == id)&&(identical(other.mealType, mealType) || other.mealType == mealType)&&(identical(other.name, name) || other.name == name)&&(identical(other.timeOfDay, timeOfDay) || other.timeOfDay == timeOfDay)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totals, totals) || other.totals == totals));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Meal&&(identical(other.id, id) || other.id == id)&&(identical(other.mealType, mealType) || other.mealType == mealType)&&(identical(other.name, name) || other.name == name)&&(identical(other.timeOfDay, timeOfDay) || other.timeOfDay == timeOfDay)&&(identical(other.eatenAt, eatenAt) || other.eatenAt == eatenAt)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totals, totals) || other.totals == totals));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,mealType,name,timeOfDay,const DeepCollectionEquality().hash(_items),totals);
+    return Object.hash(runtimeType,id,mealType,name,timeOfDay,eatenAt,const DeepCollectionEquality().hash(_items),totals);
 }
 
 @override
 String toString() {
-    return 'Meal(id: $id, mealType: $mealType, name: $name, timeOfDay: $timeOfDay, items: $items, totals: $totals)';
+    return 'Meal(id: $id, mealType: $mealType, name: $name, timeOfDay: $timeOfDay, eatenAt: $eatenAt, items: $items, totals: $totals)';
 }
 
 
@@ -282,7 +286,7 @@ abstract mixin class _$MealCopyWith<$Res> implements $MealCopyWith<$Res> {
   factory _$MealCopyWith(_Meal value, $Res Function(_Meal) _then) = __$MealCopyWithImpl;
 @override @useResult
 $Res call({
- String id, MealType mealType, String? name, String? timeOfDay, List<MealItem> items, Nutrients totals
+ String id, MealType mealType, String? name, String? timeOfDay, DateTime? eatenAt, List<MealItem> items, Nutrients totals
 });
 
 
@@ -299,13 +303,14 @@ class __$MealCopyWithImpl<$Res>
 
 /// Create a copy of Meal
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? mealType = null,Object? name = freezed,Object? timeOfDay = freezed,Object? items = null,Object? totals = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? mealType = null,Object? name = freezed,Object? timeOfDay = freezed,Object? eatenAt = freezed,Object? items = null,Object? totals = null,}) {
   return _then(_Meal(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,mealType: null == mealType ? _self.mealType : mealType // ignore: cast_nullable_to_non_nullable
 as MealType,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,timeOfDay: freezed == timeOfDay ? _self.timeOfDay : timeOfDay // ignore: cast_nullable_to_non_nullable
-as String?,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as String?,eatenAt: freezed == eatenAt ? _self.eatenAt : eatenAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<MealItem>,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
 as Nutrients,
   ));
