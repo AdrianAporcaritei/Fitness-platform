@@ -83,6 +83,7 @@ class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, API + "/clients/*/diary/*/entries").hasRole("CLIENT")
 						.requestMatchers(API + "/clients/*/diary/*/entries/*", API + "/clients/*/diary/*/notes")
 							.hasRole("CLIENT")
+						.requestMatchers(HttpMethod.PUT, API + "/clients/*/meal-days/*/meals/*/eaten").hasRole("CLIENT")
 						.requestMatchers(HttpMethod.GET, API + "/clients/*/nutrition-targets").hasAnyRole("COACH", "CLIENT")
 						.requestMatchers(HttpMethod.POST, API + "/clients/*/nutrition-targets",
 								API + "/clients/*/nutrition-targets/preview").hasRole("COACH")
