@@ -2481,6 +2481,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get error_MEAL_NOT_FOUND => 'Această masă nu mai există.';
 
   @override
+  String get error_DAY_NOT_LOGGABLE => 'Această zi nu mai poate fi completată.';
+
+  @override
+  String get error_DIARY_DAY_FULL => 'Ziua are deja 60 de extra.';
+
+  @override
+  String get error_DIARY_ENTRY_LOCKED =>
+      'Alimentul sau rețeta nu mai e disponibilă, deci cantitatea nu se mai poate schimba.';
+
+  @override
+  String get error_DIARY_ENTRY_NOT_FOUND => 'Această intrare nu mai există.';
+
+  @override
   String get error_MEAL_ITEM_PLANNED =>
       'Face parte din plan. Scoate-l în loc să-l ștergi.';
 

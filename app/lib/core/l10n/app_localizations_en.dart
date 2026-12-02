@@ -2452,6 +2452,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_MEAL_NOT_FOUND => 'This meal no longer exists.';
 
   @override
+  String get error_DAY_NOT_LOGGABLE => 'This day can\'t be logged.';
+
+  @override
+  String get error_DIARY_DAY_FULL => 'This day already has 60 extras.';
+
+  @override
+  String get error_DIARY_ENTRY_LOCKED =>
+      'This food or recipe is no longer available, so its amount can\'t change.';
+
+  @override
+  String get error_DIARY_ENTRY_NOT_FOUND => 'This entry no longer exists.';
+
+  @override
   String get error_MEAL_ITEM_PLANNED =>
       'This is part of the plan. Remove it instead.';
 

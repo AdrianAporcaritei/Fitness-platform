@@ -4520,6 +4520,30 @@ abstract class AppLocalizations {
   /// **'This meal no longer exists.'**
   String get error_MEAL_NOT_FOUND;
 
+  /// No description provided for @error_DAY_NOT_LOGGABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'This day can\'t be logged.'**
+  String get error_DAY_NOT_LOGGABLE;
+
+  /// No description provided for @error_DIARY_DAY_FULL.
+  ///
+  /// In en, this message translates to:
+  /// **'This day already has 60 extras.'**
+  String get error_DIARY_DAY_FULL;
+
+  /// No description provided for @error_DIARY_ENTRY_LOCKED.
+  ///
+  /// In en, this message translates to:
+  /// **'This food or recipe is no longer available, so its amount can\'t change.'**
+  String get error_DIARY_ENTRY_LOCKED;
+
+  /// No description provided for @error_DIARY_ENTRY_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry no longer exists.'**
+  String get error_DIARY_ENTRY_NOT_FOUND;
+
   /// No description provided for @error_MEAL_ITEM_PLANNED.
   ///
   /// In en, this message translates to:
