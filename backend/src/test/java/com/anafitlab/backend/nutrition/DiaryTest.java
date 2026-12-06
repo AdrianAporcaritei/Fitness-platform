@@ -279,6 +279,28 @@ class DiaryTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void mealsTickableNeedsLoggablePlanDayAndActiveCoach() throws Exception {
+		plan(food(coach, "A", "100.0"));
+		// 2026-11-23: the plan day 11-18 is 5 days back, outside the 6b edit window but loggable.
+		clock.set(Instant.parse("2026-11-23T09:00:00Z"));
+		day(client, "2026-11-18").andExpect(jsonPath("$.mealsTickable").value(true))
+			.andExpect(jsonPath("$.mealDay.editable").value(false));
+		day(coach, "2026-11-18").andExpect(jsonPath("$.mealsTickable").value(false));
+		// No plan day on that date.
+		day(client, "2026-11-22").andExpect(jsonPath("$.mealsTickable").value(false));
+		jdbc.update("UPDATE coach_client SET status = 'PAUSED' WHERE client_id = ?", client.getId());
+		day(client, "2026-11-18").andExpect(jsonPath("$.mealsTickable").value(false));
+		jdbc.update("UPDATE coach_client SET status = 'ENDED', ended_at = now() WHERE client_id = ?",
+				client.getId());
+		day(client, "2026-11-18").andExpect(jsonPath("$.mealsTickable").value(false));
+		jdbc.update("UPDATE coach_client SET status = 'ACTIVE', ended_at = NULL WHERE client_id = ?",
+				client.getId());
+		// 8 days back: no longer loggable.
+		clock.set(Instant.parse("2026-11-26T09:00:00Z"));
+		day(client, "2026-11-18").andExpect(jsonPath("$.mealsTickable").value(false));
+	}
+
+	@Test
 	void loggableWindow() throws Exception {
 		day(client, "2026-11-18").andExpect(jsonPath("$.loggable").value(true));
 		day(client, "2026-11-11").andExpect(jsonPath("$.loggable").value(true));

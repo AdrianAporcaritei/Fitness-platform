@@ -84,6 +84,14 @@ public class ClientMealEditGuard {
 		return allowed && !date.isBefore(windowStart(caller, today));
 	}
 
+	/** Whether the client's current relationship is ACTIVE with the coach of their plan {@code planId}; never throws. */
+	public boolean clientRelationshipActive(UUID clientId, UUID planId) {
+		return plans.findById(planId)
+			.filter(plan -> plan.getClientId() != null && plan.getClientId().equals(clientId))
+			.filter(this::clientRelationshipActive)
+			.isPresent();
+	}
+
 	private static LocalDate windowStart(CurrentUser caller, LocalDate today) {
 		return caller.role() == Role.CLIENT ? today.minusDays(1) : today;
 	}

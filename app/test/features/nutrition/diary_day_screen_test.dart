@@ -17,6 +17,7 @@ const _entries = '/clients/$_client/diary/$_today/entries';
 Map<String, dynamic> _diary({
   String date = _today,
   bool loggable = true,
+  bool? mealsTickable,
   Map<String, dynamic>? mealDay,
   List<Map<String, dynamic>> extras = const [],
   String? notes,
@@ -24,6 +25,7 @@ Map<String, dynamic> _diary({
   date: date,
   today: _today,
   loggable: loggable,
+  mealsTickable: mealsTickable,
   mealDay: mealDay,
   extras: extras,
   notes: notes,
@@ -703,7 +705,7 @@ void main() {
     });
 
     testWidgets('tickErrorRollsBackWithSnackbar', (t) async {
-      await _pump(
+      final api = await _pump(
         t,
         _diary(mealDay: _plannedDay(editable: true)),
         handlers: (api) => api.on(
@@ -712,16 +714,30 @@ void main() {
           (_) => FakeResponse.problem(409, 'RELATIONSHIP_NOT_ACTIVE'),
         ),
       );
+      final before = api.count('GET', '/clients/$_client/diary/$_today');
       await t.tap(tick());
       await t.pumpAndSettle();
       expect(ticked(t), isFalse);
       expect(find.byType(SnackBar), findsOneWidget);
+      // The day reloads so the checkbox follows the server.
+      expect(api.count('GET', '/clients/$_client/diary/$_today'), before + 1);
     });
 
     testWidgets('tickDisabledWithoutActiveCoach', (t) async {
-      await _pump(t, _diary(mealDay: _plannedDay()));
+      await _pump(
+        t,
+        _diary(mealDay: _plannedDay(editable: true), mealsTickable: false),
+      );
       expect(t.widget<Checkbox>(tick()).onChanged, isNull);
       expect(find.text('Ticking meals needs an active coach'), findsOneWidget);
+    });
+
+    testWidgets('tickEnabledOnADayOlderThanYesterdayWithoutHint', (t) async {
+      // 6b says not editable (outside its window); ticking is still allowed.
+      await _pump(t, _diary(mealDay: _plannedDay(), mealsTickable: true));
+      expect(t.widget<Checkbox>(tick()).onChanged, isNotNull);
+      expect(find.text('Ticking meals needs an active coach'), findsNothing);
+      expect(find.text("This day can't be changed."), findsOneWidget);
     });
 
     testWidgets('lockedDayShowsReadOnlyTickInsteadOfCheckbox', (t) async {
@@ -788,6 +804,11 @@ void main() {
       expect(dot(t, '2026-11-17'), AppTokens.accent);
       expect(dot(t, '2026-11-18'), AppTokens.success);
       expect(dot(t, '2026-11-19'), isNull);
+    });
+
+    testWidgets('noDotWhenNothingWasEaten', (t) async {
+      await pumpCoach(t, days: {'2026-11-16': 0}, targetKcal: 2000);
+      expect(dot(t, '2026-11-16'), isNull);
     });
 
     testWidgets('noDotWithoutTarget', (t) async {

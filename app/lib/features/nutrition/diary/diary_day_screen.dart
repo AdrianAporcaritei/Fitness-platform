@@ -148,7 +148,7 @@ class _DiaryDayScreenState extends ConsumerState<DiaryDayScreen> {
 /// 10 % of the target kcal, accent (amber) otherwise.
 Map<DateTime, Color> _dots(DiaryRange? range) => {
   for (final d in range?.days ?? const <DiaryDaySummary>[])
-    if (d.target case final target?)
+    if (d.target case final target? when d.eaten.kcal > 0)
       dateOnly(d.date): (d.eaten.kcal - target.kcal).abs() <= 0.10 * target.kcal
           ? AppTokens.success
           : AppTokens.accent,
@@ -166,6 +166,7 @@ const _reloadCodes = {
   'DAY_NOT_LOGGABLE',
   'DIARY_ENTRY_NOT_FOUND',
   'DIARY_ENTRY_LOCKED',
+  'RELATIONSHIP_NOT_ACTIVE',
 };
 
 class _Day extends ConsumerStatefulWidget {
@@ -236,9 +237,9 @@ class _DayState extends ConsumerState<_Day> {
         ? (date.isAfter(today) ? l.diaryFuture : l.diaryLocked)
         : null;
     final sections = _sections(day, loggable);
-    // Ticking needs an active coach, which the plan day's editable flag
-    // tells (write access, own plan, inside the window).
-    final tickNeedsCoach = loggable && mealDay != null && !planEditable;
+    // Ticking has its own flag: the server lets a client tick any loggable
+    // plan day while the coach relationship is ACTIVE, past the 6b window.
+    final tickNeedsCoach = loggable && mealDay != null && !day.mealsTickable;
     final eatenTick = widget.asCoach || !loggable
         ? EatenTick.readOnly
         : EatenTick.checkbox;
@@ -274,7 +275,7 @@ class _DayState extends ConsumerState<_Day> {
                   meal: meal,
                   editable: planEditable,
                   eatenTick: eatenTick,
-                  onEaten: planEditable && loggable
+                  onEaten: day.mealsTickable
                       ? (eaten) => _tick(day, meal, eaten)
                       : null,
                 ),

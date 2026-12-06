@@ -10,6 +10,7 @@ _DiaryDay _$DiaryDayFromJson(Map<String, dynamic> json) => _DiaryDay(
   date: DateTime.parse(json['date'] as String),
   today: DateTime.parse(json['today'] as String),
   loggable: json['loggable'] as bool,
+  mealsTickable: json['mealsTickable'] as bool,
   mealDay: json['mealDay'] == null
       ? null
       : ClientMealDay.fromJson(json['mealDay'] as Map<String, dynamic>),
@@ -27,6 +28,7 @@ Map<String, dynamic> _$DiaryDayToJson(_DiaryDay instance) => <String, dynamic>{
   'date': instance.date.toIso8601String(),
   'today': instance.today.toIso8601String(),
   'loggable': instance.loggable,
+  'mealsTickable': instance.mealsTickable,
   'mealDay': instance.mealDay?.toJson(),
   'extras': instance.extras.map((e) => e.toJson()).toList(),
   'notes': instance.notes,

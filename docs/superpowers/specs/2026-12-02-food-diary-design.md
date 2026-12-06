@@ -50,7 +50,7 @@ All dates are `yyyy-MM-dd` path or query strings. Writes answer with the whole `
 
 `DiaryDay` (all fields required, nullable where noted):
 
-- `date`, `today` (client's today), `loggable` (caller is the client and `today − 7 ≤ date ≤ today`);
+- `date`, `today` (client's today), `loggable` (caller is the client and `today − 7 ≤ date ≤ today`), `mealsTickable` (caller is the client, the date is loggable, the day has a plan, and the client's current relationship is ACTIVE with that plan's coach);
 - `mealDay`: the existing `ClientMealDay` or null when no plan day is visible on that date;
 - `extras`: list of `DiaryEntry`, ordered by meal type (BREAKFAST, LUNCH, DINNER, SNACK) then `position`;
 - `notes`: string or null;

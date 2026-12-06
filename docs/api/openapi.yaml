@@ -8872,7 +8872,7 @@ components:
           description: The plan day totals; null without a plan day.
     DiaryDay:
       type: object
-      required: [date, today, loggable, mealDay, extras, notes, totals, target]
+      required: [date, today, loggable, mealsTickable, mealDay, extras, notes, totals, target]
       properties:
         date:
           type: string
@@ -8884,6 +8884,9 @@ components:
         loggable:
           type: boolean
           description: True when the caller is the client and `today - 7 <= date <= today`.
+        mealsTickable:
+          type: boolean
+          description: True when the caller is the client, the date is loggable, the day has a plan, and the client's current relationship is ACTIVE with that plan's coach.
         mealDay:
           oneOf:
             - $ref: '#/components/schemas/ClientMealDay'

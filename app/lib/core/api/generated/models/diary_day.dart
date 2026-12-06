@@ -23,6 +23,9 @@ abstract class DiaryDay with _$DiaryDay {
     /// True when the caller is the client and `today - 7 <= date <= today`.
     required bool loggable,
 
+    /// True when the caller is the client, the date is loggable, the day has a plan, and the client's current relationship is ACTIVE with that plan's coach.
+    required bool mealsTickable,
+
     /// The plan day; null when no plan day is visible on that date.
     required ClientMealDay? mealDay,
 

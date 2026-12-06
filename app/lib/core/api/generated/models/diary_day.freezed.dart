@@ -18,7 +18,8 @@ mixin _$DiaryDay {
 
  DateTime get date;/// The client's today.
  DateTime get today;/// True when the caller is the client and `today - 7 <= date <= today`.
- bool get loggable;/// The plan day; null when no plan day is visible on that date.
+ bool get loggable;/// True when the caller is the client, the date is loggable, the day has a plan, and the client's current relationship is ACTIVE with that plan's coach.
+ bool get mealsTickable;/// The plan day; null when no plan day is visible on that date.
  ClientMealDay? get mealDay;/// Ordered by meal type (BREAKFAST, LUNCH, DINNER, SNACK) then position.
  List<DiaryEntry> get extras; String? get notes; DiaryTotals get totals;/// The nutrition target in force on `date`; null when none covers it.
  DayTarget? get target;
@@ -35,20 +36,20 @@ $DiaryDayCopyWith<DiaryDay> get copyWith => _$DiaryDayCopyWithImpl<DiaryDay>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as DiaryDay;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiaryDay&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.today, _this.today) || other.today == _this.today)&&(identical(other.loggable, _this.loggable) || other.loggable == _this.loggable)&&(identical(other.mealDay, _this.mealDay) || other.mealDay == _this.mealDay)&&const DeepCollectionEquality().equals(other.extras, _this.extras)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&(identical(other.totals, _this.totals) || other.totals == _this.totals)&&(identical(other.target, _this.target) || other.target == _this.target));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiaryDay&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.today, _this.today) || other.today == _this.today)&&(identical(other.loggable, _this.loggable) || other.loggable == _this.loggable)&&(identical(other.mealsTickable, _this.mealsTickable) || other.mealsTickable == _this.mealsTickable)&&(identical(other.mealDay, _this.mealDay) || other.mealDay == _this.mealDay)&&const DeepCollectionEquality().equals(other.extras, _this.extras)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&(identical(other.totals, _this.totals) || other.totals == _this.totals)&&(identical(other.target, _this.target) || other.target == _this.target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as DiaryDay;
-  return Object.hash(runtimeType,_this.date,_this.today,_this.loggable,_this.mealDay,const DeepCollectionEquality().hash(_this.extras),_this.notes,_this.totals,_this.target);
+  return Object.hash(runtimeType,_this.date,_this.today,_this.loggable,_this.mealsTickable,_this.mealDay,const DeepCollectionEquality().hash(_this.extras),_this.notes,_this.totals,_this.target);
 }
 
 @override
 String toString() {
   final _this = this as DiaryDay;
-  return 'DiaryDay(date: ${_this.date}, today: ${_this.today}, loggable: ${_this.loggable}, mealDay: ${_this.mealDay}, extras: ${_this.extras}, notes: ${_this.notes}, totals: ${_this.totals}, target: ${_this.target})';
+  return 'DiaryDay(date: ${_this.date}, today: ${_this.today}, loggable: ${_this.loggable}, mealsTickable: ${_this.mealsTickable}, mealDay: ${_this.mealDay}, extras: ${_this.extras}, notes: ${_this.notes}, totals: ${_this.totals}, target: ${_this.target})';
 }
 
 
@@ -59,7 +60,7 @@ abstract mixin class $DiaryDayCopyWith<$Res>  {
   factory $DiaryDayCopyWith(DiaryDay value, $Res Function(DiaryDay) _then) = _$DiaryDayCopyWithImpl;
 @useResult
 $Res call({
- DateTime date, DateTime today, bool loggable, ClientMealDay? mealDay, List<DiaryEntry> extras, String? notes, DiaryTotals totals, DayTarget? target
+ DateTime date, DateTime today, bool loggable, bool mealsTickable, ClientMealDay? mealDay, List<DiaryEntry> extras, String? notes, DiaryTotals totals, DayTarget? target
 });
 
 
@@ -76,11 +77,12 @@ class _$DiaryDayCopyWithImpl<$Res>
 
 /// Create a copy of DiaryDay
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? today = null,Object? loggable = null,Object? mealDay = freezed,Object? extras = null,Object? notes = freezed,Object? totals = null,Object? target = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? today = null,Object? loggable = null,Object? mealsTickable = null,Object? mealDay = freezed,Object? extras = null,Object? notes = freezed,Object? totals = null,Object? target = freezed,}) {
   return _then(DiaryDay(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,today: null == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
 as DateTime,loggable: null == loggable ? _self.loggable : loggable // ignore: cast_nullable_to_non_nullable
+as bool,mealsTickable: null == mealsTickable ? _self.mealsTickable : mealsTickable // ignore: cast_nullable_to_non_nullable
 as bool,mealDay: freezed == mealDay ? _self.mealDay : mealDay // ignore: cast_nullable_to_non_nullable
 as ClientMealDay?,extras: null == extras ? _self.extras : extras // ignore: cast_nullable_to_non_nullable
 as List<DiaryEntry>,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
@@ -204,10 +206,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime date,  DateTime today,  bool loggable,  ClientMealDay? mealDay,  List<DiaryEntry> extras,  String? notes,  DiaryTotals totals,  DayTarget? target)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime date,  DateTime today,  bool loggable,  bool mealsTickable,  ClientMealDay? mealDay,  List<DiaryEntry> extras,  String? notes,  DiaryTotals totals,  DayTarget? target)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DiaryDay() when $default != null:
-return $default(_that.date,_that.today,_that.loggable,_that.mealDay,_that.extras,_that.notes,_that.totals,_that.target);case _:
+return $default(_that.date,_that.today,_that.loggable,_that.mealsTickable,_that.mealDay,_that.extras,_that.notes,_that.totals,_that.target);case _:
   return orElse();
 
 }
@@ -225,10 +227,10 @@ return $default(_that.date,_that.today,_that.loggable,_that.mealDay,_that.extras
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime date,  DateTime today,  bool loggable,  ClientMealDay? mealDay,  List<DiaryEntry> extras,  String? notes,  DiaryTotals totals,  DayTarget? target)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime date,  DateTime today,  bool loggable,  bool mealsTickable,  ClientMealDay? mealDay,  List<DiaryEntry> extras,  String? notes,  DiaryTotals totals,  DayTarget? target)  $default,) {final _that = this;
 switch (_that) {
 case _DiaryDay():
-return $default(_that.date,_that.today,_that.loggable,_that.mealDay,_that.extras,_that.notes,_that.totals,_that.target);case _:
+return $default(_that.date,_that.today,_that.loggable,_that.mealsTickable,_that.mealDay,_that.extras,_that.notes,_that.totals,_that.target);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -245,10 +247,10 @@ return $default(_that.date,_that.today,_that.loggable,_that.mealDay,_that.extras
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime date,  DateTime today,  bool loggable,  ClientMealDay? mealDay,  List<DiaryEntry> extras,  String? notes,  DiaryTotals totals,  DayTarget? target)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime date,  DateTime today,  bool loggable,  bool mealsTickable,  ClientMealDay? mealDay,  List<DiaryEntry> extras,  String? notes,  DiaryTotals totals,  DayTarget? target)?  $default,) {final _that = this;
 switch (_that) {
 case _DiaryDay() when $default != null:
-return $default(_that.date,_that.today,_that.loggable,_that.mealDay,_that.extras,_that.notes,_that.totals,_that.target);case _:
+return $default(_that.date,_that.today,_that.loggable,_that.mealsTickable,_that.mealDay,_that.extras,_that.notes,_that.totals,_that.target);case _:
   return null;
 
 }
@@ -260,7 +262,7 @@ return $default(_that.date,_that.today,_that.loggable,_that.mealDay,_that.extras
 @JsonSerializable()
 
 class _DiaryDay implements DiaryDay {
-  const _DiaryDay({required this.date, required this.today, required this.loggable, required this.mealDay, required  List<DiaryEntry> extras, required this.notes, required this.totals, required this.target}): _extras = extras;
+  const _DiaryDay({required this.date, required this.today, required this.loggable, required this.mealsTickable, required this.mealDay, required  List<DiaryEntry> extras, required this.notes, required this.totals, required this.target}): _extras = extras;
   factory _DiaryDay.fromJson(Map<String, dynamic> json) => _$DiaryDayFromJson(json);
 
 @override final  DateTime date;
@@ -268,6 +270,8 @@ class _DiaryDay implements DiaryDay {
 @override final  DateTime today;
 /// True when the caller is the client and `today - 7 <= date <= today`.
 @override final  bool loggable;
+/// True when the caller is the client, the date is loggable, the day has a plan, and the client's current relationship is ACTIVE with that plan's coach.
+@override final  bool mealsTickable;
 /// The plan day; null when no plan day is visible on that date.
 @override final  ClientMealDay? mealDay;
 /// Ordered by meal type (BREAKFAST, LUNCH, DINNER, SNACK) then position.
@@ -297,18 +301,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiaryDay&&(identical(other.date, date) || other.date == date)&&(identical(other.today, today) || other.today == today)&&(identical(other.loggable, loggable) || other.loggable == loggable)&&(identical(other.mealDay, mealDay) || other.mealDay == mealDay)&&const DeepCollectionEquality().equals(other.extras, _extras)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.totals, totals) || other.totals == totals)&&(identical(other.target, target) || other.target == target));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiaryDay&&(identical(other.date, date) || other.date == date)&&(identical(other.today, today) || other.today == today)&&(identical(other.loggable, loggable) || other.loggable == loggable)&&(identical(other.mealsTickable, mealsTickable) || other.mealsTickable == mealsTickable)&&(identical(other.mealDay, mealDay) || other.mealDay == mealDay)&&const DeepCollectionEquality().equals(other.extras, _extras)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.totals, totals) || other.totals == totals)&&(identical(other.target, target) || other.target == target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,date,today,loggable,mealDay,const DeepCollectionEquality().hash(_extras),notes,totals,target);
+    return Object.hash(runtimeType,date,today,loggable,mealsTickable,mealDay,const DeepCollectionEquality().hash(_extras),notes,totals,target);
 }
 
 @override
 String toString() {
-    return 'DiaryDay(date: $date, today: $today, loggable: $loggable, mealDay: $mealDay, extras: $extras, notes: $notes, totals: $totals, target: $target)';
+    return 'DiaryDay(date: $date, today: $today, loggable: $loggable, mealsTickable: $mealsTickable, mealDay: $mealDay, extras: $extras, notes: $notes, totals: $totals, target: $target)';
 }
 
 
@@ -319,7 +323,7 @@ abstract mixin class _$DiaryDayCopyWith<$Res> implements $DiaryDayCopyWith<$Res>
   factory _$DiaryDayCopyWith(_DiaryDay value, $Res Function(_DiaryDay) _then) = __$DiaryDayCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime date, DateTime today, bool loggable, ClientMealDay? mealDay, List<DiaryEntry> extras, String? notes, DiaryTotals totals, DayTarget? target
+ DateTime date, DateTime today, bool loggable, bool mealsTickable, ClientMealDay? mealDay, List<DiaryEntry> extras, String? notes, DiaryTotals totals, DayTarget? target
 });
 
 
@@ -336,11 +340,12 @@ class __$DiaryDayCopyWithImpl<$Res>
 
 /// Create a copy of DiaryDay
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? today = null,Object? loggable = null,Object? mealDay = freezed,Object? extras = null,Object? notes = freezed,Object? totals = null,Object? target = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? today = null,Object? loggable = null,Object? mealsTickable = null,Object? mealDay = freezed,Object? extras = null,Object? notes = freezed,Object? totals = null,Object? target = freezed,}) {
   return _then(_DiaryDay(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,today: null == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
 as DateTime,loggable: null == loggable ? _self.loggable : loggable // ignore: cast_nullable_to_non_nullable
+as bool,mealsTickable: null == mealsTickable ? _self.mealsTickable : mealsTickable // ignore: cast_nullable_to_non_nullable
 as bool,mealDay: freezed == mealDay ? _self.mealDay : mealDay // ignore: cast_nullable_to_non_nullable
 as ClientMealDay?,extras: null == extras ? _self._extras : extras // ignore: cast_nullable_to_non_nullable
 as List<DiaryEntry>,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable

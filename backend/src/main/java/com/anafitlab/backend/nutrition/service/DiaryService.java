@@ -77,10 +77,12 @@ public class DiaryService {
 
 	private final DiaryWindow window;
 
+	private final ClientMealEditGuard editGuard;
+
 	DiaryService(ClientAccessPolicy access, ClientMealDayService mealDays, ClientMealPlanService plans,
 			ClientMealDayQuery mealQuery, FoodDiaryRepository diaries, FoodDiaryEntryRepository entries,
 			NutritionTargetRepository targets, FoodRepository foods, RecipeRepository recipes,
-			CoachClientRepository links, DiaryWindow window) {
+			CoachClientRepository links, DiaryWindow window, ClientMealEditGuard editGuard) {
 		this.access = access;
 		this.mealDays = mealDays;
 		this.plans = plans;
@@ -92,6 +94,7 @@ public class DiaryService {
 		this.recipes = recipes;
 		this.links = links;
 		this.window = window;
+		this.editGuard = editGuard;
 	}
 
 	@Transactional(readOnly = true)
@@ -112,8 +115,9 @@ public class DiaryService {
 					.map(DayTargetResponse::from)
 					.orElse(null);
 		boolean loggable = caller.role() == Role.CLIENT && DiaryWindow.loggable(today, date);
+		boolean mealsTickable = loggable && mealDay != null && editGuard.clientRelationshipActive(clientId, mealDay.planId());
 		return new DiaryDayResponse(date, today, loggable, mealDay, entryResponses(clientId, extras),
-				diary == null ? null : diary.getNotes(), totals, target);
+				diary == null ? null : diary.getNotes(), totals, target, mealsTickable);
 	}
 
 	/** Both dates null means Monday to Sunday of the client's today; only one of them is a validation error. */
