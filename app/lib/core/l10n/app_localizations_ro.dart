@@ -2742,6 +2742,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get diaryNote => 'Nota zilei';
 
   @override
+  String get diaryEaten => 'Mâncat';
+
+  @override
+  String get diaryTickNeedsCoach => 'Bifarea meselor cere un coach activ';
+
+  @override
   String diaryServings(String count) {
     return '$count porții de rețetă';
   }

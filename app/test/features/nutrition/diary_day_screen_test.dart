@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:ana_fit_lab/core/theme/tokens.dart';
 import 'package:ana_fit_lab/features/nutrition/diary/diary_day_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import 'client_meal_day_support.dart';
+import 'diary_day_support.dart';
 
 const _client = 'c1';
 const _today = '2026-11-18';
@@ -28,13 +32,15 @@ Map<String, dynamic> _diary({
       : (mealDay['totals'] as Map).cast<String, dynamic>(),
 );
 
-Map<String, dynamic> _plannedDay() => {
+Map<String, dynamic> _plannedDay({bool editable = false, String? eatenAt}) => {
   ...clientMealDayJson(
     date: _today,
+    editable: editable,
     meals: [
       mealJson(
         id: 'm1',
         name: 'Oat bowl',
+        eatenAt: eatenAt,
         items: [mealItemJson(foodName: 'Oats')],
       ),
       mealJson(
@@ -102,6 +108,7 @@ Future<FakeApi> _pump(
     '/clients/$_client/diary/$date',
     (_) => FakeResponse.json(200, day),
   );
+  if (asCoach) onDiaryRange(api, _client);
   _foodsAndRecipes(api);
   handlers?.call(api);
   await pumpMealDayWidget(
@@ -658,6 +665,155 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await t.pumpAndSettle();
       expect(_snack("This day can't be logged."), findsOneWidget);
+    });
+  });
+
+  group('eaten ticks', () {
+    const eaten = '/clients/$_client/meal-days/$_today/meals/m1/eaten';
+    Finder tick() => find.byKey(const Key('diary-eaten-m1'));
+    bool? ticked(WidgetTester t) => t.widget<Checkbox>(tick()).value;
+
+    testWidgets('tickUpdatesAtOnceAndSaves', (t) async {
+      final reply = Completer<void>();
+      final api = await _pump(
+        t,
+        _diary(mealDay: _plannedDay(editable: true)),
+        handlers: (api) => api.on('PUT', eaten, (_) async {
+          await reply.future;
+          return FakeResponse.json(
+            200,
+            _diary(
+              mealDay: _plannedDay(
+                editable: true,
+                eatenAt: '2026-11-18T08:00:00Z',
+              ),
+            ),
+          );
+        }),
+      );
+      expect(ticked(t), isFalse);
+      await t.tap(tick());
+      await t.pump();
+      // Before the server answered.
+      expect(ticked(t), isTrue);
+      reply.complete();
+      await t.pumpAndSettle();
+      expect(_body(api, 'PUT'), {'eaten': true});
+      expect(ticked(t), isTrue);
+    });
+
+    testWidgets('tickErrorRollsBackWithSnackbar', (t) async {
+      await _pump(
+        t,
+        _diary(mealDay: _plannedDay(editable: true)),
+        handlers: (api) => api.on(
+          'PUT',
+          eaten,
+          (_) => FakeResponse.problem(409, 'RELATIONSHIP_NOT_ACTIVE'),
+        ),
+      );
+      await t.tap(tick());
+      await t.pumpAndSettle();
+      expect(ticked(t), isFalse);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('tickDisabledWithoutActiveCoach', (t) async {
+      await _pump(t, _diary(mealDay: _plannedDay()));
+      expect(t.widget<Checkbox>(tick()).onChanged, isNull);
+      expect(find.text('Ticking meals needs an active coach'), findsOneWidget);
+    });
+
+    testWidgets('lockedDayShowsReadOnlyTickInsteadOfCheckbox', (t) async {
+      await _pump(
+        t,
+        _diary(
+          loggable: false,
+          mealDay: _plannedDay(eatenAt: '2026-11-18T08:00:00Z'),
+        ),
+      );
+      expect(tick(), findsNothing);
+      expect(find.byKey(const Key('diary-eaten-check-m1')), findsOneWidget);
+    });
+
+    testWidgets('coachSeesReadOnlyTickAndNoDiaryControls', (t) async {
+      await _pump(
+        t,
+        _diary(
+          loggable: false,
+          mealDay: _plannedDay(editable: true, eatenAt: '2026-11-18T08:00:00Z'),
+          extras: [_apple()],
+          notes: 'Felt hungry',
+        ),
+        asCoach: true,
+      );
+      expect(tick(), findsNothing);
+      expect(find.byKey(const Key('diary-eaten-check-m1')), findsOneWidget);
+      expect(find.byKey(const Key('diary-eaten-check-m2')), findsNothing);
+      expect(find.byKey(const Key('diary-add-SNACK')), findsNothing);
+      expect(find.byKey(const Key('diary-extra-menu-e1')), findsNothing);
+      expect(find.byKey(const Key('diary-note')), findsNothing);
+      expect(find.text('Felt hungry'), findsOneWidget);
+      // 6b editing of the plan stays on editable days.
+      expect(find.byType(PopupMenuButton<VoidCallback>), findsWidgets);
+    });
+  });
+
+  group('coach week dots', () {
+    Future<void> pumpCoach(
+      WidgetTester t, {
+      required Map<String, num> days,
+      num? targetKcal,
+    }) => _pump(
+      t,
+      _diary(),
+      asCoach: true,
+      handlers: (api) =>
+          onDiaryRange(api, _client, days: days, targetKcal: targetKcal),
+    );
+
+    Color? dot(WidgetTester t, String iso) {
+      final f = find.byKey(Key('week-dot-$iso'));
+      if (f.evaluate().isEmpty) return null;
+      return (t.widget<DecoratedBox>(f).decoration as BoxDecoration).color;
+    }
+
+    testWidgets('coachWeekStripDots', (t) async {
+      await pumpCoach(
+        t,
+        days: {'2026-11-16': 1900, '2026-11-17': 2300, '2026-11-18': 1800},
+        targetKcal: 2000,
+      );
+      expect(dot(t, '2026-11-16'), AppTokens.success);
+      expect(dot(t, '2026-11-17'), AppTokens.accent);
+      expect(dot(t, '2026-11-18'), AppTokens.success);
+      expect(dot(t, '2026-11-19'), isNull);
+    });
+
+    testWidgets('noDotWithoutTarget', (t) async {
+      await pumpCoach(t, days: {'2026-11-16': 1900});
+      expect(dot(t, '2026-11-16'), isNull);
+    });
+  });
+
+  group('review fixes', () {
+    testWidgets('entryLockedErrorReloadsDay', (t) async {
+      final api = await _pump(
+        t,
+        _diary(extras: [_apple()]),
+        handlers: (api) => api.on(
+          'PATCH',
+          '$_entries/e1',
+          (_) => FakeResponse.problem(409, 'DIARY_ENTRY_LOCKED'),
+        ),
+      );
+      final before = api.count('GET', '/clients/$_client/diary/$_today');
+      await _openMenu(t);
+      await t.tap(find.text('Move to…'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('diary-move-LUNCH')));
+      await t.pumpAndSettle();
+      expect(api.count('GET', '/clients/$_client/diary/$_today'), before + 1);
     });
   });
 }

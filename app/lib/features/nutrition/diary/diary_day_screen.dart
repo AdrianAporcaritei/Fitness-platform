@@ -73,6 +73,19 @@ class _DiaryDayScreenState extends ConsumerState<DiaryDayScreen> {
 
     final shownWeek =
         weekKey ?? (stripToday == null ? null : weekStart(stripToday));
+    // The coach's strip shows how close each day came to the target.
+    final dots = widget.asCoach && shownWeek != null
+        ? _dots(
+            ref
+                .watch(
+                  diaryRangeProvider((
+                    clientId: widget.clientId,
+                    weekStart: shownWeek,
+                  )),
+                )
+                .value,
+          )
+        : const <DateTime, Color>{};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -83,10 +96,14 @@ class _DiaryDayScreenState extends ConsumerState<DiaryDayScreen> {
             weekStart: shownWeek,
             selected: selected,
             today: stripToday,
-            plannedDates: {
-              for (final d in loadedRange?.days ?? const <MealDaySummary>[])
-                dateOnly(d.date),
-            },
+            plannedDates: widget.asCoach
+                ? const {}
+                : {
+                    for (final d
+                        in loadedRange?.days ?? const <MealDaySummary>[])
+                      dateOnly(d.date),
+                  },
+            dots: dots,
             onDateChanged: (d) {
               // Picking the date already in the URL won't rebuild with a new
               // date, so leave the browsed week here.
@@ -127,6 +144,16 @@ class _DiaryDayScreenState extends ConsumerState<DiaryDayScreen> {
   }
 }
 
+/// A dot per day with a target and data: green when the eaten kcal are within
+/// 10 % of the target kcal, accent (amber) otherwise.
+Map<DateTime, Color> _dots(DiaryRange? range) => {
+  for (final d in range?.days ?? const <DiaryDaySummary>[])
+    if (d.target case final target?)
+      dateOnly(d.date): (d.eaten.kcal - target.kcal).abs() <= 0.10 * target.kcal
+          ? AppTokens.success
+          : AppTokens.accent,
+};
+
 const _mealTypes = [
   MealType.breakfast,
   MealType.lunch,
@@ -135,7 +162,11 @@ const _mealTypes = [
 ];
 
 /// Diary writes whose error means the day on screen is out of date.
-const _reloadCodes = {'DAY_NOT_LOGGABLE', 'DIARY_ENTRY_NOT_FOUND'};
+const _reloadCodes = {
+  'DAY_NOT_LOGGABLE',
+  'DIARY_ENTRY_NOT_FOUND',
+  'DIARY_ENTRY_LOCKED',
+};
 
 class _Day extends ConsumerStatefulWidget {
   const _Day({
@@ -159,6 +190,20 @@ class _DayState extends ConsumerState<_Day> {
 
   ({String clientId, DateTime date}) get _key =>
       (clientId: widget.clientId, date: widget.date);
+
+  // Kept from the last dependency change: the note field saves while this
+  // state is going away, when the context can no longer be looked up.
+  late ProviderContainer _container;
+  late ScaffoldMessengerState _messenger;
+  late AppLocalizations _l;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _container = ProviderScope.containerOf(context, listen: false);
+    _messenger = ScaffoldMessenger.of(context);
+    _l = AppLocalizations.of(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,6 +236,12 @@ class _DayState extends ConsumerState<_Day> {
         ? (date.isAfter(today) ? l.diaryFuture : l.diaryLocked)
         : null;
     final sections = _sections(day, loggable);
+    // Ticking needs an active coach, which the plan day's editable flag
+    // tells (write access, own plan, inside the window).
+    final tickNeedsCoach = loggable && mealDay != null && !planEditable;
+    final eatenTick = widget.asCoach || !loggable
+        ? EatenTick.readOnly
+        : EatenTick.checkbox;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -205,6 +256,8 @@ class _DayState extends ConsumerState<_Day> {
             icon: date.isAfter(today) ? Icons.schedule : Icons.lock_outline,
             text: diaryLine,
           )
+        else if (tickNeedsCoach)
+          _MutedLine(icon: Icons.lock_outline, text: l.diaryTickNeedsCoach)
         else if (mealDay != null && !planEditable)
           const MealDayLockNote(),
         for (final s in sections) ...[
@@ -220,6 +273,10 @@ class _DayState extends ConsumerState<_Day> {
                   asCoach: widget.asCoach,
                   meal: meal,
                   editable: planEditable,
+                  eatenTick: eatenTick,
+                  onEaten: planEditable && loggable
+                      ? (eaten) => _tick(day, meal, eaten)
+                      : null,
                 ),
               for (final e in s.extras)
                 DiaryExtraRow(
@@ -303,7 +360,7 @@ class _DayState extends ConsumerState<_Day> {
           portionName: food.portionName,
           portionG: food.portionG?.toDouble(),
         );
-        if (amount == null) return;
+        if (amount == null || !mounted) return;
         request = DiaryEntryRequest(
           mealType: type,
           foodId: food.id,
@@ -312,7 +369,7 @@ class _DayState extends ConsumerState<_Day> {
         );
       case AddRecipe(:final recipe):
         final servings = await showServingsDialog(context);
-        if (servings == null) return;
+        if (servings == null || !mounted) return;
         request = DiaryEntryRequest(
           mealType: type,
           recipeId: recipe.id,
@@ -333,7 +390,7 @@ class _DayState extends ConsumerState<_Day> {
         initial: e.servings,
         confirmLabel: l.save,
       );
-      if (servings == null) return;
+      if (servings == null || !mounted) return;
       patch = DiaryEntryPatchRequest(servings: servings);
     } else {
       // The entry keeps no portion name; its portion size follows from the
@@ -351,7 +408,7 @@ class _DayState extends ConsumerState<_Day> {
         initialPortionCount: count,
         confirmLabel: l.save,
       );
-      if (amount == null) return;
+      if (amount == null || !mounted) return;
       patch = DiaryEntryPatchRequest(
         quantityG: amount.quantityG,
         portionCount: amount.portionCount,
@@ -379,7 +436,7 @@ class _DayState extends ConsumerState<_Day> {
         ],
       ),
     );
-    if (type == null) return;
+    if (type == null || !mounted) return;
     await _write(
       (repo) => repo.patchEntry(
         widget.clientId,
@@ -390,25 +447,49 @@ class _DayState extends ConsumerState<_Day> {
     );
   }
 
+  /// Ticks or unticks [meal] at once and saves; a failure restores [day].
+  Future<void> _tick(DiaryDay day, Meal meal, bool eaten) async {
+    final previous = _latest;
+    final plan = day.mealDay!;
+    setState(
+      () => _latest = day.copyWith(
+        mealDay: plan.copyWith(
+          meals: [
+            for (final m in plan.meals)
+              m.id == meal.id
+                  ? m.copyWith(eatenAt: eaten ? DateTime.now().toUtc() : null)
+                  : m,
+          ],
+        ),
+      ),
+    );
+    final ok = await _write(
+      (repo) => repo.setEaten(widget.clientId, widget.date, meal.id, eaten),
+    );
+    if (!ok && mounted) setState(() => _latest = previous);
+  }
+
   Future<void> _delete(DiaryEntry e) =>
       _write((repo) => repo.deleteEntry(widget.clientId, widget.date, e.id));
 
   void _saveNotes(String? notes) =>
       _write((repo) => repo.saveNotes(widget.clientId, widget.date, notes));
 
-  /// Runs a diary write and shows the day it returns. Errors show in a
-  /// snackbar; those meaning the day changed under us reload it.
-  Future<void> _write(
+  /// Runs a diary write and shows the day it returns; false when it failed.
+  /// Errors show in a snackbar; those meaning the day changed under us reload
+  /// it.
+  Future<bool> _write(
     Future<DiaryDay> Function(DiaryRepository repo) call,
   ) async {
-    final container = ProviderScope.containerOf(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final l = AppLocalizations.of(context);
+    final container = _container;
+    final messenger = _messenger;
+    final l = _l;
     final key = _key;
     try {
       final day = await call(container.read(diaryRepositoryProvider));
       container.invalidate(diaryRangeProvider);
       if (mounted) setState(() => _latest = day);
+      return true;
     } catch (e) {
       messenger
         ..hideCurrentSnackBar()
@@ -416,6 +497,7 @@ class _DayState extends ConsumerState<_Day> {
       if (e is ApiError && _reloadCodes.contains(e.code)) {
         container.invalidate(diaryDayProvider(key));
       }
+      return false;
     }
   }
 }

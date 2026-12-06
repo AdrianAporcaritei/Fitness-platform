@@ -4970,6 +4970,18 @@ abstract class AppLocalizations {
   /// **'Note for the day'**
   String get diaryNote;
 
+  /// No description provided for @diaryEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten'**
+  String get diaryEaten;
+
+  /// No description provided for @diaryTickNeedsCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticking meals needs an active coach'**
+  String get diaryTickNeedsCoach;
+
   /// No description provided for @diaryServings.
   ///
   /// In en, this message translates to:

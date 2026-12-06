@@ -16,6 +16,9 @@ import 'client_meal_plans_repository.dart';
 import 'meal_details_dialog.dart';
 import 'meal_item_sheet.dart';
 
+/// How a planned meal shows whether it was eaten.
+enum EatenTick { none, checkbox, readOnly }
+
 /// A planned meal of a client's day with its plan editing: on an [editable]
 /// day items open the item sheet and can be added; the coach also gets a
 /// menu to edit or delete the meal. Every write refreshes the meal day and
@@ -28,6 +31,8 @@ class PlannedMealCard extends StatelessWidget {
     required this.asCoach,
     required this.meal,
     required this.editable,
+    this.eatenTick = EatenTick.none,
+    this.onEaten,
   });
 
   final String clientId;
@@ -36,9 +41,15 @@ class PlannedMealCard extends StatelessWidget {
   final Meal meal;
   final bool editable;
 
+  /// How the meal's eaten state shows; [onEaten] is the tick's change
+  /// handler, null when ticking is not possible right now.
+  final EatenTick eatenTick;
+  final ValueChanged<bool>? onEaten;
+
   @override
   Widget build(BuildContext context) {
     return ClientMealCard(
+      eaten: _eaten(context),
       meal: meal,
       asCoach: asCoach,
       onItemTap: editable
@@ -58,6 +69,43 @@ class PlannedMealCard extends StatelessWidget {
             )
           : null,
     );
+  }
+
+  Widget? _eaten(BuildContext context) {
+    final ticked = meal.eatenAt != null;
+    switch (eatenTick) {
+      case EatenTick.none:
+        return null;
+      case EatenTick.checkbox:
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Checkbox(
+              key: Key('diary-eaten-${meal.id}'),
+              value: ticked,
+              onChanged: onEaten == null ? null : (v) => onEaten!(v ?? false),
+            ),
+            Text(AppLocalizations.of(context).diaryEaten),
+          ],
+        );
+      case EatenTick.readOnly:
+        if (!ticked) return null;
+        return Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Row(
+            key: Key('diary-eaten-check-${meal.id}'),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.check, size: 18, color: AppTokens.success),
+              const SizedBox(width: 4),
+              Text(
+                AppLocalizations.of(context).diaryEaten,
+                style: const TextStyle(color: AppTokens.success),
+              ),
+            ],
+          ),
+        );
+    }
   }
 
   /// Picks a food or recipe, asks for its amount and adds it to the meal.

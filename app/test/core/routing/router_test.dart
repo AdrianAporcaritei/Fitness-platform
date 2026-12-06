@@ -10,6 +10,9 @@ import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
 import 'package:ana_fit_lab/features/home/home_page.dart';
 import 'package:ana_fit_lab/features/nutrition/coach/coach_client_meals_page.dart';
 import 'package:flutter/material.dart';
+
+import '../../features/nutrition/diary_day_support.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/client_profile/client_test_support.dart';
@@ -502,6 +505,7 @@ void main() {
             '/clients/c1/meal-days',
             (_) => FakeResponse.json(200, mealDayRangeJson()),
           );
+          onDiaryRange(api, 'c1');
           api.on(
             'GET',
             '/clients/c1/diary/2026-11-04',

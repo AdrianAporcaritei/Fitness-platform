@@ -205,9 +205,10 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
   });
 
-  testWidgets('loggableClientSeesThePlanLockNote', (t) async {
+  testWidgets('loggableClientWithoutEditRightsSeesTheTickHint', (t) async {
     await _pump(t, date: DateTime(2026, 11, 17), loggable: true);
-    expect(find.text("This day can't be changed."), findsOneWidget);
+    expect(find.text('Ticking meals needs an active coach'), findsOneWidget);
+    expect(find.text("This day can't be changed."), findsNothing);
     expect(find.text('This day can no longer be changed'), findsNothing);
   });
 

@@ -21,6 +21,9 @@ class _DiaryNoteFieldState extends State<DiaryNoteField> {
   late final _controller = TextEditingController(text: widget.notes ?? '');
   final _focus = FocusNode();
 
+  /// The text last saved or loaded; saving again waits for a change.
+  late String _saved = widget.notes ?? '';
+
   @override
   void initState() {
     super.initState();
@@ -31,23 +34,31 @@ class _DiaryNoteFieldState extends State<DiaryNoteField> {
   void didUpdateWidget(DiaryNoteField old) {
     super.didUpdateWidget(old);
     // A saved or reloaded note replaces the text unless it is being typed.
-    if (old.notes != widget.notes && !_focus.hasFocus) {
-      _controller.text = widget.notes ?? '';
+    if (old.notes != widget.notes) {
+      _saved = widget.notes ?? '';
+      if (!_focus.hasFocus) _controller.text = _saved;
     }
   }
 
   @override
   void dispose() {
+    // Leaving without a blur (another day picked) must not lose the text.
+    _saveIfChanged();
     _focus.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   void _onFocusChange() {
-    if (_focus.hasFocus) return;
+    if (!_focus.hasFocus) _saveIfChanged();
+  }
+
+  void _saveIfChanged() {
+    final onSave = widget.onSave;
     final text = _controller.text.trim();
-    if (text == (widget.notes ?? '')) return;
-    widget.onSave?.call(text.isEmpty ? null : text);
+    if (onSave == null || text == _saved) return;
+    _saved = text;
+    onSave(text.isEmpty ? null : text);
   }
 
   @override

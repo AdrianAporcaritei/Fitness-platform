@@ -55,6 +55,7 @@ FakeHandler diaryFromMealDays(
 /// Registers [handler] for the diary day of every date from 2026-11-16 to
 /// 2026-11-30 under [clientId] (FakeApi matches exact paths only).
 void onDiaryDays(FakeApi api, String clientId, FakeHandler handler) {
+  onDiaryRange(api, clientId);
   for (var d = 16; d <= 30; d++) {
     api.on('GET', '/clients/$clientId/diary/2026-11-$d', handler);
   }
@@ -67,3 +68,40 @@ String? lastDiaryDayRequested(FakeApi api) {
       .where((p) => RegExp(r'/diary/\d{4}-\d{2}-\d{2}$').hasMatch(p));
   return days.isEmpty ? null : days.last.split('/').last;
 }
+
+/// `GET /diary` answer for the week of [from]: one summary per [days] entry
+/// (date -> eaten kcal), with [targetKcal] (null = no target).
+Map<String, dynamic> diaryRangeJson({
+  String from = '2026-11-16',
+  String to = '2026-11-22',
+  required Map<String, num> days,
+  num? targetKcal,
+}) => {
+  'from': from,
+  'to': to,
+  'days': [
+    for (final e in days.entries)
+      {
+        'date': e.key,
+        'eaten': nutrientsJson(kcal: e.value.toDouble()),
+        'target': targetKcal == null
+            ? null
+            : {'kcal': targetKcal, 'proteinG': 100, 'carbsG': 200, 'fatG': 60},
+      },
+  ],
+};
+
+/// The coach's week strip asks for the eaten range: an empty week by default.
+void onDiaryRange(
+  FakeApi api,
+  String clientId, {
+  Map<String, num> days = const {},
+  num? targetKcal,
+}) => api.on(
+  'GET',
+  '/clients/$clientId/diary',
+  (_) => FakeResponse.json(
+    200,
+    diaryRangeJson(days: days, targetKcal: targetKcal),
+  ),
+);

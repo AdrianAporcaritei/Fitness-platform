@@ -950,6 +950,8 @@
   "diaryLocked": "Această zi nu mai poate fi modificată",
   "diaryFuture": "Poți completa ziua când începe",
   "diaryNote": "Nota zilei",
+  "diaryEaten": "Mâncat",
+  "diaryTickNeedsCoach": "Bifarea meselor cere un coach activ",
   "diaryServings": "{count} porții de rețetă",
   "@diaryServings": {"placeholders": {"count": {"type": "String"}}},
   "diaryPortions": "{count} porții · {grams} g",

@@ -65,6 +65,7 @@ Map<String, dynamic> clientMealDayJson({
   List<Map<String, dynamic>> meals = const [],
   Map<String, dynamic>? totals,
   Map<String, dynamic>? target,
+  bool editable = false,
 }) => {
   'date': date,
   'today': today,
@@ -73,7 +74,7 @@ Map<String, dynamic> clientMealDayJson({
   'planStatus': 'ACTIVE',
   'dayIndex': 0,
   'notes': null,
-  'editable': false,
+  'editable': editable,
   'meals': meals,
   'target': target,
   'totals':

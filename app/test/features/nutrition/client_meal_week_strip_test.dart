@@ -7,6 +7,7 @@ import 'client_meal_day_support.dart';
 Widget _strip({
   DateTime? selected,
   Set<DateTime>? planned,
+  Map<DateTime, Color>? dots,
   ValueChanged<DateTime>? onDate,
   ValueChanged<DateTime>? onWeek,
 }) => WeekStrip(
@@ -14,6 +15,7 @@ Widget _strip({
   selected: selected,
   today: DateTime(2026, 11, 18),
   plannedDates: planned ?? const {},
+  dots: dots ?? const {},
   onDateChanged: onDate ?? (_) {},
   onWeekChanged: onWeek ?? (_) {},
 );
@@ -77,5 +79,25 @@ void main() {
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
     expect(got, DateTime(2026, 11, 25));
+  });
+
+  testWidgets('coloredDotsReplaceThePlannedDotOfTheirDay', (t) async {
+    await pumpMealDayWidget(
+      t,
+      _strip(
+        planned: {DateTime(2026, 11, 17)},
+        dots: {
+          DateTime(2026, 11, 17): Colors.green,
+          DateTime(2026, 11, 19): Colors.red,
+        },
+      ),
+    );
+    Color? color(String iso) =>
+        (t.widget<DecoratedBox>(find.byKey(Key('week-dot-$iso'))).decoration
+                as BoxDecoration)
+            .color;
+    expect(color('2026-11-17'), Colors.green);
+    expect(color('2026-11-19'), Colors.red);
+    expect(find.byKey(const Key('week-dot-2026-11-18')), findsNothing);
   });
 }

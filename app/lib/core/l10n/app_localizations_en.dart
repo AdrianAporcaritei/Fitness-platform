@@ -2713,6 +2713,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryNote => 'Note for the day';
 
   @override
+  String get diaryEaten => 'Eaten';
+
+  @override
+  String get diaryTickNeedsCoach => 'Ticking meals needs an active coach';
+
+  @override
   String diaryServings(String count) {
     return '$count servings';
   }

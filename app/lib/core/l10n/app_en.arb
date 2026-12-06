@@ -1042,6 +1042,8 @@
   "diaryLocked": "This day can no longer be changed",
   "diaryFuture": "You can log this day once it starts",
   "diaryNote": "Note for the day",
+  "diaryEaten": "Eaten",
+  "diaryTickNeedsCoach": "Ticking meals needs an active coach",
   "diaryServings": "{count} servings",
   "@diaryServings": {"placeholders": {"count": {"type": "String"}}},
   "diaryPortions": "{count} portions · {grams} g",

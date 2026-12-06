@@ -16,7 +16,8 @@ import 'macro_shares.dart';
 /// client changed is marked, worded for the viewer ([asCoach]).
 ///
 /// Read-only unless given callbacks: [onItemTap] makes items tappable,
-/// [onAdd] shows the add button, [menu] sits at the end of the title row.
+/// [onAdd] shows the add button, [menu] sits at the end of the title row and [eaten] (the tick) in front
+/// of it.
 class ClientMealCard extends StatelessWidget {
   const ClientMealCard({
     super.key,
@@ -25,6 +26,7 @@ class ClientMealCard extends StatelessWidget {
     this.onItemTap,
     this.onAdd,
     this.menu,
+    this.eaten,
   });
 
   final Meal meal;
@@ -32,6 +34,7 @@ class ClientMealCard extends StatelessWidget {
   final ValueChanged<MealItem>? onItemTap;
   final VoidCallback? onAdd;
   final Widget? menu;
+  final Widget? eaten;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +65,7 @@ class ClientMealCard extends StatelessWidget {
                   time.substring(0, 5),
                   style: const TextStyle(color: AppTokens.textMuted),
                 ),
+              ?eaten,
               ?menu,
             ],
           ),
