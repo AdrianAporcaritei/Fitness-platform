@@ -123,6 +123,7 @@ public class DiaryEntryService {
 			entry.setFoodId(food.getId());
 			entry.setName(foodName(food.getId(), language));
 			snapshotFood(entry, food, grams, request.portionCount());
+			rejectOverflow(entry, request.portionCount() != null ? "portionCount" : "quantityG");
 		}
 		else {
 			if (request.quantityG() != null) {
@@ -145,6 +146,7 @@ public class DiaryEntryService {
 			entry.setRecipeId(recipe.getId());
 			entry.setName(recipe.getTitle());
 			snapshotRecipe(entry, recipe, request.servings());
+			rejectOverflow(entry, "servings");
 		}
 		if (entries.countByDiaryId(diary.getId()) >= MAX_ENTRIES) {
 			throw new ApiException(HttpStatus.CONFLICT, "DIARY_DAY_FULL");
@@ -229,6 +231,7 @@ public class DiaryEntryService {
 				throw new FieldValidationException(errors);
 			}
 			snapshotFood(entry, source, grams, request.portionCount());
+			rejectOverflow(entry, request.portionCount() != null ? "portionCount" : "quantityG");
 		}
 		else {
 			Recipe source = entry.getRecipeId() == null ? null : recipes.findById(entry.getRecipeId()).orElse(null);
@@ -236,6 +239,7 @@ public class DiaryEntryService {
 				throw new ApiException(HttpStatus.CONFLICT, "DIARY_ENTRY_LOCKED");
 			}
 			snapshotRecipe(entry, source, request.servings());
+			rejectOverflow(entry, "servings");
 		}
 	}
 
@@ -289,6 +293,17 @@ public class DiaryEntryService {
 
 	private static BigDecimal scaled(BigDecimal perServing, BigDecimal servings) {
 		return perServing.multiply(servings).setScale(1, RoundingMode.HALF_UP);
+	}
+
+	/** The snapshot columns are numeric(6,1): a larger amount is out of range, not a 500. */
+	private static void rejectOverflow(FoodDiaryEntry entry, String field) {
+		BigDecimal max = new BigDecimal("99999.9");
+		for (BigDecimal v : new BigDecimal[] { entry.getKcal(), entry.getProteinG(), entry.getCarbsG(),
+				entry.getFatG(), entry.getFibreG() }) {
+			if (v != null && v.compareTo(max) > 0) {
+				throw FieldValidationException.of(field, "OUT_OF_RANGE");
+			}
+		}
 	}
 
 	private static void apply(FoodDiaryEntry entry, Nutrients n) {

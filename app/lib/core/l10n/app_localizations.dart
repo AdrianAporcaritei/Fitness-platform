@@ -4985,14 +4985,14 @@ abstract class AppLocalizations {
   /// No description provided for @diaryServings.
   ///
   /// In en, this message translates to:
-  /// **'{count} servings'**
-  String diaryServings(String count);
+  /// **'{n, plural, =1{{count} serving} other{{count} servings}}'**
+  String diaryServings(num n, String count);
 
   /// No description provided for @diaryPortions.
   ///
   /// In en, this message translates to:
-  /// **'{count} portions · {grams} g'**
-  String diaryPortions(String count, String grams);
+  /// **'{n, plural, =1{{count} portion} other{{count} portions}} · {grams} g'**
+  String diaryPortions(num n, String count, String grams);
 
   /// No description provided for @diaryPortionUnit.
   ///

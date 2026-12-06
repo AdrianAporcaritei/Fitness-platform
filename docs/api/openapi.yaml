@@ -6036,7 +6036,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DiaryDay'
         '400':
-          description: MALFORMED_REQUEST or VALIDATION_FAILED (REQUIRED / OUT_OF_RANGE per field; `foodId` ONE_FIELD when both foodId and recipeId, `foodId` REQUIRED when neither; `portionCount` ONE_AMOUNT when both amounts; `quantityG` REQUIRED when no amount; `portionCount` NO_PORTION on a food without a portion size; NOT_ALLOWED on an amount field of the wrong kind; `foodId` FOOD_NOT_ALLOWED; `recipeId` RECIPE_NOT_ALLOWED).
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (REQUIRED / OUT_OF_RANGE per field; `foodId` ONE_FIELD when both foodId and recipeId, `foodId` REQUIRED when neither; `portionCount` ONE_AMOUNT when both amounts; `quantityG` REQUIRED when no amount; `portionCount` NO_PORTION on a food without a portion size; NOT_ALLOWED on an amount field of the wrong kind; `foodId` FOOD_NOT_ALLOWED; `recipeId` RECIPE_NOT_ALLOWED; `servings` (recipe) or `quantityG` / `portionCount` (food) OUT_OF_RANGE when the scaled nutrients exceed 99999.9).
           content:
             application/problem+json:
               schema:
@@ -6108,7 +6108,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DiaryDay'
         '400':
-          description: MALFORMED_REQUEST or VALIDATION_FAILED (empty patch, `mealType` REQUIRED; NOT_ALLOWED on an amount field of the wrong kind; grams and portions together `portionCount` ONE_AMOUNT; `portionCount` NO_PORTION on a food without a portion size; OUT_OF_RANGE).
+          description: MALFORMED_REQUEST or VALIDATION_FAILED (empty patch, `mealType` REQUIRED; NOT_ALLOWED on an amount field of the wrong kind; grams and portions together `portionCount` ONE_AMOUNT; `portionCount` NO_PORTION on a food without a portion size; OUT_OF_RANGE, also when the scaled nutrients exceed 99999.9).
           content:
             application/problem+json:
               schema:

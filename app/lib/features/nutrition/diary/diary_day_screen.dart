@@ -473,7 +473,7 @@ class _DayState extends ConsumerState<_Day> {
   Future<void> _delete(DiaryEntry e) =>
       _write((repo) => repo.deleteEntry(widget.clientId, widget.date, e.id));
 
-  void _saveNotes(String? notes) =>
+  Future<bool> _saveNotes(String? notes) =>
       _write((repo) => repo.saveNotes(widget.clientId, widget.date, notes));
 
   /// Runs a diary write and shows the day it returns; false when it failed.

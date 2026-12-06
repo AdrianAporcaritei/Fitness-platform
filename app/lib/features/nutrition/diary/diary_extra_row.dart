@@ -9,11 +9,14 @@ import '../foods/nutrition_format.dart';
 /// "150 g", "2 portions · 100 g" or "1.5 servings".
 String diaryEntryAmount(AppLocalizations l, NumberFormat n, DiaryEntry e) {
   if (e.kind == MealItemKind.recipe) {
-    return l.diaryServings(n.format(e.servings ?? 0));
+    final servings = e.servings ?? 0;
+    return l.diaryServings(servings, n.format(servings));
   }
   final grams = n.format(e.quantityG ?? 0);
   final count = e.portionCount;
-  return count == null ? '$grams g' : l.diaryPortions(n.format(count), grams);
+  return count == null
+      ? '$grams g'
+      : l.diaryPortions(count, n.format(count), grams);
 }
 
 enum _Action { changeAmount, move, delete }

@@ -654,19 +654,28 @@ void main() {
     });
 
     testWidgets('noteSaveErrorShowsSnackbar', (t) async {
+      var calls = 0;
       await _pump(
         t,
         _diary(),
         handlers: (api) => api.on(
           'PUT',
           notes,
-          (_) => FakeResponse.problem(409, 'DAY_NOT_LOGGABLE'),
+          // The first save fails; the retry when the screen goes away works.
+          (_) => ++calls == 1
+              ? FakeResponse.problem(409, 'DAY_NOT_LOGGABLE')
+              : FakeResponse.json(200, _diary(notes: 'Late')),
         ),
       );
       await t.enterText(find.byKey(const Key('diary-note')), 'Late');
       FocusManager.instance.primaryFocus?.unfocus();
       await t.pumpAndSettle();
       expect(_snack("This day can't be logged."), findsOneWidget);
+      // The next blur tries the failed note again.
+      await t.tap(find.byKey(const Key('diary-note')));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pumpAndSettle();
+      expect(calls, 2);
     });
   });
 

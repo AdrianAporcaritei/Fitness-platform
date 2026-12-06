@@ -265,7 +265,7 @@ Fără `category` și fără `serving_g` (înlocuit de porția numită, decizia 
 - **Drepturi:** doar clientul le creează, editează și șterge. Coach-ul le vede și le poate folosi în planurile acelui client.
 - **Utilizare permisă:** `food_diary_entry` din jurnalul acelui client și `meal_item` / `meal_item_ingredient` din planurile atribuite acelui client.
 - **Utilizare interzisă:** `recipe_ingredient` (rețetele coach-ului sunt comune mai multor clienți), șabloane (`meal_plan.client_id IS NULL`), planurile altor clienți.
-- **Ștergere:** definitivă, permisă doar dacă produsul nu e folosit nicăieri (jurnal, planuri); altfel API-ul întoarce 409 `FOOD_IN_USE`. La ștergerea contului se șterg definitiv toate (vezi 8.2).
+- **Ștergere:** definitivă, permisă doar dacă produsul nu e folosit în planuri; altfel API-ul întoarce 409 `FOOD_IN_USE`. Jurnalul nu blochează ștergerea: legătura devine null (decizia #51). La ștergerea contului se șterg definitiv toate (vezi 8.2).
 - Regulile de mai sus se aplică în service și sunt acoperite de teste.
 - Nu au traduceri (`food_translation` doar pentru conținutul global, vezi 8.1).
 
@@ -359,7 +359,7 @@ Jurnalul **completează** planul (decizia #51): într-o zi cu plan, copia planul
 | kcal, protein_g, carbs_g, fat_g, fibre_g | numeric(6,1) | **snapshot** la logare sau la schimbarea cantității |
 | logged_at | timestamptz | |
 
-**Reguli (decizia #51):** totalul „mâncat” al zilei = elementele nescoase ale meselor bifate (cu modificările clientului, urmând modificările ulterioare) + extra. Ștergerea unui aliment sau a unei rețete nu e blocată de jurnal: legătura devine null, numele și valorile rămân.
+**Reguli (decizia #51):** totalul „mâncat” al zilei = elementele nescoase ale meselor bifate (cu modificările clientului, urmând modificările ulterioare) + extra. Totalul „mâncat” numără mesele bifate din orice plan al clientului, inclusiv cel atribuit de un coach anterior, pentru oricine poate citi jurnalul; `mealDay`, `planned` și `mealsTickable` rămân limitate la planul vizibil apelantului. Ștergerea unui aliment sau a unei rețete nu e blocată de jurnal: legătura devine null, numele și valorile rămân.
 
 ---
 
@@ -796,6 +796,6 @@ Se pornește de la decizia „fără reguli GDPR". Totuși, platforma stochează
 6. Planuri alimentare:
    - 6a: `meal_plan`, `meal_plan_day`, `meal`, `meal_item`, `meal_item_ingredient` (șabloane: ciclu de zile)
    - 6b: atribuirea la client (copie pe zile datate), ecranul zilei pentru client, vizualizarea coach-ului cu diferențe
-   - mai târziu: `food_diary`, `food_diary_entry`
+   - jurnalul alimentar (`food_diary`, `food_diary_entry`): făcut, decizia #51
 7. `nutrition_target`, `calculation` (toate formulele; decizia #50)
 8. `task`, `calendar_event`, `appointment`, `reschedule_request`, `notification`

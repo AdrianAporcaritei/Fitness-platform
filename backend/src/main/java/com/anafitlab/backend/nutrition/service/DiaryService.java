@@ -32,13 +32,11 @@ import com.anafitlab.backend.nutrition.dto.DiaryDaySummaryResponse;
 import com.anafitlab.backend.nutrition.dto.DiaryEntryResponse;
 import com.anafitlab.backend.nutrition.dto.DiaryRangeResponse;
 import com.anafitlab.backend.nutrition.dto.DiaryTotalsResponse;
-import com.anafitlab.backend.nutrition.dto.MealResponse;
 import com.anafitlab.backend.nutrition.dto.NutrientsResponse;
 import com.anafitlab.backend.nutrition.entity.DiaryEntryKind;
 import com.anafitlab.backend.nutrition.entity.Food;
 import com.anafitlab.backend.nutrition.entity.FoodDiary;
 import com.anafitlab.backend.nutrition.entity.FoodDiaryEntry;
-import com.anafitlab.backend.nutrition.entity.MealPlan;
 import com.anafitlab.backend.nutrition.entity.NutritionTarget;
 import com.anafitlab.backend.nutrition.entity.Recipe;
 import com.anafitlab.backend.nutrition.repository.ClientMealDayQuery;
@@ -105,8 +103,9 @@ public class DiaryService {
 		FoodDiary diary = diaries.findByClientIdAndDate(clientId, date).orElse(null);
 		List<FoodDiaryEntry> extras = diary == null ? List.of() : orderedEntries(diary.getId());
 
-		List<NutrientsResponse> ticked = mealDay == null ? List.of()
-				: mealDay.meals().stream().filter(m -> m.eatenAt() != null).map(MealResponse::totals).toList();
+		// Ticks count from every plan of the client (a previous coach's too), not only the visible one (#51).
+		Nutrients tickedTotals = mealQuery.tickedTotalsOfClient(clientId, date, date).get(date);
+		List<NutrientsResponse> ticked = tickedTotals == null ? List.of() : List.of(response(tickedTotals));
 		Nutrients eaten = DiaryTotals.eaten(ticked, extras);
 		DiaryTotalsResponse totals = new DiaryTotalsResponse(response(eaten),
 				mealDay == null ? null : mealDay.totals());
@@ -123,7 +122,7 @@ public class DiaryService {
 	/** Both dates null means Monday to Sunday of the client's today; only one of them is a validation error. */
 	@Transactional(readOnly = true)
 	public DiaryRangeResponse range(CurrentUser caller, UUID clientId, LocalDate from, LocalDate to) {
-		List<MealPlan> visible = plans.visiblePlans(caller, clientId);
+		plans.visiblePlans(caller, clientId);
 		if (from == null && to == null) {
 			from = window.today(clientId).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
 			to = from.plusDays(6);
@@ -134,8 +133,7 @@ public class DiaryService {
 		else if (to.isBefore(from) || ChronoUnit.DAYS.between(from, to) >= MAX_RANGE_DAYS) {
 			throw FieldValidationException.of("to", "OUT_OF_RANGE");
 		}
-		Map<LocalDate, Nutrients> ticked = mealQuery.tickedTotals(visible.stream().map(MealPlan::getId).toList(), from,
-				to);
+		Map<LocalDate, Nutrients> ticked = mealQuery.tickedTotalsOfClient(clientId, from, to);
 		Map<LocalDate, FoodDiary> diaryByDate = diaries.findByClientIdAndDateBetween(clientId, from, to)
 			.stream()
 			.collect(Collectors.toMap(FoodDiary::getDate, Function.identity()));

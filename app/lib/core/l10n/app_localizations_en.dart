@@ -2719,13 +2719,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryTickNeedsCoach => 'Ticking meals needs an active coach';
 
   @override
-  String diaryServings(String count) {
-    return '$count servings';
+  String diaryServings(num n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count servings',
+      one: '$count serving',
+    );
+    return '$_temp0';
   }
 
   @override
-  String diaryPortions(String count, String grams) {
-    return '$count portions · $grams g';
+  String diaryPortions(num n, String count, String grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count portions',
+      one: '$count portion',
+    );
+    return '$_temp0 · $grams g';
   }
 
   @override

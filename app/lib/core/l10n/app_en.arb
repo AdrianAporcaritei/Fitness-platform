@@ -1044,9 +1044,9 @@
   "diaryNote": "Note for the day",
   "diaryEaten": "Eaten",
   "diaryTickNeedsCoach": "Ticking meals needs an active coach",
-  "diaryServings": "{count} servings",
-  "@diaryServings": {"placeholders": {"count": {"type": "String"}}},
-  "diaryPortions": "{count} portions · {grams} g",
-  "@diaryPortions": {"placeholders": {"count": {"type": "String"}, "grams": {"type": "String"}}},
+  "diaryServings": "{n, plural, =1{{count} serving} other{{count} servings}}",
+  "@diaryServings": {"placeholders": {"n": {"type": "num"}, "count": {"type": "String"}}},
+  "diaryPortions": "{n, plural, =1{{count} portion} other{{count} portions}} · {grams} g",
+  "@diaryPortions": {"placeholders": {"n": {"type": "num"}, "count": {"type": "String"}, "grams": {"type": "String"}}},
   "diaryPortionUnit": "portions"
 }

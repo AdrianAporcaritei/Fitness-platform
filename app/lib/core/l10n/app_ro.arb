@@ -952,9 +952,9 @@
   "diaryNote": "Nota zilei",
   "diaryEaten": "Mâncat",
   "diaryTickNeedsCoach": "Bifarea meselor cere un coach activ",
-  "diaryServings": "{count} porții de rețetă",
-  "@diaryServings": {"placeholders": {"count": {"type": "String"}}},
-  "diaryPortions": "{count} porții · {grams} g",
-  "@diaryPortions": {"placeholders": {"count": {"type": "String"}, "grams": {"type": "String"}}},
+  "diaryServings": "{n, plural, =1{{count} porție de rețetă} other{{count} porții de rețetă}}",
+  "@diaryServings": {"placeholders": {"n": {"type": "num"}, "count": {"type": "String"}}},
+  "diaryPortions": "{n, plural, =1{{count} porție} other{{count} porții}} · {grams} g",
+  "@diaryPortions": {"placeholders": {"n": {"type": "num"}, "count": {"type": "String"}, "grams": {"type": "String"}}},
   "diaryPortionUnit": "porții"
 }

@@ -347,6 +347,24 @@ class DiaryTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void eatenCountsTicksOfAPreviousCoachsPlan() throws Exception {
+		String plan = plan(food(coach, "A", "100.0"));
+		tick(plan, 0);
+		jdbc.update("UPDATE coach_client SET status = 'ENDED', ended_at = now() WHERE client_id = ?", client.getId());
+		AppUser coachB = fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach-b@x.test");
+		fixtures.link(coachB, client, RelationshipStatus.ACTIVE);
+		day(coachB, "2026-11-18").andExpect(status().isOk())
+			.andExpect(jsonPath("$.mealDay").value(nullValue()))
+			.andExpect(jsonPath("$.totals.planned").value(nullValue()))
+			.andExpect(jsonPath("$.mealsTickable").value(false))
+			.andExpect(jsonPath("$.totals.eaten.kcal").value(150.0));
+		range(coachB, "?from=2026-11-16&to=2026-11-22").andExpect(status().isOk())
+			.andExpect(jsonPath("$.days", hasSize(1)))
+			.andExpect(jsonPath("$.days[0].date").value("2026-11-18"))
+			.andExpect(jsonPath("$.days[0].eaten.kcal").value(150.0));
+	}
+
+	@Test
 	void rangeListsDaysWithData() throws Exception {
 		String plan = plan(food(coach, "A", "100.0"));
 		target("2026-11-01", 2000);

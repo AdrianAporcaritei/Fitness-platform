@@ -11,7 +11,10 @@ class DiaryNoteField extends StatefulWidget {
   const DiaryNoteField({super.key, required this.notes, this.onSave});
 
   final String? notes;
-  final ValueChanged<String?>? onSave;
+
+  /// Saves the note; resolves to false when the save failed, so a later blur
+  /// or dispose tries again.
+  final Future<bool> Function(String? notes)? onSave;
 
   @override
   State<DiaryNoteField> createState() => _DiaryNoteFieldState();
@@ -57,8 +60,11 @@ class _DiaryNoteFieldState extends State<DiaryNoteField> {
     final onSave = widget.onSave;
     final text = _controller.text.trim();
     if (onSave == null || text == _saved) return;
+    final previous = _saved;
     _saved = text;
-    onSave(text.isEmpty ? null : text);
+    onSave(text.isEmpty ? null : text).then((ok) {
+      if (!ok && _saved == text) _saved = previous;
+    });
   }
 
   @override

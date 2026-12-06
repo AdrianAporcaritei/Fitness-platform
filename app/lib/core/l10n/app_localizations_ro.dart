@@ -2748,13 +2748,25 @@ class AppLocalizationsRo extends AppLocalizations {
   String get diaryTickNeedsCoach => 'Bifarea meselor cere un coach activ';
 
   @override
-  String diaryServings(String count) {
-    return '$count porții de rețetă';
+  String diaryServings(num n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count porții de rețetă',
+      one: '$count porție de rețetă',
+    );
+    return '$_temp0';
   }
 
   @override
-  String diaryPortions(String count, String grams) {
-    return '$count porții · $grams g';
+  String diaryPortions(num n, String count, String grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count porții',
+      one: '$count porție',
+    );
+    return '$_temp0 · $grams g';
   }
 
   @override

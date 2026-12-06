@@ -54,10 +54,19 @@ public class ClientMealDayQuery {
 	 * the items that are not removed, zero for a ticked meal without items. Dates without a ticked meal are absent.
 	 */
 	public Map<LocalDate, Nutrients> tickedTotals(Collection<UUID> planIds, LocalDate from, LocalDate to) {
-		Map<LocalDate, Nutrients> result = new HashMap<>();
 		if (planIds.isEmpty()) {
-			return result;
+			return new HashMap<>();
 		}
+		return tickedTotals("p.id IN (:owner)", planIds, from, to);
+	}
+
+	/** Like {@link #tickedTotals(Collection, LocalDate, LocalDate)} over every plan of the client, whoever assigned it. */
+	public Map<LocalDate, Nutrients> tickedTotalsOfClient(UUID clientId, LocalDate from, LocalDate to) {
+		return tickedTotals("p.client_id = :owner", clientId, from, to);
+	}
+
+	private Map<LocalDate, Nutrients> tickedTotals(String planFilter, Object owner, LocalDate from, LocalDate to) {
+		Map<LocalDate, Nutrients> result = new HashMap<>();
 		jdbc.query("""
 				SELECT p.start_date + d.day_index AS date,
 				       COALESCE(SUM(i.kcal), 0.0) AS kcal, COALESCE(SUM(i.protein_g), 0.0) AS protein,
@@ -67,10 +76,10 @@ public class ClientMealDayQuery {
 				JOIN meal_plan_day d ON d.id = m.meal_plan_day_id
 				JOIN meal_plan p ON p.id = d.meal_plan_id
 				LEFT JOIN meal_item i ON i.meal_id = m.id AND i.is_removed = false
-				WHERE p.id IN (:planIds) AND m.eaten_at IS NOT NULL
+				WHERE %s AND m.eaten_at IS NOT NULL
 				  AND p.start_date + d.day_index BETWEEN :from AND :to
 				GROUP BY p.start_date + d.day_index
-				""", new MapSqlParameterSource("planIds", planIds).addValue("from", from).addValue("to", to), rs -> {
+				""".formatted(planFilter), new MapSqlParameterSource("owner", owner).addValue("from", from).addValue("to", to), rs -> {
 			result.put(rs.getObject("date", LocalDate.class), new Nutrients(rs.getBigDecimal("kcal"),
 					rs.getBigDecimal("protein"), rs.getBigDecimal("carbs"), rs.getBigDecimal("fat"),
 					rs.getBigDecimal("fibre")));

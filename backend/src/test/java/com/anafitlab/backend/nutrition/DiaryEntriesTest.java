@@ -487,6 +487,20 @@ class DiaryEntriesTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void recipeSnapshotOverflowIsOutOfRange() throws Exception {
+		String recipe = recipe(coach, "SHARED_WITH_CLIENTS", food(coach, "Oats", "100.0"));
+		jdbc.update("UPDATE recipe SET kcal = 6000 WHERE id = ?::uuid", recipe);
+		String body = "{\"mealType\":\"DINNER\",\"recipeId\":\"" + recipe + "\",\"servings\":";
+		assertField(add(body + "20}"), "servings", "OUT_OF_RANGE");
+		String id = json.readTree(add(body + "16}").andExpect(status().isCreated())
+			.andReturn()
+			.getResponse()
+			.getContentAsString()).get("extras").get(0).get("id").asString();
+		assertField(patchEntry(client, TODAY, id, "{\"servings\":20}"), "servings", "OUT_OF_RANGE");
+		day(TODAY).andExpect(jsonPath("$.extras[0].servings").value(16.0));
+	}
+
+	@Test
 	void lockedRecipeEntries() throws Exception {
 		Food f = food(coach, "Oats", "100.0");
 		for (String how : List.of("unshare", "delete", "ended")) {

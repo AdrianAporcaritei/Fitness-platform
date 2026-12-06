@@ -85,7 +85,7 @@ Errors:
 - **Values**: food = per-100 g × grams / 100; portions set grams = portions × portion grams (5a `FoodAmounts`); recipe = per-serving values × servings. Rounded HALF_UP to 1 decimal. Name snapshot in the client's language (`Accept-Language`, else saved language), like 5a/6b names.
 - **Amount change** recalculates from the current source; if it is deleted or no longer allowed → 409 DIARY_ENTRY_LOCKED; moving to another meal type always works (appends at the end of the new type).
 - **Position**: new entries go last in their meal type; deleting does not renumber (order by position, then logged_at).
-- **Totals**: eaten = Σ non-removed items of meals with `eaten_at` on that date + Σ extras; planned = existing meal-day totals. Computed on the server per request.
+- **Totals**: eaten = Σ non-removed items of meals with `eaten_at` on that date, on ANY of the client's plans (a previous coach's too; for every caller who can read the diary, while `mealDay`, `planned` and `mealsTickable` stay limited to the caller's visible plan) + Σ extras; planned = existing meal-day totals. Computed on the server per request.
 - **Limits**: 60 extras per day (409 DIARY_DAY_FULL). Notes trimmed; blank → null.
 - **Concurrency**: the diary row is created under a pessimistic lock on the client's `app_user` row (`SELECT … FOR UPDATE`), so two first writes create one row; entry writes lock the diary row.
 - Plans: ending/deleting a plan deletes days after today with their ticks; extras are unaffected.
@@ -104,7 +104,7 @@ Errors:
 - **Tick**: optimistic; on error rolls back and shows a snackbar.
 - **Not loggable** (client, outside the window): no ticks/+ Add/⋮, a muted line "This day can no longer be changed" (future days: "You can log this day once it starts").
 - **Day note** at the bottom: client edits a text field (max 1000) saved on focus loss when changed; coach sees the text read-only (hidden when empty).
-- **Errors**: write errors as snackbars (6b style); DAY_NOT_LOGGABLE refreshes the day; field errors stay in the amount dialogs.
+- **Errors**: write errors as snackbars (6b style); DAY_NOT_LOGGABLE refreshes the day; the amount dialogs validate ranges locally; server field errors after the dialog closes show as snackbars, as in 6b.
 - **Data**: `DiaryRepository` (`day`, `range`, `setEaten`, `addEntry`, `patchEntry`, `deleteEntry`, `saveNotes`), `diaryDayProvider(clientId, date)` family; writes put the returned `DiaryDay` into the provider; the meal-day writes of 6b (inside planned meal cards) also invalidate `diaryDayProvider`.
 - **Strings**: every new label in `app_en.arb` and `app_ro.arb`.
 
