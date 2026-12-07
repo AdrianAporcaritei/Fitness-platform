@@ -9,12 +9,20 @@ import 'macro_shares.dart';
 /// The day's totals: kcal rounded to a whole number, and protein, carbs, fat
 /// (bars show their share of the macro kcal) and fibre in grams. With a
 /// [target], kcal and the macros read "planned / target" and the bars show
-/// planned over target (full and red once over).
+/// planned over target (full and red once over). With [planned] (the diary
+/// shows what was eaten as [totals]), a muted "Planned {kcal} kcal" line
+/// follows the kcal.
 class DaySummaryCard extends StatelessWidget {
-  const DaySummaryCard({super.key, required this.totals, this.target});
+  const DaySummaryCard({
+    super.key,
+    required this.totals,
+    this.target,
+    this.planned,
+  });
 
   final Nutrients totals;
   final DayTarget? target;
+  final Nutrients? planned;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +33,7 @@ class DaySummaryCard extends StatelessWidget {
     String grams(num v) => '${n.format(v)} g';
     String ratio(num v, num goal) => '${n.format(v)} / ${n.format(goal)} g';
     final kcal = totals.kcal.round();
+    final plannedKcal = planned?.kcal.round();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -52,6 +61,11 @@ class DaySummaryCard extends StatelessWidget {
               const Text('kcal', style: TextStyle(color: AppTokens.textMuted)),
             ],
           ),
+          if (plannedKcal != null)
+            Text(
+              l.diaryPlanned(plannedKcal),
+              style: const TextStyle(color: AppTokens.textMuted),
+            ),
           if (t != null) ...[
             const SizedBox(height: 8),
             ClipRRect(

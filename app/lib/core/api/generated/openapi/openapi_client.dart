@@ -31,6 +31,11 @@ import '../models/coach_client_response.dart';
 import '../models/coach_link_request.dart';
 import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
+import '../models/diary_day.dart';
+import '../models/diary_entry_patch_request.dart';
+import '../models/diary_entry_request.dart';
+import '../models/diary_notes_request.dart';
+import '../models/diary_range.dart';
 import '../models/equipment.dart';
 import '../models/exercise.dart';
 import '../models/exercise_list_page.dart';
@@ -49,6 +54,7 @@ import '../models/log_set_request.dart';
 import '../models/login_request.dart';
 import '../models/logout_request.dart';
 import '../models/meal_day_range.dart';
+import '../models/meal_eaten_request.dart';
 import '../models/meal_item_ingredient_add.dart';
 import '../models/meal_item_ingredient_patch.dart';
 import '../models/meal_item_patch.dart';
@@ -1135,6 +1141,93 @@ abstract class OpenapiClient {
     @Path('clientId') required String clientId,
     @Path('date') required String date,
     @Body() required ClientMealRequest body,
+  });
+
+  /// One day of the food diary.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship; any date. Combines the plan day (if any), the ticked meals, the extras, the notes and the totals eaten and planned.
+  ///
+  /// [date] - The day, as yyyy-MM-dd.
+  @GET('/clients/{clientId}/diary/{date}')
+  Future<DiaryDay> getDiaryDay({
+    @Path('clientId') required String clientId,
+    @Path('date') required String date,
+  });
+
+  /// Daily eaten totals over a date range.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. With neither `from` nor `to` the range is Monday to Sunday of the client's today. Only one of them is a 400 (REQUIRED on the missing one). The range is at most 62 days inclusive. `days` holds only the dates that have a diary row or a ticked meal, ascending.
+  ///
+  /// [from] - First date of the range, as yyyy-MM-dd. Send together with `to`.
+  ///
+  /// [to] - Last date of the range (inclusive), as yyyy-MM-dd. Send together with `from`.
+  @GET('/clients/{clientId}/diary')
+  Future<DiaryRange> listDiaryDays({
+    @Path('clientId') required String clientId,
+    @Query('from') String? from,
+    @Query('to') String? to,
+  });
+
+  /// Log an extra food or recipe.
+  ///
+  /// Client only. Needs `today - 7 <= date <= today` (DAY_NOT_LOGGABLE otherwise). Returns the whole day. The entry stores a snapshot of the nutrients and the name in the client's language. At most 60 extras per day. Exactly one of `foodId`/`recipeId`; for a food exactly one of `quantityG`/`portionCount`; for a recipe `servings`.
+  ///
+  /// [date] - The day, as yyyy-MM-dd.
+  @POST('/clients/{clientId}/diary/{date}/entries')
+  Future<DiaryDay> addDiaryEntry({
+    @Path('clientId') required String clientId,
+    @Path('date') required String date,
+    @Body() required DiaryEntryRequest body,
+  });
+
+  /// Change an extra.
+  ///
+  /// Client only. Needs `today - 7 <= date <= today` (DAY_NOT_LOGGABLE otherwise). Returns the whole day. Any of `mealType`, `quantityG`, `portionCount`, `servings` (at least one). An amount change recalculates the snapshot from the current source; moving to another meal type always works and appends at the end of that type.
+  ///
+  /// [date] - The day, as yyyy-MM-dd.
+  @PATCH('/clients/{clientId}/diary/{date}/entries/{entryId}')
+  Future<DiaryDay> patchDiaryEntry({
+    @Path('clientId') required String clientId,
+    @Path('date') required String date,
+    @Path('entryId') required String entryId,
+    @Body() required DiaryEntryPatchRequest body,
+  });
+
+  /// Delete an extra.
+  ///
+  /// Client only. Needs `today - 7 <= date <= today` (DAY_NOT_LOGGABLE otherwise). Returns the whole day.
+  ///
+  /// [date] - The day, as yyyy-MM-dd.
+  @DELETE('/clients/{clientId}/diary/{date}/entries/{entryId}')
+  Future<DiaryDay> deleteDiaryEntry({
+    @Path('clientId') required String clientId,
+    @Path('date') required String date,
+    @Path('entryId') required String entryId,
+  });
+
+  /// Save the day's notes.
+  ///
+  /// Client only. Needs `today - 7 <= date <= today` (DAY_NOT_LOGGABLE otherwise). Returns the whole day. Notes are trimmed; blank or null clears them.
+  ///
+  /// [date] - The day, as yyyy-MM-dd.
+  @PUT('/clients/{clientId}/diary/{date}/notes')
+  Future<DiaryDay> saveDiaryNotes({
+    @Path('clientId') required String clientId,
+    @Path('date') required String date,
+    @Body() required DiaryNotesRequest body,
+  });
+
+  /// Tick or untick a meal as eaten.
+  ///
+  /// Client only. Sets `eatenAt` to now (UTC) or clears it, on a meal of the client's plan copy on that date. Needs the client's current relationship to be ACTIVE with the plan's coach. The 6b edit window does not apply. Ticking an already ticked meal keeps its time. Returns the whole diary day.
+  ///
+  /// [date] - The day, as yyyy-MM-dd.
+  @PUT('/clients/{clientId}/meal-days/{date}/meals/{mealId}/eaten')
+  Future<DiaryDay> setMealEaten({
+    @Path('clientId') required String clientId,
+    @Path('date') required String date,
+    @Path('mealId') required String mealId,
+    @Body() required MealEatenRequest body,
   });
 
   /// Change a meal.

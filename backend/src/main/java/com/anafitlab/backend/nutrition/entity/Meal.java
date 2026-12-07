@@ -1,5 +1,6 @@
 package com.anafitlab.backend.nutrition.entity;
 
+import java.time.Instant;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +47,10 @@ public class Meal {
 
 	@Column(name = "position", nullable = false)
 	private int position;
+
+	/** Set only on meals of client plan copies; null when not ticked. */
+	@Column(name = "eaten_at")
+	private Instant eatenAt;
 
 	@OneToMany(mappedBy = "meal", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("position")
@@ -94,6 +99,14 @@ public class Meal {
 
 	public void setPosition(int position) {
 		this.position = position;
+	}
+
+	public Instant getEatenAt() {
+		return eatenAt;
+	}
+
+	public void setEatenAt(Instant eatenAt) {
+		this.eatenAt = eatenAt;
 	}
 
 	public List<MealItem> getItems() {

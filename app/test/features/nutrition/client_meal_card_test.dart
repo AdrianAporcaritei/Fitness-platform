@@ -365,4 +365,16 @@ void main() {
       expect(find.byIcon(Icons.more_vert), findsOneWidget);
     });
   });
+
+  testWidgets('eatenSlotShowsInTheHeader', (t) async {
+    await pumpMealDayWidget(
+      t,
+      ClientMealCard(
+        meal: _meal(mealJson(name: 'Oat bowl')),
+        asCoach: false,
+        eaten: const Text('eaten-slot'),
+      ),
+    );
+    expect(find.text('eaten-slot'), findsOneWidget);
+  });
 }

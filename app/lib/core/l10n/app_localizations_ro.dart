@@ -2481,6 +2481,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get error_MEAL_NOT_FOUND => 'Această masă nu mai există.';
 
   @override
+  String get error_DAY_NOT_LOGGABLE => 'Această zi nu mai poate fi completată.';
+
+  @override
+  String get error_DIARY_DAY_FULL => 'Ziua are deja 60 de extra.';
+
+  @override
+  String get error_DIARY_ENTRY_LOCKED =>
+      'Alimentul sau rețeta nu mai e disponibilă, deci cantitatea nu se mai poate schimba.';
+
+  @override
+  String get error_DIARY_ENTRY_NOT_FOUND => 'Această intrare nu mai există.';
+
+  @override
   String get error_MEAL_ITEM_PLANNED =>
       'Face parte din plan. Scoate-l în loc să-l ștergi.';
 
@@ -2689,4 +2702,73 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get nutritionTargetHintProgress => 'Adaugă o măsurătoare în Progres';
+
+  @override
+  String get diaryBreakfast => 'Mic dejun';
+
+  @override
+  String get diaryLunch => 'Prânz';
+
+  @override
+  String get diaryDinner => 'Cină';
+
+  @override
+  String get diarySnack => 'Gustare';
+
+  @override
+  String get diaryAdd => 'Adaugă';
+
+  @override
+  String get diaryChangeAmount => 'Schimbă cantitatea';
+
+  @override
+  String get diaryMoveTo => 'Mută la…';
+
+  @override
+  String get diaryDelete => 'Șterge';
+
+  @override
+  String diaryPlanned(int kcal) {
+    return 'Planificat $kcal kcal';
+  }
+
+  @override
+  String get diaryLocked => 'Această zi nu mai poate fi modificată';
+
+  @override
+  String get diaryFuture => 'Poți completa ziua când începe';
+
+  @override
+  String get diaryNote => 'Nota zilei';
+
+  @override
+  String get diaryEaten => 'Mâncat';
+
+  @override
+  String get diaryTickNeedsCoach => 'Bifarea meselor cere un coach activ';
+
+  @override
+  String diaryServings(num n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count porții de rețetă',
+      one: '$count porție de rețetă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diaryPortions(num n, String count, String grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count porții',
+      one: '$count porție',
+    );
+    return '$_temp0 · $grams g';
+  }
+
+  @override
+  String get diaryPortionUnit => 'porții';
 }

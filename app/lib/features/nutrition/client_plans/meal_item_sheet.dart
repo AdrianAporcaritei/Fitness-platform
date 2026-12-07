@@ -16,6 +16,7 @@ import '../foods/nutrition_format.dart';
 import '../foods/picker_sheet_scaffold.dart';
 import '../meal_plans/meal_day_view.dart';
 import '../recipes/recipe_draft.dart';
+import '../diary/diary_repository.dart';
 import 'amount_dialog.dart';
 import 'client_meal_plans_repository.dart';
 
@@ -39,7 +40,10 @@ Future<void> showMealItemSheet(
       asCoach: asCoach,
     ),
   );
-  container.invalidate(clientMealDayProvider((clientId: clientId, date: date)));
+  final key = (clientId: clientId, date: date);
+  container
+    ..invalidate(clientMealDayProvider(key))
+    ..invalidate(diaryDayProvider(key));
 }
 
 /// Day loads that close the sheet: the day can no longer be changed, or the
@@ -75,6 +79,9 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
   late final ClientMealPlansRepository _repo = ref.read(
     clientMealPlansRepositoryProvider,
   );
+
+  ({String clientId, DateTime date}) get _key =>
+      (clientId: widget.clientId, date: widget.date);
 
   @override
   void initState() {
@@ -131,16 +138,14 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
     if (_closing) return false;
     try {
       final day = await call();
-      // Also when the sheet was closed meanwhile: the week totals changed.
-      _container.invalidate(mealDayRangeProvider);
-      if (!mounted) {
-        // The close-time reload may have been served before this edit
-        // landed; load the day again.
-        _container.invalidate(
-          clientMealDayProvider((clientId: widget.clientId, date: widget.date)),
-        );
-        return true;
-      }
+      // Also when the sheet was closed meanwhile (its close-time reload may
+      // have been served before this edit landed): the week totals and the
+      // diary under the sheet changed.
+      _container
+        ..invalidate(mealDayRangeProvider)
+        ..invalidate(diaryDayProvider(_key))
+        ..invalidate(diaryRangeProvider);
+      if (!mounted) return true;
       setState(() => _latest = day);
       return true;
     } on ApiError catch (e) {

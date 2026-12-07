@@ -1,6 +1,6 @@
 import 'package:ana_fit_lab/core/l10n/app_localizations.dart';
 import 'package:ana_fit_lab/features/nutrition/client_plans/add_to_meal_sheet.dart';
-import 'package:ana_fit_lab/features/nutrition/client_plans/meal_day_screen.dart';
+import 'package:ana_fit_lab/features/nutrition/diary/diary_day_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +9,7 @@ import '../../support/app_container.dart';
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import 'client_meal_day_support.dart';
+import 'diary_day_support.dart';
 
 const _client = 'c1';
 const _date = '2026-11-18';
@@ -94,16 +95,16 @@ Future<FakeApi> _pumpDay(
     '/clients/$_client/meal-days',
     (_) => FakeResponse.json(200, mealDayRangeJson()),
   );
-  onMealDays(
+  onDiaryDays(
     api,
     _client,
-    (_) => FakeResponse.json(200, _day(editable: editable)),
+    diaryFromMealDays((_) => FakeResponse.json(200, _day(editable: editable))),
   );
   _foodsAndRecipes(api);
   handlers?.call(api);
   await pumpMealDayWidget(
     t,
-    MealDayScreen(
+    DiaryDayScreen(
       clientId: _client,
       date: DateTime(2026, 11, 18),
       asCoach: asCoach,
@@ -253,7 +254,7 @@ void main() {
       find.descendant(
         of: find.byType(SnackBar),
         matching: find.text(
-          AppLocalizations.of(t.element(find.byType(MealDayScreen)))
+          AppLocalizations.of(t.element(find.byType(DiaryDayScreen)))
               .error_TOO_MANY,
         ),
       ),

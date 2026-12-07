@@ -6,9 +6,9 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../client_profile/client_profile_repository.dart';
-import '../client_plans/meal_day_screen.dart';
+import '../diary/diary_day_screen.dart';
 
-/// A client's meal days as the coach sees them. [date] comes from
+/// A client's diary days as the coach sees them. [date] comes from
 /// `?date=yyyy-MM-dd`; null shows the client's today.
 class CoachClientMealsPage extends ConsumerWidget {
   const CoachClientMealsPage({super.key, required this.clientId, this.date});
@@ -53,7 +53,7 @@ class CoachClientMealsPage extends ConsumerWidget {
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                MealDayScreen(
+                DiaryDayScreen(
                   asCoach: true,
                   clientId: clientId,
                   date: date,

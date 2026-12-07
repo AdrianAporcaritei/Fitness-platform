@@ -1125,4 +1125,109 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM calculation", Integer.class)).isZero();
 	}
 
+	private UUID insertDiary(UUID client, String date) {
+		UUID id = UUID.randomUUID();
+		jdbc.update("INSERT INTO food_diary (id, client_id, date) VALUES (?, ?, ?::date)", id, client, date);
+		return id;
+	}
+
+	private void insertEntry(UUID diary, String mealType, String kind, String quantityG, String portions,
+			String servings, String kcal) {
+		jdbc.update("""
+				INSERT INTO food_diary_entry (diary_id, meal_type, position, kind, name, quantity_g, portion_count,
+				    servings, kcal, protein_g, carbs_g, fat_g, fibre_g, logged_at)
+				VALUES (?, ?, 0, ?, 'Item', ?::numeric, ?::numeric, ?::numeric, ?::numeric, 1, 1, 1, 1, now())
+				""", diary, mealType, kind, quantityG, portions, servings, kcal);
+	}
+
+	private UUID diaryFor(String email) {
+		return insertDiary(insertUser(email, "CLIENT"), "2026-11-10");
+	}
+
+	@Test
+	void diaryUniquePerClientAndDate() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		insertDiary(client, "2026-11-10");
+		insertDiary(client, "2026-11-11");
+		assertThatThrownBy(() -> insertDiary(client, "2026-11-10")).hasMessageContaining("uq_food_diary_day");
+	}
+
+	@Test
+	void diaryEntryFoodNeedsQuantity() {
+		UUID diary = diaryFor("cl@x.ro");
+		insertEntry(diary, "LUNCH", "FOOD", "100", null, null, "50");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "FOOD", null, null, null, "50"))
+				.hasMessageContaining("ck_diary_entry_shape");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "FOOD", "100", null, "1", "50"))
+				.hasMessageContaining("ck_diary_entry_shape");
+	}
+
+	@Test
+	void diaryEntryRecipeNeedsServingsOnly() {
+		UUID diary = diaryFor("cl@x.ro");
+		insertEntry(diary, "LUNCH", "RECIPE", null, null, "1.5", "50");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "RECIPE", null, null, null, "50"))
+				.hasMessageContaining("ck_diary_entry_shape");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "RECIPE", "100", null, "1", "50"))
+				.hasMessageContaining("ck_diary_entry_shape");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "RECIPE", null, "1", "1", "50"))
+				.hasMessageContaining("ck_diary_entry_shape");
+	}
+
+	@Test
+	void diaryEntryRangesChecked() {
+		UUID diary = diaryFor("cl@x.ro");
+		insertEntry(diary, "LUNCH", "FOOD", "1", "0.25", null, "0");
+		insertEntry(diary, "LUNCH", "FOOD", "5000", "50", null, "0");
+		insertEntry(diary, "LUNCH", "RECIPE", null, null, "20", "0");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "FOOD", "0", null, null, "1"))
+				.hasMessageContaining("ck_diary_entry_quantity");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "FOOD", "5000.1", null, null, "1"))
+				.hasMessageContaining("ck_diary_entry_quantity");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "FOOD", "100", "0.24", null, "1"))
+				.hasMessageContaining("ck_diary_entry_portions");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "RECIPE", null, null, "20.01", "1"))
+				.hasMessageContaining("ck_diary_entry_servings");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "FOOD", "100", null, null, "-1"))
+				.hasMessageContaining("ck_diary_entry_nutrients");
+	}
+
+	@Test
+	void diaryEntryMealTypeAndKindChecked() {
+		UUID diary = diaryFor("cl@x.ro");
+		assertThatThrownBy(() -> insertEntry(diary, "BRUNCH", "FOOD", "100", null, null, "1"))
+				.hasMessageContaining("ck_diary_entry_meal_type");
+		assertThatThrownBy(() -> insertEntry(diary, "LUNCH", "DRINK", "100", null, null, "1"))
+				.hasMessageContaining("ck_diary_entry_kind");
+	}
+
+	@Test
+	void deletingFoodNullsDiaryLink() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		UUID diary = insertDiary(client, "2026-11-10");
+		UUID food = UUID.randomUUID();
+		jdbc.update("""
+				INSERT INTO food (id, name, kcal_100g, protein_100g, carbs_100g, fat_100g, source)
+				VALUES (?, 'Oats', 380, 13, 60, 7, 'SYSTEM')""", food);
+		insertEntry(diary, "LUNCH", "FOOD", "100", null, null, "380");
+		jdbc.update("UPDATE food_diary_entry SET food_id = ?", food);
+
+		jdbc.update("DELETE FROM food WHERE id = ?", food);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food_diary_entry", Integer.class)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT food_id FROM food_diary_entry", UUID.class)).isNull();
+		assertThat(jdbc.queryForObject("SELECT name FROM food_diary_entry", String.class)).isEqualTo("Item");
+	}
+
+	@Test
+	void deletingClientDeletesDiary() {
+		UUID client = insertUser("cl@x.ro", "CLIENT");
+		insertEntry(insertDiary(client, "2026-11-10"), "LUNCH", "FOOD", "100", null, null, "1");
+
+		jdbc.update("DELETE FROM app_user WHERE id = ?", client);
+
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food_diary", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM food_diary_entry", Integer.class)).isZero();
+	}
+
 }

@@ -452,6 +452,7 @@ Map<String, dynamic> mealJson({
   String mealType = 'BREAKFAST',
   String? name,
   String? timeOfDay,
+  String? eatenAt,
   List<Map<String, dynamic>>? items,
   Map<String, dynamic>? totals,
 }) => {
@@ -459,6 +460,7 @@ Map<String, dynamic> mealJson({
   'mealType': mealType,
   'name': name,
   'timeOfDay': timeOfDay,
+  'eatenAt': eatenAt,
   'items': items ?? [mealItemJson()],
   'totals': totals ?? nutrientsJson(),
 };
@@ -1040,4 +1042,55 @@ Map<String, dynamic> nutritionTargetJson({
   },
   'createdAt': '${validFrom}T08:00:00Z',
   'calculation': origin == 'CALCULATED' ? nutritionCalculationJson() : null,
+};
+
+Map<String, dynamic> diaryEntryJson({
+  String id = 'e1',
+  String mealType = 'SNACK',
+  String kind = 'FOOD',
+  String? foodId = 'f1',
+  String? recipeId,
+  String name = 'Apple',
+  num? quantityG = 150,
+  num? portionCount,
+  num? servings,
+  Map<String, dynamic>? nutrients,
+  bool editable = true,
+  String loggedAt = '2026-12-02T10:00:00Z',
+}) => {
+  'id': id,
+  'mealType': mealType,
+  'kind': kind,
+  'foodId': foodId,
+  'recipeId': recipeId,
+  'name': name,
+  'quantityG': quantityG,
+  'portionCount': portionCount,
+  'servings': servings,
+  'nutrients': nutrients ?? nutrientsJson(),
+  'editable': editable,
+  'loggedAt': loggedAt,
+};
+
+Map<String, dynamic> diaryDayJson({
+  String date = '2026-12-02',
+  String today = '2026-12-02',
+  bool loggable = true,
+  bool? mealsTickable,
+  Map<String, dynamic>? mealDay,
+  List<Map<String, dynamic>> extras = const [],
+  String? notes,
+  Map<String, dynamic>? eaten,
+  Map<String, dynamic>? planned,
+  Map<String, dynamic>? target,
+}) => {
+  'date': date,
+  'today': today,
+  'loggable': loggable,
+  'mealsTickable': mealsTickable ?? (loggable && mealDay != null),
+  'mealDay': mealDay,
+  'extras': extras,
+  'notes': notes,
+  'totals': {'eaten': eaten ?? nutrientsJson(), 'planned': planned},
+  'target': target,
 };

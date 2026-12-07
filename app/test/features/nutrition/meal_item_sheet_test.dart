@@ -1,11 +1,12 @@
 import 'package:dio/dio.dart' show RequestOptions;
-import 'package:ana_fit_lab/features/nutrition/client_plans/meal_day_screen.dart';
+import 'package:ana_fit_lab/features/nutrition/diary/diary_day_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import 'client_meal_day_support.dart';
+import 'diary_day_support.dart';
 
 const _client = 'c1';
 const _date = '2026-11-18';
@@ -93,10 +94,17 @@ Future<FakeApi> _pump(
     _client,
     (r) => FakeResponse.json(200, _day(item, editable: editable)),
   );
+  onDiaryDays(
+    api,
+    _client,
+    diaryFromMealDays(
+      (r) => FakeResponse.json(200, _day(item, editable: editable)),
+    ),
+  );
   handlers?.call(api);
   await pumpMealDayWidget(
     t,
-    MealDayScreen(
+    DiaryDayScreen(
       clientId: _client,
       date: DateTime(2026, 11, 18),
       asCoach: asCoach,
@@ -421,7 +429,7 @@ void main() {
       expect(api.count('DELETE', '/clients/$_client/meal-items/mi1'), 1);
       expect(_sheetKcal, findsNothing);
       // Only the sheet closed, not the page under it.
-      expect(find.byType(MealDayScreen), findsOneWidget);
+      expect(find.byType(DiaryDayScreen), findsOneWidget);
       expect(t.takeException(), isNull);
     });
 
@@ -449,13 +457,14 @@ void main() {
     );
     await t.tap(find.text('Oats'));
     await t.pumpAndSettle();
-    final before = api.count('GET', '/clients/$_client/meal-days/$_date');
+    final before = api.count('GET', '/clients/$_client/diary/$_date');
     await t.tap(find.text('Save'));
     await t.pumpAndSettle();
     expect(_sheetKcal, findsNothing);
     expect(find.text('This day can no longer be changed.'), findsOneWidget);
+    // The diary under the sheet reloads.
     expect(
-      api.count('GET', '/clients/$_client/meal-days/$_date'),
+      api.count('GET', '/clients/$_client/diary/$_date'),
       greaterThan(before),
     );
   });
@@ -530,7 +539,7 @@ void main() {
     await t.pumpAndSettle();
     expect(_sheetKcal, findsNothing);
     expect(find.text('This item no longer exists.'), findsOneWidget);
-    expect(find.byType(MealDayScreen), findsOneWidget);
+    expect(find.byType(DiaryDayScreen), findsOneWidget);
   });
 
   testWidgets('itemVanishingFromTheReturnedDayClosesTheSheetOnce', (t) async {
@@ -551,7 +560,7 @@ void main() {
     await t.tap(find.text('Save'));
     await t.pumpAndSettle();
     expect(_sheetKcal, findsNothing);
-    expect(find.byType(MealDayScreen), findsOneWidget);
+    expect(find.byType(DiaryDayScreen), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
@@ -657,11 +666,10 @@ void main() {
       1,
     );
     final gets = api.requests
-        .where(
-          (r) => r.method == 'GET' && r.uri.path.endsWith('/meal-days/$_date'),
-        )
+        .where((r) => r.method == 'GET' && r.uri.path.endsWith('/diary/$_date'))
         .length;
-    // Opened (1) + close reload (2) + reload after the late save (3).
+    // The diary: opened (1) + close reload (2) + reload after the late save
+    // (3).
     expect(gets, greaterThanOrEqualTo(3));
   });
 

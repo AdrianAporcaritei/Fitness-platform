@@ -11,6 +11,9 @@ _Meal _$MealFromJson(Map<String, dynamic> json) => _Meal(
   mealType: MealType.fromJson(json['mealType'] as String),
   name: json['name'] as String?,
   timeOfDay: json['timeOfDay'] as String?,
+  eatenAt: json['eatenAt'] == null
+      ? null
+      : DateTime.parse(json['eatenAt'] as String),
   items: (json['items'] as List<dynamic>)
       .map((e) => MealItem.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -22,6 +25,7 @@ Map<String, dynamic> _$MealToJson(_Meal instance) => <String, dynamic>{
   'mealType': instance.mealType.toJson(),
   'name': instance.name,
   'timeOfDay': instance.timeOfDay,
+  'eatenAt': instance.eatenAt?.toIso8601String(),
   'items': instance.items.map((e) => e.toJson()).toList(),
   'totals': instance.totals.toJson(),
 };

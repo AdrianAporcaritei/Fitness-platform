@@ -20,6 +20,9 @@ abstract class Meal with _$Meal {
 
     /// HH:mm.
     required String? timeOfDay,
+
+    /// Set only on client plan copies; null on templates and when not ticked.
+    required DateTime? eatenAt,
     required List<MealItem> items,
     required Nutrients totals,
   }) = _Meal;

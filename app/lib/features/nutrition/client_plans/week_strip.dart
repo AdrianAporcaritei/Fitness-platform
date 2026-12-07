@@ -5,7 +5,8 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
 
-/// Monday to Sunday of one week. A dot marks the days in [plannedDates]; the
+/// Monday to Sunday of one week. A dot marks the days in [plannedDates] (in
+/// the accent colour) and in [dots] (in their own colour, which wins); the
 /// arrows move to the previous or next week ([onWeekChanged] gets its Monday)
 /// and the calendar icon picks any date ([onDateChanged]).
 class WeekStrip extends StatelessWidget {
@@ -15,6 +16,7 @@ class WeekStrip extends StatelessWidget {
     required this.selected,
     required this.today,
     required this.plannedDates,
+    this.dots = const {},
     required this.onDateChanged,
     required this.onWeekChanged,
   });
@@ -23,6 +25,7 @@ class WeekStrip extends StatelessWidget {
   final DateTime? selected;
   final DateTime today;
   final Set<DateTime> plannedDates;
+  final Map<DateTime, Color> dots;
   final ValueChanged<DateTime> onDateChanged;
   final ValueChanged<DateTime> onWeekChanged;
 
@@ -85,7 +88,8 @@ class WeekStrip extends StatelessWidget {
     final iso = isoDate(day);
     final isToday = day == today;
     final isSelected = day == selected;
-    final planned = plannedDates.contains(day);
+    final dotColor =
+        dots[day] ?? (plannedDates.contains(day) ? AppTokens.accent : null);
     return InkWell(
       key: Key('week-day-$iso'),
       borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
@@ -133,12 +137,12 @@ class WeekStrip extends StatelessWidget {
             const SizedBox(height: 4),
             SizedBox(
               height: 6,
-              child: planned
+              child: dotColor != null
                   ? DecoratedBox(
                       key: Key('week-dot-$iso'),
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppTokens.accent,
+                        color: dotColor,
                       ),
                       child: const SizedBox(width: 6, height: 6),
                     )

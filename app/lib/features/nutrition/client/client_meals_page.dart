@@ -6,9 +6,9 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
-import '../client_plans/meal_day_screen.dart';
+import '../diary/diary_day_screen.dart';
 
-/// The client's Meals page: their meal plan day, with a link to their foods.
+/// The client's Meals page: their food diary day, with a link to their foods.
 /// [date] comes from `?date=yyyy-MM-dd`; null shows today.
 class ClientMealsPage extends ConsumerWidget {
   const ClientMealsPage({super.key, this.date});
@@ -37,7 +37,7 @@ class ClientMealsPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 if (clientId != null)
-                  MealDayScreen(
+                  DiaryDayScreen(
                     asCoach: false,
                     clientId: clientId,
                     date: date,

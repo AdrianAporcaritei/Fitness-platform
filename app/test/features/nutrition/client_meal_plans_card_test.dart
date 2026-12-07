@@ -5,6 +5,7 @@ import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 import '../client_profile/client_test_support.dart';
+import 'diary_day_support.dart';
 import 'client_meal_day_support.dart';
 
 // The app's "today" in tests is Sunday 2026-10-11.
@@ -85,10 +86,18 @@ void main() {
             mealDayRangeJson(today: '2026-10-11', dates: const []),
           ),
         );
+        onDiaryRange(api, 'c1');
         api.on(
           'GET',
-          '/clients/c1/meal-days/2026-10-11',
-          (_) => FakeResponse.problem(404, 'MEAL_DAY_NOT_FOUND'),
+          '/clients/c1/diary/2026-10-11',
+          (_) => FakeResponse.json(
+            200,
+            diaryDayJson(
+              date: '2026-10-11',
+              today: '2026-10-11',
+              loggable: false,
+            ),
+          ),
         );
       },
     );

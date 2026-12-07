@@ -255,6 +255,29 @@ class ClientMealDaysTest extends IntegrationTestBase {
 	// ---- day
 
 	@Test
+	void mealCarriesEatenAt() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		String t = template(coach, 1);
+		saveDay(coach, t, 0, null, grams(a.getId(), "150"));
+		String plan = assigned(coach, t, client, "2026-11-18", 2);
+		// Template meals never carry a time.
+		mockMvc
+			.perform(auth(put("/api/v1/meal-plans/" + t + "/days/0"), coach).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"notes\":null,\"meals\":[{\"mealType\":\"LUNCH\",\"items\":[" + grams(a.getId(), "150")
+						+ "]}]}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.days[0].meals[0].eatenAt").value(nullValue()));
+		day(client, client, "2026-11-18").andExpect(jsonPath("$.meals[0].eatenAt").value(nullValue()));
+
+		jdbc.update("""
+				UPDATE meal SET eaten_at = '2026-11-18T08:30:00Z' WHERE meal_plan_day_id IN (
+				SELECT id FROM meal_plan_day WHERE meal_plan_id = ?::uuid AND day_index = 0)""", plan);
+
+		day(client, client, "2026-11-18").andExpect(jsonPath("$.meals[0].eatenAt").value("2026-11-18T08:30:00Z"));
+		day(client, client, "2026-11-19").andExpect(jsonPath("$.meals[0].eatenAt").value(nullValue()));
+	}
+
+	@Test
 	void dayDetail() throws Exception {
 		Food a = food(coach, "A", "100.0");
 		Food b = food(coach, "B", "250.0");

@@ -7,6 +7,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -96,21 +97,29 @@ public class ClientMealDayService {
 
 	@Transactional(readOnly = true)
 	public ClientMealDayResponse day(CurrentUser caller, UUID clientId, LocalDate date, String language) {
+		return findDay(caller, clientId, date, language).orElseThrow(ClientMealDayService::notFound);
+	}
+
+	/** The plan day after the read-access check, or empty when no visible plan has a day on that date. */
+	@Transactional(readOnly = true)
+	public Optional<ClientMealDayResponse> findDay(CurrentUser caller, UUID clientId, LocalDate date,
+			String language) {
 		List<MealPlan> visible = plans.visiblePlans(caller, clientId);
 		MealPlan plan = planOn(visible, date);
 		if (plan == null) {
-			throw notFound();
+			return Optional.empty();
 		}
 		int index = (int) ChronoUnit.DAYS.between(plan.getStartDate(), date);
-		MealPlanDay day = days.findByPlanAndIndex(plan.getId(), index).orElseThrow(ClientMealDayService::notFound);
-		LocalDate today = today(clientId);
-		return new ClientMealDayResponse(date, today, plan.getId(), plan.getName(), plan.getStatus(), index,
-				day.getNotes(), guard.canEdit(caller, plan, date, today),
-				responses.meals(day, language, caller.id(), clientId),
-				MealPlanResponses.nutrients(MealPlanCalculator.dayTotals(day)),
-				targets.findFirstByClientIdAndValidFromLessThanEqualOrderByValidFromDesc(clientId, date)
-					.map(DayTargetResponse::from)
-					.orElse(null));
+		return days.findByPlanAndIndex(plan.getId(), index).map(day -> {
+			LocalDate today = today(clientId);
+			return new ClientMealDayResponse(date, today, plan.getId(), plan.getName(), plan.getStatus(), index,
+					day.getNotes(), guard.canEdit(caller, plan, date, today),
+					responses.meals(day, language, caller.id(), clientId),
+					MealPlanResponses.nutrients(MealPlanCalculator.dayTotals(day)),
+					targets.findFirstByClientIdAndValidFromLessThanEqualOrderByValidFromDesc(clientId, date)
+						.map(DayTargetResponse::from)
+						.orElse(null));
+		});
 	}
 
 	/** The plan covering the date; plans of one client never overlap. */

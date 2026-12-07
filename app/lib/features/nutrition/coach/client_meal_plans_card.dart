@@ -13,6 +13,7 @@ import '../../../core/time.dart';
 import '../../client_profile/section_card.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
 import '../client_plans/client_meal_plans_repository.dart';
+import '../diary/diary_repository.dart';
 
 enum _Phase { upcoming, active, ended }
 
@@ -99,6 +100,8 @@ class ClientMealPlansCard extends ConsumerWidget {
     container.invalidate(clientMealPlansProvider(clientId));
     container.invalidate(mealDayRangeProvider);
     container.invalidate(clientMealDayProvider);
+    container.invalidate(diaryDayProvider);
+    container.invalidate(diaryRangeProvider);
   }
 
   @override

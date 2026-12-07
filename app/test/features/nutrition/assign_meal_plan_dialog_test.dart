@@ -8,6 +8,7 @@ import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 import '../coach/coach_test_support.dart';
+import 'diary_day_support.dart';
 import 'client_meal_day_support.dart';
 
 const _page = '/coach/nutrition/meal-plans/mp1';
@@ -91,10 +92,14 @@ Future<FakeApi> _pump(
         ),
       ),
     );
+    onDiaryRange(api, _client);
     api.on(
       'GET',
-      '/clients/$_client/meal-days/2026-10-11',
-      (_) => FakeResponse.problem(404, 'MEAL_DAY_NOT_FOUND'),
+      '/clients/$_client/diary/2026-10-11',
+      (_) => FakeResponse.json(
+        200,
+        diaryDayJson(date: '2026-10-11', today: '2026-10-11', loggable: false),
+      ),
     );
     api.on(
       'GET',

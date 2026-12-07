@@ -1,10 +1,11 @@
-import 'package:ana_fit_lab/features/nutrition/client_plans/meal_day_screen.dart';
+import 'package:ana_fit_lab/features/nutrition/diary/diary_day_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import 'client_meal_day_support.dart';
+import 'diary_day_support.dart';
 
 const _client = 'c1';
 
@@ -15,6 +16,7 @@ Future<FakeApi> _pump(
   FakeHandler? day,
   FakeHandler? range,
   bool asCoach = false,
+  bool loggable = false,
 }) async {
   final api = FakeApi();
   api.on(
@@ -22,26 +24,29 @@ Future<FakeApi> _pump(
     '/clients/$_client/meal-days',
     range ?? (_) => FakeResponse.json(200, mealDayRangeJson()),
   );
-  onMealDays(
+  onDiaryDays(
     api,
     _client,
-    day ??
-        (r) => FakeResponse.json(
-          200,
-          clientMealDayJson(
-            date: r.uri.path.split('/').last,
-            meals: [
-              mealJson(
-                name: 'Breakfast bowl',
-                items: [mealItemJson(foodName: 'Oats')],
-              ),
-            ],
+    diaryFromMealDays(
+      day ??
+          (r) => FakeResponse.json(
+            200,
+            clientMealDayJson(
+              date: r.uri.path.split('/').last,
+              meals: [
+                mealJson(
+                  name: 'Breakfast bowl',
+                  items: [mealItemJson(foodName: 'Oats')],
+                ),
+              ],
+            ),
           ),
-        ),
+      loggable: loggable,
+    ),
   );
   await pumpMealDayWidget(
     t,
-    MealDayScreen(
+    DiaryDayScreen(
       clientId: _client,
       date: date,
       asCoach: asCoach,
@@ -73,21 +78,23 @@ void main() {
           ),
         ),
       );
-      expect(find.text('1850 / 2100'), findsOneWidget);
-      expect(find.text('128 / 150 g'), findsOneWidget);
+      // Eaten (nothing yet) against the target; the plan as a second line.
+      expect(find.text('0 / 2100'), findsOneWidget);
+      expect(find.text('0 / 150 g'), findsOneWidget);
+      expect(find.text('Planned 1850 kcal'), findsOneWidget);
     });
   }
 
   testWidgets('opensOnTheGivenDate', (t) async {
     final api = await _pump(t, date: DateTime(2026, 11, 17));
-    expect(lastMealDayRequested(api), '2026-11-17');
+    expect(lastDiaryDayRequested(api), '2026-11-17');
     final range = api.requests.firstWhere(
       (r) => r.uri.path.endsWith('/meal-days'),
     );
     expect(range.queryParameters, {'from': '2026-11-16', 'to': '2026-11-22'});
     expect(find.byKey(const Key('week-selected-2026-11-17')), findsOneWidget);
     expect(find.text('Breakfast bowl'), findsOneWidget);
-    expect(find.text('1850'), findsOneWidget);
+    expect(find.text('Planned 1850 kcal'), findsOneWidget);
     expect(find.text('header-action'), findsOneWidget);
   });
 
@@ -97,7 +104,7 @@ void main() {
       (r) => r.uri.path.endsWith('/meal-days'),
     );
     expect(range.queryParameters, isEmpty);
-    expect(lastMealDayRequested(api), '2026-11-18');
+    expect(lastDiaryDayRequested(api), '2026-11-18');
     expect(find.byKey(const Key('week-selected-2026-11-18')), findsOneWidget);
     expect(find.byKey(const Key('week-dot-2026-11-17')), findsOneWidget);
   });
@@ -149,7 +156,8 @@ void main() {
     await t.tap(find.text('Retry'));
     await t.pumpAndSettle();
     expect(find.text('Retry'), findsNothing);
-    expect(find.text('Breakfast'), findsOneWidget);
+    // The section title and the unnamed meal's title.
+    expect(find.text('Breakfast'), findsNWidgets(2));
   });
 
   testWidgets('rangeErrorWithoutADateOffersRetry', (t) async {
@@ -192,8 +200,22 @@ void main() {
   });
 
   testWidgets('lockNoteShownOnlyWhenNotEditable', (t) async {
-    await _pump(t, date: DateTime(2026, 11, 17));
+    await _pump(t, date: DateTime(2026, 11, 17), asCoach: true);
     expect(find.text("This day can't be changed."), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+  });
+
+  testWidgets('loggableClientSeesThePlanLockNote', (t) async {
+    await _pump(t, date: DateTime(2026, 11, 17), loggable: true);
+    expect(find.text("This day can't be changed."), findsOneWidget);
+    expect(find.text('Ticking meals needs an active coach'), findsNothing);
+    expect(find.text('This day can no longer be changed'), findsNothing);
+  });
+
+  testWidgets('diaryLockLineReplacesThePlanLockNoteForTheClient', (t) async {
+    await _pump(t, date: DateTime(2026, 11, 17));
+    expect(find.text('This day can no longer be changed'), findsOneWidget);
+    expect(find.text("This day can't be changed."), findsNothing);
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
   });
 
@@ -230,6 +252,7 @@ void main() {
       WidgetTester t, {
       bool asCoach = true,
       bool editable = true,
+      bool loggable = false,
       void Function(FakeApi api)? handlers,
     }) async {
       final api = FakeApi();
@@ -238,15 +261,18 @@ void main() {
         '/clients/$_client/meal-days',
         (_) => FakeResponse.json(200, mealDayRangeJson()),
       );
-      onMealDays(
+      onDiaryDays(
         api,
         _client,
-        (_) => FakeResponse.json(200, day(editable: editable)),
+        diaryFromMealDays(
+          (_) => FakeResponse.json(200, day(editable: editable)),
+          loggable: loggable,
+        ),
       );
       handlers?.call(api);
       await pumpMealDayWidget(
         t,
-        MealDayScreen(
+        DiaryDayScreen(
           clientId: _client,
           date: DateTime(2026, 11, 18),
           asCoach: asCoach,
@@ -266,10 +292,7 @@ void main() {
         handlers: (api) =>
             api.on('POST', meals, (_) => FakeResponse.json(200, day())),
       );
-      final daysBefore = api.count(
-        'GET',
-        '/clients/$_client/meal-days/2026-11-18',
-      );
+      final daysBefore = api.count('GET', '/clients/$_client/diary/2026-11-18');
       await t.tap(find.byKey(const Key('meal-add')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('meal-details-type')));
@@ -286,7 +309,7 @@ void main() {
         'timeOfDay': '21:15',
       });
       expect(
-        api.count('GET', '/clients/$_client/meal-days/2026-11-18'),
+        api.count('GET', '/clients/$_client/diary/2026-11-18'),
         daysBefore + 1,
       );
     });
@@ -410,7 +433,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        ScaffoldMessenger.of(t.element(find.byType(MealDayScreen)))
+        ScaffoldMessenger.of(t.element(find.byType(DiaryDayScreen)))
             .hideCurrentSnackBar();
         await t.pumpAndSettle();
       }

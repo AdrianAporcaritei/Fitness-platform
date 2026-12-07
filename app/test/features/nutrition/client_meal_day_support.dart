@@ -65,6 +65,7 @@ Map<String, dynamic> clientMealDayJson({
   List<Map<String, dynamic>> meals = const [],
   Map<String, dynamic>? totals,
   Map<String, dynamic>? target,
+  bool editable = false,
 }) => {
   'date': date,
   'today': today,
@@ -73,7 +74,7 @@ Map<String, dynamic> clientMealDayJson({
   'planStatus': 'ACTIVE',
   'dayIndex': 0,
   'notes': null,
-  'editable': false,
+  'editable': editable,
   'meals': meals,
   'target': target,
   'totals':
@@ -93,12 +94,4 @@ void onMealDays(FakeApi api, String clientId, FakeHandler handler) {
   for (var d = 16; d <= 30; d++) {
     api.on('GET', '/clients/$clientId/meal-days/2026-11-$d', handler);
   }
-}
-
-/// The date of the last meal day requested.
-String? lastMealDayRequested(FakeApi api) {
-  final days = api.requests
-      .map((r) => r.uri.path)
-      .where((p) => RegExp(r'meal-days/\d').hasMatch(p));
-  return days.isEmpty ? null : days.last.split('/').last;
 }
