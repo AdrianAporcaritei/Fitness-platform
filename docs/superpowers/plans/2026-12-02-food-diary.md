@@ -326,3 +326,33 @@
   5. As the coach, open the client's Meals: read-only diary, ticks shown, note visible, week dots.
   6. At 390 px width, the sections and extra rows fit.
 - [ ] **Step 4:** After the user's OK, append verification notes (the counts, rulings, parked minors) to this plan. Commit: `docs: food diary verification notes`.
+
+## Verification notes (2026-12-07)
+
+- Suites on 57fe18d: backend 972 tests, 0 failures, 0 errors; Flutter 1123 tests pass; `flutter analyze` clean. V22 applies on the local database.
+- Task reviews: Tasks 1–3, 5–7 clean first time; Task 4 (service-level client-only check, locked-recipe tests) and Task 8 (ticks blocked on today−7…today−2 → `mealsTickable`) each needed one fix round.
+- Final whole-branch review (opus): ready after fixes, 0 Critical, 1 Important (I1: snapshot overflow of `numeric(6,1)` on big recipe extras gave 500 → now 400 OUT_OF_RANGE). Fixed in 57fe18d with M1 (domain-model lines), M2 (ICU plurals for servings/portions), M3 (failed note save retried), the spec §5 snackbar wording and M4. Scoped re-review: all addressed.
+- User decision M4 ("Include past ticks"): eaten totals (day and range) count meals ticked on any of the client's plans, including a previous coach's; `mealDay`, `planned` and `mealsTickable` stay limited to the plan visible to the caller. Recorded in #51 and spec §4.
+- Browser check by the user against the Task 9 walkthrough: OK.
+
+### Rulings
+- Diary refresh after 6b writes moved from Task 6 to Task 7; 6b meal-card editing extracted to `client_plans/meal_card_actions.dart` and `MealDayScreen` deleted (tests moved).
+- The week strip keeps the 6b planned-day markers.
+- `OpenApiContractCoverageTest` was allowed to stay red until Task 5 landed the last diary endpoint.
+- Amount/source validation reuses the 5a/6b field codes (ONE_FIELD, REQUIRED, ONE_AMOUNT, NO_PORTION, NOT_ALLOWED, OUT_OF_RANGE, FOOD_NOT_ALLOWED, RECIPE_NOT_ALLOWED) instead of a generic INVALID.
+- POST entries returns 201 (contract); a blank note on a day without a diary row creates no row.
+- New ARB key `diaryPortionUnit` for the portion toggle when changing an entry.
+- On a client's non-loggable day the diary locked/future line replaces the 6b lock note; a read-only empty day shows "No meal plan for this day".
+- Server field errors arrive as snackbars after the amount dialog closes (as 6b); dialogs validate ranges locally.
+- The off-target week dot uses `AppTokens.accent` until the theme pass adds a warning colour.
+- `DiaryDay.mealsTickable` (server-computed) drives the Eaten checkbox and the "needs an active coach" hint.
+
+### Parked minors
+- Two quick ticks where the first save fails: the rollback briefly unticks the second.
+- A tick can briefly show stale data right after a quick 6b edit (self-heals).
+- Meals are grouped by meal type, not plan order (per spec).
+- Deleting the last extra or clearing the note leaves an empty `food_diary` row (listed as a 0-eaten day, no dot).
+- A locked entry patch with amount + meal type rejects the move too.
+- `DIARY_DAY_FULL` is checked after body validation; `range()` calls `visiblePlans` only for its access check.
+- Test gaps: `mounted` checks after dialog awaits, the diary invalidations in `client_meal_plans_card` / `nutrition_target_card`, ended coach A's 404 in the M4 test, some DB CHECK edges.
+- Style: a few inline fully-qualified names, import order in three tests, one doc line over 80 columns, `diary_day_screen.dart` ~500 lines.
