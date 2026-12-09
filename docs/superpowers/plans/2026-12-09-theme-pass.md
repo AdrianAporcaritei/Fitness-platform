@@ -161,3 +161,32 @@ Every migration task has the same steps:
 - [ ] **Step 3: Final whole-branch review** (from `1139ef3`), one fix round, one re-review.
 - [ ] **Step 4: Browser check by the user** — start the backend (`cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local`) and Flutter web (`cd app && flutter run -d web-server --web-port 5173`); walk at desktop width and at 390 px: login; coach client list (all four badges); client profile; workout editor; calendar; client home and workout logging (status badges); food library; meal plan editor; diary day (dots, ticks, extras, one success and one error pop-up); progress.
 - [ ] **Step 5: Verification notes** appended to this plan after the user's OK; commit `docs: theme pass verification notes`.
+
+## Verification notes (2026-12-09)
+
+**Result:** executed subagent-driven on `feature/theme-pass` (b6c1f2c..f21f77b); browser check passed (user OK, desktop and 390 px).
+
+**Tests:** `flutter test` 1149 passing, `flutter analyze` clean on f21f77b. Backend not re-run: the branch has no backend diff against 8a0eabf.
+
+**Reviews:** every task review clean (Task 2 and Task 4 each took one fix round). Final whole-branch review raised 11 items, all fixed in f21f77b and confirmed by the scoped re-review with no new breakage.
+
+**Rulings:**
+- Calendar month cell 132 → 134 px so "+N more" fits at text scale 1.3.
+- Subagent commits carry their own model's Co-Authored-By trailer.
+- `showAppSnackOn(messenger, …)` added for snacks shown after an await, instead of `mounted` guards that would drop messages.
+- Non-card BoxDecorations (count pill, table-row border, invitation box, banners, logo) and brand/selection accent uses kept as exceptions.
+- 12 px w600 text → labelMedium (12/500).
+- w500 text maps by intent: emphasised → labelLarge/titleSmall (600), plain → body role (400); coach_shell_test unselected weight now w400.
+- Superset-bordered exercise cards stay DecoratedBox (AppCard has no border colour).
+- Hour-grid card radius 8 → 12.
+- Size-less `TextStyle(color:)` counts as hand-built; all converted to roles.
+- Week-strip planned-day dot accent → info.
+- Spec §5 checkbox amended: unticked outline textMuted 2 px, disabled outline textSubtle 1 px, disabled check textMuted (spec's borderStrong outline was 1.29:1).
+
+**Parked minors:**
+- Snack colour bar is a fixed 24 px high (short on multi-line text).
+- Import order in several changed files.
+- StatusBadge padding differs slightly from the old 8/2 pills.
+- Read-only badge uses warning for any `canWrite == false` (only PAUSED today).
+- plans_page plan-row "paused" is muted text, not a warning badge.
+- app_theme_test has no assertions for tooltip, tab labels, list tile, icon button and nav label styles; snack action tap untested.
