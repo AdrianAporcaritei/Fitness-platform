@@ -27,7 +27,7 @@ class NoticeBanner extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.info_outline,
-                  color: AppTokens.accent,
+                  color: AppTokens.info,
                   size: 20,
                 ),
                 const SizedBox(width: 10),

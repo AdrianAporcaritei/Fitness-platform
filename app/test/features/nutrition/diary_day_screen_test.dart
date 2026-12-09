@@ -810,7 +810,7 @@ void main() {
         targetKcal: 2000,
       );
       expect(dot(t, '2026-11-16'), AppTokens.success);
-      expect(dot(t, '2026-11-17'), AppTokens.accent);
+      expect(dot(t, '2026-11-17'), AppTokens.warning);
       expect(dot(t, '2026-11-18'), AppTokens.success);
       expect(dot(t, '2026-11-19'), isNull);
     });

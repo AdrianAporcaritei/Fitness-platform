@@ -145,13 +145,13 @@ class _DiaryDayScreenState extends ConsumerState<DiaryDayScreen> {
 }
 
 /// A dot per day with a target and data: green when the eaten kcal are within
-/// 10 % of the target kcal, accent (amber) otherwise.
+/// 10 % of the target kcal, warning (amber) otherwise.
 Map<DateTime, Color> _dots(DiaryRange? range) => {
   for (final d in range?.days ?? const <DiaryDaySummary>[])
     if (d.target case final target? when d.eaten.kcal > 0)
       dateOnly(d.date): (d.eaten.kcal - target.kcal).abs() <= 0.10 * target.kcal
           ? AppTokens.success
-          : AppTokens.accent,
+          : AppTokens.warning,
 };
 
 const _mealTypes = [

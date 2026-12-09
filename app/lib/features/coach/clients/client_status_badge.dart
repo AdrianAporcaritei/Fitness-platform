@@ -22,8 +22,8 @@ class ClientStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (color, background) = switch (status) {
       ClientListStatus.active => (AppTokens.success, AppTokens.successSurface),
-      ClientListStatus.invited => (AppTokens.accent, AppTokens.accentSurface),
-      ClientListStatus.paused => (AppTokens.textMuted, AppTokens.surface3),
+      ClientListStatus.invited => (AppTokens.info, AppTokens.infoSurface),
+      ClientListStatus.paused => (AppTokens.warning, AppTokens.warningSurface),
       _ => (AppTokens.textSubtle, AppTokens.surface2),
     };
     return DecoratedBox(
