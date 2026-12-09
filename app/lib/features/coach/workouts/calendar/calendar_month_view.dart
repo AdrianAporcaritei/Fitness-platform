@@ -221,7 +221,7 @@ class _Cell extends StatelessWidget {
           // The wide cell's text (day, 3 chips, "+N more") scales with the text
           // size, so its height does too.
           height: wide
-              ? 132 * math.max(1, MediaQuery.textScalerOf(context).scale(1))
+              ? 134 * math.max(1, MediaQuery.textScalerOf(context).scale(1))
               : 52,
           padding: const EdgeInsets.all(4),
           child: content,
