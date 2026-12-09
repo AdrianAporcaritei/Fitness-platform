@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/theme/text_styles.dart';
 import '../../core/theme/tokens.dart';
 import 'progress_labels.dart';
 import 'progress_metrics.dart';
@@ -46,10 +47,7 @@ class ProgressHistory extends StatelessWidget {
           if (i > 0) const Divider(height: 32),
           Text(
             date.format(day),
-            style: const TextStyle(
-              color: AppTokens.textMuted,
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(context).textTheme.titleSmall!.muted,
           ),
           for (final m in entries)
             _HistoryRow(
@@ -125,10 +123,7 @@ class _HistoryRowState extends State<_HistoryRow> {
                 const SizedBox(height: 2),
                 Text(
                   _author(l),
-                  style: const TextStyle(
-                    color: AppTokens.textSubtle,
-                    fontSize: 13,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall!.subtle,
                 ),
                 if (note != null) ...[
                   const SizedBox(height: 4),

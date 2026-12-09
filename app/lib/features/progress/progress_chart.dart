@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../core/theme/text_styles.dart';
 import 'progress_labels.dart';
 import 'progress_metrics.dart';
 
@@ -16,11 +17,6 @@ class ProgressChart extends StatelessWidget {
   final List<MetricPoint> points;
   final ProgressMetric metric;
 
-  static const _axisStyle = TextStyle(
-    color: AppTokens.textSubtle,
-    fontSize: 11,
-  );
-
   /// Whole days from [from] to [to], immune to daylight-saving shifts.
   static int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
     to.year,
@@ -30,6 +26,8 @@ class ProgressChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final axisStyle = textTheme.labelSmall!.subtle;
     final locale = Localizations.localeOf(context).toString();
     final number = progressNumber(context);
     final axisNumber = NumberFormat.decimalPattern(locale)
@@ -73,7 +71,7 @@ class ProgressChart extends StatelessWidget {
               maxIncluded: false,
               getTitlesWidget: (value, meta) => SideTitleWidget(
                 meta: meta,
-                child: Text(axisNumber.format(value), style: _axisStyle),
+                child: Text(axisNumber.format(value), style: axisStyle),
               ),
             ),
           ),
@@ -85,7 +83,7 @@ class ProgressChart extends StatelessWidget {
               maxIncluded: false,
               getTitlesWidget: (value, meta) => SideTitleWidget(
                 meta: meta,
-                child: Text(shortDate.format(dayAt(value)), style: _axisStyle),
+                child: Text(shortDate.format(dayAt(value)), style: axisStyle),
               ),
             ),
           ),
@@ -100,7 +98,7 @@ class ProgressChart extends StatelessWidget {
                 LineTooltipItem(
                   '${longDate.format(dayAt(s.x))}\n'
                   '${formatValue(number, s.y, metric)}',
-                  const TextStyle(color: AppTokens.text, fontSize: 12),
+                  textTheme.labelMedium!,
                 ),
             ],
           ),

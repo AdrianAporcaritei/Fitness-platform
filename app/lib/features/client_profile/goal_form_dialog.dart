@@ -192,8 +192,7 @@ class _GoalFormDialogState extends ConsumerState<GoalFormDialog> {
                   widget.initial == null
                       ? l.goalFormTitleAdd
                       : l.goalFormTitleEdit,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 20),
                 if (banner != null) ...[

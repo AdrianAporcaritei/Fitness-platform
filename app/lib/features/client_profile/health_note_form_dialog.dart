@@ -118,8 +118,7 @@ class _HealthNoteFormDialogState extends ConsumerState<HealthNoteFormDialog> {
                   widget.initial == null
                       ? l.healthNoteFormTitleAdd
                       : l.healthNoteFormTitleEdit,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 20),
                 if (banner != null) ...[

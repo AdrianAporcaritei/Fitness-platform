@@ -25,10 +25,7 @@ class AppLogo extends StatelessWidget {
           ),
           child: Text(
             'A',
-            style: textTheme.titleLarge?.copyWith(
-              color: AppTokens.onAccent,
-              fontWeight: FontWeight.w700,
-            ),
+            style: textTheme.titleLarge?.copyWith(color: AppTokens.onAccent),
           ),
         ),
         const SizedBox(width: 12),
@@ -37,7 +34,7 @@ class AppLogo extends StatelessWidget {
             AppLocalizations.of(context).appName,
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+            style: textTheme.titleLarge,
           ),
         ),
       ],

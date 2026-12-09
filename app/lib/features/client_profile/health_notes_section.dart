@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../../core/api/generated/export.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/theme/text_styles.dart';
+import '../../core/ui/status_badge.dart';
 import 'client_profile_repository.dart';
 import 'health_note_form_dialog.dart';
 import 'profile_labels.dart';
@@ -115,6 +117,7 @@ class _NoteTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final since = note.sinceDate;
     final muted = note.active ? null : AppTokens.textMuted;
+    final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -124,29 +127,10 @@ class _NoteTile extends StatelessWidget {
           children: [
             Text(
               healthNoteTypeLabel(l, note.type),
-              style: TextStyle(fontWeight: FontWeight.w600, color: muted),
+              style: textTheme.titleSmall!.copyWith(color: muted),
             ),
             if (!note.active)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppTokens.surface3,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  child: Text(
-                    l.healthNoteInactive,
-                    style: const TextStyle(
-                      color: AppTokens.textMuted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
+              StatusBadge(StatusKind.neutral, l.healthNoteInactive),
           ],
         ),
         const SizedBox(height: 4),
@@ -157,15 +141,12 @@ class _NoteTile extends StatelessWidget {
           children: [
             Text(
               authorLabel(l, note.createdBy),
-              style: const TextStyle(color: AppTokens.textSubtle, fontSize: 13),
+              style: textTheme.bodySmall!.subtle,
             ),
             if (since != null)
               Text(
                 l.healthNoteSince(DateFormat.yMMMd(locale).format(since)),
-                style: const TextStyle(
-                  color: AppTokens.textSubtle,
-                  fontSize: 13,
-                ),
+                style: textTheme.bodySmall!.subtle,
               ),
           ],
         ),

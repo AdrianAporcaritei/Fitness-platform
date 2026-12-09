@@ -93,8 +93,7 @@ class _Body extends StatelessWidget {
               formatValue(number, weights.last.value, ProgressMetric.weight),
               date.format(weights.last.day),
             ),
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           if (change != null)
             Text(

@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../../core/api/generated/export.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/theme/text_styles.dart';
+import '../../core/ui/status_badge.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import 'client_profile_repository.dart';
 import 'goal_form_dialog.dart';
@@ -130,7 +132,8 @@ class _GoalTile extends StatelessWidget {
     final description = goal.description;
     final active = goal.status == GoalStatus.active;
     final muted = active ? null : AppTokens.textMuted;
-    const meta = TextStyle(color: AppTokens.textSubtle, fontSize: 13);
+    final textTheme = Theme.of(context).textTheme;
+    final meta = textTheme.bodySmall!.subtle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -140,28 +143,14 @@ class _GoalTile extends StatelessWidget {
           children: [
             Text(
               goalTypeLabel(l, goal.type),
-              style: TextStyle(fontWeight: FontWeight.w600, color: muted),
+              style: textTheme.titleSmall!.copyWith(color: muted),
             ),
             if (!active)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppTokens.surface3,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  child: Text(
-                    goalStatusLabel(l, goal.status),
-                    style: const TextStyle(
-                      color: AppTokens.textMuted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+              StatusBadge(
+                goal.status == GoalStatus.achieved
+                    ? StatusKind.success
+                    : StatusKind.neutral,
+                goalStatusLabel(l, goal.status),
               ),
           ],
         ),

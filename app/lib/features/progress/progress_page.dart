@@ -9,6 +9,8 @@ import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/ui/app_card.dart';
+import '../../core/ui/app_snack.dart';
 import '../client_profile/client_profile_repository.dart';
 import 'measurement_dialog.dart';
 import 'progress_chart.dart';
@@ -59,12 +61,13 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(progressRepositoryProvider).delete(widget.clientId, m.id);
     } catch (e) {
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
-      messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
+      if (mounted) {
+        showAppSnack(context, errorMessage(l, error), kind: SnackKind.error);
+      }
     }
     // Also after a failure: the entry may be gone or no longer ours.
     if (mounted) ref.invalidate(measurementsProvider);
@@ -112,8 +115,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                 Expanded(
                   child: Text(
                     l.progressTitle,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
                 ),
                 if (canWrite)
@@ -241,8 +243,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
       if (points.isNotEmpty)
         Text(
           formatValue(number, points.last.value, metric),
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
       if (change != null)
         Text(
@@ -280,18 +281,11 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
+    return AppCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
       ),
     );
   }

@@ -235,8 +235,7 @@ class _ProfileFormDialogState extends ConsumerState<ProfileFormDialog> {
               children: [
                 Text(
                   widget.isCoach ? l.profileFormTitle : l.profileFormTitleOwn,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 20),
                 if (formError != null) ...[

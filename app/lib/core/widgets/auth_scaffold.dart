@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/tokens.dart';
+import '../ui/app_card.dart';
 import 'app_logo.dart';
 import 'language_switch.dart';
 
@@ -56,36 +56,23 @@ class AuthScaffold extends StatelessWidget {
                           children: [
                             const AppLogo(),
                             const SizedBox(height: 24),
-                            DecoratedBox(
+                            AppCard(
                               key: cardKey,
-                              decoration: BoxDecoration(
-                                color: AppTokens.surface,
-                                border: Border.all(color: AppTokens.border),
-                                borderRadius: BorderRadius.circular(
-                                  AppTokens.radius,
-                                ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(24),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    if (header != null) ...[
-                                      header!,
-                                      const SizedBox(height: 16),
-                                    ],
-                                    Text(
-                                      title,
-                                      style: theme.textTheme.headlineSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 20),
-                                    child,
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (header != null) ...[
+                                    header!,
+                                    const SizedBox(height: 16),
                                   ],
-                                ),
+                                  Text(
+                                    title,
+                                    style: theme.textTheme.headlineSmall,
+                                  ),
+                                  const SizedBox(height: 20),
+                                  child,
+                                ],
                               ),
                             ),
                           ],

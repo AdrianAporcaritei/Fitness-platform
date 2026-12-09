@@ -103,12 +103,7 @@ class _AddClientDialogState extends ConsumerState<AddClientDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l.addClientTitle,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          Text(l.addClientTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
             l.addClientIntro,
