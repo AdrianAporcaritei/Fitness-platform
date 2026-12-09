@@ -5,6 +5,7 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/list_page_parts.dart';
 import '../foods/nutrition_format.dart';
@@ -50,7 +51,7 @@ class _RecipePickerListState extends ConsumerState<RecipePickerList> {
     final n = nutritionNumber(context);
     final result = ref.watch(recipeListProvider(_query));
     final page = result.value;
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
     return PickerSheetScaffold(
       searchHint: l.recipeSearch,
       onSearch: (v) => setState(() => _query = _query.withSearch(v)),

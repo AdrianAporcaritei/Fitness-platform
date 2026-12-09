@@ -6,8 +6,10 @@ import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_card.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
-import '../../../core/theme/tokens.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../coach/workouts/list_page_parts.dart';
 import '../foods/nutrition_format.dart';
@@ -34,9 +36,8 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
   int _selected = 0;
   bool _busy = false;
 
-  void _snack(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  void _snack(String message, {SnackKind kind = SnackKind.error}) =>
+      showAppSnack(context, message, kind: kind);
 
   void _fail(Object e) {
     final l = AppLocalizations.of(context);
@@ -139,7 +140,7 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
     final n = nutritionNumber(context);
     final description = plan.description?.trim() ?? '';
     final notes = day?.notes?.trim() ?? '';
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -156,8 +157,7 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
                 plan.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             IconButton(
@@ -198,13 +198,8 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
         ),
         if (day != null) ...[
           const SizedBox(height: 16),
-          Container(
+          AppCard(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTokens.surface,
-              border: Border.all(color: AppTokens.border),
-              borderRadius: BorderRadius.circular(AppTokens.radius),
-            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -212,8 +207,7 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
                 const SizedBox(height: 2),
                 Text(
                   '${n.format(day.totals.kcal)} kcal',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 Text(
                   macroLine(

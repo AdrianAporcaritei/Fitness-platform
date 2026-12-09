@@ -5,6 +5,8 @@ import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../diary/diary_repository.dart';
@@ -100,7 +102,8 @@ class PlannedMealCard extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 AppLocalizations.of(context).diaryEaten,
-                style: const TextStyle(color: AppTokens.success),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: AppTokens.success),
               ),
             ],
           ),
@@ -210,7 +213,7 @@ class MealDayLockNote extends StatelessWidget {
         Expanded(
           child: Text(
             AppLocalizations.of(context).mealDayLocked,
-            style: const TextStyle(color: AppTokens.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium?.muted,
           ),
         ),
       ],
@@ -273,9 +276,11 @@ class _MealDayWrite {
     } catch (e) {
       // Field errors (items TOO_MANY, name TOO_LONG...) carry the useful
       // message; the day may have changed under us.
-      _messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(detailedErrorMessage(_l, e))));
+      showAppSnackOn(
+        _messenger,
+        detailedErrorMessage(_l, e),
+        kind: SnackKind.error,
+      );
       if (e is ApiError &&
           const {
             'DAY_LOCKED',

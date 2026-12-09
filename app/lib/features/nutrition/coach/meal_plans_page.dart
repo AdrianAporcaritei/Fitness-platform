@@ -9,7 +9,9 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../coach/workouts/list_page_parts.dart';
@@ -77,9 +79,8 @@ class _MealPlansPageState extends ConsumerState<MealPlansPage> {
       widget.query.page > 0 &&
       widget.query.page >= page.totalPages;
 
-  void _snack(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  void _snack(String message, {SnackKind kind = SnackKind.error}) =>
+      showAppSnack(context, message, kind: kind);
 
   void _fail(Object e) {
     final l = AppLocalizations.of(context);
@@ -99,7 +100,7 @@ class _MealPlansPageState extends ConsumerState<MealPlansPage> {
       await ref.read(mealPlansRepositoryProvider).duplicate(plan.id);
       if (!mounted) return;
       ref.invalidate(mealPlanListProvider);
-      _snack(l.mealPlanDuplicated);
+      _snack(l.mealPlanDuplicated, kind: SnackKind.success);
     } catch (e) {
       if (mounted) _fail(e);
     }
@@ -248,7 +249,8 @@ class _MealPlansPageState extends ConsumerState<MealPlansPage> {
                       onTap: () => _delete(plan),
                       child: Text(
                         l.mealPlanDelete,
-                        style: const TextStyle(color: AppTokens.errorText),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppTokens.errorText),
                       ),
                     ),
                   ],
@@ -281,7 +283,7 @@ class _MealPlanTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
     final description = plan.description?.trim().split('\n').first ?? '';
     return ListTile(
       onTap: onTap,

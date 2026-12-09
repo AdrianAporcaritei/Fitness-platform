@@ -5,6 +5,8 @@ import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
 import '../client_plans/add_to_meal_sheet.dart';
@@ -256,6 +258,7 @@ class _DayState extends ConsumerState<_Day> {
           _MutedLine(
             icon: date.isAfter(today) ? Icons.schedule : Icons.lock_outline,
             text: diaryLine,
+            info: true,
           )
         else if (tickNeedsCoach)
           _MutedLine(icon: Icons.lock_outline, text: l.diaryTickNeedsCoach)
@@ -308,7 +311,7 @@ class _DayState extends ConsumerState<_Day> {
               child: Text(
                 l.mealDayNone,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppTokens.textMuted),
+                style: Theme.of(context).textTheme.bodyMedium?.muted,
               ),
             ),
           ),
@@ -492,9 +495,11 @@ class _DayState extends ConsumerState<_Day> {
       if (mounted) setState(() => _latest = day);
       return true;
     } catch (e) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(detailedErrorMessage(l, e))));
+      showAppSnackOn(
+        messenger,
+        detailedErrorMessage(l, e),
+        kind: SnackKind.error,
+      );
       if (e is ApiError && _reloadCodes.contains(e.code)) {
         container.invalidate(diaryDayProvider(key));
       }
@@ -515,31 +520,40 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(fontWeight: FontWeight.w600),
-      ),
+      Text(title, style: Theme.of(context).textTheme.titleMedium),
       for (final child in children) ...[const SizedBox(height: 8), child],
     ],
   );
 }
 
 class _MutedLine extends StatelessWidget {
-  const _MutedLine({required this.icon, required this.text});
+  const _MutedLine({required this.icon, required this.text, this.info = false});
 
   final IconData icon;
   final String text;
+
+  /// The locked / future line reads as information, in the info colour.
+  final bool info;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: Row(
       children: [
-        Icon(icon, size: 16, color: AppTokens.textMuted),
+        Icon(
+          icon,
+          size: 16,
+          color: info ? AppTokens.info : AppTokens.textMuted,
+        ),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(text, style: const TextStyle(color: AppTokens.textMuted)),
+          child: Text(
+            text,
+            style: info
+                ? Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: AppTokens.info)
+                : Theme.of(context).textTheme.bodyMedium?.muted,
+          ),
         ),
       ],
     ),
@@ -575,7 +589,8 @@ class _LoadError extends StatelessWidget {
                 ? error as ApiError
                 : const ApiError(code: 'UNKNOWN'),
           ),
-          style: const TextStyle(color: AppTokens.errorText),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: AppTokens.errorText),
         ),
         const SizedBox(height: 8),
         OutlinedButton(onPressed: onRetry, child: Text(l.retry)),

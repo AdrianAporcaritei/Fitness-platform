@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_card.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import 'nutrition_format.dart';
 
@@ -37,16 +39,17 @@ class ItemTitle extends StatelessWidget {
     children: [
       Text(
         title,
-        style: TextStyle(
-          fontWeight: FontWeight.w600,
-          decoration: struck ? TextDecoration.lineThrough : null,
-        ),
+        style: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(decoration: struck ? TextDecoration.lineThrough : null),
       ),
       for (final tag in tags)
         Chip(
           label: Text(
             tag.label,
-            style: TextStyle(color: tag.warn ? AppTokens.errorText : null),
+            style: tag.warn
+                ? Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(color: AppTokens.errorText)
+                : null,
           ),
           visualDensity: VisualDensity.compact,
         ),
@@ -116,15 +119,11 @@ class FoodItemRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final n = nutritionNumber(context);
     final saved = this.saved;
-    const muted = TextStyle(color: AppTokens.textMuted);
-    final errorStyle = TextStyle(color: Theme.of(context).colorScheme.error);
-    return Container(
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
+    final errorStyle = Theme.of(context).textTheme.bodyMedium!
+        .copyWith(color: Theme.of(context).colorScheme.error);
+    return AppCard(
       padding: const EdgeInsets.fromLTRB(12, 8, 4, 12),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

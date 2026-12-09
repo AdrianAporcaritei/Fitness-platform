@@ -6,6 +6,7 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/util/decimal.dart';
 import '../../../core/widgets/form_error_banner.dart';
@@ -259,13 +260,12 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
               children: [
                 Text(
                   widget.initial == null ? l.foodNew : l.foodEdit,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   l.foodPer100g,
-                  style: const TextStyle(color: AppTokens.textMuted),
+                  style: Theme.of(context).textTheme.bodyMedium?.muted,
                 ),
                 const SizedBox(height: 16),
                 if (banner != null) ...[
@@ -326,8 +326,7 @@ class _FoodFormDialogState extends ConsumerState<FoodFormDialog> {
                     padding: const EdgeInsets.only(top: 8, left: 12),
                     child: Text(
                       fieldErrorMessage(l, 'MACROS_OVER_100'),
-                      style: TextStyle(
-                        fontSize: 12,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: Theme.of(context).colorScheme.error,
                       ),
                     ),

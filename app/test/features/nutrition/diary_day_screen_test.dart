@@ -226,6 +226,31 @@ void main() {
       expect(find.text('Chili'), findsOneWidget);
     });
 
+    testWidgets('macroRowFitsAt390', (t) async {
+      final longNamed = [
+        diaryEntryJson(
+          id: 'e10',
+          mealType: 'BREAKFAST',
+          name: 'Wholegrain sourdough bread with extra seeds and butter',
+          quantityG: 120,
+          nutrients: nutrientsJson(kcal: 310),
+        ),
+        diaryEntryJson(
+          id: 'e11',
+          mealType: 'SNACK',
+          name: 'Greek yoghurt with honey, walnuts and fresh blueberries',
+          quantityG: 250,
+          nutrients: nutrientsJson(kcal: 280),
+        ),
+      ];
+      await _pump(
+        t,
+        _diary(extras: longNamed, mealDay: _plannedDay()),
+        size: const Size(390, 844),
+      );
+      expect(t.takeException(), isNull);
+    });
+
     testWidgets('renderInRomanian', (t) async {
       await _pump(
         t,

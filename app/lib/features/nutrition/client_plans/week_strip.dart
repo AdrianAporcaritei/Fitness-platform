@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
 
@@ -52,8 +53,7 @@ class WeekStrip extends StatelessWidget {
             Expanded(
               child: Text(
                 toBeginningOfSentenceCase(month, locale),
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             IconButton(
@@ -101,10 +101,7 @@ class WeekStrip extends StatelessWidget {
           children: [
             Text(
               _shortName(locale, day),
-              style: const TextStyle(
-                color: AppTokens.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(context).textTheme.labelLarge?.muted,
             ),
             const SizedBox(height: 6),
             Container(
@@ -128,8 +125,7 @@ class WeekStrip extends StatelessWidget {
               ),
               child: Text(
                 '${day.day}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: isSelected ? AppTokens.onAccent : AppTokens.text,
                 ),
               ),

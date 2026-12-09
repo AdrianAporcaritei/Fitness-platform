@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/tokens.dart';
+import '../../../core/theme/text_styles.dart';
 import '../foods/nutrition_format.dart';
 
 /// "150 g", "2 portions · 100 g" or "1.5 servings".
@@ -53,13 +53,10 @@ class DiaryExtraRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  entry.name,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+                Text(entry.name, style: Theme.of(context).textTheme.labelLarge),
                 Text(
                   diaryEntryAmount(l, n, entry),
-                  style: const TextStyle(color: AppTokens.textMuted),
+                  style: Theme.of(context).textTheme.bodyMedium?.muted,
                 ),
               ],
             ),

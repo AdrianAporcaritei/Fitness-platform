@@ -6,8 +6,10 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_card.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
-import '../../../core/theme/tokens.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import '../../coach/workouts/library/draft_text_field.dart';
 import '../../coach/workouts/library/unsaved_changes.dart';
@@ -148,9 +150,7 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
           : await repo.update(id, body);
       if (!mounted) return;
       ref.invalidate(recipeListProvider);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l.recipeSaved)));
+      showAppSnackOn(messenger, l.recipeSaved, kind: SnackKind.success);
       if (id == null) {
         // Leaving on purpose: the route's `onExit` must not ask.
         _loaded = _draft;
@@ -297,8 +297,7 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
           widget.id == null ? l.recipeNew : l.recipeEdit,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
       const SizedBox(width: 8),
@@ -457,18 +456,15 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
             _edit((d) => d.copyWith(instructions: v), field: 'instructions'),
       ),
       const SizedBox(height: 24),
-      Text(
-        l.recipeIngredients,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      Text(l.recipeIngredients, style: theme.textTheme.titleMedium),
       if (listError != null)
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(
             listError,
-            style: TextStyle(color: theme.colorScheme.error),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.error,
+            ),
           ),
         ),
       for (var i = 0; i < count; i++) ...[
@@ -510,23 +506,17 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
   Widget _perServing(BuildContext context, AppLocalizations l) {
     final n = nutritionNumber(context);
     final recipe = _recipe;
-    const muted = TextStyle(color: AppTokens.textMuted);
-    return Container(
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
+    return AppCard(
       key: const ValueKey('per-serving'),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,
         children: [
           Text(
             l.recipePerServing,
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleSmall,
           ),
           if (recipe == null || hasUnsavedChanges)
             Text(l.recipeTotalsOnSave, style: muted)

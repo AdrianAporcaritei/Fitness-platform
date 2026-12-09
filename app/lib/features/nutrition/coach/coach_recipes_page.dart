@@ -9,7 +9,9 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../coach/workouts/list_page_parts.dart';
@@ -100,9 +102,7 @@ class _CoachRecipesPageState extends ConsumerState<CoachRecipesPage> {
       // The recipe may be gone already (another tab): drop the stale row.
       ref.invalidate(recipeListProvider);
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
+      showAppSnackOn(messenger, errorMessage(l, error), kind: SnackKind.error);
     }
   }
 
@@ -224,7 +224,8 @@ class _CoachRecipesPageState extends ConsumerState<CoachRecipesPage> {
                       onTap: () => _delete(recipe),
                       child: Text(
                         l.recipeDelete,
-                        style: const TextStyle(color: AppTokens.errorText),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppTokens.errorText),
                       ),
                     ),
                   ],
@@ -258,7 +259,7 @@ class _RecipeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final n = nutritionNumber(context);
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
     return ListTile(
       onTap: onTap,
       title: Row(
