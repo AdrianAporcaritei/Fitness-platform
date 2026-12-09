@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_card.dart';
+import '../../../../core/theme/text_styles.dart';
 import 'booking_tile.dart';
 import 'calendar_dates.dart';
 import 'calendar_layout.dart';
@@ -89,12 +91,8 @@ class _CalendarHourGridState extends State<CalendarHourGrid> {
     final days = widget.days;
     final viewport = (MediaQuery.sizeOf(context).height - _reservedChrome)
         .clamp(_minGridHeight, _maxGridHeight);
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
-      ),
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           if (days.length > 1)
@@ -114,10 +112,7 @@ class _CalendarHourGridState extends State<CalendarHourGrid> {
                 padding: const EdgeInsets.all(4),
                 child: Text(
                   l.calendarAnyTime,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: AppTokens.textMuted,
-                  ),
+                  style: Theme.of(context).textTheme.labelSmall?.muted,
                 ),
               ),
               [
@@ -187,15 +182,11 @@ class _DayHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         children: [
-          Text(
-            DateFormat.E(locale).format(day),
-            style: theme.bodySmall?.copyWith(color: AppTokens.textMuted),
-          ),
+          Text(DateFormat.E(locale).format(day), style: theme.bodySmall?.muted),
           const SizedBox(height: 2),
           Text(
             '${day.day}',
             style: theme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
               color: isToday ? AppTokens.accent : AppTokens.text,
             ),
           ),
@@ -256,7 +247,7 @@ class _HourLabels extends StatelessWidget {
           child: Text(
             formatHhMm(h * 60),
             textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 11, color: AppTokens.textMuted),
+            style: Theme.of(context).textTheme.labelSmall?.muted,
           ),
         ),
     ],

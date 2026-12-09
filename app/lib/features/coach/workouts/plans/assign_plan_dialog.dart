@@ -143,9 +143,7 @@ class _AssignPlanDialogState extends ConsumerState<AssignPlanDialog> {
                 Expanded(
                   child: Text(
                     l.planAssignTitle(widget.template.name),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: theme.textTheme.titleLarge,
                   ),
                 ),
                 IconButton(

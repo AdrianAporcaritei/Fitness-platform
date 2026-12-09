@@ -8,6 +8,8 @@ import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/app_card.dart';
+import '../../../core/ui/app_snack.dart';
 
 /// Below this width the list pages use phone gutters and rows stack.
 const listNarrowBreakpoint = 600.0;
@@ -86,7 +88,12 @@ mixin ListPageLogic<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     try {
       await action();
     } on ApiError catch (e) {
-      if (mounted) snack(errorMessage(AppLocalizations.of(context), e));
+      if (mounted) {
+        snack(
+          errorMessage(AppLocalizations.of(context), e),
+          kind: SnackKind.error,
+        );
+      }
     } catch (_) {
       if (mounted) {
         snack(
@@ -94,6 +101,7 @@ mixin ListPageLogic<T extends ConsumerStatefulWidget> on ConsumerState<T> {
             AppLocalizations.of(context),
             const ApiError(code: 'UNKNOWN'),
           ),
+          kind: SnackKind.error,
         );
       }
     } finally {
@@ -104,11 +112,8 @@ mixin ListPageLogic<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     }
   }
 
-  void snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
+  void snack(String message, {SnackKind kind = SnackKind.info}) =>
+      showAppSnack(context, message, kind: kind);
 }
 
 /// The search box above a list.
@@ -210,13 +215,8 @@ class ListMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = this.body;
     final action = this.action;
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         children: [
           Icon(icon, size: 40, color: AppTokens.textSubtle),
@@ -224,8 +224,7 @@ class ListMessage extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           if (body != null) ...[
             const SizedBox(height: 6),

@@ -8,6 +8,7 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_snack.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../library/library_workout_picker.dart';
 import '../list_page_parts.dart';
@@ -70,11 +71,8 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     ref.invalidate(planListProvider);
   }
 
-  void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
+  void _snack(String message) =>
+      showAppSnack(context, message, kind: SnackKind.error);
 
   /// Runs one change and shows the plan it returns. A failure is shown in a
   /// snackbar; when the plan is gone, back to the list.
@@ -330,12 +328,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    plan.name,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  Text(plan.name, style: theme.textTheme.titleLarge),
                   if (plan.clientId != null) ...[
                     const SizedBox(height: 4),
                     ClientPlanHeader(

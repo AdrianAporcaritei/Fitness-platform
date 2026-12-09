@@ -142,9 +142,8 @@ class _Cell extends StatelessWidget {
     final radius = BorderRadius.circular(AppTokens.radiusSmall);
     final number = Text(
       '${day.day}',
-      style: theme.bodyMedium?.copyWith(
+      style: (isToday ? theme.labelLarge : theme.bodyMedium)?.copyWith(
         color: inMonth ? AppTokens.text : AppTokens.textSubtle,
-        fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
       ),
     );
     final Widget content;

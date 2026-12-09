@@ -11,6 +11,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../client_profile/client_profile_repository.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_card.dart';
 import '../../../../core/time.dart';
 import '../workouts_tabs.dart';
 import 'calendar_dates.dart';
@@ -147,8 +148,7 @@ class CalendarPage extends ConsumerWidget {
                 ),
                 Text(
                   _label(locale),
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 SegmentedButton<CalendarView>(
                   showSelectedIcon: false,
@@ -240,10 +240,8 @@ class _DayStepper extends StatelessWidget {
         ),
         Text(
           DateFormat.MMMEd(locale).format(query.date),
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: query.date == today ? AppTokens.accent : null,
-          ),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(color: query.date == today ? AppTokens.accent : null),
         ),
         IconButton(
           tooltip: l.calendarNextDay,
@@ -295,13 +293,8 @@ class _LoadError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         children: [
           const Icon(
@@ -313,8 +306,7 @@ class _LoadError extends StatelessWidget {
           Text(
             l.calendarLoadError,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 16),
           OutlinedButton(onPressed: onRetry, child: Text(l.retry)),

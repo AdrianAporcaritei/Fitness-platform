@@ -5,6 +5,8 @@ import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/status_badge.dart';
+import '../../../../core/theme/text_styles.dart';
 import '../exercises/exercise_labels.dart';
 import 'draft_text_field.dart';
 import 'sets_table.dart';
@@ -86,11 +88,8 @@ class ExerciseCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     l.workoutSuperset,
-                    style: const TextStyle(
-                      color: AppTokens.accent,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: AppTokens.accent),
                   ),
                 ],
               ),
@@ -165,7 +164,7 @@ class ExerciseCard extends StatelessWidget {
                         '${e.name} · ${l.workoutSetsSummary(e.sets.length)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
+                        style: Theme.of(context).textTheme.labelLarge,
                       ),
                     ),
                     ?deletedMark,
@@ -180,7 +179,7 @@ class ExerciseCard extends StatelessWidget {
                           child: Text(
                             e.name,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: Theme.of(context).textTheme.labelLarge,
                           ),
                         ),
                         ?deletedMark,
@@ -189,10 +188,7 @@ class ExerciseCard extends StatelessWidget {
                     if (muscle != null && muscle != MuscleGroup.$unknown)
                       Text(
                         muscleGroupLabel(l, muscle),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppTokens.textMuted,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium?.muted,
                       ),
                   ],
                 ),
@@ -302,17 +298,11 @@ class _DeletedMark extends StatelessWidget {
   const _DeletedMark();
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(left: 8),
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-    decoration: BoxDecoration(
-      color: AppTokens.errorSurface,
-      border: Border.all(color: AppTokens.errorBorder),
-      borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
-    ),
-    child: Text(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 8),
+    child: StatusBadge(
+      StatusKind.error,
       AppLocalizations.of(context).workoutExerciseDeleted,
-      style: const TextStyle(fontSize: 11, color: AppTokens.errorText),
     ),
   );
 }

@@ -8,6 +8,8 @@ import '../../../../core/errors/api_error.dart';
 import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_card.dart';
+import '../../../../core/theme/text_styles.dart';
 import '../exercises/exercise_filters.dart';
 import '../exercises/exercise_labels.dart';
 import '../exercises/exercise_list_query.dart';
@@ -81,8 +83,7 @@ class _ExercisePickerState extends ConsumerState<ExercisePicker> {
     final l = AppLocalizations.of(context);
     final title = Text(
       l.workoutPickerTitle,
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w600),
+      style: Theme.of(context).textTheme.titleMedium,
     );
     final onClose = widget.onClose;
     final status = widget.status;
@@ -209,43 +210,33 @@ class _PickerRow extends StatelessWidget {
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppTokens.surface,
-          border: Border.all(color: AppTokens.border),
-          borderRadius: BorderRadius.circular(AppTokens.radius),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.name,
-                      style: const TextStyle(fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      details,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTokens.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.name,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    details,
+                    style: Theme.of(context).textTheme.labelMedium?.muted,
+                  ),
+                ],
               ),
-              IconButton(
-                tooltip: l.workoutAddExercise,
-                onPressed: onAdd,
-                color: AppTokens.accent,
-                icon: const Icon(Icons.add_circle_outline),
-              ),
-            ],
-          ),
+            ),
+            IconButton(
+              tooltip: l.workoutAddExercise,
+              onPressed: onAdd,
+              color: AppTokens.accent,
+              icon: const Icon(Icons.add_circle_outline),
+            ),
+          ],
         ),
       ),
     );

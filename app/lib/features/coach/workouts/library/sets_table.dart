@@ -5,6 +5,7 @@ import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/theme/text_styles.dart';
 import 'draft_text_field.dart';
 import 'workout_draft.dart';
 import 'workout_labels.dart';
@@ -14,7 +15,6 @@ typedef DraftEdit = void Function(WorkoutDraft Function(WorkoutDraft) op);
 
 final _digits = [FilteringTextInputFormatter.digitsOnly];
 final _decimal = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
-const _cellStyle = TextStyle(fontSize: 13);
 
 /// Compact input decoration for one cell of the sets table; [error] only
 /// colours the border, the message is shown under the row.
@@ -67,7 +67,7 @@ class SetsTable extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _SetsHeader(),
-        for (var j = 0; j < sets.length; j++) _setRow(l, j),
+        for (var j = 0; j < sets.length; j++) _setRow(context, l, j),
         if (!readOnly)
           Align(
             alignment: Alignment.centerLeft,
@@ -83,7 +83,7 @@ class SetsTable extends StatelessWidget {
     );
   }
 
-  Widget _setRow(AppLocalizations l, int j) {
+  Widget _setRow(BuildContext context, AppLocalizations l, int j) {
     final s = exercise.sets[j];
     final path = '$_prefix.sets[$j]';
     void update(DraftSet next) => onEdit((d) => d.updateSet(index, j, next));
@@ -109,7 +109,7 @@ class SetsTable extends StatelessWidget {
                 : const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: formatters,
             textAlign: TextAlign.center,
-            style: _cellStyle,
+            style: Theme.of(context).textTheme.bodySmall,
             decoration: _cellDecoration(error: errors.containsKey(p)),
           ),
         ),
@@ -191,10 +191,8 @@ class SetsTable extends StatelessWidget {
               ),
               child: Text(
                 m,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppTokens.errorText,
-                ),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: AppTokens.errorText),
               ),
             ),
         ],
@@ -220,7 +218,7 @@ class _SetsHeader extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: AppTokens.textSubtle),
+        style: Theme.of(context).textTheme.labelMedium?.subtle,
       ),
     );
     return Row(
@@ -230,7 +228,7 @@ class _SetsHeader extends StatelessWidget {
           child: Text(
             l.workoutSetNumber,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: AppTokens.textSubtle),
+            style: Theme.of(context).textTheme.labelMedium?.subtle,
           ),
         ),
         const SizedBox(width: gap),
@@ -275,7 +273,7 @@ class _SetTypeCell extends StatelessWidget {
           value: value,
           isDense: true,
           isExpanded: true,
-          style: _cellStyle.copyWith(color: AppTokens.text),
+          style: Theme.of(context).textTheme.bodySmall,
           iconSize: 18,
           items: [
             for (final t in types)

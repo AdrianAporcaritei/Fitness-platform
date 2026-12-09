@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/theme/text_styles.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/star_rating.dart';
 import '../coach/workouts/library/workout_labels.dart';
@@ -82,10 +83,7 @@ class _Note extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(color: AppTokens.textMuted, fontSize: 12),
-        ),
+        Text(label, style: Theme.of(context).textTheme.labelMedium?.muted),
         const SizedBox(height: 4),
         Text(text),
       ],
@@ -120,16 +118,14 @@ class _ExerciseResults extends StatelessWidget {
                 Expanded(
                   child: Text(
                     e.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
                 ),
                 if (e.supersetGroup != null)
                   Text(
                     l.workoutSuperset,
-                    style: const TextStyle(
-                      color: AppTokens.accent,
-                      fontSize: 12,
-                    ),
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(color: AppTokens.accent),
                   ),
               ],
             ),
@@ -155,7 +151,7 @@ class _SetResult extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final s = set;
-    const muted = TextStyle(color: AppTokens.textMuted, fontSize: 13);
+    final muted = Theme.of(context).textTheme.bodySmall?.muted;
     return Wrap(
       spacing: 8,
       runSpacing: 4,
@@ -168,10 +164,8 @@ class _SetResult extends StatelessWidget {
         if (s.done && s.actualReps != null)
           Text(
             setValuesText(l, s.actualReps!, s.actualWeightKg, s.actualRpe),
-            style: const TextStyle(
-              color: AppTokens.success,
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: AppTokens.success),
           )
         else if (s.done)
           const Icon(Icons.check, size: 16, color: AppTokens.success)

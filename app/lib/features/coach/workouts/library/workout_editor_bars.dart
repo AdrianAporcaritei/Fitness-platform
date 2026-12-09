@@ -48,8 +48,7 @@ class EditorHeader extends StatelessWidget {
             title.isEmpty ? l.workoutNewTitle : title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
         if (existing && narrow) ...[

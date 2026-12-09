@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/status_badge.dart';
+import '../../../../core/theme/text_styles.dart';
 import '../../../../core/widgets/star_rating.dart';
 
 /// A compact card for a workout on a plan day: name, exercise count and a menu
@@ -36,7 +38,7 @@ class PlanWorkoutCard extends StatelessWidget {
       color: workout.missed ? AppTokens.surface3 : AppTokens.surface,
       shape: RoundedRectangleBorder(
         side: BorderSide(
-          color: workout.missed ? AppTokens.accent : AppTokens.border,
+          color: workout.missed ? AppTokens.warning : AppTokens.border,
         ),
         borderRadius: radius,
       ),
@@ -56,20 +58,14 @@ class PlanWorkoutCard extends StatelessWidget {
                       workout.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: Theme.of(context).textTheme.labelLarge,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       l.workoutExerciseCount(workout.exerciseCount),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTokens.textMuted,
-                      ),
+                      style: Theme.of(context).textTheme.labelMedium?.muted,
                     ),
                     if (workout.missed || workout.rating != null)
                       Padding(
@@ -79,13 +75,9 @@ class PlanWorkoutCard extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             if (workout.missed)
-                              Text(
+                              StatusBadge(
+                                StatusKind.warning,
                                 l.workoutStatusMissed,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTokens.accent,
-                                ),
                               ),
                             if (workout.rating != null)
                               StarRating(value: workout.rating, size: 12),
@@ -139,7 +131,7 @@ class PlanWorkoutCard extends StatelessWidget {
       WorkoutStatus.inProgress => (
         Icons.play_circle,
         l.workoutStatusInProgress,
-        AppTokens.accent,
+        AppTokens.info,
       ),
       _ => (Icons.skip_next, l.workoutStatusSkipped, AppTokens.textMuted),
     };

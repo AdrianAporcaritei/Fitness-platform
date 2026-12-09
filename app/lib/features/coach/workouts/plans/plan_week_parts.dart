@@ -78,11 +78,7 @@ class PlanWeekHeader extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
+          child: Text(title, style: Theme.of(context).textTheme.titleSmall),
         ),
         if (actions.readOnly)
           const SizedBox(height: 48)

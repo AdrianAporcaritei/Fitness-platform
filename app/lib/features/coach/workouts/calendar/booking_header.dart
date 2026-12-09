@@ -110,8 +110,7 @@ class BookingEditorBar extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
         if (editable) ...[
@@ -230,7 +229,7 @@ class BookingHeader extends StatelessWidget {
         ],
         const Icon(Icons.person_outline, size: 18, color: AppTokens.textMuted),
         const SizedBox(width: 6),
-        Text(clientName, style: const TextStyle(fontWeight: FontWeight.w500)),
+        Text(clientName, style: Theme.of(context).textTheme.labelLarge),
         const Text(' · ', style: muted),
         if (editable)
           Tooltip(
@@ -271,7 +270,8 @@ class BookingHeader extends StatelessWidget {
           child: Text(
             error,
             key: const Key('booking-date-error'),
-            style: const TextStyle(color: AppTokens.errorText, fontSize: 12),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: AppTokens.errorText),
           ),
         ),
       ],
@@ -329,8 +329,7 @@ class _BookingTimeSheetState extends State<_BookingTimeSheet> {
           children: [
             Text(
               l.bookingTimeLabel,
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             BookingTimeFields(

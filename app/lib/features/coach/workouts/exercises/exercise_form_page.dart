@@ -235,9 +235,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
               widget.initial == null
                   ? l.exerciseFormNewTitle
                   : l.exerciseFormEditTitle,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: theme.textTheme.headlineSmall,
             ),
             const SizedBox(height: 20),
             if (formError != null) ...[

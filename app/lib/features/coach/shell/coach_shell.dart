@@ -6,6 +6,7 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/language_switch.dart';
@@ -211,19 +212,17 @@ class _NavItem extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    ),
+                    style:
+                        (selected
+                                ? Theme.of(context).textTheme.labelLarge
+                                : Theme.of(context).textTheme.bodyMedium)
+                            ?.copyWith(color: color),
                   ),
                 ),
                 if (!enabled)
                   Text(
                     l.navComingSoon,
-                    style: const TextStyle(
-                      color: AppTokens.textSubtle,
-                      fontSize: 11,
-                    ),
+                    style: Theme.of(context).textTheme.labelSmall?.subtle,
                   ),
               ],
             ),
@@ -255,11 +254,7 @@ class _UserBlock extends StatelessWidget {
             backgroundColor: AppTokens.surface3,
             child: Text(
               initials,
-              style: const TextStyle(
-                color: AppTokens.text,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
           const SizedBox(width: 10),
@@ -270,14 +265,11 @@ class _UserBlock extends StatelessWidget {
                 Text(
                   '${user.firstName} ${user.lastName}',
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.labelLarge,
                 ),
                 Text(
                   l.roleCoach,
-                  style: const TextStyle(
-                    color: AppTokens.textSubtle,
-                    fontSize: 12,
-                  ),
+                  style: Theme.of(context).textTheme.labelMedium?.subtle,
                 ),
               ],
             ),
