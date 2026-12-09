@@ -31,8 +31,7 @@ class ProfileEntry extends ConsumerWidget {
             children: [
               Text(
                 l.homeCompleteProfileTitle,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 4),
               Text(

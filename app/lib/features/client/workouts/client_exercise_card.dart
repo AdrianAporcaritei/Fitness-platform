@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/api/generated/export.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/library/workout_labels.dart';
 import '../../workout_results/set_text.dart';
@@ -39,7 +40,7 @@ class ClientExerciseCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final e = exercise;
     final grouped = e.supersetGroup != null;
-    const muted = TextStyle(color: AppTokens.textMuted, fontSize: 13);
+    final muted = Theme.of(context).textTheme.bodySmall!.muted;
     final last = e.lastTime;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -63,19 +64,15 @@ class ClientExerciseCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       l.workoutSuperset,
-                      style: const TextStyle(
-                        color: AppTokens.accent,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: AppTokens.accent),
                     ),
                   ],
                 ),
               ),
             Text(
               e.exerciseName,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             if (e.coachNotes case final notes? when notes.isNotEmpty)
               Padding(
@@ -121,7 +118,7 @@ class PlannedSetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final s = set;
-    const muted = TextStyle(color: AppTokens.textMuted, fontSize: 13);
+    final muted = Theme.of(context).textTheme.bodySmall!.muted;
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Row(

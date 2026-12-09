@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import '../../../core/api/generated/export.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/status_badge.dart';
 
 /// A workout in the client's lists: name, date or time, plan, exercise count,
 /// status, effort and stars. Tapping opens the workout; [actions] sit below.
@@ -41,7 +43,7 @@ class ClientWorkoutCard extends StatelessWidget {
       color: AppTokens.surface,
       shape: RoundedRectangleBorder(
         side: BorderSide(
-          color: workout.missed ? AppTokens.accent : AppTokens.border,
+          color: workout.missed ? AppTokens.warning : AppTokens.border,
         ),
         borderRadius: radius,
       ),
@@ -59,8 +61,7 @@ class ClientWorkoutCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       workout.name,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
                   if (status != null) ...[const SizedBox(width: 8), status],
@@ -68,10 +69,16 @@ class ClientWorkoutCard extends StatelessWidget {
               ),
               if (when.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                Text(when, style: const TextStyle(color: AppTokens.textMuted)),
+                Text(
+                  when,
+                  style: Theme.of(context).textTheme.bodyMedium?.muted,
+                ),
               ],
               const SizedBox(height: 2),
-              Text(details, style: const TextStyle(color: AppTokens.textMuted)),
+              Text(
+                details,
+                style: Theme.of(context).textTheme.bodyMedium?.muted,
+              ),
               if (workout.perceivedExertion != null || workout.rating != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -108,21 +115,24 @@ class ClientWorkoutCard extends StatelessWidget {
   }
 
   Widget? _status(AppLocalizations l) {
-    final (label, color) = switch (workout.status) {
-      WorkoutStatus.completed => (l.workoutStatusCompleted, AppTokens.success),
-      WorkoutStatus.skipped => (l.workoutStatusSkipped, AppTokens.textMuted),
-      WorkoutStatus.inProgress => (l.workoutStatusInProgress, AppTokens.accent),
-      _ when workout.missed => (l.workoutStatusMissed, AppTokens.accent),
-      _ => (null, null),
-    };
-    if (label == null) return null;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        border: Border.all(color: color!),
-        borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
+    return switch (workout.status) {
+      WorkoutStatus.completed => StatusBadge(
+        StatusKind.success,
+        l.workoutStatusCompleted,
       ),
-      child: Text(label, style: TextStyle(color: color, fontSize: 12)),
-    );
+      WorkoutStatus.skipped => StatusBadge(
+        StatusKind.neutral,
+        l.workoutStatusSkipped,
+      ),
+      WorkoutStatus.inProgress => StatusBadge(
+        StatusKind.info,
+        l.workoutStatusInProgress,
+      ),
+      _ when workout.missed => StatusBadge(
+        StatusKind.warning,
+        l.workoutStatusMissed,
+      ),
+      _ => null,
+    };
   }
 }

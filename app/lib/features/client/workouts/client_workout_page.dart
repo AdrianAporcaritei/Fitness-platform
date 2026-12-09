@@ -6,8 +6,10 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/time.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/widgets/notice_banner.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
 import '../../coach/workouts/list_page_parts.dart';
@@ -44,9 +46,7 @@ class _ClientWorkoutPageState extends ConsumerState<ClientWorkoutPage> {
 
   void _showError(ApiError e) {
     final l = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+    showAppSnack(context, errorMessage(l, e), kind: SnackKind.error);
   }
 
   void _invalidateLists() => ref
@@ -210,15 +210,11 @@ class _ClientWorkoutPageState extends ConsumerState<ClientWorkoutPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  w.name,
-                  style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w600),
-                ),
+                Text(w.name, style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 4),
                 Text(
                   details,
-                  style: const TextStyle(color: AppTokens.textMuted),
+                  style: Theme.of(context).textTheme.bodyMedium?.muted,
                 ),
                 if (w.description case final d? when d.isNotEmpty) ...[
                   const SizedBox(height: 8),

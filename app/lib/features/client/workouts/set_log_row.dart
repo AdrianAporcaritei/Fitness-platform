@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/api/generated/export.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/library/workout_labels.dart';
 import '../../workout_results/set_text.dart';
@@ -131,7 +132,7 @@ class _SetLogRowState extends State<SetLogRow> {
             controller: c,
             enabled: editable,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14),
+            style: Theme.of(context).textTheme.bodyMedium,
             keyboardType: decimal
                 ? const TextInputType.numberWithOptions(decimal: true)
                 : TextInputType.number,
@@ -159,7 +160,7 @@ class _SetLogRowState extends State<SetLogRow> {
               child: Text(
                 '${s.setNumber}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppTokens.textMuted),
+                style: Theme.of(context).textTheme.bodyMedium?.muted,
               ),
             ),
             Expanded(
@@ -167,10 +168,7 @@ class _SetLogRowState extends State<SetLogRow> {
               child: Text(
                 setTypeLabel(l, s.setType),
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppTokens.textMuted,
-                ),
+                style: Theme.of(context).textTheme.bodySmall?.muted,
               ),
             ),
             field('reps', _reps, false),
@@ -204,7 +202,7 @@ class SetLogHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    const style = TextStyle(fontSize: 12, color: AppTokens.textSubtle);
+    final style = Theme.of(context).textTheme.labelMedium!.subtle;
     Widget label(String text, int flex) => Expanded(
       flex: flex,
       child: Text(text, textAlign: TextAlign.center, style: style),

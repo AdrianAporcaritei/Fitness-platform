@@ -6,7 +6,9 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/notice_banner.dart';
 import '../../coach/workouts/list_page_parts.dart';
@@ -37,9 +39,7 @@ class _ClientHomePageState extends ConsumerState<ClientHomePage> {
     try {
       await ref.read(clientWorkoutsRepositoryProvider).start(id);
     } on ApiError catch (e) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+      showAppSnackOn(messenger, errorMessage(l, e), kind: SnackKind.error);
       return;
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -198,10 +198,6 @@ class _Heading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 8, bottom: 8),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.titleSmall
-          ?.copyWith(color: AppTokens.textMuted, fontWeight: FontWeight.w600),
-    ),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall?.muted),
   );
 }
