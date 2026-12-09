@@ -4999,6 +4999,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'portions'**
   String get diaryPortionUnit;
+
+  /// No description provided for @snackSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get snackSuccess;
+
+  /// No description provided for @snackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get snackError;
+
+  /// No description provided for @snackInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Information'**
+  String get snackInfo;
 }
 
 class _AppLocalizationsDelegate

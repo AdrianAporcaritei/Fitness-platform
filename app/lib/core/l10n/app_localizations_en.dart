@@ -2742,4 +2742,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryPortionUnit => 'portions';
+
+  @override
+  String get snackSuccess => 'Success';
+
+  @override
+  String get snackError => 'Error';
+
+  @override
+  String get snackInfo => 'Information';
 }
