@@ -61,13 +61,12 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(progressRepositoryProvider).delete(widget.clientId, m.id);
     } catch (e) {
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
-      if (mounted) {
-        showAppSnack(context, errorMessage(l, error), kind: SnackKind.error);
-      }
+      showAppSnackOn(messenger, errorMessage(l, error), kind: SnackKind.error);
     }
     // Also after a failure: the entry may be gone or no longer ours.
     if (mounted) ref.invalidate(measurementsProvider);

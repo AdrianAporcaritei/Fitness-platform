@@ -14,21 +14,18 @@ Future<void> runStatusChange(
   required Future<void> Function() change,
   required VoidCallback reload,
 }) async {
+  final messenger = ScaffoldMessenger.of(context);
   final l = AppLocalizations.of(context);
   try {
     await change();
   } on ApiError catch (e) {
-    if (context.mounted) {
-      showAppSnack(context, errorMessage(l, e), kind: SnackKind.error);
-    }
+    showAppSnackOn(messenger, errorMessage(l, e), kind: SnackKind.error);
   } catch (_) {
-    if (context.mounted) {
-      showAppSnack(
-        context,
-        errorMessage(l, const ApiError(code: 'UNKNOWN')),
-        kind: SnackKind.error,
-      );
-    }
+    showAppSnackOn(
+      messenger,
+      errorMessage(l, const ApiError(code: 'UNKNOWN')),
+      kind: SnackKind.error,
+    );
   }
   reload();
 }

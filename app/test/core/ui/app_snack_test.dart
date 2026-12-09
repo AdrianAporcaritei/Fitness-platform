@@ -69,4 +69,35 @@ void main() {
     expect(find.text('first'), findsNothing);
     expect(find.text('second'), findsOneWidget);
   });
+
+  for (final e in cases.entries) {
+    testWidgets('showAppSnackOnWorksAfterTheCallerIsGone ${e.key.name}', (
+      t,
+    ) async {
+      final present = ValueNotifier(true);
+      ScaffoldMessengerState? messenger;
+      await pumpWidgetInApp(
+        t,
+        ValueListenableBuilder<bool>(
+          valueListenable: present,
+          builder: (context, on, _) => on
+              ? Builder(
+                  builder: (context) {
+                    messenger = ScaffoldMessenger.of(context);
+                    return const Text('child');
+                  },
+                )
+              : const Text('other'),
+        ),
+      );
+      present.value = false;
+      await t.pump();
+      expect(find.text('child'), findsNothing);
+      showAppSnackOn(messenger!, 'Late', kind: e.key);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
+      expect(find.text('Late'), findsOneWidget);
+      expect(find.byIcon(e.value.$1), findsOneWidget);
+    });
+  }
 }

@@ -12,8 +12,22 @@ void showAppSnack(
   String text, {
   SnackKind kind = SnackKind.info,
   SnackBarAction? action,
+}) => showAppSnackOn(
+  ScaffoldMessenger.of(context),
+  text,
+  kind: kind,
+  action: action,
+);
+
+/// Like [showAppSnack] but on a messenger captured earlier, so the message
+/// still shows after the widget that raised it is gone (e.g. after an await).
+void showAppSnackOn(
+  ScaffoldMessengerState messenger,
+  String text, {
+  SnackKind kind = SnackKind.info,
+  SnackBarAction? action,
 }) {
-  final l10n = AppLocalizations.of(context);
+  final l10n = AppLocalizations.of(messenger.context);
   final (color, icon, label) = switch (kind) {
     SnackKind.success => (
       AppTokens.success,
@@ -27,7 +41,7 @@ void showAppSnack(
     ),
     SnackKind.info => (AppTokens.info, Icons.info_outline, l10n.snackInfo),
   };
-  ScaffoldMessenger.of(context)
+  messenger
     ..clearSnackBars()
     ..showSnackBar(
       SnackBar(
