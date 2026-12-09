@@ -36,8 +36,8 @@ class _MealPlanPageState extends ConsumerState<MealPlanPage> {
   int _selected = 0;
   bool _busy = false;
 
-  void _snack(String message, {SnackKind kind = SnackKind.error}) =>
-      showAppSnack(context, message, kind: kind);
+  void _snack(String message) =>
+      showAppSnack(context, message, kind: SnackKind.error);
 
   void _fail(Object e) {
     final l = AppLocalizations.of(context);

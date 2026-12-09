@@ -66,7 +66,7 @@ class _InvitationLinkViewState extends State<InvitationLinkView> {
         const SizedBox(height: 8),
         Text(
           l.invitationLinkOnce,
-          style: const TextStyle(color: AppTokens.textMuted),
+          style: Theme.of(context).textTheme.bodyMedium!.muted,
         ),
         const SizedBox(height: 16),
         DecoratedBox(

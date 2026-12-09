@@ -138,7 +138,7 @@ class SetsTable extends StatelessWidget {
                 child: Text(
                   '${j + 1}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppTokens.textMuted),
+                  style: Theme.of(context).textTheme.bodyMedium!.muted,
                 ),
               ),
               const SizedBox(width: _SetsHeader.gap),

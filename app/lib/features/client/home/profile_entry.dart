@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
-import '../../../core/theme/tokens.dart';
 import '../../client_profile/client_profile_repository.dart';
 
 /// The client's way into their profile: a prompt until it exists, then a
@@ -36,7 +36,7 @@ class ProfileEntry extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(
                 l.homeCompleteProfileBody,
-                style: const TextStyle(color: AppTokens.textMuted),
+                style: Theme.of(context).textTheme.bodyMedium!.muted,
               ),
               const SizedBox(height: 12),
               FilledButton(

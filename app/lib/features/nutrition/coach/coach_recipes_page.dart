@@ -224,7 +224,7 @@ class _CoachRecipesPageState extends ConsumerState<CoachRecipesPage> {
                       onTap: () => _delete(recipe),
                       child: Text(
                         l.recipeDelete,
-                        style: Theme.of(context).textTheme.bodyMedium
+                        style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: AppTokens.errorText),
                       ),
                     ),
@@ -259,7 +259,7 @@ class _RecipeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final n = nutritionNumber(context);
-    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
+    final muted = Theme.of(context).textTheme.bodySmall!.muted;
     return ListTile(
       onTap: onTap,
       title: Row(

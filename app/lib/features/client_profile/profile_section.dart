@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/l10n/app_localizations.dart';
-import '../../core/theme/tokens.dart';
 import 'client_profile_repository.dart';
 import 'profile_form_dialog.dart';
 import 'profile_labels.dart';
@@ -54,7 +54,7 @@ class ProfileSection extends ConsumerWidget {
       data: (profile) => profile == null
           ? Text(
               isCoach ? l.profileNotCompleted : l.profileNotCompletedOwn,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             )
           : _ProfileValues(profile, showFormula: isCoach),
     );
@@ -112,7 +112,7 @@ class _Row extends StatelessWidget {
           width: 130,
           child: Text(
             label,
-            style: const TextStyle(color: AppTokens.textSubtle),
+            style: Theme.of(context).textTheme.bodyMedium!.subtle,
           ),
         ),
         Expanded(child: Text(value)),

@@ -172,7 +172,7 @@ class _SetResult extends StatelessWidget {
         else
           Text(
             l.resultsNotDone,
-            style: const TextStyle(color: AppTokens.textSubtle),
+            style: Theme.of(context).textTheme.bodyMedium!.subtle,
           ),
       ],
     );

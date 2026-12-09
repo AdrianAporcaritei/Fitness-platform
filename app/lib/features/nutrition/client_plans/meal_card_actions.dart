@@ -6,7 +6,6 @@ import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/app_snack.dart';
-import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../diary/diary_repository.dart';
@@ -208,12 +207,13 @@ class MealDayLockNote extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8),
     child: Row(
       children: [
-        const Icon(Icons.lock_outline, size: 16, color: AppTokens.textMuted),
+        const Icon(Icons.lock_outline, size: 16, color: AppTokens.info),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             AppLocalizations.of(context).mealDayLocked,
-            style: Theme.of(context).textTheme.bodyMedium?.muted,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppTokens.info),
           ),
         ),
       ],

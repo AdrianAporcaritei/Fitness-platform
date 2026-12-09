@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/auth/auth_controller.dart';
@@ -130,7 +131,7 @@ class _Header extends StatelessWidget {
           StatusBadge(StatusKind.warning, l.clientReadOnlyBadge),
         Text(
           summary.email,
-          style: const TextStyle(color: AppTokens.textSubtle),
+          style: Theme.of(context).textTheme.bodyMedium!.subtle,
         ),
       ],
     );
@@ -151,7 +152,8 @@ class _LoadError extends StatelessWidget {
       children: [
         Text(
           errorMessage(l, error),
-          style: const TextStyle(color: AppTokens.errorText),
+          style: Theme.of(context).textTheme.bodyMedium!
+              .copyWith(color: AppTokens.errorText),
         ),
         const SizedBox(height: 8),
         OutlinedButton(onPressed: onRetry, child: Text(l.retry)),

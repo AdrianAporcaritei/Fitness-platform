@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/auth/auth_controller.dart';
@@ -156,7 +157,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                         shown.range == ProgressRange.all
                             ? l.progressEmpty
                             : l.progressEmptyRange,
-                        style: const TextStyle(color: AppTokens.textMuted),
+                        style: Theme.of(context).textTheme.bodyMedium!.muted,
                       )
                     else
                       ..._chart(l, shown.items, shown.range),
@@ -250,13 +251,13 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
             formatChange(number, change, metric),
             rangeWords(l, range),
           ),
-          style: const TextStyle(color: AppTokens.textMuted),
+          style: Theme.of(context).textTheme.bodyMedium!.muted,
         ),
       const SizedBox(height: 16),
       if (points.length < 2)
         Text(
           l.progressNeedTwo,
-          style: const TextStyle(color: AppTokens.textMuted),
+          style: Theme.of(context).textTheme.bodyMedium!.muted,
         )
       else
         SizedBox(
@@ -304,7 +305,8 @@ class _LoadError extends StatelessWidget {
       children: [
         Text(
           errorMessage(l, error),
-          style: const TextStyle(color: AppTokens.errorText),
+          style: Theme.of(context).textTheme.bodyMedium!
+              .copyWith(color: AppTokens.errorText),
         ),
         const SizedBox(height: 8),
         OutlinedButton(onPressed: onRetry, child: Text(l.retry)),

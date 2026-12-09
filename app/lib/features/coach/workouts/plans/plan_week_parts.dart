@@ -98,7 +98,8 @@ class PlanWeekHeader extends StatelessWidget {
                   onTap: () => actions.onDeleteWeek(week),
                   child: Text(
                     l.planDeleteWeek,
-                    style: const TextStyle(color: AppTokens.errorText),
+                    style: Theme.of(context).textTheme.bodySmall!
+                        .copyWith(color: AppTokens.errorText),
                   ),
                 ),
             ],

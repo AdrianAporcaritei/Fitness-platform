@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
@@ -209,7 +210,7 @@ class BookingHeader extends StatelessWidget {
         ? l.calendarAnyTime
         : timeRange(time.start, time.duration);
     final note = clientTimezoneNote;
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
     final planLabel = this.planLabel;
     final error = dateError;
     final wrap = Wrap(
@@ -225,12 +226,12 @@ class BookingHeader extends StatelessWidget {
               label: Text(planLabel),
             ),
           ),
-          const Text(' · ', style: muted),
+          Text(' · ', style: muted),
         ],
         const Icon(Icons.person_outline, size: 18, color: AppTokens.textMuted),
         const SizedBox(width: 6),
         Text(clientName, style: Theme.of(context).textTheme.labelLarge),
-        const Text(' · ', style: muted),
+        Text(' · ', style: muted),
         if (editable)
           Tooltip(
             message: l.bookingChangeDate,
@@ -242,7 +243,7 @@ class BookingHeader extends StatelessWidget {
           )
         else
           Text(label, style: muted),
-        const Text(' · ', style: muted),
+        Text(' · ', style: muted),
         if (editable)
           Tooltip(
             message: l.bookingTimeLabel,
@@ -385,7 +386,7 @@ class BookingReadOnlyBanner extends StatelessWidget {
     ),
     child: Row(
       children: [
-        const Icon(Icons.lock_outline, size: 18, color: AppTokens.textMuted),
+        const Icon(Icons.lock_outline, size: 18, color: AppTokens.info),
         const SizedBox(width: 8),
         Expanded(child: Text(message)),
       ],

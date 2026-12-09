@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
@@ -182,7 +183,7 @@ class _AssignPlanDialogState extends ConsumerState<AssignPlanDialog> {
                     Text(
                       l.planEndsOn(DateFormat.yMMMEd(locale).format(end)),
                       key: const Key('assign-ends'),
-                      style: const TextStyle(color: AppTokens.textMuted),
+                      style: Theme.of(context).textTheme.bodyMedium!.muted,
                     ),
                     if (overlaps.isNotEmpty)
                       Padding(
@@ -192,7 +193,8 @@ class _AssignPlanDialogState extends ConsumerState<AssignPlanDialog> {
                             overlaps.map((p) => p.name).join(', '),
                           ),
                           key: const Key('assign-overlap'),
-                          style: const TextStyle(color: AppTokens.errorText),
+                          style: Theme.of(context).textTheme.bodyMedium!
+                              .copyWith(color: AppTokens.errorText),
                         ),
                       ),
                     if (error != null)
@@ -200,7 +202,8 @@ class _AssignPlanDialogState extends ConsumerState<AssignPlanDialog> {
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
                           errorMessage(l, error),
-                          style: TextStyle(color: theme.colorScheme.error),
+                          style: Theme.of(context).textTheme.bodyMedium!
+                              .copyWith(color: theme.colorScheme.error),
                         ),
                       ),
                   ],

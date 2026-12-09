@@ -9,7 +9,6 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
 import '../../../core/theme/text_styles.dart';
-import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/notice_banner.dart';
 import '../../coach/workouts/list_page_parts.dart';
 import '../../../core/auth/auth_controller.dart';
@@ -120,7 +119,7 @@ class _ClientHomePageState extends ConsumerState<ClientHomePage> {
                 inProgress.doneSetCount,
                 inProgress.setCount,
               ),
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             ),
             FilledButton(
               onPressed: () => context.go(Routes.workout(inProgress.id)),

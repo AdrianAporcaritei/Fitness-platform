@@ -11,6 +11,9 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
+
+import 'package:ana_fit_lab/core/ui/status_badge.dart';
+
 import '../../../../core/ui/app_card.dart';
 import '../../../../core/theme/text_styles.dart';
 import '../../../../core/ui/app_snack.dart';
@@ -303,7 +306,7 @@ class _PlanRow extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final count = Text(
       l.planSummary(item.weeks, item.workoutCount),
-      style: const TextStyle(color: AppTokens.textMuted),
+      style: Theme.of(context).textTheme.bodyMedium!.muted,
     );
     final updated = Text(
       l.workoutUpdated(
@@ -321,7 +324,7 @@ class _PlanRow extends StatelessWidget {
             children: [
               Text(
                 _clientFullName(item),
-                style: const TextStyle(color: AppTokens.textMuted),
+                style: Theme.of(context).textTheme.bodyMedium!.muted,
               ),
               if (start != null)
                 Text(
@@ -346,10 +349,7 @@ class _PlanRow extends StatelessWidget {
                 ),
               ),
               if (item.relationshipStatus == CurrentRelationshipStatus.paused)
-                Text(
-                  l.planPaused,
-                  style: const TextStyle(color: AppTokens.textMuted),
-                ),
+                StatusBadge(StatusKind.warning, l.planPaused),
             ],
           );
     return Padding(
@@ -414,7 +414,8 @@ class _PlanRow extends StatelessWidget {
                     onTap: onDelete,
                     child: Text(
                       l.workoutDelete,
-                      style: const TextStyle(color: AppTokens.errorText),
+                      style: Theme.of(context).textTheme.bodySmall!
+                          .copyWith(color: AppTokens.errorText),
                     ),
                   ),
               ],

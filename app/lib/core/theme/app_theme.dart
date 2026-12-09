@@ -155,20 +155,33 @@ ThemeData buildAppTheme() {
             ? (s.contains(WidgetState.selected) ? AppTokens.borderStrong : null)
             : selectedAccent(s, AppTokens.accent, null),
       ),
-      checkColor: const WidgetStatePropertyAll(AppTokens.onAccent),
-      side: WidgetStateBorderSide.resolveWith(
+      checkColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled)
-            ? borderSide
-            : const BorderSide(color: AppTokens.borderStrong, width: 2),
+            ? AppTokens.textMuted
+            : AppTokens.onAccent,
       ),
+      side: WidgetStateBorderSide.resolveWith((s) {
+        if (s.contains(WidgetState.disabled)) {
+          return const BorderSide(color: AppTokens.textSubtle);
+        }
+        return s.contains(WidgetState.selected)
+            ? BorderSide.none
+            : const BorderSide(color: AppTokens.textMuted, width: 2);
+      }),
     ),
     switchTheme: SwitchThemeData(
-      trackColor: WidgetStateProperty.resolveWith(
-        (s) => selectedAccent(s, AppTokens.accent, AppTokens.surface3),
-      ),
-      thumbColor: WidgetStateProperty.resolveWith(
-        (s) => selectedAccent(s, AppTokens.onAccent, AppTokens.textMuted),
-      ),
+      trackColor: WidgetStateProperty.resolveWith((s) {
+        if (s.contains(WidgetState.disabled)) {
+          return s.contains(WidgetState.selected)
+              ? AppTokens.accentSurface
+              : AppTokens.surface2;
+        }
+        return selectedAccent(s, AppTokens.accent, AppTokens.surface3);
+      }),
+      thumbColor: WidgetStateProperty.resolveWith((s) {
+        if (s.contains(WidgetState.disabled)) return AppTokens.textSubtle;
+        return selectedAccent(s, AppTokens.onAccent, AppTokens.textMuted);
+      }),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
@@ -240,6 +253,11 @@ ThemeData buildAppTheme() {
     popupMenuTheme: PopupMenuThemeData(
       color: AppTokens.surface3,
       textStyle: textTheme.bodySmall,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled)
+            ? textTheme.bodySmall!.copyWith(color: AppTokens.textSubtle)
+            : textTheme.bodySmall,
+      ),
     ),
     listTileTheme: ListTileThemeData(
       titleTextStyle: textTheme.titleSmall,

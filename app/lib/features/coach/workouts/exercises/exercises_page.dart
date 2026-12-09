@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
@@ -187,7 +188,7 @@ class _ExercisesPageState extends ConsumerState<ExercisesPage> {
                 first + page.items.length - 1,
                 page.totalItems,
               ),
-              style: const TextStyle(color: AppTokens.textSubtle),
+              style: Theme.of(context).textTheme.bodyMedium!.subtle,
             ),
             const SizedBox(width: 8),
             IconButton(
@@ -317,7 +318,7 @@ class _Message extends StatelessWidget {
             Text(
               body,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             ),
           ],
           const SizedBox(height: 20),

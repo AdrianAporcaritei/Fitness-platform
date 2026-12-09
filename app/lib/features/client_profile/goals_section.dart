@@ -88,7 +88,7 @@ class _GoalsSectionState extends ConsumerState<GoalsSection> {
       data: (goals) => goals.isEmpty
           ? Text(
               l.goalsEmpty,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             )
           : Column(
               children: [
@@ -156,13 +156,16 @@ class _GoalTile extends StatelessWidget {
         ),
         if (description != null && description.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(description, style: TextStyle(color: muted)),
+          Text(
+            description,
+            style: textTheme.bodyMedium!.copyWith(color: muted),
+          ),
         ],
         if (start != null && target != null && unit != null) ...[
           const SizedBox(height: 4),
           Text(
             '${number.format(start)} $unit → ${number.format(target)} $unit',
-            style: TextStyle(color: muted),
+            style: textTheme.bodyMedium!.copyWith(color: muted),
           ),
         ],
         const SizedBox(height: 4),

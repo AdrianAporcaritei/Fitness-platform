@@ -329,7 +329,7 @@ class _ClientListPageState extends ConsumerState<ClientsPage> {
                 first + page.items.length - 1,
                 page.totalItems,
               ),
-              style: const TextStyle(color: AppTokens.textSubtle),
+              style: Theme.of(context).textTheme.bodyMedium!.subtle,
             ),
             const SizedBox(width: 8),
             IconButton(
@@ -501,7 +501,8 @@ class _RowActions {
           onTap: onTap,
           child: Text(
             label,
-            style: const TextStyle(color: AppTokens.errorText),
+            style: Theme.of(context).textTheme.bodySmall!
+                .copyWith(color: AppTokens.errorText),
           ),
         );
     final (
@@ -699,7 +700,7 @@ class _NameCell extends StatelessWidget {
           child: Text(
             name,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
       ],

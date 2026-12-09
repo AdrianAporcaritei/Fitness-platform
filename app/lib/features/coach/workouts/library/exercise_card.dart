@@ -118,7 +118,8 @@ class ExerciseCard extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                       child: Text(
                         message,
-                        style: const TextStyle(color: AppTokens.errorText),
+                        style: Theme.of(context).textTheme.bodyMedium!
+                            .copyWith(color: AppTokens.errorText),
                       ),
                     ),
                 ],
@@ -216,7 +217,8 @@ class ExerciseCard extends StatelessWidget {
                 onTap: () => onEdit((d) => d.removeExercise(index)),
                 child: Text(
                   l.workoutRemoveExercise,
-                  style: const TextStyle(color: AppTokens.errorText),
+                  style: Theme.of(context).textTheme.bodySmall!
+                      .copyWith(color: AppTokens.errorText),
                 ),
               ),
             ],

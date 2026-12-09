@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
-import '../../../../core/theme/tokens.dart';
 import '../../../../core/ui/app_snack.dart';
 import '../../../../core/time.dart';
 import '../../../client_profile/client_profile_repository.dart';
@@ -293,7 +293,7 @@ class _BookWorkoutDialogState extends ConsumerState<BookWorkoutDialog> {
                     if (emptyLibrary) ...[
                       Text(
                         l.bookEmptyLibrary,
-                        style: const TextStyle(color: AppTokens.textMuted),
+                        style: Theme.of(context).textTheme.bodyMedium!.muted,
                       ),
                       const SizedBox(height: 8),
                       Align(
@@ -354,7 +354,8 @@ class _Problem extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8),
     child: Text(
       text,
-      style: TextStyle(color: Theme.of(context).colorScheme.error),
+      style: Theme.of(context).textTheme.bodyMedium!
+          .copyWith(color: Theme.of(context).colorScheme.error),
     ),
   );
 }

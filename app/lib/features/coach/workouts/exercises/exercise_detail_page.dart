@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
@@ -212,7 +213,7 @@ class _Body extends StatelessWidget {
             ),
             child: Text(
               l.exerciseDeletedNote,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             ),
           )
         else
@@ -256,7 +257,7 @@ class _Body extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     l.exerciseNoMedia,
-                    style: const TextStyle(color: AppTokens.textSubtle),
+                    style: Theme.of(context).textTheme.bodyMedium!.subtle,
                   ),
                 ],
               ),
@@ -268,7 +269,7 @@ class _Body extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 720),
           child: Text(
             instructions.isEmpty ? l.exerciseNoInstructions : instructions,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               height: 1.5,
               color: instructions.isEmpty
                   ? AppTokens.textSubtle

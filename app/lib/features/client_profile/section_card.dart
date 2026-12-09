@@ -91,7 +91,8 @@ class _SectionError extends StatelessWidget {
       children: [
         Text(
           errorMessage(l, error),
-          style: const TextStyle(color: AppTokens.errorText),
+          style: Theme.of(context).textTheme.bodyMedium!
+              .copyWith(color: AppTokens.errorText),
         ),
         const SizedBox(height: 8),
         OutlinedButton(onPressed: onRetry, child: Text(l.retry)),

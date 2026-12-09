@@ -33,7 +33,7 @@ class FoodTile extends StatelessWidget {
       FoodOwner.valueLibrary => l.foodOwnerLibrary,
       _ => null,
     };
-    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
+    final muted = Theme.of(context).textTheme.bodySmall!.muted;
     return ListTile(
       onTap: onTap,
       title: Row(

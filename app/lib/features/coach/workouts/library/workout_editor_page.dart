@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/auth/auth_controller.dart';
@@ -679,7 +680,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 8),
           child: Text(
             '${plan.planName} · ${planDayLabel(l, locale, plan.dayIndex)}',
-            style: const TextStyle(color: AppTokens.textSubtle),
+            style: Theme.of(context).textTheme.bodyMedium!.subtle,
           ),
         ),
     ];
@@ -1063,7 +1064,8 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                     if (message('exercises') case final m?)
                       Text(
                         m,
-                        style: const TextStyle(color: AppTokens.errorText),
+                        style: Theme.of(context).textTheme.bodyMedium!
+                            .copyWith(color: AppTokens.errorText),
                       ),
                     const SizedBox(height: 8),
                   ],

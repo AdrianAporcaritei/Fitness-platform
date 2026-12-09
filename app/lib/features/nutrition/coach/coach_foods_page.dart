@@ -259,7 +259,7 @@ class _CoachFoodsPageState extends ConsumerState<CoachFoodsPage> {
                         onTap: () => _delete(food),
                         child: Text(
                           l.foodDelete,
-                          style: Theme.of(context).textTheme.bodyMedium
+                          style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: AppTokens.errorText),
                         ),
                       ),

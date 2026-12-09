@@ -1,3 +1,4 @@
+import 'package:ana_fit_lab/core/theme/tokens.dart';
 import 'package:ana_fit_lab/features/nutrition/client_plans/week_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,16 @@ void main() {
     expect(find.byKey(const Key('week-today-2026-11-17')), findsNothing);
     expect(find.byKey(const Key('week-dot-2026-11-17')), findsOneWidget);
     expect(find.byKey(const Key('week-dot-2026-11-20')), findsOneWidget);
+    expect(
+      (t
+                  .widget<DecoratedBox>(
+                    find.byKey(const Key('week-dot-2026-11-17')),
+                  )
+                  .decoration
+              as BoxDecoration)
+          .color,
+      AppTokens.info,
+    );
     expect(find.byKey(const Key('week-dot-2026-11-18')), findsNothing);
     expect(find.byKey(const Key('week-selected-2026-11-20')), findsOneWidget);
   });

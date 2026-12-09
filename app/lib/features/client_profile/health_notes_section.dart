@@ -79,7 +79,7 @@ class _HealthNotesSectionState extends ConsumerState<HealthNotesSection> {
       data: (notes) => notes.isEmpty
           ? Text(
               l.healthNotesEmpty,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             )
           : Column(
               children: [
@@ -134,7 +134,10 @@ class _NoteTile extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        Text(note.description, style: TextStyle(color: muted)),
+        Text(
+          note.description,
+          style: textTheme.bodyMedium!.copyWith(color: muted),
+        ),
         const SizedBox(height: 4),
         Wrap(
           spacing: 12,

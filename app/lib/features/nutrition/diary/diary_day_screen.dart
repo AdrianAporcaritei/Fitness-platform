@@ -261,7 +261,11 @@ class _DayState extends ConsumerState<_Day> {
             info: true,
           )
         else if (tickNeedsCoach)
-          _MutedLine(icon: Icons.lock_outline, text: l.diaryTickNeedsCoach)
+          _MutedLine(
+            icon: Icons.lock_outline,
+            text: l.diaryTickNeedsCoach,
+            info: true,
+          )
         else if (mealDay != null && !planEditable)
           const MealDayLockNote(),
         for (final s in sections) ...[

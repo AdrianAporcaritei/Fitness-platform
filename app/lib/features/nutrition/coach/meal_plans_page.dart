@@ -249,7 +249,7 @@ class _MealPlansPageState extends ConsumerState<MealPlansPage> {
                       onTap: () => _delete(plan),
                       child: Text(
                         l.mealPlanDelete,
-                        style: Theme.of(context).textTheme.bodyMedium
+                        style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: AppTokens.errorText),
                       ),
                     ),
@@ -283,7 +283,7 @@ class _MealPlanTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
+    final muted = Theme.of(context).textTheme.bodySmall!.muted;
     final description = plan.description?.trim().split('\n').first ?? '';
     return ListTile(
       onTap: onTap,

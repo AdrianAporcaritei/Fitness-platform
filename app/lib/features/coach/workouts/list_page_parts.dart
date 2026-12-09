@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
@@ -177,7 +178,7 @@ class ListPagination extends StatelessWidget {
       children: [
         Text(
           l.clientsRange(first, first + itemCount - 1, totalItems),
-          style: const TextStyle(color: AppTokens.textSubtle),
+          style: Theme.of(context).textTheme.bodyMedium!.subtle,
         ),
         const SizedBox(width: 8),
         IconButton(
@@ -231,7 +232,7 @@ class ListMessage extends StatelessWidget {
             Text(
               body,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             ),
           ],
           if (action != null) ...[const SizedBox(height: 20), action],

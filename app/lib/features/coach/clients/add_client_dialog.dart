@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
@@ -107,7 +108,7 @@ class _AddClientDialogState extends ConsumerState<AddClientDialog> {
           const SizedBox(height: 8),
           Text(
             l.addClientIntro,
-            style: const TextStyle(color: AppTokens.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium!.muted,
           ),
           const SizedBox(height: 20),
           if (formError != null) ...[

@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../../core/api/generated/export.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/text_styles.dart';
-import '../../core/theme/tokens.dart';
 import 'progress_labels.dart';
 import 'progress_metrics.dart';
 
@@ -133,7 +132,7 @@ class _HistoryRowState extends State<_HistoryRow> {
                       note,
                       maxLines: _noteExpanded ? null : 2,
                       overflow: _noteExpanded ? null : TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppTokens.textMuted),
+                      style: Theme.of(context).textTheme.bodyMedium!.muted,
                     ),
                   ),
                 ],

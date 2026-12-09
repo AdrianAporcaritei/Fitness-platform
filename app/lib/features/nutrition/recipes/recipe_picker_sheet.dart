@@ -51,7 +51,7 @@ class _RecipePickerListState extends ConsumerState<RecipePickerList> {
     final n = nutritionNumber(context);
     final result = ref.watch(recipeListProvider(_query));
     final page = result.value;
-    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
+    final muted = Theme.of(context).textTheme.bodySmall!.muted;
     return PickerSheetScaffold(
       searchHint: l.recipeSearch,
       onSearch: (v) => setState(() => _query = _query.withSearch(v)),

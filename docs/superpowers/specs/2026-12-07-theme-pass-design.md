@@ -88,7 +88,7 @@ Mapping rule for the migration: pick the role whose size is nearest and whose we
 - **Bottom sheet:** background `surface2`, top radius 16, drag handle shown, handle colour `borderStrong`.
 - **SnackBar:** floating, background `surface3`, content `bodyMedium` in `text`, radius `radiusSmall`, action colour `accent`.
 - **Buttons:** filled unchanged; outlined — `borderStrong` side, foreground `text`, min height 48, radius 12, `labelLarge`; text button — `accent` (unchanged); icon button — default colour `textMuted`.
-- **Checkbox:** fill `accent` when selected, check colour `onAccent`, border `borderStrong`.
+- **Checkbox:** fill `accent` when selected, check colour `onAccent`; unselected outline `textMuted` 2 px; disabled: outline `textSubtle` 1 px, selected fill `borderStrong`, check `textMuted`.
 - **Switch:** track `accent` when on, thumb `onAccent`; off: track `surface3`, thumb `textMuted`.
 - **Segmented button / chips:** selected — background `accentSurface`, foreground `accent`; unselected — background `surface2`, foreground `textMuted`, side `border`; label `labelMedium`.
 - **Navigation bar and rail:** background `surface`, indicator `accentSurface` (pill), selected icon and label `accent`, unselected `textMuted`, labels `labelMedium`.

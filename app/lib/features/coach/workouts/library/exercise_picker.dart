@@ -102,7 +102,7 @@ class _ExercisePickerState extends ConsumerState<ExercisePicker> {
           ],
         ),
         if (status != null)
-          Text(status, style: const TextStyle(color: AppTokens.textMuted)),
+          Text(status, style: Theme.of(context).textTheme.bodyMedium!.muted),
         const SizedBox(height: 12),
         ExerciseFilters(
           search: _search,

@@ -249,7 +249,7 @@ class _ClientWorkoutPageState extends ConsumerState<ClientWorkoutPage> {
           padding: const EdgeInsets.only(bottom: 16),
           child: Text(
             l.clientFutureWorkout,
-            style: const TextStyle(color: AppTokens.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium!.muted,
           ),
         )
       else

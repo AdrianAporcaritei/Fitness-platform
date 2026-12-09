@@ -7,7 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
 
 /// Monday to Sunday of one week. A dot marks the days in [plannedDates] (in
-/// the accent colour) and in [dots] (in their own colour, which wins); the
+/// the info colour) and in [dots] (in their own colour, which wins); the
 /// arrows move to the previous or next week ([onWeekChanged] gets its Monday)
 /// and the calendar icon picks any date ([onDateChanged]).
 class WeekStrip extends StatelessWidget {
@@ -89,7 +89,7 @@ class WeekStrip extends StatelessWidget {
     final isToday = day == today;
     final isSelected = day == selected;
     final dotColor =
-        dots[day] ?? (plannedDates.contains(day) ? AppTokens.accent : null);
+        dots[day] ?? (plannedDates.contains(day) ? AppTokens.info : null);
     return InkWell(
       key: Key('week-day-$iso'),
       borderRadius: BorderRadius.circular(AppTokens.radiusSmall),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
@@ -44,12 +45,12 @@ class ClientPlanHeader extends StatelessWidget {
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(name, style: const TextStyle(color: AppTokens.textMuted)),
+            Text(name, style: Theme.of(context).textTheme.bodyMedium!.muted),
             if (start != null) ...[
               Text(
                 '${DateFormat('d MMM', locale).format(start)} – '
                 '${DateFormat('d MMM yyyy', locale).format(planEndDate(start, plan.weeks))}',
-                style: const TextStyle(color: AppTokens.textSubtle),
+                style: Theme.of(context).textTheme.bodyMedium!.subtle,
               ),
               PlanPhaseChip(
                 planPhase(
@@ -74,11 +75,7 @@ class ClientPlanHeader extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(
-                  Icons.lock_outline,
-                  size: 18,
-                  color: AppTokens.textMuted,
-                ),
+                const Icon(Icons.lock_outline, size: 18, color: AppTokens.info),
                 const SizedBox(width: 8),
                 Expanded(child: Text(banner)),
               ],
@@ -116,7 +113,8 @@ Widget? clientPlanMenu(
         onTap: onDelete,
         child: Text(
           l.planDelete,
-          style: const TextStyle(color: AppTokens.errorText),
+          style: Theme.of(context).textTheme.bodySmall!
+              .copyWith(color: AppTokens.errorText),
         ),
       ),
     ],

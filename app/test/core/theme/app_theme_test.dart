@@ -1,4 +1,5 @@
 import 'package:ana_fit_lab/core/theme/app_theme.dart';
+import 'package:ana_fit_lab/core/theme/contrast.dart';
 import 'package:ana_fit_lab/core/theme/text_styles.dart';
 import 'package:ana_fit_lab/core/theme/tokens.dart';
 import 'package:flutter/material.dart';
@@ -108,15 +109,44 @@ void main() {
 
   test('disabledCheckboxUsesBorderNotAccent', () {
     final cb = buildAppTheme().checkboxTheme;
+    const disabledSelected = {WidgetState.disabled, WidgetState.selected};
+    expect(cb.fillColor!.resolve(disabledSelected), AppTokens.borderStrong);
+    expect(cb.checkColor!.resolve(disabledSelected), AppTokens.textMuted);
+    final side = (cb.side! as WidgetStateBorderSide).resolve({
+      WidgetState.disabled,
+    })!;
+    expect(side.color, AppTokens.textSubtle);
+    expect(side.width, 1);
+  });
+
+  test('uncheckedCheckboxOutlinePassesContrast', () {
+    final side = (buildAppTheme().checkboxTheme.side! as WidgetStateBorderSide)
+        .resolve({})!;
+    expect(side.color, AppTokens.textMuted);
+    expect(side.width, 2);
+    expect(contrastRatio(side.color, AppTokens.surface) >= 3, isTrue);
+  });
+
+  test('disabledSwitchIsNotAccent', () {
+    final sw = buildAppTheme().switchTheme;
+    const on = {WidgetState.disabled, WidgetState.selected};
+    const off = {WidgetState.disabled};
+    expect(sw.trackColor!.resolve(on), AppTokens.accentSurface);
+    expect(sw.thumbColor!.resolve(on), AppTokens.textSubtle);
+    expect(sw.trackColor!.resolve(off), AppTokens.surface2);
+    expect(sw.thumbColor!.resolve(off), AppTokens.textSubtle);
+    expect(sw.trackColor!.resolve({WidgetState.selected}), AppTokens.accent);
+  });
+
+  test('popupMenuItemsUseBodySmall', () {
+    final popup = buildAppTheme().popupMenuTheme;
+    final enabled = popup.labelTextStyle!.resolve({})!;
+    expect(enabled.fontSize, 13);
+    expect(enabled.fontWeight, FontWeight.w400);
+    expect(enabled.color, AppTokens.text);
     expect(
-      cb.fillColor!.resolve({WidgetState.disabled, WidgetState.selected}),
-      AppTokens.borderStrong,
-    );
-    expect(
-      (cb.side! as WidgetStateBorderSide).resolve({
-        WidgetState.disabled,
-      })!.color,
-      AppTokens.border,
+      popup.labelTextStyle!.resolve({WidgetState.disabled})!.color,
+      AppTokens.textSubtle,
     );
   });
 

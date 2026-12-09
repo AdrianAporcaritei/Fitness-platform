@@ -220,7 +220,7 @@ class _WorkoutRow extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final count = Text(
       l.workoutExerciseCount(item.exerciseCount),
-      style: const TextStyle(color: AppTokens.textMuted),
+      style: Theme.of(context).textTheme.bodyMedium!.muted,
     );
     final updated = Text(
       l.workoutUpdated(
@@ -271,7 +271,8 @@ class _WorkoutRow extends StatelessWidget {
                   onTap: onDelete,
                   child: Text(
                     l.workoutDelete,
-                    style: const TextStyle(color: AppTokens.errorText),
+                    style: Theme.of(context).textTheme.bodySmall!
+                        .copyWith(color: AppTokens.errorText),
                   ),
                 ),
               ],

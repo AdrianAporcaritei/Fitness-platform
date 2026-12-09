@@ -182,7 +182,7 @@ List<Widget> _statusIcons(BuildContext context, CalendarEntry entry) {
       _ => (Icons.circle, '', AppTokens.textMuted),
     },
     if (entry.relationshipStatus == CurrentRelationshipStatus.paused)
-      (Icons.pause_circle, l.calendarPaused, AppTokens.textMuted),
+      (Icons.pause_circle, l.calendarPaused, AppTokens.warning),
   ].where((e) => e.$2.isNotEmpty).toList();
   return [
     for (final (icon, label, color) in items)
@@ -333,11 +333,11 @@ extension on BookingTile {
   }
 }
 
-/// done -> success, in progress -> info, missed -> warning; planned and
-/// skipped stay neutral.
+/// done -> success, in progress -> info, missed -> warning; planned (not
+/// missed) and skipped stay neutral.
 StatusKind _statusKind(CalendarEntry entry) => switch (entry.status) {
   WorkoutStatus.completed => StatusKind.success,
   WorkoutStatus.inProgress => StatusKind.info,
-  WorkoutStatus.skipped => StatusKind.neutral,
-  _ => StatusKind.warning,
+  _ when entry.missed => StatusKind.warning,
+  _ => StatusKind.neutral,
 };

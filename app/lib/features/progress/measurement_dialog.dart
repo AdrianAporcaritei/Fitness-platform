@@ -312,7 +312,8 @@ class _MeasurementDialogState extends ConsumerState<MeasurementDialog> {
                   const SizedBox(height: 8),
                   Text(
                     l.measurementNeedValue,
-                    style: const TextStyle(color: AppTokens.errorText),
+                    style: Theme.of(context).textTheme.bodyMedium!
+                        .copyWith(color: AppTokens.errorText),
                   ),
                 ],
                 const SizedBox(height: 24),

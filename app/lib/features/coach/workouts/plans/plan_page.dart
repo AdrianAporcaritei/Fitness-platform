@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
 import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
-import '../../../../core/theme/tokens.dart';
 import '../../../../core/ui/app_snack.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../library/library_workout_picker.dart';
@@ -340,7 +340,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: const TextStyle(color: AppTokens.textMuted),
+                      style: Theme.of(context).textTheme.bodyMedium!.muted,
                     ),
                   ],
                 ],
@@ -385,7 +385,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
           const SizedBox(height: 8),
           Text(
             l.planEmptyHint,
-            style: const TextStyle(color: AppTokens.textSubtle),
+            style: Theme.of(context).textTheme.bodyMedium!.subtle,
           ),
         ],
         const SizedBox(height: 8),

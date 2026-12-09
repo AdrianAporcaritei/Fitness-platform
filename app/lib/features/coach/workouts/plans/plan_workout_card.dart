@@ -108,7 +108,8 @@ class PlanWorkoutCard extends StatelessWidget {
                         onTap: onRemove,
                         child: Text(
                           l.planRemove,
-                          style: const TextStyle(color: AppTokens.errorText),
+                          style: Theme.of(context).textTheme.bodySmall!
+                              .copyWith(color: AppTokens.errorText),
                         ),
                       ),
                     ],
