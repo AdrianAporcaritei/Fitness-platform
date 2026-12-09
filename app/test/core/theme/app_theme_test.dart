@@ -119,4 +119,39 @@ void main() {
       AppTokens.border,
     );
   });
+
+  testWidgets('selectedChipLabelIsAccent', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: Material(
+          child: Column(
+            children: [
+              FilterChip(
+                label: const Text('fsel'),
+                selected: true,
+                onSelected: (_) {},
+              ),
+              FilterChip(
+                label: const Text('funsel'),
+                selected: false,
+                onSelected: (_) {},
+              ),
+              ChoiceChip(
+                label: const Text('csel'),
+                selected: true,
+                onSelected: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Color? colourOf(String label) =>
+        DefaultTextStyle.of(t.element(find.text(label))).style.color;
+
+    expect(colourOf('fsel'), AppTokens.accent);
+    expect(colourOf('csel'), AppTokens.accent);
+    expect(colourOf('funsel'), AppTokens.textMuted);
+  });
 }

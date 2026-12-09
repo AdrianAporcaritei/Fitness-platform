@@ -70,6 +70,14 @@ ThemeData buildAppTheme() {
   Color? selectedAccent(Set<WidgetState> s, Color on, Color? off) =>
       s.contains(WidgetState.selected) ? on : off;
 
+  final chipLabel = textTheme.labelMedium!.copyWith(
+    color: WidgetStateColor.resolveWith(
+      (s) => s.contains(WidgetState.disabled)
+          ? AppTokens.textSubtle
+          : selectedAccent(s, AppTokens.accent, AppTokens.textMuted)!,
+    ),
+  );
+
   return base.copyWith(
     textTheme: textTheme,
     inputDecorationTheme: InputDecorationTheme(
@@ -178,10 +186,10 @@ ThemeData buildAppTheme() {
       backgroundColor: AppTokens.surface2,
       selectedColor: AppTokens.accentSurface,
       side: borderSide,
-      labelStyle: textTheme.labelMedium!.copyWith(color: AppTokens.textMuted),
-      secondaryLabelStyle: textTheme.labelMedium!.copyWith(
-        color: AppTokens.accent,
-      ),
+      // The chip resolves the style's colour per state; ChoiceChip reads
+      // secondaryLabelStyle when selected, so both carry the same style.
+      labelStyle: chipLabel,
+      secondaryLabelStyle: chipLabel,
       checkmarkColor: AppTokens.accent,
     ),
     navigationBarTheme: NavigationBarThemeData(

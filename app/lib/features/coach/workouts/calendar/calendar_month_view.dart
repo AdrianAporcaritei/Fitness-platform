@@ -220,6 +220,7 @@ class _Cell extends StatelessWidget {
         child: Container(
           // The wide cell's text (day, 3 chips, "+N more") scales with the text
           // size, so its height does too.
+          // 134 fits the 13 px bodySmall "+N more" line at text scale 1.3.
           height: wide
               ? 134 * math.max(1, MediaQuery.textScalerOf(context).scale(1))
               : 52,
