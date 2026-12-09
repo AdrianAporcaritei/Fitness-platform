@@ -5,6 +5,7 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/widgets/star_rating.dart';
 import '../client_workouts_repository.dart';
 import 'skip_dialog.dart';
@@ -52,9 +53,7 @@ Future<void> showFinishDialog(
     // Skipping needs a PLANNED workout; nothing is ticked, so cancel first.
     await ref.read(clientWorkoutsRepositoryProvider).cancel(workout.id);
   } on ApiError catch (e) {
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+    showAppSnackOn(messenger, errorMessage(l, e), kind: SnackKind.error);
     return;
   }
   ref
@@ -101,9 +100,7 @@ class _FinishDialogState extends ConsumerState<_FinishDialog> {
             comment: comment.isEmpty ? null : comment,
           );
     } on ApiError catch (e) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+      showAppSnackOn(messenger, errorMessage(l, e), kind: SnackKind.error);
       if (mounted) setState(() => _busy = false);
       return;
     }

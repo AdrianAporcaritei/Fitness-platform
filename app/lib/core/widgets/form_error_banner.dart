@@ -30,7 +30,8 @@ class FormErrorBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(color: AppTokens.errorText),
+                style: Theme.of(context).textTheme.bodyMedium!
+                    .copyWith(color: AppTokens.errorText),
               ),
             ),
           ],

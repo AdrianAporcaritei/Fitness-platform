@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ana_fit_lab/core/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -146,6 +147,14 @@ void main() {
       expect(find.text('1–4 of 4'), findsOneWidget);
       expect(find.byTooltip('Invitation actions'), findsNWidgets(2));
       expect(find.byTooltip('Client actions'), findsNWidgets(2));
+    });
+
+    testWidgets('pausedBadgeIsWarningInvitedIsInfo', (t) async {
+      await pumpCoach(t, clients: _page(_rows));
+      Color? colorOf(String label) =>
+          t.widget<Text>(find.text(label).first).style?.color;
+      expect(colorOf('Paused'), AppTokens.warning);
+      expect(colorOf('Invited'), AppTokens.info);
     });
 
     testWidgets('a row without name or email shows placeholders', (t) async {

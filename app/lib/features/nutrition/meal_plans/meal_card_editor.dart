@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_card.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/library/draft_text_field.dart';
 import '../foods/food_amount_input.dart';
@@ -73,14 +74,9 @@ class MealCardEditor extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final count = meal.items.length;
     final itemsError = errors['$_path.items'];
-    return Container(
+    return AppCard(
       key: ValueKey(meal.key),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -178,7 +174,8 @@ class MealCardEditor extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 fieldErrorMessage(l, itemsError),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: Theme.of(context).colorScheme.error),
               ),
             ),
           const SizedBox(height: 12),

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../core/api/generated/export.dart';
 import '../../core/errors/api_error.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/theme/text_styles.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/time.dart';
 import '../../core/util/decimal.dart';
@@ -235,8 +236,7 @@ class _MeasurementDialogState extends ConsumerState<MeasurementDialog> {
               children: [
                 Text(
                   widget.existing == null ? l.progressAdd : l.progressEdit,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 20),
                 if (banner != null) ...[
@@ -261,10 +261,7 @@ class _MeasurementDialogState extends ConsumerState<MeasurementDialog> {
                 const SizedBox(height: 20),
                 Text(
                   l.measurementBodyComposition,
-                  style: const TextStyle(
-                    color: AppTokens.textMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall!.muted,
                 ),
                 const SizedBox(height: 4),
                 Wrap(
@@ -285,10 +282,7 @@ class _MeasurementDialogState extends ConsumerState<MeasurementDialog> {
                 const SizedBox(height: 20),
                 Text(
                   l.measurementCircumferences,
-                  style: const TextStyle(
-                    color: AppTokens.textMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall!.muted,
                 ),
                 const SizedBox(height: 4),
                 Wrap(
@@ -318,7 +312,8 @@ class _MeasurementDialogState extends ConsumerState<MeasurementDialog> {
                   const SizedBox(height: 8),
                   Text(
                     l.measurementNeedValue,
-                    style: const TextStyle(color: AppTokens.errorText),
+                    style: Theme.of(context).textTheme.bodyMedium!
+                        .copyWith(color: AppTokens.errorText),
                   ),
                 ],
                 const SizedBox(height: 24),

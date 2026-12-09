@@ -32,8 +32,7 @@ class ClientMealsPage extends ConsumerWidget {
               children: [
                 Text(
                   l.clientNavMeals,
-                  style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),
                 if (clientId != null)

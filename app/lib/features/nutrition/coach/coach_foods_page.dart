@@ -9,6 +9,7 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -91,16 +92,12 @@ class _CoachFoodsPageState extends ConsumerState<CoachFoodsPage> {
       await ref.read(foodsRepositoryProvider).copy(food.id);
       if (!mounted) return;
       ref.invalidate(foodListProvider);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l.foodCopied)));
+      showAppSnackOn(messenger, l.foodCopied, kind: SnackKind.success);
     } catch (e) {
       if (!mounted) return;
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
       if (error.code == 'FOOD_NOT_FOUND') ref.invalidate(foodListProvider);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
+      showAppSnackOn(messenger, errorMessage(l, error), kind: SnackKind.error);
     }
   }
 
@@ -123,9 +120,7 @@ class _CoachFoodsPageState extends ConsumerState<CoachFoodsPage> {
     } catch (e) {
       if (!mounted) return;
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
+      showAppSnackOn(messenger, errorMessage(l, error), kind: SnackKind.error);
     }
   }
 
@@ -264,7 +259,8 @@ class _CoachFoodsPageState extends ConsumerState<CoachFoodsPage> {
                         onTap: () => _delete(food),
                         child: Text(
                           l.foodDelete,
-                          style: const TextStyle(color: AppTokens.errorText),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppTokens.errorText),
                         ),
                       ),
                   ],

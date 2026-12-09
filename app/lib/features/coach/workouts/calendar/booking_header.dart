@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
@@ -110,8 +111,7 @@ class BookingEditorBar extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
         if (editable) ...[
@@ -210,7 +210,7 @@ class BookingHeader extends StatelessWidget {
         ? l.calendarAnyTime
         : timeRange(time.start, time.duration);
     final note = clientTimezoneNote;
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
     final planLabel = this.planLabel;
     final error = dateError;
     final wrap = Wrap(
@@ -226,12 +226,12 @@ class BookingHeader extends StatelessWidget {
               label: Text(planLabel),
             ),
           ),
-          const Text(' · ', style: muted),
+          Text(' · ', style: muted),
         ],
         const Icon(Icons.person_outline, size: 18, color: AppTokens.textMuted),
         const SizedBox(width: 6),
-        Text(clientName, style: const TextStyle(fontWeight: FontWeight.w500)),
-        const Text(' · ', style: muted),
+        Text(clientName, style: Theme.of(context).textTheme.labelLarge),
+        Text(' · ', style: muted),
         if (editable)
           Tooltip(
             message: l.bookingChangeDate,
@@ -243,7 +243,7 @@ class BookingHeader extends StatelessWidget {
           )
         else
           Text(label, style: muted),
-        const Text(' · ', style: muted),
+        Text(' · ', style: muted),
         if (editable)
           Tooltip(
             message: l.bookingTimeLabel,
@@ -271,7 +271,8 @@ class BookingHeader extends StatelessWidget {
           child: Text(
             error,
             key: const Key('booking-date-error'),
-            style: const TextStyle(color: AppTokens.errorText, fontSize: 12),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: AppTokens.errorText),
           ),
         ),
       ],
@@ -329,8 +330,7 @@ class _BookingTimeSheetState extends State<_BookingTimeSheet> {
           children: [
             Text(
               l.bookingTimeLabel,
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             BookingTimeFields(
@@ -386,7 +386,7 @@ class BookingReadOnlyBanner extends StatelessWidget {
     ),
     child: Row(
       children: [
-        const Icon(Icons.lock_outline, size: 18, color: AppTokens.textMuted),
+        const Icon(Icons.lock_outline, size: 18, color: AppTokens.info),
         const SizedBox(width: 8),
         Expanded(child: Text(message)),
       ],

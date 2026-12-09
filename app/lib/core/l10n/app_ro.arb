@@ -956,5 +956,8 @@
   "@diaryServings": {"placeholders": {"n": {"type": "num"}, "count": {"type": "String"}}},
   "diaryPortions": "{n, plural, =1{{count} porție} other{{count} porții}} · {grams} g",
   "@diaryPortions": {"placeholders": {"n": {"type": "num"}, "count": {"type": "String"}, "grams": {"type": "String"}}},
-  "diaryPortionUnit": "porții"
+  "diaryPortionUnit": "porții",
+  "snackSuccess": "Succes",
+  "snackError": "Eroare",
+  "snackInfo": "Informație"
 }

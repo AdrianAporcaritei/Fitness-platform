@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
-import '../../core/theme/tokens.dart';
 import '../client_profile/section_card.dart';
 import 'measurement_dialog.dart';
 import 'progress_labels.dart';
@@ -70,7 +70,7 @@ class _Body extends StatelessWidget {
     );
     final weights = seriesOf(items, ProgressMetric.weight);
     final change = changeOf(weights);
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -93,8 +93,7 @@ class _Body extends StatelessWidget {
               formatValue(number, weights.last.value, ProgressMetric.weight),
               date.format(weights.last.day),
             ),
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           if (change != null)
             Text(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ana_fit_lab/core/ui/status_badge.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
@@ -189,10 +190,7 @@ class _ClientPickerFieldState extends ConsumerState<ClientPickerField> {
                     dense: true,
                     title: Text(c.id.isEmpty ? widget.allLabel! : c.name),
                     trailing: c.status == ClientListStatus.paused
-                        ? Text(
-                            l.calendarPaused,
-                            style: const TextStyle(color: AppTokens.textMuted),
-                          )
+                        ? StatusBadge(StatusKind.warning, l.calendarPaused)
                         : null,
                     onTap: () => onSelected(c),
                   ),

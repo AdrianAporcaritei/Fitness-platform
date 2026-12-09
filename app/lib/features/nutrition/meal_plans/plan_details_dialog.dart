@@ -101,8 +101,7 @@ class _PlanDetailsDialogState extends ConsumerState<_PlanDetailsDialog> {
               children: [
                 Text(
                   l.mealPlanEditDetails,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),
                 if (banner != null) ...[

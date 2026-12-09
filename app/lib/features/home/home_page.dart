@@ -42,9 +42,7 @@ class HomePage extends ConsumerWidget {
                   ],
                   Text(
                     l.homeGreeting(user.firstName),
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: theme.textTheme.displaySmall,
                   ),
                   const SizedBox(height: 4),
                   Text(

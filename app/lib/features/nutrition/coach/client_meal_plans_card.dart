@@ -7,8 +7,10 @@ import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
+import '../../../core/ui/status_badge.dart';
 import '../../../core/routing/router.dart';
-import '../../../core/theme/tokens.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/time.dart';
 import '../../client_profile/section_card.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
@@ -83,18 +85,16 @@ class ClientMealPlansCard extends ConsumerWidget {
       } else {
         await repo.delete(clientId, plan.id);
       }
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            action == _Action.end
-                ? l.clientMealPlanEndedSnack
-                : l.clientMealPlanDeletedSnack,
-          ),
-        ),
+      showAppSnackOn(
+        messenger,
+        action == _Action.end
+            ? l.clientMealPlanEndedSnack
+            : l.clientMealPlanDeletedSnack,
+        kind: SnackKind.success,
       );
     } catch (e) {
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
-      messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
+      showAppSnackOn(messenger, errorMessage(l, error), kind: SnackKind.error);
     }
     // Also after a failure: the plan may have changed under us.
     container.invalidate(clientMealPlansProvider(clientId));
@@ -120,7 +120,7 @@ class ClientMealPlansCard extends ConsumerWidget {
           if (plans.isEmpty)
             Text(
               l.clientMealPlansEmpty,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium?.muted,
             ),
           for (final plan in plans)
             _PlanRow(
@@ -177,35 +177,28 @@ class _PlanRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(plan.name, style: Theme.of(context).textTheme.labelLarge),
                 Text(
-                  plan.name,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  range,
+                  style: Theme.of(context).textTheme.bodyMedium?.muted,
                 ),
-                Text(range, style: const TextStyle(color: AppTokens.textMuted)),
               ],
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppTokens.surface3,
-              borderRadius: BorderRadius.circular(999),
+          switch (phase) {
+            _Phase.upcoming => StatusBadge(
+              StatusKind.info,
+              l.clientMealPlanUpcoming,
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              child: Text(
-                switch (phase) {
-                  _Phase.upcoming => l.clientMealPlanUpcoming,
-                  _Phase.active => l.clientMealPlanActive,
-                  _Phase.ended => l.clientMealPlanEnded,
-                },
-                style: const TextStyle(
-                  color: AppTokens.textMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _Phase.active => StatusBadge(
+              StatusKind.success,
+              l.clientMealPlanActive,
             ),
-          ),
+            _Phase.ended => StatusBadge(
+              StatusKind.neutral,
+              l.clientMealPlanEnded,
+            ),
+          },
           if (canWrite && action != null)
             PopupMenuButton<_Action>(
               key: Key('meal-plan-menu-${plan.id}'),

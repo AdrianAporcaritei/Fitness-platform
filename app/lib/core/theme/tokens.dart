@@ -22,6 +22,17 @@ abstract final class AppTokens {
   static const Color success = Color(0xFF62CB86);
   static const Color successSurface = Color(0xFF15261B);
   static const Color accentSurface = Color(0xFF2B1D10);
+  static const Color successBorder = Color(0xFF2B5A3A);
+
+  /// Warning: needs attention but is not wrong (off-target day, paused client).
+  static const Color warning = Color(0xFFF5C04A);
+  static const Color warningSurface = Color(0xFF2A2210);
+  static const Color warningBorder = Color(0xFF5A4614);
+
+  /// Info: neutral notices (hints, invited client, notice banner).
+  static const Color info = Color(0xFF7AB8F5);
+  static const Color infoSurface = Color(0xFF10202E);
+  static const Color infoBorder = Color(0xFF1F3D5C);
 
   /// Macro colours of the meal rings and bars.
   static const Color macroProtein = Color(0xFF4DB6AC);

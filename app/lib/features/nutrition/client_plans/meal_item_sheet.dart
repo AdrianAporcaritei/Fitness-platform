@@ -5,6 +5,8 @@ import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/util/decimal.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -153,31 +155,29 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
       final message = detailedErrorMessage(AppLocalizations.of(context), e);
       if (_closingCodes.contains(e.code)) {
         _container.invalidate(mealDayRangeProvider);
-        _outer
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message)));
+        showAppSnackOn(_outer, message, kind: SnackKind.error);
         _close();
       } else {
-        _messenger.currentState
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message)));
+        final inner = _messenger.currentState;
+        if (inner != null) {
+          showAppSnackOn(inner, message, kind: SnackKind.error);
+        }
       }
       return false;
     } catch (_) {
       // A response that doesn't decode: show the generic message.
       if (!mounted) return false;
-      _messenger.currentState
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              errorMessage(
-                AppLocalizations.of(context),
-                const ApiError(code: 'UNKNOWN'),
-              ),
-            ),
+      final inner = _messenger.currentState;
+      if (inner != null) {
+        showAppSnackOn(
+          inner,
+          errorMessage(
+            AppLocalizations.of(context),
+            const ApiError(code: 'UNKNOWN'),
           ),
+          kind: SnackKind.error,
         );
+      }
       return false;
     }
   }
@@ -390,7 +390,7 @@ class _MealItemSheetState extends ConsumerState<_MealItemSheet> {
                   fat: nutrients.fatG.toDouble(),
                   fibre: nutrients.fibreG.toDouble(),
                 ),
-                style: const TextStyle(color: AppTokens.textMuted),
+                style: Theme.of(context).textTheme.bodyMedium?.muted,
               ),
               const SizedBox(height: 16),
               if (isRecipe)
@@ -649,7 +649,7 @@ class _IngredientRowState extends State<_IngredientRow> {
                 ItemTitle(title: i.foodName, tags: tags, struck: i.removed),
                 Text(
                   '${n.format(i.nutrients.kcal)} kcal',
-                  style: const TextStyle(color: AppTokens.textMuted),
+                  style: Theme.of(context).textTheme.bodyMedium?.muted,
                 ),
                 if (plannedAmount && !i.removed)
                   ChangedAmount(

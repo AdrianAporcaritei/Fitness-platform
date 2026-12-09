@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/auth/auth_controller.dart';
@@ -8,6 +9,7 @@ import '../../core/errors/api_error.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
+import '../../core/ui/status_badge.dart';
 import '../../core/theme/tokens.dart';
 import '../nutrition/coach/client_meal_plans_card.dart';
 import '../nutrition/targets/nutrition_target_card.dart';
@@ -123,30 +125,13 @@ class _Header extends StatelessWidget {
       children: [
         Text(
           '${summary.firstName} ${summary.lastName}',
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
         if (!summary.canWrite)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppTokens.surface3,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              child: Text(
-                l.clientReadOnlyBadge,
-                style: const TextStyle(
-                  color: AppTokens.textMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
+          StatusBadge(StatusKind.warning, l.clientReadOnlyBadge),
         Text(
           summary.email,
-          style: const TextStyle(color: AppTokens.textSubtle),
+          style: Theme.of(context).textTheme.bodyMedium!.subtle,
         ),
       ],
     );
@@ -167,7 +152,8 @@ class _LoadError extends StatelessWidget {
       children: [
         Text(
           errorMessage(l, error),
-          style: const TextStyle(color: AppTokens.errorText),
+          style: Theme.of(context).textTheme.bodyMedium!
+              .copyWith(color: AppTokens.errorText),
         ),
         const SizedBox(height: 8),
         OutlinedButton(onPressed: onRetry, child: Text(l.retry)),

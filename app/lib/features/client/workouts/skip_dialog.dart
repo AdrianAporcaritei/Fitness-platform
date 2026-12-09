@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
 import '../client_workouts_repository.dart';
 
 /// Asks for an optional reason, then skips the workout. Returns true when it
@@ -25,9 +26,7 @@ Future<bool> showSkipDialog(
         .read(clientWorkoutsRepositoryProvider)
         .skip(workoutId, reason.trim().isEmpty ? null : reason.trim());
   } on ApiError catch (e) {
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+    showAppSnackOn(messenger, errorMessage(l, e), kind: SnackKind.error);
     return false;
   }
   ref

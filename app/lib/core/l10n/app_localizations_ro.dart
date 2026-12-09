@@ -2771,4 +2771,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get diaryPortionUnit => 'porții';
+
+  @override
+  String get snackSuccess => 'Succes';
+
+  @override
+  String get snackError => 'Eroare';
+
+  @override
+  String get snackInfo => 'Informație';
 }

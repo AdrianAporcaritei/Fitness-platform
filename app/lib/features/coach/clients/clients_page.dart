@@ -12,7 +12,10 @@ import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/router.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/app_card.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import 'add_client_dialog.dart';
 import 'client_list_query.dart';
@@ -127,7 +130,7 @@ class _ClientListPageState extends ConsumerState<ClientsPage> {
     if (!confirmed || !mounted) return;
     await _runAction(() async {
       await ref.read(clientsRepositoryProvider).cancel(item.id);
-      _snack(l.invitationCancelled);
+      _snack(l.invitationCancelled, SnackKind.success);
     });
   }
 
@@ -172,7 +175,7 @@ class _ClientListPageState extends ConsumerState<ClientsPage> {
       await ref
           .read(clientsRepositoryProvider)
           .changeRelationship(item.id, status);
-      _snack(done(item.name ?? l.clientsNoName));
+      _snack(done(item.name ?? l.clientsNoName), SnackKind.success);
     });
   }
 
@@ -184,7 +187,9 @@ class _ClientListPageState extends ConsumerState<ClientsPage> {
     try {
       await action();
     } on ApiError catch (e) {
-      if (mounted) _snack(errorMessage(AppLocalizations.of(context), e));
+      if (mounted) {
+        _snack(errorMessage(AppLocalizations.of(context), e), SnackKind.error);
+      }
     } catch (_) {
       if (mounted) {
         _snack(
@@ -192,6 +197,7 @@ class _ClientListPageState extends ConsumerState<ClientsPage> {
             AppLocalizations.of(context),
             const ApiError(code: 'UNKNOWN'),
           ),
+          SnackKind.error,
         );
       }
     } finally {
@@ -202,10 +208,8 @@ class _ClientListPageState extends ConsumerState<ClientsPage> {
     }
   }
 
-  void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  void _snack(String message, SnackKind kind) {
+    showAppSnack(context, message, kind: kind);
   }
 
   @override
@@ -325,7 +329,7 @@ class _ClientListPageState extends ConsumerState<ClientsPage> {
                 first + page.items.length - 1,
                 page.totalItems,
               ),
-              style: const TextStyle(color: AppTokens.textSubtle),
+              style: Theme.of(context).textTheme.bodyMedium!.subtle,
             ),
             const SizedBox(width: 8),
             IconButton(
@@ -378,12 +382,7 @@ class _Header extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l.clientsTitle,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text(l.clientsTitle, style: theme.textTheme.headlineSmall),
             if (total != null) ...[
               const SizedBox(width: 10),
               DecoratedBox(
@@ -398,7 +397,7 @@ class _Header extends StatelessWidget {
                   ),
                   child: Text(
                     '$total',
-                    style: const TextStyle(color: AppTokens.textMuted),
+                    style: theme.textTheme.bodyMedium!.muted,
                   ),
                 ),
               ),
@@ -502,7 +501,8 @@ class _RowActions {
           onTap: onTap,
           child: Text(
             label,
-            style: const TextStyle(color: AppTokens.errorText),
+            style: Theme.of(context).textTheme.bodySmall!
+                .copyWith(color: AppTokens.errorText),
           ),
         );
     final (
@@ -576,8 +576,7 @@ class _StatusCell extends StatelessWidget {
             item.invitationExpired
                 ? l.clientsInvitationExpired
                 : l.clientsInvitationExpires(_formatDate(context, expiresAt)),
-            style: TextStyle(
-              fontSize: 12,
+            style: Theme.of(context).textTheme.labelMedium!.copyWith(
               color: item.invitationExpired
                   ? AppTokens.errorText
                   : AppTokens.textSubtle,
@@ -607,11 +606,8 @@ class _ClientTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    const header = TextStyle(
-      color: AppTokens.textSubtle,
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-    );
+    final textTheme = Theme.of(context).textTheme;
+    final header = textTheme.labelMedium!.subtle;
     Widget row(
       List<Widget> cells, {
       bool isHeader = false,
@@ -644,45 +640,35 @@ class _ClientTable extends StatelessWidget {
       ),
     );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: row([
-                Text(l.clientsColumnName.toUpperCase(), style: header),
-                Text(l.clientsColumnEmail.toUpperCase(), style: header),
-                Text(l.clientsColumnStatus.toUpperCase(), style: header),
-                Text(l.clientsColumnInvited.toUpperCase(), style: header),
-              ], isHeader: true),
-            ),
-            for (final item in items)
-              row([
-                _NameCell(item),
-                Text(
-                  item.email ?? '—',
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppTokens.textMuted),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: _StatusCell(item),
-                ),
-                Text(
-                  _formatDate(context, item.invitedAt),
-                  style: const TextStyle(color: AppTokens.textMuted),
-                ),
-                actions.build(context, item),
-              ], onTap: _opensClient(context, item)),
-          ],
-        ),
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: row([
+              Text(l.clientsColumnName.toUpperCase(), style: header),
+              Text(l.clientsColumnEmail.toUpperCase(), style: header),
+              Text(l.clientsColumnStatus.toUpperCase(), style: header),
+              Text(l.clientsColumnInvited.toUpperCase(), style: header),
+            ], isHeader: true),
+          ),
+          for (final item in items)
+            row([
+              _NameCell(item),
+              Text(
+                item.email ?? '—',
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodyMedium!.muted,
+              ),
+              Align(alignment: Alignment.centerLeft, child: _StatusCell(item)),
+              Text(
+                _formatDate(context, item.invitedAt),
+                style: textTheme.bodyMedium!.muted,
+              ),
+              actions.build(context, item),
+            ], onTap: _opensClient(context, item)),
+        ],
       ),
     );
   }
@@ -707,21 +693,14 @@ class _NameCell extends StatelessWidget {
         CircleAvatar(
           radius: 16,
           backgroundColor: AppTokens.surface3,
-          child: Text(
-            initials,
-            style: const TextStyle(
-              color: AppTokens.text,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          child: Text(initials, style: Theme.of(context).textTheme.labelMedium),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             name,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w500),
+            style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
       ],
@@ -738,46 +717,41 @@ class _ClientCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: InkWell(
-              onTap: _opensClient(context, item),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _NameCell(item),
-                  const SizedBox(height: 6),
-                  Text(
-                    item.email ?? '—',
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppTokens.textMuted),
-                  ),
-                  const SizedBox(height: 8),
-                  _StatusCell(item),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${l.clientsColumnInvited}: ${_formatDate(context, item.invitedAt)}',
-                    style: const TextStyle(
-                      color: AppTokens.textSubtle,
-                      fontSize: 12,
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: _opensClient(context, item),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _NameCell(item),
+                    const SizedBox(height: 6),
+                    Text(
+                      item.email ?? '—',
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodyMedium!.muted,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    _StatusCell(item),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${l.clientsColumnInvited}: ${_formatDate(context, item.invitedAt)}',
+                      style: textTheme.labelMedium!.subtle,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          actions.build(context, item),
-        ],
+            actions.build(context, item),
+          ],
+        ),
       ),
     );
   }
@@ -800,13 +774,8 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final body = this.body;
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         children: [
           Icon(icon, size: 40, color: AppTokens.textSubtle),
@@ -814,9 +783,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: theme.textTheme.titleMedium,
           ),
           if (body != null) ...[
             const SizedBox(height: 6),
@@ -825,7 +792,7 @@ class _EmptyState extends StatelessWidget {
               child: Text(
                 body,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppTokens.textMuted),
+                style: theme.textTheme.bodyMedium!.muted,
               ),
             ),
           ],

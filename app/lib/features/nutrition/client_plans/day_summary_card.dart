@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_card.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../foods/nutrition_format.dart';
 import 'macro_shares.dart';
@@ -34,13 +36,8 @@ class DaySummaryCard extends StatelessWidget {
     String ratio(num v, num goal) => '${n.format(v)} / ${n.format(goal)} g';
     final kcal = totals.kcal.round();
     final plannedKcal = planned?.kcal.round();
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -50,21 +47,23 @@ class DaySummaryCard extends StatelessWidget {
             children: [
               Text(
                 t == null ? '$kcal' : '$kcal / ${t.kcal}',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
                   color: t != null && kcal > t.kcal
                       ? AppTokens.errorText
                       : null,
                 ),
               ),
               const SizedBox(width: 6),
-              const Text('kcal', style: TextStyle(color: AppTokens.textMuted)),
+              Text(
+                'kcal',
+                style: Theme.of(context).textTheme.bodyMedium?.muted,
+              ),
             ],
           ),
           if (plannedKcal != null)
             Text(
               l.diaryPlanned(plannedKcal),
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium?.muted,
             ),
           if (t != null) ...[
             const SizedBox(height: 8),
@@ -159,10 +158,7 @@ class _Macro extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppTokens.textMuted,
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(context).textTheme.labelLarge?.muted,
           ),
           const SizedBox(height: 6),
           if (share != null)
@@ -181,10 +177,8 @@ class _Macro extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: over ? AppTokens.errorText : null,
-            ),
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: over ? AppTokens.errorText : null),
           ),
         ],
       ),

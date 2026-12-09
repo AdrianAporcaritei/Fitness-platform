@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/auth/auth_controller.dart';
@@ -9,6 +10,8 @@ import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/ui/app_card.dart';
+import '../../core/ui/app_snack.dart';
 import '../client_profile/client_profile_repository.dart';
 import 'measurement_dialog.dart';
 import 'progress_chart.dart';
@@ -64,7 +67,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
       await ref.read(progressRepositoryProvider).delete(widget.clientId, m.id);
     } catch (e) {
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
-      messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
+      showAppSnackOn(messenger, errorMessage(l, error), kind: SnackKind.error);
     }
     // Also after a failure: the entry may be gone or no longer ours.
     if (mounted) ref.invalidate(measurementsProvider);
@@ -112,8 +115,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                 Expanded(
                   child: Text(
                     l.progressTitle,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
                 ),
                 if (canWrite)
@@ -155,7 +157,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                         shown.range == ProgressRange.all
                             ? l.progressEmpty
                             : l.progressEmptyRange,
-                        style: const TextStyle(color: AppTokens.textMuted),
+                        style: Theme.of(context).textTheme.bodyMedium!.muted,
                       )
                     else
                       ..._chart(l, shown.items, shown.range),
@@ -241,8 +243,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
       if (points.isNotEmpty)
         Text(
           formatValue(number, points.last.value, metric),
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
       if (change != null)
         Text(
@@ -250,13 +251,13 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
             formatChange(number, change, metric),
             rangeWords(l, range),
           ),
-          style: const TextStyle(color: AppTokens.textMuted),
+          style: Theme.of(context).textTheme.bodyMedium!.muted,
         ),
       const SizedBox(height: 16),
       if (points.length < 2)
         Text(
           l.progressNeedTwo,
-          style: const TextStyle(color: AppTokens.textMuted),
+          style: Theme.of(context).textTheme.bodyMedium!.muted,
         )
       else
         SizedBox(
@@ -280,18 +281,11 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
+    return AppCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
       ),
     );
   }
@@ -311,7 +305,8 @@ class _LoadError extends StatelessWidget {
       children: [
         Text(
           errorMessage(l, error),
-          style: const TextStyle(color: AppTokens.errorText),
+          style: Theme.of(context).textTheme.bodyMedium!
+              .copyWith(color: AppTokens.errorText),
         ),
         const SizedBox(height: 8),
         OutlinedButton(onPressed: onRetry, child: Text(l.retry)),

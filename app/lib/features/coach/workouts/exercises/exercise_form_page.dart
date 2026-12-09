@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
@@ -235,9 +236,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
               widget.initial == null
                   ? l.exerciseFormNewTitle
                   : l.exerciseFormEditTitle,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: theme.textTheme.headlineSmall,
             ),
             const SizedBox(height: 20),
             if (formError != null) ...[
@@ -279,7 +278,7 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
             const SizedBox(height: 16),
             Text(
               l.exerciseFieldSecondary,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -303,7 +302,8 @@ class _ExerciseFormState extends ConsumerState<_ExerciseForm> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   msg,
-                  style: TextStyle(color: theme.colorScheme.error),
+                  style: Theme.of(context).textTheme.bodyMedium!
+                      .copyWith(color: theme.colorScheme.error),
                 ),
               ),
             const SizedBox(height: 16),

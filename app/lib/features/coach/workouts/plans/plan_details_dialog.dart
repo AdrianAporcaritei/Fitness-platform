@@ -116,7 +116,8 @@ class _PlanDetailsDialogState extends ConsumerState<PlanDetailsDialog> {
                 const SizedBox(height: 12),
                 Text(
                   formError,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  style: Theme.of(context).textTheme.bodyMedium!
+                      .copyWith(color: Theme.of(context).colorScheme.error),
                 ),
               ],
             ],

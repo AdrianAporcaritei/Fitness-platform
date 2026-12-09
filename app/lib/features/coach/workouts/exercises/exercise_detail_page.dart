@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
@@ -8,6 +9,8 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_card.dart';
+import '../../../../core/ui/app_snack.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../workouts_tabs.dart';
 import 'exercise_labels.dart';
@@ -62,9 +65,7 @@ class _ExerciseDetailPageState extends ConsumerState<ExerciseDetailPage> {
       await ref.read(exercisesRepositoryProvider).delete(widget.id);
       ref.invalidate(exerciseListProvider);
       ref.invalidate(exerciseProvider(widget.id));
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l.exerciseDeleted)));
+      showAppSnackOn(messenger, l.exerciseDeleted, kind: SnackKind.success);
       if (mounted) context.go(Routes.coachExercises);
     } on ApiError catch (e) {
       _fail(e);
@@ -75,11 +76,11 @@ class _ExerciseDetailPageState extends ConsumerState<ExerciseDetailPage> {
 
   void _fail(ApiError e) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(errorMessage(AppLocalizations.of(context), e))),
-      );
+    showAppSnack(
+      context,
+      errorMessage(AppLocalizations.of(context), e),
+      kind: SnackKind.error,
+    );
   }
 
   @override
@@ -180,12 +181,7 @@ class _Body extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          exercise.name,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text(exercise.name, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -217,7 +213,7 @@ class _Body extends StatelessWidget {
             ),
             child: Text(
               l.exerciseDeletedNote,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             ),
           )
         else
@@ -248,12 +244,8 @@ class _Body extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 720),
           child: AspectRatio(
             aspectRatio: 16 / 9,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppTokens.surface,
-                border: Border.all(color: AppTokens.border),
-                borderRadius: BorderRadius.circular(AppTokens.radius),
-              ),
+            child: AppCard(
+              padding: EdgeInsets.zero,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -265,7 +257,7 @@ class _Body extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     l.exerciseNoMedia,
-                    style: const TextStyle(color: AppTokens.textSubtle),
+                    style: Theme.of(context).textTheme.bodyMedium!.subtle,
                   ),
                 ],
               ),
@@ -277,7 +269,7 @@ class _Body extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 720),
           child: Text(
             instructions.isEmpty ? l.exerciseNoInstructions : instructions,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
               height: 1.5,
               color: instructions.isEmpty
                   ? AppTokens.textSubtle

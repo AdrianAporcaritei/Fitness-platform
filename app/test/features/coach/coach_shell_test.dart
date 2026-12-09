@@ -39,7 +39,8 @@ void main() {
     final label = t.widget<Text>(find.text('Workouts').first);
     expect(label.style?.fontWeight, FontWeight.w600);
     final clients = t.widget<Text>(find.text('Clients'));
-    expect(clients.style?.fontWeight, FontWeight.w500);
+    // Unselected items use the bodyMedium role (no 14 px medium role).
+    expect(clients.style?.fontWeight, FontWeight.w400);
   });
 
   testWidgets('nutritionItemNavigatesToFoods', (t) async {

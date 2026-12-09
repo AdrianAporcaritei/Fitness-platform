@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/widgets/star_rating.dart';
 import '../client_workouts_repository.dart';
 
@@ -40,9 +41,7 @@ class _RateDialogState extends ConsumerState<_RateDialog> {
           .read(clientWorkoutsRepositoryProvider)
           .rate(widget.workoutId, rating);
     } on ApiError catch (e) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+      showAppSnackOn(messenger, errorMessage(l, e), kind: SnackKind.error);
       if (mounted) setState(() => _busy = false);
       return;
     }

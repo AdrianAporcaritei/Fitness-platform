@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api/generated/export.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/tokens.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../client_profile/section_card.dart';
 import '../client_plans/client_meal_plans_repository.dart';
 import '../diary/diary_repository.dart';
@@ -104,7 +104,7 @@ class _BodyState extends State<_Body> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final items = widget.items;
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
     final history = items.skip(1).toList();
     final rows = _showAll ? history : history.take(_historyLimit).toList();
     return Column(
@@ -118,8 +118,7 @@ class _BodyState extends State<_Body> {
             const SizedBox(height: 16),
             Text(
               l.nutritionTargetHistory,
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 4),
             for (final target in rows) _HistoryRow(target: target),
@@ -168,8 +167,7 @@ class _Current extends StatelessWidget {
           children: [
             Text(
               l.nutritionTargetKcal(target.kcal),
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             _OriginChip(origin: target.origin),
           ],
@@ -177,7 +175,7 @@ class _Current extends StatelessWidget {
         Text(_macros(context, target)),
         Text(
           l.nutritionTargetSince(_dateFormat(context).format(target.validFrom)),
-          style: const TextStyle(color: AppTokens.textMuted),
+          style: Theme.of(context).textTheme.bodyMedium?.muted,
         ),
       ],
     );
@@ -227,7 +225,7 @@ class _HistoryRow extends StatelessWidget {
                     date.format(target.validFrom),
                     date.format(to),
                   ),
-            style: const TextStyle(color: AppTokens.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium?.muted,
           ),
           Text(l.nutritionTargetKcal(target.kcal)),
           Text(_macros(context, target)),

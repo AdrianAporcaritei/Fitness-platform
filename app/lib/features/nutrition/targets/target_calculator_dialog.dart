@@ -8,7 +8,9 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/util/decimal.dart';
 import '../../client_profile/profile_labels.dart';
 import '../foods/nutrition_format.dart';
@@ -226,13 +228,14 @@ class _TargetCalculatorDialogState
   }
 
   void _showError(Object e) {
-    _messenger.currentState
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(detailedErrorMessage(AppLocalizations.of(context), e)),
-        ),
+    final messenger = _messenger.currentState;
+    if (messenger != null) {
+      showAppSnackOn(
+        messenger,
+        detailedErrorMessage(AppLocalizations.of(context), e),
+        kind: SnackKind.error,
       );
+    }
   }
 
   bool _canSave(AppLocalizations l) =>
@@ -277,9 +280,7 @@ class _TargetCalculatorDialogState
     final theme = Theme.of(context);
     final result = _result;
     final missing = _missing;
-    final heading = theme.textTheme.titleSmall?.copyWith(
-      fontWeight: FontWeight.w600,
-    );
+    final heading = theme.textTheme.titleSmall;
     final VoidCallback? close = _saving
         ? null
         : () => Navigator.of(context).pop(false);
@@ -380,7 +381,7 @@ class _TargetCalculatorDialogState
             children: [
               Text(
                 l.nutritionTargetSavedAsManual,
-                style: const TextStyle(color: AppTokens.textMuted),
+                style: Theme.of(context).textTheme.bodyMedium?.muted,
               ),
               if (result != null)
                 TextButton(
@@ -410,9 +411,7 @@ class _TargetCalculatorDialogState
                     Expanded(
                       child: Text(
                         l.nutritionTargetCalculatorTitle,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: theme.textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
@@ -464,14 +463,13 @@ class _Inputs extends StatelessWidget {
     final inputs = calculation.inputs;
     final bodyFat = inputs.bodyFatPct;
     final bodyFatOn = inputs.bodyFatMeasuredOn;
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l.nutritionTargetFormula(bmrFormulaLabel(l, calculation.formula)),
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.titleSmall,
         ),
         const SizedBox(height: 4),
         Text(
@@ -532,7 +530,7 @@ class _Result extends StatelessWidget {
           Expanded(child: Text(label)),
           Text(
             value,
-            style: strong ? const TextStyle(fontWeight: FontWeight.w600) : null,
+            style: strong ? Theme.of(context).textTheme.labelLarge : null,
           ),
         ],
       ),
@@ -557,7 +555,7 @@ class _Result extends StatelessWidget {
               n.format(c.carbsG),
               n.format(c.fatG),
             ),
-            style: const TextStyle(color: AppTokens.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium?.muted,
           ),
         ),
       ],
@@ -580,14 +578,15 @@ class _MissingData extends StatelessWidget {
       children: [
         Text(
           errorMessage(l, error),
-          style: const TextStyle(color: AppTokens.errorText),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: AppTokens.errorText),
         ),
         const SizedBox(height: 4),
         Text(
           _profileCodes.contains(error.code)
               ? l.nutritionTargetHintProfile
               : l.nutritionTargetHintProgress,
-          style: const TextStyle(color: AppTokens.textMuted),
+          style: Theme.of(context).textTheme.bodyMedium?.muted,
         ),
       ],
     );
@@ -609,7 +608,8 @@ class _PreviewFailed extends StatelessWidget {
       children: [
         Text(
           detailedErrorMessage(l, error),
-          style: const TextStyle(color: AppTokens.errorText),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: AppTokens.errorText),
         ),
         const SizedBox(height: 4),
         TextButton(

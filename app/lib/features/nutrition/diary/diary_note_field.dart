@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/tokens.dart';
+import '../../../core/theme/text_styles.dart';
 
 /// The day's note. With [onSave] it is a text field (up to 1000 characters)
 /// that saves when it loses focus and its trimmed text differs from [notes]
@@ -78,10 +78,7 @@ class _DiaryNoteFieldState extends State<DiaryNoteField> {
         children: [
           Text(
             l.diaryNote,
-            style: const TextStyle(
-              color: AppTokens.textMuted,
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(context).textTheme.titleSmall?.muted,
           ),
           const SizedBox(height: 4),
           Text(notes),

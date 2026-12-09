@@ -25,16 +25,12 @@ class NoticeBanner extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.info_outline,
-                  color: AppTokens.accent,
-                  size: 20,
-                ),
+                const Icon(Icons.info_outline, color: AppTokens.info, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     message,
-                    style: const TextStyle(color: AppTokens.text),
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
               ],

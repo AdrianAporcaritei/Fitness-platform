@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api/generated/export.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 
 /// Shows a freshly issued invitation link once, with a copy button. The link
@@ -60,14 +61,12 @@ class _InvitationLinkViewState extends State<InvitationLinkView> {
       children: [
         Text(
           l.invitationLinkTitle(invitation.name ?? l.clientsNoName),
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: theme.textTheme.titleLarge,
         ),
         const SizedBox(height: 8),
         Text(
           l.invitationLinkOnce,
-          style: const TextStyle(color: AppTokens.textMuted),
+          style: Theme.of(context).textTheme.bodyMedium!.muted,
         ),
         const SizedBox(height: 16),
         DecoratedBox(
@@ -101,7 +100,7 @@ class _InvitationLinkViewState extends State<InvitationLinkView> {
         const SizedBox(height: 8),
         Text(
           l.invitationLinkExpires(expires),
-          style: const TextStyle(color: AppTokens.textSubtle, fontSize: 13),
+          style: theme.textTheme.bodySmall!.subtle,
         ),
         const SizedBox(height: 20),
         Align(

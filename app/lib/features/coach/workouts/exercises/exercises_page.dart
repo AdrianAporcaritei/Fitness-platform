@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/errors/api_error.dart';
@@ -11,6 +12,7 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_card.dart';
 import '../workouts_tabs.dart';
 import 'exercise_filters.dart';
 import 'exercise_labels.dart';
@@ -186,7 +188,7 @@ class _ExercisesPageState extends ConsumerState<ExercisesPage> {
                 first + page.items.length - 1,
                 page.totalItems,
               ),
-              style: const TextStyle(color: AppTokens.textSubtle),
+              style: Theme.of(context).textTheme.bodyMedium!.subtle,
             ),
             const SizedBox(width: 8),
             IconButton(
@@ -221,51 +223,40 @@ class _ExerciseRow extends StatelessWidget {
     final equipment = item.equipment;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: AppTokens.surface,
-        shape: RoundedRectangleBorder(
-          side: const BorderSide(color: AppTokens.border),
-          borderRadius: BorderRadius.circular(AppTokens.radius),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppTokens.radius),
-          onTap: () => context.go(Routes.coachExercise(item.id)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        onTap: () => context.go(Routes.coachExercise(item.id)),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.name,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
-                      Text(
-                        item.name,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      _Tag(
+                        muscleGroupLabel(l, item.primaryMuscleGroup),
+                        accent: true,
                       ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          _Tag(
-                            muscleGroupLabel(l, item.primaryMuscleGroup),
-                            accent: true,
-                          ),
-                          if (equipment != null)
-                            _Tag(equipmentLabel(l, equipment)),
-                        ],
-                      ),
+                      if (equipment != null) _Tag(equipmentLabel(l, equipment)),
                     ],
                   ),
-                ),
-                if (item.scope == ExerciseScope.mine) ...[
-                  const SizedBox(width: 8),
-                  _Tag(l.exerciseMineBadge, accent: true),
                 ],
-                const Icon(Icons.chevron_right, color: AppTokens.textSubtle),
-              ],
+              ),
             ),
-          ),
+            if (item.scope == ExerciseScope.mine) ...[
+              const SizedBox(width: 8),
+              _Tag(l.exerciseMineBadge, accent: true),
+            ],
+            const Icon(Icons.chevron_right, color: AppTokens.textSubtle),
+          ],
         ),
       ),
     );
@@ -288,10 +279,8 @@ class _Tag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 12,
-          color: accent ? AppTokens.accent : AppTokens.textMuted,
-        ),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: accent ? AppTokens.accent : AppTokens.textMuted),
       ),
     ),
   );
@@ -313,13 +302,8 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = this.body;
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         children: [
           Icon(icon, size: 40, color: AppTokens.textSubtle),
@@ -327,15 +311,14 @@ class _Message extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           if (body != null) ...[
             const SizedBox(height: 6),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium!.muted,
             ),
           ],
           const SizedBox(height: 20),

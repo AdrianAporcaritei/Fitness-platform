@@ -21,6 +21,7 @@ Map<String, dynamic> _diary({
   Map<String, dynamic>? mealDay,
   List<Map<String, dynamic>> extras = const [],
   String? notes,
+  Map<String, dynamic>? target,
 }) => diaryDayJson(
   date: date,
   today: _today,
@@ -29,6 +30,7 @@ Map<String, dynamic> _diary({
   mealDay: mealDay,
   extras: extras,
   notes: notes,
+  target: target,
   planned: mealDay == null
       ? null
       : (mealDay['totals'] as Map).cast<String, dynamic>(),
@@ -224,6 +226,44 @@ void main() {
       );
       expect(t.takeException(), isNull);
       expect(find.text('Chili'), findsOneWidget);
+    });
+
+    testWidgets('macroRowFitsAt390', (t) async {
+      final longNamed = [
+        diaryEntryJson(
+          id: 'e10',
+          mealType: 'BREAKFAST',
+          name: 'Wholegrain sourdough bread with extra seeds and butter',
+          quantityG: 120,
+          nutrients: nutrientsJson(kcal: 310),
+        ),
+        diaryEntryJson(
+          id: 'e11',
+          mealType: 'SNACK',
+          name: 'Greek yoghurt with honey, walnuts and fresh blueberries',
+          quantityG: 250,
+          nutrients: nutrientsJson(kcal: 280),
+        ),
+      ];
+      await _pump(
+        t,
+        _diary(
+          extras: longNamed,
+          mealDay: _plannedDay(),
+          target: nutritionTargetJson(),
+        ),
+        size: const Size(390, 844),
+      );
+      // Both macro rows are built (summary card and meal card), so the
+      // overflow check below covers them.
+      expect(find.byKey(const Key('summary-bar-protein')), findsOneWidget);
+      await t.scrollUntilVisible(
+        find.byKey(const Key('meal-pct-protein')).first,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byKey(const Key('meal-pct-protein')), findsWidgets);
+      expect(t.takeException(), isNull);
     });
 
     testWidgets('renderInRomanian', (t) async {
@@ -810,7 +850,7 @@ void main() {
         targetKcal: 2000,
       );
       expect(dot(t, '2026-11-16'), AppTokens.success);
-      expect(dot(t, '2026-11-17'), AppTokens.accent);
+      expect(dot(t, '2026-11-17'), AppTokens.warning);
       expect(dot(t, '2026-11-18'), AppTokens.success);
       expect(dot(t, '2026-11-19'), isNull);
     });

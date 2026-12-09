@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/auth/auth_controller.dart';
@@ -10,6 +11,8 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_card.dart';
+import '../../../../core/ui/app_snack.dart';
 import '../../../../core/web/leave_warning.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../workout_results/workout_results.dart';
@@ -384,7 +387,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
         : await repo.update(id, body);
     if (!mounted) return;
     ref.invalidate(workoutListProvider);
-    _snack(messenger, l.workoutSaved);
+    _snack(messenger, l.workoutSaved, kind: SnackKind.success);
     if (id == null) {
       if (_draft == draft) {
         // The reload of the new id starts clean too (loaded == draft).
@@ -430,7 +433,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       ..invalidate(
         planWorkoutProvider((planId: target.planId, workoutId: target.id)),
       );
-    _snack(messenger, l.workoutSaved);
+    _snack(messenger, l.workoutSaved, kind: SnackKind.success);
     // Saving leaves the editor for the plan page without the unsaved prompt.
     _leaveClean();
     context.go(Routes.coachPlan(target.planId));
@@ -463,7 +466,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       await ref.read(workoutsRepositoryProvider).delete(id);
       if (!mounted) return;
       ref.invalidate(workoutListProvider);
-      _snack(messenger, l.workoutDeleted);
+      _snack(messenger, l.workoutDeleted, kind: SnackKind.success);
       _leaveClean();
       context.go(Routes.coachWorkoutLibrary);
     });
@@ -478,7 +481,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       final copy = await ref.read(workoutsRepositoryProvider).duplicate(id);
       if (!mounted) return;
       ref.invalidate(workoutListProvider);
-      _snack(messenger, l.workoutDuplicated);
+      _snack(messenger, l.workoutDuplicated, kind: SnackKind.success);
       _leaveClean();
       context.go(Routes.coachWorkout(copy.id));
     });
@@ -503,11 +506,11 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     }
   }
 
-  void _snack(ScaffoldMessengerState messenger, String message) {
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
+  void _snack(
+    ScaffoldMessengerState messenger,
+    String message, {
+    SnackKind kind = SnackKind.error,
+  }) => showAppSnackOn(messenger, message, kind: kind);
 
   void _back() => context.go(switch (widget.target) {
     LibraryTarget() => Routes.coachWorkoutLibrary,
@@ -568,7 +571,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
     ref
       ..invalidate(scheduledWorkoutProvider(target.id))
       ..invalidate(calendarEntriesProvider);
-    _snack(messenger, l.workoutSaved);
+    _snack(messenger, l.workoutSaved, kind: SnackKind.success);
     final reloaded = _keepCollapsed(
       WorkoutDraft.fromWorkout(bookingWorkout(saved)),
       draft,
@@ -608,7 +611,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       return true;
     }
     if (e.status == 404) {
-      _snack(messenger, l.bookingGone);
+      _snack(messenger, l.bookingGone, kind: SnackKind.info);
       _leaveClean();
       context.go(target.back.toString());
       return true;
@@ -643,7 +646,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
       }
       if (!mounted) return;
       ref.invalidate(calendarEntriesProvider);
-      _snack(messenger, l.bookingDeleted);
+      _snack(messenger, l.bookingDeleted, kind: SnackKind.success);
       _leaveClean();
       context.go(target.back.toString());
     });
@@ -677,7 +680,7 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
           padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 8),
           child: Text(
             '${plan.planName} · ${planDayLabel(l, locale, plan.dayIndex)}',
-            style: const TextStyle(color: AppTokens.textSubtle),
+            style: Theme.of(context).textTheme.bodyMedium!.subtle,
           ),
         ),
     ];
@@ -883,21 +886,12 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                       padding: EdgeInsets.fromLTRB(0, 8, gutter, 16),
                       child: SizedBox(
                         width: 320,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: AppTokens.surface,
-                            border: Border.all(color: AppTokens.border),
-                            borderRadius: BorderRadius.circular(
-                              AppTokens.radius,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                            child: ExercisePicker(
-                              key: const ValueKey('exercise-picker'),
-                              canAdd: _canAdd,
-                              onAdd: _add,
-                            ),
+                        child: AppCard(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                          child: ExercisePicker(
+                            key: const ValueKey('exercise-picker'),
+                            canAdd: _canAdd,
+                            onAdd: _add,
                           ),
                         ),
                       ),
@@ -1070,7 +1064,8 @@ class _WorkoutEditorPageState extends ConsumerState<WorkoutEditorPage> {
                     if (message('exercises') case final m?)
                       Text(
                         m,
-                        style: const TextStyle(color: AppTokens.errorText),
+                        style: Theme.of(context).textTheme.bodyMedium!
+                            .copyWith(color: AppTokens.errorText),
                       ),
                     const SizedBox(height: 8),
                   ],

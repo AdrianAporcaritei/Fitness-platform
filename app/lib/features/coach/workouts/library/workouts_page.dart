@@ -11,6 +11,9 @@ import '../../../../core/errors/error_messages.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/routing/router.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_card.dart';
+import '../../../../core/theme/text_styles.dart';
+import '../../../../core/ui/app_snack.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../list_page_parts.dart';
 import '../workouts_tabs.dart';
@@ -56,7 +59,7 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage>
     final l = AppLocalizations.of(context);
     return runAction(() async {
       await ref.read(workoutsRepositoryProvider).duplicate(item.id);
-      snack(l.workoutDuplicated);
+      snack(l.workoutDuplicated, kind: SnackKind.success);
     });
   }
 
@@ -73,7 +76,7 @@ class _WorkoutsPageState extends ConsumerState<WorkoutsPage>
     if (!confirmed || !mounted) return;
     await runAction(() async {
       await ref.read(workoutsRepositoryProvider).delete(item.id);
-      snack(l.workoutDeleted);
+      snack(l.workoutDeleted, kind: SnackKind.success);
     });
   }
 
@@ -217,76 +220,64 @@ class _WorkoutRow extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final count = Text(
       l.workoutExerciseCount(item.exerciseCount),
-      style: const TextStyle(color: AppTokens.textMuted),
+      style: Theme.of(context).textTheme.bodyMedium!.muted,
     );
     final updated = Text(
       l.workoutUpdated(
         DateFormat.yMMMd(locale).format(item.updatedAt.toLocal()),
       ),
-      style: const TextStyle(fontSize: 12, color: AppTokens.textSubtle),
+      style: Theme.of(context).textTheme.labelMedium?.subtle,
     );
-    final name = Text(
-      item.name,
-      style: const TextStyle(fontWeight: FontWeight.w500),
-    );
+    final name = Text(item.name, style: Theme.of(context).textTheme.labelLarge);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: AppTokens.surface,
-        shape: RoundedRectangleBorder(
-          side: const BorderSide(color: AppTokens.border),
-          borderRadius: BorderRadius.circular(AppTokens.radius),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppTokens.radius),
-          onTap: () => context.go(Routes.coachWorkout(item.id)),
-          child: Padding(
-            padding: const EdgeInsets.only(left: 16, top: 4, bottom: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: narrow
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              name,
-                              const SizedBox(height: 4),
-                              count,
-                              const SizedBox(height: 2),
-                              updated,
-                            ],
-                          ),
-                        )
-                      : Row(
-                          children: [
-                            Expanded(flex: 3, child: name),
-                            Expanded(flex: 2, child: count),
-                            Expanded(flex: 2, child: updated),
-                          ],
-                        ),
-                ),
-                PopupMenuButton<void>(
-                  enabled: enabled,
-                  icon: const Icon(Icons.more_vert, color: AppTokens.textMuted),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      onTap: onDuplicate,
-                      child: Text(l.workoutDuplicate),
-                    ),
-                    PopupMenuItem(
-                      onTap: onDelete,
-                      child: Text(
-                        l.workoutDelete,
-                        style: const TextStyle(color: AppTokens.errorText),
+      child: AppCard(
+        padding: const EdgeInsets.only(left: 16, top: 4, bottom: 4),
+        onTap: () => context.go(Routes.coachWorkout(item.id)),
+        child: Row(
+          children: [
+            Expanded(
+              child: narrow
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          name,
+                          const SizedBox(height: 4),
+                          count,
+                          const SizedBox(height: 2),
+                          updated,
+                        ],
                       ),
+                    )
+                  : Row(
+                      children: [
+                        Expanded(flex: 3, child: name),
+                        Expanded(flex: 2, child: count),
+                        Expanded(flex: 2, child: updated),
+                      ],
                     ),
-                  ],
+            ),
+            PopupMenuButton<void>(
+              enabled: enabled,
+              icon: const Icon(Icons.more_vert, color: AppTokens.textMuted),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  onTap: onDuplicate,
+                  child: Text(l.workoutDuplicate),
+                ),
+                PopupMenuItem(
+                  onTap: onDelete,
+                  child: Text(
+                    l.workoutDelete,
+                    style: Theme.of(context).textTheme.bodySmall!
+                        .copyWith(color: AppTokens.errorText),
+                  ),
                 ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );

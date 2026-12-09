@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/errors/api_error.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/ui/app_snack.dart';
 
 /// Runs a status change, then calls [reload]. When it fails the localized
 /// message is shown first (the entry may have changed or disappeared, so the
@@ -18,10 +19,12 @@ Future<void> runStatusChange(
   try {
     await change();
   } on ApiError catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+    showAppSnackOn(messenger, errorMessage(l, e), kind: SnackKind.error);
   } catch (_) {
-    messenger.showSnackBar(
-      SnackBar(content: Text(errorMessage(l, const ApiError(code: 'UNKNOWN')))),
+    showAppSnackOn(
+      messenger,
+      errorMessage(l, const ApiError(code: 'UNKNOWN')),
+      kind: SnackKind.error,
     );
   }
   reload();

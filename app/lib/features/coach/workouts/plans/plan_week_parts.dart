@@ -78,11 +78,7 @@ class PlanWeekHeader extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
+          child: Text(title, style: Theme.of(context).textTheme.titleSmall),
         ),
         if (actions.readOnly)
           const SizedBox(height: 48)
@@ -102,7 +98,8 @@ class PlanWeekHeader extends StatelessWidget {
                   onTap: () => actions.onDeleteWeek(week),
                   child: Text(
                     l.planDeleteWeek,
-                    style: const TextStyle(color: AppTokens.errorText),
+                    style: Theme.of(context).textTheme.bodySmall!
+                        .copyWith(color: AppTokens.errorText),
                   ),
                 ),
             ],

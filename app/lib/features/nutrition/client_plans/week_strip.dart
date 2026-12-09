@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
 
 /// Monday to Sunday of one week. A dot marks the days in [plannedDates] (in
-/// the accent colour) and in [dots] (in their own colour, which wins); the
+/// the info colour) and in [dots] (in their own colour, which wins); the
 /// arrows move to the previous or next week ([onWeekChanged] gets its Monday)
 /// and the calendar icon picks any date ([onDateChanged]).
 class WeekStrip extends StatelessWidget {
@@ -52,8 +53,7 @@ class WeekStrip extends StatelessWidget {
             Expanded(
               child: Text(
                 toBeginningOfSentenceCase(month, locale),
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             IconButton(
@@ -89,7 +89,7 @@ class WeekStrip extends StatelessWidget {
     final isToday = day == today;
     final isSelected = day == selected;
     final dotColor =
-        dots[day] ?? (plannedDates.contains(day) ? AppTokens.accent : null);
+        dots[day] ?? (plannedDates.contains(day) ? AppTokens.info : null);
     return InkWell(
       key: Key('week-day-$iso'),
       borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
@@ -101,10 +101,7 @@ class WeekStrip extends StatelessWidget {
           children: [
             Text(
               _shortName(locale, day),
-              style: const TextStyle(
-                color: AppTokens.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(context).textTheme.labelLarge?.muted,
             ),
             const SizedBox(height: 6),
             Container(
@@ -128,8 +125,7 @@ class WeekStrip extends StatelessWidget {
               ),
               child: Text(
                 '${day.day}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: isSelected ? AppTokens.onAccent : AppTokens.text,
                 ),
               ),

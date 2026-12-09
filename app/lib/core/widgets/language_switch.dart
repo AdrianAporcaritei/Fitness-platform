@@ -23,9 +23,9 @@ class LanguageSwitch extends ConsumerWidget {
       ),
       child: Text(
         code.toUpperCase(),
-        style: TextStyle(
-          fontWeight: current == code ? FontWeight.w700 : FontWeight.w500,
-        ),
+        style: current == code
+            ? Theme.of(context).textTheme.labelLarge
+            : Theme.of(context).textTheme.bodyMedium,
       ),
     );
 

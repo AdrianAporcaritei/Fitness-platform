@@ -223,8 +223,7 @@ class _ManualTargetDialogState extends ConsumerState<ManualTargetDialog> {
                 children: [
                   Text(
                     l.nutritionTargetManualTitle,
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 16),
                   if (error != null) ...[

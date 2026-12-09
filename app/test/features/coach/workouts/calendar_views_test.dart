@@ -219,7 +219,7 @@ void main() {
     );
     expect(
       (missedBox.shape as RoundedRectangleBorder).side.color,
-      AppTokens.accent,
+      AppTokens.warning,
     );
   });
 

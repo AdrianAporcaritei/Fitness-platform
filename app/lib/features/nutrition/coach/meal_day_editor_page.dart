@@ -6,8 +6,10 @@ import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_card.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
-import '../../../core/theme/tokens.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import '../../coach/workouts/library/draft_text_field.dart';
 import '../../coach/workouts/library/unsaved_changes.dart';
@@ -169,9 +171,7 @@ class _MealDayEditorPageState extends ConsumerState<MealDayEditorPage>
       ref
         ..invalidate(mealPlanProvider(widget.id))
         ..invalidate(mealPlanListProvider);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l.mealDaySaved)));
+      showAppSnackOn(messenger, l.mealDaySaved, kind: SnackKind.success);
       final day = widget.dayIndex < saved.days.length
           ? saved.days[widget.dayIndex]
           : null;
@@ -307,8 +307,7 @@ class _MealDayEditorPageState extends ConsumerState<MealDayEditorPage>
                 : l.mealDayEditorTitle(widget.dayIndex + 1, plan.name),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
         const SizedBox(width: 8),
@@ -378,7 +377,8 @@ class _MealDayEditorPageState extends ConsumerState<MealDayEditorPage>
           padding: const EdgeInsets.only(top: 8),
           child: Text(
             fieldErrorMessage(l, mealsCode),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Theme.of(context).colorScheme.error),
           ),
         ),
       for (var i = 0; i < count; i++) ...[
@@ -419,23 +419,17 @@ class _MealDayEditorPageState extends ConsumerState<MealDayEditorPage>
   Widget _totals(BuildContext context, AppLocalizations l) {
     final n = nutritionNumber(context);
     final day = _day;
-    const muted = TextStyle(color: AppTokens.textMuted);
-    return Container(
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
+    return AppCard(
       key: const ValueKey('day-totals'),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,
         children: [
           Text(
             l.mealPlanDayTotal,
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleSmall,
           ),
           if (day == null || hasUnsavedChanges)
             Text(l.mealDayTotalsOnSave, style: muted)

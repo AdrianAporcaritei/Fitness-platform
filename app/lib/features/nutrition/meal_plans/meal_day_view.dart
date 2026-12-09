@@ -3,7 +3,8 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/tokens.dart';
+import '../../../core/ui/app_card.dart';
+import '../../../core/theme/text_styles.dart';
 import '../foods/food_item_row.dart';
 import '../foods/nutrition_format.dart';
 import 'meal_plan_labels.dart';
@@ -27,7 +28,7 @@ class MealDayView extends StatelessWidget {
         child: Center(
           child: Text(
             l.mealPlanDayEmpty,
-            style: const TextStyle(color: AppTokens.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium?.muted,
           ),
         ),
       );
@@ -55,14 +56,9 @@ class _MealCard extends StatelessWidget {
     final n = nutritionNumber(context);
     final name = meal.name?.trim() ?? '';
     final time = meal.timeOfDay;
-    const muted = TextStyle(color: AppTokens.textMuted);
-    return Container(
+    final muted = Theme.of(context).textTheme.bodyMedium!.muted;
+    return AppCard(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -72,8 +68,7 @@ class _MealCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   name.isEmpty ? mealTypeLabel(l, meal.mealType) : name,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               if (time != null && time.length >= 5) ...[
@@ -162,7 +157,7 @@ class _ItemRow extends StatelessWidget {
           ],
         ),
         if (amount.isNotEmpty)
-          Text(amount, style: const TextStyle(color: AppTokens.textMuted)),
+          Text(amount, style: Theme.of(context).textTheme.bodyMedium?.muted),
         if (item.ingredients.isNotEmpty)
           MealItemIngredientsList(ingredients: item.ingredients),
       ],
@@ -216,16 +211,17 @@ class ChangedAmount extends StatelessWidget {
     super.key,
     required this.current,
     this.planned,
-    this.style = const TextStyle(color: AppTokens.textMuted),
+    this.style,
   });
 
   final String current;
   final String? planned;
-  final TextStyle style;
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final planned = this.planned;
+    final style = this.style ?? Theme.of(context).textTheme.bodyMedium!.muted;
     if (planned == null) return Text(current, style: style);
     return Wrap(
       spacing: 6,
@@ -259,7 +255,7 @@ class MealItemIngredientsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final n = nutritionNumber(context);
-    const small = TextStyle(fontSize: 13, color: AppTokens.textMuted);
+    final small = Theme.of(context).textTheme.bodySmall!.muted;
     return Padding(
       padding: const EdgeInsets.only(left: 16, top: 4),
       child: Column(

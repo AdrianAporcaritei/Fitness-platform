@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/api/generated/export.dart';
-import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_card.dart';
+import '../../../../core/theme/text_styles.dart';
 import 'plan_days.dart';
 import 'plan_week_parts.dart';
 
@@ -45,10 +46,7 @@ class PlanGrid extends StatelessWidget {
                   Expanded(
                     child: Text(
                       planWeekdayName(locale, d),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: AppTokens.textMuted,
-                      ),
+                      style: Theme.of(context).textTheme.labelLarge?.muted,
                     ),
                   ),
               ],
@@ -83,23 +81,22 @@ class _WeekRow extends StatelessWidget {
   final PlanActions actions;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
-    decoration: BoxDecoration(
-      color: AppTokens.surface,
-      border: Border.all(color: AppTokens.border),
-      borderRadius: BorderRadius.circular(AppTokens.radius),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PlanWeekHeader(week: week, weeks: weeks, actions: actions),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [for (var d = 0; d < 7; d++) _cell(planDayIndex(week, d))],
-        ),
-      ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: AppCard(
+      padding: const EdgeInsets.fromLTRB(8, 4, 4, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PlanWeekHeader(week: week, weeks: weeks, actions: actions),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var d = 0; d < 7; d++) _cell(planDayIndex(week, d)),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/api/generated/export.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/tokens.dart';
+import '../../../core/theme/text_styles.dart';
 import 'nutrition_format.dart';
 
 /// One food in a list: name, per-100 g values, portion and (optionally) who
@@ -33,7 +33,7 @@ class FoodTile extends StatelessWidget {
       FoodOwner.valueLibrary => l.foodOwnerLibrary,
       _ => null,
     };
-    const muted = TextStyle(color: AppTokens.textMuted);
+    final muted = Theme.of(context).textTheme.bodySmall!.muted;
     return ListTile(
       onTap: onTap,
       title: Row(

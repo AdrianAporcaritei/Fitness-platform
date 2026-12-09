@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/api/generated/export.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/theme/text_styles.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/status_badge.dart';
 import '../../../../core/widgets/star_rating.dart';
 import 'calendar_layout.dart';
 
@@ -116,9 +118,7 @@ class BookingTile extends StatelessWidget {
                   entry.workoutName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: theme.labelLarge,
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -126,7 +126,7 @@ class BookingTile extends StatelessWidget {
                   '${entry.clientFirstName} ${entry.clientLastName}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.bodySmall?.copyWith(color: AppTokens.textMuted),
+                  style: theme.bodySmall?.muted,
                 ),
                 if (statusLabel != null || paused || rating != null)
                   Padding(
@@ -136,15 +136,10 @@ class BookingTile extends StatelessWidget {
                       runSpacing: 4,
                       children: [
                         if (statusLabel != null)
-                          _Badge(
-                            statusLabel,
-                            entry.status == WorkoutStatus.completed
-                                ? AppTokens.success
-                                : AppTokens.accent,
-                          ),
+                          StatusBadge(_statusKind(entry), statusLabel),
                         if (rating != null) StarRating(value: rating, size: 12),
                         if (paused)
-                          _Badge(l.calendarPaused, AppTokens.textMuted),
+                          StatusBadge(StatusKind.warning, l.calendarPaused),
                       ],
                     ),
                   ),
@@ -172,7 +167,7 @@ List<Widget> _statusIcons(BuildContext context, CalendarEntry entry) {
       WorkoutStatus.inProgress => (
         Icons.play_circle,
         l.workoutStatusInProgress,
-        AppTokens.accent,
+        AppTokens.info,
       ),
       WorkoutStatus.skipped => (
         Icons.skip_next,
@@ -182,12 +177,12 @@ List<Widget> _statusIcons(BuildContext context, CalendarEntry entry) {
       _ when entry.missed => (
         Icons.warning_amber_rounded,
         l.workoutStatusMissed,
-        AppTokens.accent,
+        AppTokens.warning,
       ),
       _ => (Icons.circle, '', AppTokens.textMuted),
     },
     if (entry.relationshipStatus == CurrentRelationshipStatus.paused)
-      (Icons.pause_circle, l.calendarPaused, AppTokens.textMuted),
+      (Icons.pause_circle, l.calendarPaused, AppTokens.warning),
   ].where((e) => e.$2.isNotEmpty).toList();
   return [
     for (final (icon, label, color) in items)
@@ -237,7 +232,7 @@ ShapeBorder _shape(BorderRadius radius, bool missed, {Color? plain}) =>
     RoundedRectangleBorder(
       borderRadius: radius,
       side: missed
-          ? const BorderSide(color: AppTokens.accent)
+          ? const BorderSide(color: AppTokens.warning)
           : plain == null
           ? BorderSide.none
           : BorderSide(color: plain),
@@ -258,7 +253,8 @@ extension on BookingTile {
     final missed = entry.missed;
     final rating = entry.rating;
     final muted = paused ? AppTokens.textSubtle : AppTokens.text;
-    final small = theme.bodySmall?.copyWith(fontSize: 11, height: 1.2);
+    final small = theme.labelSmall?.copyWith(height: 1.2);
+    final smallBold = theme.labelMedium?.copyWith(height: 1.2);
     final Widget content = height < 36
         ? Text.rich(
             TextSpan(
@@ -270,7 +266,7 @@ extension on BookingTile {
                   WidgetSpan(alignment: PlaceholderAlignment.middle, child: i),
                 TextSpan(
                   text: range,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: smallBold?.copyWith(color: muted),
                 ),
                 TextSpan(text: ' ${entry.workoutName}'),
               ],
@@ -291,10 +287,7 @@ extension on BookingTile {
                       range,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: small?.copyWith(
-                        color: AppTokens.textMuted,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: smallBold?.muted,
                     ),
                   ),
                 ],
@@ -303,17 +296,14 @@ extension on BookingTile {
                 entry.workoutName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: small?.copyWith(
-                  color: muted,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: smallBold?.copyWith(color: muted),
               ),
               if (tall)
                 Text(
                   entry.clientFirstName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: small?.copyWith(color: AppTokens.textMuted),
+                  style: small?.muted,
                 ),
               if (tall && rating != null) StarRating(value: rating, size: 11),
             ],
@@ -343,28 +333,11 @@ extension on BookingTile {
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge(this.text, this.color);
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppTokens.surface3,
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    ),
-  );
-}
+/// done -> success, in progress -> info, missed -> warning; planned (not
+/// missed) and skipped stay neutral.
+StatusKind _statusKind(CalendarEntry entry) => switch (entry.status) {
+  WorkoutStatus.completed => StatusKind.success,
+  WorkoutStatus.inProgress => StatusKind.info,
+  _ when entry.missed => StatusKind.warning,
+  _ => StatusKind.neutral,
+};

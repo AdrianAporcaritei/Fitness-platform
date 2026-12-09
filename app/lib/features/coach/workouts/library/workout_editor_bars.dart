@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ana_fit_lab/core/theme/text_styles.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
@@ -48,8 +49,7 @@ class EditorHeader extends StatelessWidget {
             title.isEmpty ? l.workoutNewTitle : title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
         if (existing && narrow) ...[
@@ -117,7 +117,7 @@ class EditorBottomBar extends StatelessWidget {
               child: Text(
                 l.workoutExercisesAdded(exerciseCount),
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppTokens.textMuted),
+                style: Theme.of(context).textTheme.bodyMedium!.muted,
               ),
             ),
             TextButton(
@@ -163,11 +163,15 @@ class EmptyExercises extends StatelessWidget {
           Text(
             AppLocalizations.of(context).workoutEmptyEditor,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppTokens.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium!.muted,
           ),
           if (error != null) ...[
             const SizedBox(height: 8),
-            Text(error, style: const TextStyle(color: AppTokens.errorText)),
+            Text(
+              error,
+              style: Theme.of(context).textTheme.bodyMedium!
+                  .copyWith(color: AppTokens.errorText),
+            ),
           ],
         ],
       ),

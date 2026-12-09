@@ -8,6 +8,7 @@ import '../../../core/api/generated/export.dart' hide MealPlanPage;
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
 import '../../../core/time.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
@@ -118,17 +119,15 @@ class _AssignMealPlanDialogState extends ConsumerState<AssignMealPlanDialog> {
           );
       ref.invalidate(clientMealPlansProvider(client.id));
       navigator.pop(plan);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(l.mealAssigned(client.name)),
-            action: SnackBarAction(
-              label: l.mealAssignedView,
-              onPressed: () => router.go(Routes.coachClientMeals(client.id)),
-            ),
-          ),
-        );
+      showAppSnackOn(
+        messenger,
+        l.mealAssigned(client.name),
+        kind: SnackKind.success,
+        action: SnackBarAction(
+          label: l.mealAssignedView,
+          onPressed: () => router.go(Routes.coachClientMeals(client.id)),
+        ),
+      );
     } on ApiError catch (e) {
       if (!mounted) return;
       setState(() {
@@ -154,7 +153,9 @@ class _AssignMealPlanDialogState extends ConsumerState<AssignMealPlanDialog> {
     final error = _error;
     final dateCode = error?.fieldCode('startDate');
     final pastError = dateCode != null;
-    final errorStyle = TextStyle(color: theme.colorScheme.error);
+    final errorStyle = theme.textTheme.bodyMedium!.copyWith(
+      color: theme.colorScheme.error,
+    );
     final VoidCallback? close = _submitting
         ? null
         : () => Navigator.of(context).pop();
@@ -173,9 +174,7 @@ class _AssignMealPlanDialogState extends ConsumerState<AssignMealPlanDialog> {
                 Expanded(
                   child: Text(
                     l.planAssignTitle(widget.template.name),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: theme.textTheme.titleLarge,
                   ),
                 ),
                 IconButton(

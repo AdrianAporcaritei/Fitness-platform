@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/api/generated/export.dart';
-import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/app_card.dart';
+import '../../../../core/theme/text_styles.dart';
 import 'plan_days.dart';
 import 'plan_week_parts.dart';
 
@@ -68,26 +69,28 @@ class _WeekSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PlanWeekHeader(week: week, weeks: weeks, actions: actions),
-          for (var d = 0; d < 7; d++)
-            _dayLine(locale, d, planDayIndex(week, d)),
-        ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PlanWeekHeader(week: week, weeks: weeks, actions: actions),
+            for (var d = 0; d < 7; d++)
+              _dayLine(context, locale, d, planDayIndex(week, d)),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _dayLine(String locale, int weekday, int dayIndex) {
+  Widget _dayLine(
+    BuildContext context,
+    String locale,
+    int weekday,
+    int dayIndex,
+  ) {
     final workouts = byDay[dayIndex] ?? const [];
     return Padding(
       key: Key('plan-day-$dayIndex'),
@@ -101,10 +104,7 @@ class _WeekSection extends StatelessWidget {
               padding: const EdgeInsets.only(top: 10),
               child: Text(
                 planWeekdayName(locale, weekday),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: AppTokens.textMuted,
-                ),
+                style: Theme.of(context).textTheme.labelLarge?.muted,
               ),
             ),
           ),

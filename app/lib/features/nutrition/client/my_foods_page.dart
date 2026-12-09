@@ -8,7 +8,10 @@ import '../../../core/api/generated/export.dart';
 import '../../../core/errors/api_error.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/ui/app_card.dart';
+import '../../../core/ui/app_snack.dart';
 import '../../../core/routing/router.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../foods/food_form_dialog.dart';
@@ -56,16 +59,12 @@ class _MyFoodsPageState extends ConsumerState<MyFoodsPage> {
       await ref.read(foodsRepositoryProvider).copy(food.id);
       if (!mounted) return;
       ref.invalidate(foodListProvider);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l.foodCopied)));
+      showAppSnackOn(messenger, l.foodCopied, kind: SnackKind.success);
     } catch (e) {
       if (!mounted) return;
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
       if (error.code == 'FOOD_NOT_FOUND') ref.invalidate(foodListProvider);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
+      showAppSnackOn(messenger, errorMessage(l, error), kind: SnackKind.error);
     }
   }
 
@@ -89,9 +88,7 @@ class _MyFoodsPageState extends ConsumerState<MyFoodsPage> {
     } catch (e) {
       if (!mounted) return;
       final error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(errorMessage(l, error))));
+      showAppSnackOn(messenger, errorMessage(l, error), kind: SnackKind.error);
     }
   }
 
@@ -121,8 +118,7 @@ class _MyFoodsPageState extends ConsumerState<MyFoodsPage> {
                     Expanded(
                       child: Text(
                         l.myFoodsTitle,
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w600),
+                        style: Theme.of(context).textTheme.headlineSmall,
                       ),
                     ),
                   ],
@@ -239,7 +235,8 @@ class _MyFoodsPageState extends ConsumerState<MyFoodsPage> {
                         onTap: () => _delete(food),
                         child: Text(
                           l.foodDelete,
-                          style: const TextStyle(color: AppTokens.errorText),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppTokens.errorText),
                         ),
                       ),
                   ],
@@ -257,7 +254,7 @@ class _MyFoodsPageState extends ConsumerState<MyFoodsPage> {
                 first + page.items.length - 1,
                 page.totalItems,
               ),
-              style: const TextStyle(color: AppTokens.textSubtle),
+              style: Theme.of(context).textTheme.bodyMedium?.subtle,
             ),
             const SizedBox(width: 8),
             IconButton(
@@ -296,13 +293,8 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = this.body;
     final action = this.action;
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-      decoration: BoxDecoration(
-        color: AppTokens.surface,
-        border: Border.all(color: AppTokens.border),
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-      ),
       child: Column(
         children: [
           Icon(icon, size: 40, color: AppTokens.textSubtle),
@@ -310,15 +302,14 @@ class _Message extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           if (body != null) ...[
             const SizedBox(height: 6),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTokens.textMuted),
+              style: Theme.of(context).textTheme.bodyMedium?.muted,
             ),
           ],
           if (action != null) ...[const SizedBox(height: 20), action],
