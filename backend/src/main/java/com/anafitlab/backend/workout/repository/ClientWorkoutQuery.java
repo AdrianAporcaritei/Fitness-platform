@@ -82,6 +82,26 @@ public class ClientWorkoutQuery {
 				mapper(today));
 	}
 
+	/**
+	 * Every workout dated from {@code from} to {@code to} inclusive, whatever its status (IN_PROGRESS included). With a
+	 * coach, only that coach's; with {@code coachId} null, all of the client's.
+	 */
+	public List<ClientWorkoutSummary> between(UUID clientId, UUID coachId, LocalDate from, LocalDate to,
+			LocalDate today) {
+		return jdbc.query(SELECT + OWN + ofCoach(coachId) + " AND w.scheduled_date BETWEEN :from AND :to" + BY_DAY,
+				new MapSqlParameterSource("clientId", clientId).addValue("coachId", coachId).addValue("from", from)
+					.addValue("to", to),
+				mapper(today));
+	}
+
+	/** The next PLANNED workout dated today or later. With a coach, only that coach's; null coach: any. */
+	public Optional<ClientWorkoutSummary> firstPlannedFrom(UUID clientId, UUID coachId, LocalDate today) {
+		return jdbc.query(SELECT + OWN + ofCoach(coachId) + " AND w.status = 'PLANNED' AND w.scheduled_date >= :today"
+				+ BY_DAY + " LIMIT 1",
+				new MapSqlParameterSource("clientId", clientId).addValue("coachId", coachId).addValue("today", today),
+				mapper(today)).stream().findFirst();
+	}
+
 	private static String ofCoach(UUID coachId) {
 		return coachId == null ? "" : " AND w.coach_id = :coachId";
 	}
