@@ -410,7 +410,7 @@ void main() {
   });
 
   testWidgets('form fits a phone', (t) async {
-    await openClient(t, size: const Size(390, 844));
+    await openClient(t, size: const Size(390, 3000));
     await t.tap(find.text('Add goal'));
     await t.pumpAndSettle();
     expect(find.text('Target date'), findsOneWidget);

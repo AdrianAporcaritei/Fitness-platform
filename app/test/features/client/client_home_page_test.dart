@@ -8,8 +8,10 @@ import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 
+const _overviewPath = '/clients/11111111-1111-1111-1111-111111111111/overview';
+
 void _today(FakeApi api, Map<String, dynamic> body) {
-  api.on('GET', '/me/workouts/today', (_) => FakeResponse.json(200, body));
+  api.on('GET', _overviewPath, (_) => FakeResponse.json(200, body));
 }
 
 /// The workout page the home page navigates to loads its workout.
@@ -33,7 +35,7 @@ void main() {
         _detail(api, 'w9');
         _today(
           api,
-          clientTodayJson(
+          clientOverviewJson(
             inProgress: clientWorkoutSummaryJson(
               id: 'w9',
               name: 'Leg day',
@@ -41,7 +43,7 @@ void main() {
               setCount: 12,
               doneSetCount: 3,
             ),
-            today: [clientWorkoutSummaryJson(id: 'w1', name: 'Push day')],
+            workouts: [clientWorkoutSummaryJson(id: 'w1', name: 'Push day')],
           ),
         );
       },
@@ -63,7 +65,7 @@ void main() {
       t,
       location: '/home',
       setup: (api) {
-        _today(api, clientTodayJson());
+        _today(api, clientOverviewJson());
         _detail(api, 'w1');
         api.on(
           'POST',
@@ -73,7 +75,7 @@ void main() {
         );
       },
     );
-    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Push day'), findsOneWidget);
     expect(find.text('1 exercise'), findsOneWidget);
     await t.tap(find.text('Start'));
     await t.pumpAndSettle();
@@ -86,7 +88,7 @@ void main() {
       t,
       location: '/home',
       setup: (api) {
-        _today(api, clientTodayJson());
+        _today(api, clientOverviewJson());
         api.on(
           'POST',
           '/me/workouts/w1/start',
@@ -111,8 +113,8 @@ void main() {
       location: '/home',
       setup: (api) => _today(
         api,
-        clientTodayJson(
-          today: [
+        clientOverviewJson(
+          workouts: [
             clientWorkoutSummaryJson(id: 'w1', status: 'COMPLETED'),
             clientWorkoutSummaryJson(id: 'w2', name: 'Pull', status: 'SKIPPED'),
           ],
@@ -130,8 +132,8 @@ void main() {
       setup: (api) {
         _today(
           api,
-          clientTodayJson(
-            today: [],
+          clientOverviewJson(
+            workouts: [],
             missed: [
               clientWorkoutSummaryJson(
                 id: 'w3',
@@ -169,16 +171,16 @@ void main() {
       t,
       location: '/home',
       setup: (api) {
-        api.on('GET', '/me/workouts/today', (_) {
+        api.on('GET', _overviewPath, (_) {
           todayCalls++;
           return FakeResponse.json(
             200,
             todayCalls == 1
-                ? clientTodayJson(
-                    today: [],
+                ? clientOverviewJson(
+                    workouts: [],
                     missed: [clientWorkoutSummaryJson(id: 'w3', missed: true)],
                   )
-                : clientTodayJson(today: []),
+                : clientOverviewJson(workouts: []),
           );
         });
         api.on('POST', '/me/workouts/w3/skip', (r) {
@@ -215,8 +217,8 @@ void main() {
       location: '/home',
       setup: (api) => _today(
         api,
-        clientTodayJson(
-          today: [],
+        clientOverviewJson(
+          workouts: [],
           missed: [clientWorkoutSummaryJson(id: 'w3', missed: true)],
         ),
       ),
@@ -234,9 +236,9 @@ void main() {
       location: '/home',
       setup: (api) => _today(
         api,
-        clientTodayJson(
+        clientOverviewJson(
           canAct: false,
-          today: [clientWorkoutSummaryJson(id: 'w1')],
+          workouts: [clientWorkoutSummaryJson(id: 'w1')],
           missed: [
             clientWorkoutSummaryJson(id: 'w3', name: 'Old', missed: true),
           ],
@@ -252,16 +254,16 @@ void main() {
     expect(find.text('Start'), findsNothing);
     expect(find.text('Do it now'), findsNothing);
     expect(find.text('Skip'), findsNothing);
-    expect(find.text('View'), findsNWidgets(2));
+    expect(find.text('View'), findsNothing);
   });
 
   testWidgets('emptyToday', (t) async {
     await pumpClientApp(
       t,
       location: '/home',
-      setup: (api) => _today(api, clientTodayJson(today: [])),
+      setup: (api) => _today(api, clientOverviewJson(workouts: [])),
     );
-    expect(find.text('No workout today. Rest well!'), findsOneWidget);
+    expect(find.text('Rest day'), findsOneWidget);
   });
 
   testWidgets('loadErrorHasRetry', (t) async {
@@ -269,16 +271,16 @@ void main() {
     await pumpClientApp(
       t,
       location: '/home',
-      setup: (api) => api.on('GET', '/me/workouts/today', (_) {
+      setup: (api) => api.on('GET', _overviewPath, (_) {
         n++;
         return n == 1
             ? FakeResponse.problem(500, 'INTERNAL_ERROR')
-            : FakeResponse.json(200, clientTodayJson(today: []));
+            : FakeResponse.json(200, clientOverviewJson(workouts: []));
       }),
     );
     await t.tap(find.text('Retry'));
     await t.pumpAndSettle();
-    expect(find.text('No workout today. Rest well!'), findsOneWidget);
+    expect(find.text('Rest day'), findsOneWidget);
   });
 
   testWidgets('romanian', (t) async {
@@ -286,9 +288,107 @@ void main() {
       t,
       location: '/home',
       locale: 'ro',
-      setup: (api) => _today(api, clientTodayJson(today: [])),
+      setup: (api) => _today(api, clientOverviewJson(workouts: [])),
     );
-    expect(find.text('Niciun antrenament azi. Odihnește-te!'), findsOneWidget);
+    expect(find.text('Zi de odihnă'), findsOneWidget);
+  });
+
+  testWidgets('startsTodaysWorkoutFromOverview', (t) async {
+    var calls = 0;
+    final api = await pumpClientApp(
+      t,
+      location: '/home',
+      setup: (api) {
+        api.on('GET', _overviewPath, (_) {
+          calls++;
+          return FakeResponse.json(200, clientOverviewJson());
+        });
+        _detail(api, 'w1');
+        api.on(
+          'POST',
+          '/me/workouts/w1/start',
+          (_) =>
+              FakeResponse.json(200, clientWorkoutJson(status: 'IN_PROGRESS')),
+        );
+      },
+    );
+    expect(find.text('Oat bowl'), findsOneWidget);
+    expect(find.text('Back squat · 4 × 6 · 90 kg'), findsOneWidget);
+    await t.tap(find.text('Start'));
+    await t.pumpAndSettle();
+    expect(api.count('POST', '/me/workouts/w1/start'), 1);
+    expect(currentLocation(t), '/workouts/w1');
+    expect(calls, greaterThan(1), reason: 'the overview was invalidated');
+  });
+
+  testWidgets('inProgressBannerOnTop', (t) async {
+    await pumpClientApp(
+      t,
+      location: '/home',
+      setup: (api) => _today(
+        api,
+        clientOverviewJson(
+          inProgress: clientWorkoutSummaryJson(
+            id: 'w9',
+            name: 'Leg day',
+            status: 'IN_PROGRESS',
+            setCount: 12,
+            doneSetCount: 3,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Continue'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.text('Leg day')).dy,
+      lessThan(t.getTopLeft(find.textContaining('Week of')).dy),
+    );
+    expect(
+      t.getTopLeft(find.text('Leg day')).dy,
+      lessThan(t.getTopLeft(find.text('Complete your profile')).dy),
+    );
+  });
+
+  testWidgets('noActionsWhenCannotAct', (t) async {
+    await pumpClientApp(
+      t,
+      location: '/home',
+      setup: (api) => _today(
+        api,
+        clientOverviewJson(
+          canAct: false,
+          missed: [clientWorkoutSummaryJson(id: 'w3', missed: true)],
+        ),
+      ),
+    );
+    expect(find.byType(FilledButton), findsOneWidget); // Complete profile
+    expect(find.text('Start'), findsNothing);
+    expect(find.text('Skip'), findsNothing);
+  });
+
+  testWidgets('pastDayCardsHaveNoActions', (t) async {
+    await pumpClientApp(
+      t,
+      location: '/home',
+      setup: (api) => api.on('GET', _overviewPath, (r) {
+        final past = r.queryParameters['date'] != null;
+        return FakeResponse.json(
+          200,
+          past
+              ? clientOverviewJson(
+                  date: '2026-12-02',
+                  workouts: [clientWorkoutSummaryJson(name: 'Last week')],
+                )
+              : clientOverviewJson(),
+        );
+      }),
+    );
+    expect(find.text('Start'), findsOneWidget);
+    await t.tap(find.byTooltip('Previous week'));
+    await t.pumpAndSettle();
+    expect(find.text('Last week'), findsOneWidget);
+    expect(find.text('Start'), findsNothing);
+    expect(find.text('Skip'), findsNothing);
   });
 
   const own = '/clients/11111111-1111-1111-1111-111111111111/profile';
@@ -298,7 +398,7 @@ void main() {
       t,
       location: '/home',
       setup: (api) {
-        _today(api, clientTodayJson(today: []));
+        _today(api, clientOverviewJson(workouts: []));
         const c = '/clients/11111111-1111-1111-1111-111111111111';
         api.on('GET', c, (_) => FakeResponse.json(200, clientSummaryJson()));
         api.on(
@@ -326,7 +426,7 @@ void main() {
       t,
       location: '/home',
       setup: (api) {
-        _today(api, clientTodayJson(today: []));
+        _today(api, clientOverviewJson(workouts: []));
         api.on('GET', own, (_) => FakeResponse.json(200, clientProfileJson()));
       },
     );
@@ -339,7 +439,7 @@ void main() {
       t,
       location: '/home',
       setup: (api) {
-        _today(api, clientTodayJson(today: []));
+        _today(api, clientOverviewJson(workouts: []));
         api.on('GET', own, (_) => FakeResponse.problem(500, 'INTERNAL_ERROR'));
       },
     );

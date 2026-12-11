@@ -9,6 +9,7 @@ import '../../../core/ui/app_snack.dart';
 import '../../../core/widgets/star_rating.dart';
 import '../client_workouts_repository.dart';
 import 'skip_dialog.dart';
+import '../../overview/overview_repository.dart';
 
 /// Finishes [workout]: effort 1–10, stars 1–5 and a comment, all optional.
 /// With no ticked set it explains and offers Skip instead (cancel, then the
@@ -58,6 +59,7 @@ Future<void> showFinishDialog(
   }
   ref
     ..invalidate(clientTodayProvider)
+    ..invalidate(overviewProvider)
     ..invalidate(clientWorkoutProvider(workout.id));
   if (!context.mounted) return;
   await showSkipDialog(context, ref, workout.id);
@@ -106,6 +108,7 @@ class _FinishDialogState extends ConsumerState<_FinishDialog> {
     }
     ref
       ..invalidate(clientTodayProvider)
+      ..invalidate(overviewProvider)
       ..invalidate(clientHistoryProvider)
       ..invalidate(clientWorkoutProvider(widget.workoutId));
     navigator.pop();

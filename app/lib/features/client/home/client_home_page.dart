@@ -11,6 +11,8 @@ import '../../../core/routing/router.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/widgets/notice_banner.dart';
 import '../../coach/workouts/list_page_parts.dart';
+import '../../overview/overview_repository.dart';
+import '../../overview/overview_view.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../client_workouts_repository.dart';
 import 'profile_entry.dart';
@@ -45,6 +47,7 @@ class _ClientHomePageState extends ConsumerState<ClientHomePage> {
     }
     ref
       ..invalidate(clientTodayProvider)
+      ..invalidate(overviewProvider)
       ..invalidate(clientUpcomingProvider)
       ..invalidate(clientWorkoutProvider(id));
     router.go(Routes.workout(id));
@@ -60,13 +63,59 @@ class _ClientHomePageState extends ConsumerState<ClientHomePage> {
     }
   }
 
+  /// The overview's buttons under each workout card: Start / View today,
+  /// Do it now / Skip for the missed, nothing on other days or when the
+  /// coaching is not active.
+  List<Widget> _actions(
+    AppLocalizations l,
+    ClientWorkoutSummary w, {
+    required bool isToday,
+    required bool isMissed,
+    required bool canAct,
+  }) {
+    if (!canAct) return const [];
+    if (isMissed) {
+      return [
+        FilledButton(
+          onPressed: _busy ? null : () => _start(w.id),
+          child: Text(l.clientDoItNow),
+        ),
+        OutlinedButton(
+          onPressed: _busy ? null : () => _skip(w.id),
+          child: Text(l.clientSkip),
+        ),
+      ];
+    }
+    if (!isToday) return const [];
+    return [
+      if (w.status == WorkoutStatus.planned)
+        FilledButton(
+          onPressed: _busy ? null : () => _start(w.id),
+          child: Text(l.clientStart),
+        )
+      else if (w.status == WorkoutStatus.inProgress)
+        FilledButton(
+          onPressed: () => context.go(Routes.workout(w.id)),
+          child: Text(l.clientContinue),
+        )
+      else
+        OutlinedButton(
+          onPressed: () => context.go(Routes.workout(w.id)),
+          child: Text(l.clientView),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final result = ref.watch(clientTodayProvider);
-    final today = result.value;
     final auth = ref.watch(authControllerProvider);
     final userId = auth is SignedIn ? auth.user.id : null;
+    // The same key OverviewView loads first, so this adds no request.
+    final first = userId == null
+        ? null
+        : ref.watch(overviewProvider((clientId: userId, date: null))).value;
+    final inProgress = first?.inProgress;
     return LayoutBuilder(
       builder: (context, constraints) {
         final gutter = constraints.maxWidth < listNarrowBreakpoint
@@ -75,116 +124,54 @@ class _ClientHomePageState extends ConsumerState<ClientHomePage> {
         return ListView(
           padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 32),
           children: [
+            if (inProgress != null) ...[
+              _Heading(l.clientHomeInProgress),
+              ClientWorkoutCard(
+                workout: inProgress,
+                actions: [
+                  Text(
+                    l.clientSetsProgress(
+                      inProgress.doneSetCount,
+                      inProgress.setCount,
+                    ),
+                    style: Theme.of(context).textTheme.bodyMedium!.muted,
+                  ),
+                  FilledButton(
+                    onPressed: () => context.go(Routes.workout(inProgress.id)),
+                    child: Text(l.clientContinue),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
+            if (first != null && !first.canAct) ...[
+              NoticeBanner(l.clientNotActiveBanner),
+              const SizedBox(height: 16),
+            ],
             if (userId != null) ...[
               ProfileEntry(clientId: userId),
               const SizedBox(height: 8),
+              OverviewView(
+                clientId: userId,
+                isCoach: false,
+                actions:
+                    (
+                      w, {
+                      required isToday,
+                      required isMissed,
+                      required canAct,
+                    }) => _actions(
+                      l,
+                      w,
+                      isToday: isToday,
+                      isMissed: isMissed,
+                      canAct: canAct,
+                    ),
+              ),
             ],
-            if (today != null)
-              ..._content(l, today)
-            else if (result.hasError)
-              ListMessage(
-                icon: Icons.error_outline,
-                title: switch (result.error) {
-                  final ApiError e => errorMessage(l, e),
-                  _ => l.error_UNKNOWN,
-                },
-                action: OutlinedButton(
-                  onPressed: () => ref.invalidate(clientTodayProvider),
-                  child: Text(l.retry),
-                ),
-              )
-            else
-              const ListCentered(child: CircularProgressIndicator()),
           ],
         );
       },
-    );
-  }
-
-  List<Widget> _content(AppLocalizations l, ClientTodayResponse t) {
-    final inProgress = t.inProgress;
-    final empty = inProgress == null && t.today.isEmpty && t.missed.isEmpty;
-    return [
-      if (!t.canAct) ...[
-        NoticeBanner(l.clientNotActiveBanner),
-        const SizedBox(height: 16),
-      ],
-      if (inProgress != null) ...[
-        _Heading(l.clientHomeInProgress),
-        ClientWorkoutCard(
-          workout: inProgress,
-          actions: [
-            Text(
-              l.clientSetsProgress(
-                inProgress.doneSetCount,
-                inProgress.setCount,
-              ),
-              style: Theme.of(context).textTheme.bodyMedium!.muted,
-            ),
-            FilledButton(
-              onPressed: () => context.go(Routes.workout(inProgress.id)),
-              child: Text(l.clientContinue),
-            ),
-          ],
-        ),
-      ],
-      if (t.today.isNotEmpty) ...[
-        _Heading(l.clientToday),
-        for (final w in t.today) _gap(_todayCard(l, w, t.canAct)),
-      ],
-      if (t.missed.isNotEmpty) ...[
-        _Heading(l.clientMissed),
-        for (final w in t.missed) _gap(_missedCard(l, w, t.canAct)),
-      ],
-      if (empty)
-        ListMessage(
-          icon: Icons.self_improvement,
-          title: l.clientNothingToday,
-          action: const SizedBox.shrink(),
-        ),
-    ];
-  }
-
-  Widget _gap(Widget card) =>
-      Padding(padding: const EdgeInsets.only(bottom: 10), child: card);
-
-  Widget _view(AppLocalizations l, ClientWorkoutSummary w) => OutlinedButton(
-    onPressed: () => context.go(Routes.workout(w.id)),
-    child: Text(l.clientView),
-  );
-
-  Widget _todayCard(AppLocalizations l, ClientWorkoutSummary w, bool canAct) {
-    final canStart = canAct && w.status == WorkoutStatus.planned;
-    return ClientWorkoutCard(
-      workout: w,
-      showDate: false,
-      actions: [
-        if (canStart)
-          FilledButton(
-            onPressed: _busy ? null : () => _start(w.id),
-            child: Text(l.clientStart),
-          )
-        else
-          _view(l, w),
-      ],
-    );
-  }
-
-  Widget _missedCard(AppLocalizations l, ClientWorkoutSummary w, bool canAct) {
-    return ClientWorkoutCard(
-      workout: w,
-      actions: canAct
-          ? [
-              FilledButton(
-                onPressed: _busy ? null : () => _start(w.id),
-                child: Text(l.clientDoItNow),
-              ),
-              OutlinedButton(
-                onPressed: _busy ? null : () => _skip(w.id),
-                child: Text(l.clientSkip),
-              ),
-            ]
-          : [_view(l, w)],
     );
   }
 }

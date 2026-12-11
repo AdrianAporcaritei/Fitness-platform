@@ -9,10 +9,12 @@ import '../../core/errors/api_error.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
+import '../../core/ui/app_card.dart';
 import '../../core/ui/status_badge.dart';
 import '../../core/theme/tokens.dart';
 import '../nutrition/coach/client_meal_plans_card.dart';
 import '../nutrition/targets/nutrition_target_card.dart';
+import '../overview/overview_view.dart';
 import '../progress/progress_card.dart';
 import 'client_profile_repository.dart';
 import 'goals_section.dart';
@@ -61,6 +63,22 @@ class ClientProfilePage extends ConsumerWidget {
               AsyncValue(:final value?) => [
                 _Header(value),
                 const SizedBox(height: 20),
+                if (isCoach) ...[
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l.overviewTitle,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        OverviewView(clientId: clientId, isCoach: true),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 ProfileSection(
                   clientId: clientId,
                   canWrite: value.canWrite,

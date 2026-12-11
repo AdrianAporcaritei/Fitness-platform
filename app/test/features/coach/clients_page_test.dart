@@ -320,6 +320,11 @@ void main() {
           );
           api.on(
             'GET',
+            '/clients/$id/overview',
+            (_) => FakeResponse.json(200, clientOverviewJson(workouts: [])),
+          );
+          api.on(
+            'GET',
             '/clients/$id/meal-plans',
             (_) => FakeResponse.json(200, <Object>[]),
           );

@@ -77,6 +77,12 @@ void main() {
     expect(currentLocation(t), '/progress');
   });
 
+  testWidgets('clientOwnProfileHasNoOverviewCard', (t) async {
+    final api = await _openOwn(t, goals: []);
+    expect(find.text('Overview'), findsNothing);
+    expect(api.count('GET', '/clients/$_id/overview'), 0);
+  });
+
   testWidgets('client form hides the BMR formula field', (t) async {
     await _openOwn(t, goals: []);
     expect(currentLocation(t), '/profile');
