@@ -40,7 +40,7 @@ Wednesday, 9 December                                  (chosen day)
 - **Weight:** latest weigh-in on or before the chosen day, its date, and the change against the latest weigh-in at least 30 days before it ("−1.2 kg in 30 days"). No weigh-in: "No weigh-ins yet". Tap opens Progress.
 - **Meals of the day:** each meal with its name, the first 3 food names ("+N more"), kcal and an eaten tick; then one row "Extras · N items · kcal". Nothing at all: "Nothing logged". "Open day" goes to the diary day (client's own, or the coach's read-only view).
 - **Workout of the day:** the existing workout card with its status badge, up to 3 exercise lines ("Back squat · 4 × 6 · 90 kg") and "+N more". No workout: "Rest day". Several workouts: one card each, by start time then name.
-  - Client: today's cards keep today's Home actions (Start / Continue / Do it now / Skip) under the current rules, and today keeps the missed list (last 7 days) under the block. Other days are view-only.
+  - Client: today's cards keep today's Home actions (Start / Continue / Do it now / Skip) under the current rules, and today keeps the missed list (the existing Home window, `MISSED_DAYS` = 14 days) under the block. Other days are view-only.
   - Coach: view-only; the card opens the existing workout result view.
 - **Week chart:** one bar per day of eaten kcal, each day with its own target line (the line can step when the target changes); bars success/warning by the ±10 % rule, neutral without a target; a dot on days with a completed workout; the chosen day highlighted; future days empty.
 - **Client Home:** the overview, opening on today. A workout in progress keeps its "Continue" banner at the very top.
@@ -60,12 +60,13 @@ date: date                     the chosen day
 today: date                    the client's today
 weekStart: date                Monday of the chosen day's week
 canAct: boolean                viewer is the client AND has an ACTIVE relationship
+inProgress: ClientWorkoutSummary | null   client viewer only: the current coach's workout in progress, any date
 day:
-  eaten:  Macros               {kcal, proteinG, carbsG, fatG}
-  target: Macros | null        the target valid on that day (#50)
-  meals:  [ {name, foods: [string ≤ 3], moreFoods: int, kcal, eaten: boolean} ]
+  eaten:  Nutrients            existing schema (kcal, proteinG, carbsG, fatG, …)
+  target: DayTarget | null     existing schema; the target valid on that day (#50)
+  meals:  [ OverviewMeal ]
   extras: {count: int, kcal}
-  workouts: [ OverviewWorkout ]
+  workouts: [ OverviewWorkout ] the day's workouts except the one in progress
   missed:   [ OverviewWorkout ] empty unless viewer is the client and date = today
 week:
   days: [ 7 × {date, eatenKcal | null, targetKcal | null, workoutCompleted: boolean} ]
@@ -74,13 +75,17 @@ week:
   next: {id, name, date} | null
 weight: {kg, measuredOn, changeKg | null, comparedOn | null} | null
 
-OverviewWorkout: {id, name, status, missed: boolean, startTime: time | null,
-                  exercises: [string ≤ 3], moreExercises: int}
+OverviewMeal:    {name: string | null, mealType: MealType, foods: [string ≤ 3], moreFoods: int,
+                  kcal, eaten: boolean}
+OverviewWorkout: {workout: ClientWorkoutSummary, exercises: [ExerciseLine ≤ 3], moreExercises: int}
+ExerciseLine:    {name, sets: int, reps: int | null, kg: number | null}
 ```
 
+- **Meals:** on a day with a plan, one `OverviewMeal` per plan meal (its name, its non-removed items, `eaten` = ticked) and `extras` = all diary entries. On a day without a plan, one `OverviewMeal` per meal type that has entries (`name` null, the app shows the meal-type label, `eaten` true) and `extras` = {0, 0}.
+- `ClientWorkoutSummary` is the existing schema, so the app reuses `ClientWorkoutCard` and today's Home actions unchanged.
 - `eatenKcal` is null for days after the client's today; 0 for past days with nothing eaten.
 - Eaten totals and meals use the diary's rule (#51): ticked plan meals (with the client's edits) + extras; meals come from the client's plan copy for that day, or the diary's meal types on a day without a plan.
-- Exercise line: "‹exercise› · ‹sets› × ‹reps› · ‹kg› kg" when every set shares reps and kg (kg omitted when null), otherwise "‹exercise› · ‹sets› sets". A COMPLETED workout uses the actual values of its logged sets. Strings are built in the app from structured fields if the generated client makes that simpler; the rule stays the same.
+- Exercise line: the server sends `reps` (and `kg`) only when every set of the exercise shares them, else null. The app shows "‹exercise› · ‹sets› × ‹reps› · ‹kg› kg" (kg part omitted when `kg` is null), or "‹exercise› · ‹sets› sets" when `reps` is null. A COMPLETED workout uses the actual values of its logged sets (`sets` = logged sets).
 - **Which workouts:** client viewer → the current coach's workouts, or all of them without a coach (same as Home / Upcoming / History, #40). Coach viewer → only workouts that coach created for the client (same set as their calendar).
 - `missed` uses the computed "missed" of #40 (PLANNED in the past).
 
