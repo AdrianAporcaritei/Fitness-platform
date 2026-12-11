@@ -45,7 +45,7 @@ import com.anafitlab.backend.workout.util.BookingTimes;
 public class ClientWorkoutService {
 
 	/** How far back a PLANNED workout still counts as "missed" on the home screen. */
-	static final int MISSED_DAYS = 14;
+	public static final int MISSED_DAYS = 14;
 
 	private final WorkoutRepository workouts;
 

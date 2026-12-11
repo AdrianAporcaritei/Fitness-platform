@@ -1,9 +1,11 @@
 package com.anafitlab.backend.profile.service;
 
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -57,6 +59,27 @@ public class MeasurementService {
 		return new MeasurementListResponse(found.stream()
 			.map(m -> MeasurementResponse.from(m, byId.get(m.getRecordedBy()), current.id(), canWrite))
 			.toList());
+	}
+
+	/**
+	 * The latest weigh-in with a weight on or before {@code date}, and its change against the latest weigh-in on or
+	 * before 30 days earlier than it (null change when there is none). No access check: the caller checks.
+	 */
+	@Transactional(readOnly = true)
+	public Optional<WeightOn> weightOn(UUID clientId, LocalDate date) {
+		return measurements
+			.findFirstByClientIdAndWeightKgIsNotNullAndMeasuredOnLessThanEqualOrderByMeasuredOnDescCreatedAtDesc(
+					clientId, date)
+			.map(latest -> {
+				ProgressMeasurement earlier = measurements
+					.findFirstByClientIdAndWeightKgIsNotNullAndMeasuredOnLessThanEqualOrderByMeasuredOnDescCreatedAtDesc(
+							clientId, latest.getMeasuredOn().minusDays(30))
+					.orElse(null);
+				return new WeightOn(latest.getWeightKg(), latest.getMeasuredOn(),
+						earlier == null ? null
+								: latest.getWeightKg().subtract(earlier.getWeightKg()).setScale(1, RoundingMode.HALF_UP),
+						earlier == null ? null : earlier.getMeasuredOn());
+			});
 	}
 
 	@Transactional
