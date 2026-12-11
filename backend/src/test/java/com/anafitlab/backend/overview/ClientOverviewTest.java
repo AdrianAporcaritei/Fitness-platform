@@ -365,7 +365,7 @@ class ClientOverviewTest extends IntegrationTestBase {
 		overview(client, "").andExpect(jsonPath("$.inProgress.id").value(running.toString()))
 			.andExpect(jsonPath("$.day.workouts", empty()));
 		overview(coach, "").andExpect(jsonPath("$.inProgress").value(nullValue()))
-			.andExpect(jsonPath("$.day.workouts", empty()));
+			.andExpect(jsonPath("$.day.workouts[*].workout.id", contains(running.toString())));
 	}
 
 	@Test

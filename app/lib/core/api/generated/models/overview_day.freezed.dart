@@ -18,7 +18,7 @@ mixin _$OverviewDay {
 
  Nutrients get eaten;/// The nutrition target in force on `date`; null when none covers it.
  DayTarget? get target;/// On a day with a plan, one entry per plan meal. Without a plan, one per meal type that has diary entries.
- List<OverviewMeal> get meals; OverviewExtras get extras;/// The day's workouts except the one in progress, by start time then name.
+ List<OverviewMeal> get meals; OverviewExtras get extras;/// The day's workouts, by start time (untimed last), then creation order. For the client viewer the one in progress is left out (it is `inProgress`); for a coach it is included.
  List<OverviewWorkout> get workouts;/// Missed workouts (PLANNED in the past). Empty unless the viewer is the client and `date` is the client's today.
  List<OverviewWorkout> get missed;
 /// Create a copy of OverviewDay
@@ -270,9 +270,9 @@ class _OverviewDay implements OverviewDay {
 }
 
 @override final  OverviewExtras extras;
-/// The day's workouts except the one in progress, by start time then name.
+/// The day's workouts, by start time (untimed last), then creation order. For the client viewer the one in progress is left out (it is `inProgress`); for a coach it is included.
  final  List<OverviewWorkout> _workouts;
-/// The day's workouts except the one in progress, by start time then name.
+/// The day's workouts, by start time (untimed last), then creation order. For the client viewer the one in progress is left out (it is `inProgress`); for a coach it is included.
 @override List<OverviewWorkout> get workouts {
   if (_workouts is EqualUnmodifiableListView) return _workouts;
   // ignore: implicit_dynamic_type

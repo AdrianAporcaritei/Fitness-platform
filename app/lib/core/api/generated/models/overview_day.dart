@@ -25,7 +25,7 @@ abstract class OverviewDay with _$OverviewDay {
     required List<OverviewMeal> meals,
     required OverviewExtras extras,
 
-    /// The day's workouts except the one in progress, by start time then name.
+    /// The day's workouts, by start time (untimed last), then creation order. For the client viewer the one in progress is left out (it is `inProgress`); for a coach it is included.
     required List<OverviewWorkout> workouts,
 
     /// Missed workouts (PLANNED in the past). Empty unless the viewer is the client and `date` is the client's today.

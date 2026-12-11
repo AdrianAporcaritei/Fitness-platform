@@ -9041,7 +9041,7 @@ components:
           $ref: '#/components/schemas/OverviewExtras'
         workouts:
           type: array
-          description: The day's workouts except the one in progress, by start time then name.
+          description: The day's workouts, by start time (untimed last), then creation order. For the client viewer the one in progress is left out (it is `inProgress`); for a coach it is included.
           items:
             $ref: '#/components/schemas/OverviewWorkout'
         missed:

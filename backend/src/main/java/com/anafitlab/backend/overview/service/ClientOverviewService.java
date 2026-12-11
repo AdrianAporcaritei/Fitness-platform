@@ -108,7 +108,9 @@ public class ClientOverviewService {
 		ClientWorkoutSummary inProgress = clientViewer && currentCoachId != null
 				? workouts.inProgress(clientId, currentCoachId, today).orElse(null) : null;
 
-		List<ClientWorkoutSummary> dayWorkouts = workouts.onDate(clientId, workoutCoachId, chosen, today);
+		// The client sees an in-progress workout in the banner; a coach has no banner, so it stays in the day's list.
+		List<ClientWorkoutSummary> dayWorkouts = clientViewer ? workouts.onDate(clientId, workoutCoachId, chosen, today)
+				: workouts.between(clientId, workoutCoachId, chosen, chosen, today);
 		List<ClientWorkoutSummary> missed = clientViewer && chosen.equals(today)
 				? workouts.missed(clientId, workoutCoachId, today.minusDays(ClientWorkoutService.MISSED_DAYS), today)
 				: List.of();
