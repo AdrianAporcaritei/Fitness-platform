@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ExerciseLine {
 
-/// In the request's language.
+/// The exercise's name (exercise.name, not translated).
  String get name;/// Planned sets; for a COMPLETED workout the logged sets.
  int get sets;/// Set only when every set shares the same reps.
  int? get reps;/// Set only when every set shares the same weight.
@@ -225,7 +225,7 @@ class _ExerciseLine implements ExerciseLine {
   const _ExerciseLine({required this.name, required this.sets, required this.reps, required this.kg});
   factory _ExerciseLine.fromJson(Map<String, dynamic> json) => _$ExerciseLineFromJson(json);
 
-/// In the request's language.
+/// The exercise's name (exercise.name, not translated).
 @override final  String name;
 /// Planned sets; for a COMPLETED workout the logged sets.
 @override final  int sets;

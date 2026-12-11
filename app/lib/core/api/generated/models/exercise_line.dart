@@ -10,7 +10,7 @@ part 'exercise_line.g.dart';
 @Freezed()
 abstract class ExerciseLine with _$ExerciseLine {
   const factory ExerciseLine({
-    /// In the request's language.
+    /// The exercise's name (exercise.name, not translated).
     required String name,
 
     /// Planned sets; for a COMPLETED workout the logged sets.

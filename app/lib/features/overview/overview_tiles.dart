@@ -333,7 +333,7 @@ class WeightTile extends StatelessWidget {
                   DateFormat.yMMMd(locale).format(w.measuredOn),
                   style: text.bodySmall?.muted,
                 ),
-                if (w.changeKg != null) ...[
+                if (w.changeKg != null && w.comparedOn != null) ...[
                   const SizedBox(height: 4),
                   Text(weightChangeText(w, l), style: text.bodyMedium),
                 ],

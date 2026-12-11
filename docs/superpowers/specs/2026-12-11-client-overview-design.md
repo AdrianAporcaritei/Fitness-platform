@@ -37,11 +37,11 @@ Wednesday, 9 December                                  (chosen day)
 - **Calories:** ring of eaten / target kcal, with "N left" or "N over". Success colour when eaten is within ±10 % of the target kcal, warning (amber) otherwise — the diary's on-target rule. No target that day: eaten kcal only and a "No target set" line.
 - **Macros:** protein, carbs, fat bars, "g eaten / g target", in the diary's macro colours. No target: grams only.
 - **Workouts this week:** completed / scheduled in the week, as segment bars; below, "Next: ‹name› · ‹day›" (first PLANNED workout from the client's today on, any week) or "None planned".
-- **Weight:** latest weigh-in on or before the chosen day, its date, and the change against the latest weigh-in at least 30 days before it ("−1.2 kg in 30 days"). No weigh-in: "No weigh-ins yet". Tap opens Progress.
+- **Weight:** latest weigh-in on or before the chosen day, its date, and the change against the latest weigh-in at least 30 days before it, with that weigh-in's date ("−1.2 kg since Nov 9"). No weigh-in: "No weigh-ins yet". Tap opens Progress.
 - **Meals of the day:** each meal with its name, the first 3 food names ("+N more"), kcal and an eaten tick; then one row "Extras · N items · kcal". Nothing at all: "Nothing logged". "Open day" goes to the diary day (client's own, or the coach's read-only view).
 - **Workout of the day:** the existing workout card with its status badge, up to 3 exercise lines ("Back squat · 4 × 6 · 90 kg") and "+N more". No workout: "Rest day". Several workouts: one card each, by start time (untimed last), then creation order.
   - Client: today's cards keep today's Home actions (Start / Continue / Do it now / Skip) under the current rules, and today keeps the missed list (the existing Home window, `MISSED_DAYS` = 14 days) under the block. Other days are view-only.
-  - Coach: view-only; the card opens the existing workout result view.
+  - Coach: view-only; the card opens the booking view (as in the calendar); back returns to the client page.
 - **Week chart:** one bar per day of eaten kcal, each day with its own target line (the line can step when the target changes); bars success/warning by the ±10 % rule, neutral without a target; a dot on days with a completed workout; the chosen day highlighted; future days empty.
 - **Client Home:** the overview, opening on today. A workout in progress keeps its "Continue" banner at the very top.
 - **Coach client page:** an "Overview" card above Profile, opening on the client's today.

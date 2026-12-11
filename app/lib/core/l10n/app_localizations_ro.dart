@@ -2826,8 +2826,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get overviewNoWeighIns => 'Nicio cântărire încă';
 
   @override
-  String overviewWeightChange(String change) {
-    return '$change kg în 30 de zile';
+  String overviewWeightChange(String change, String date) {
+    return '$change kg din $date';
   }
 
   @override
@@ -2835,7 +2835,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String overviewExtras(int count, String kcal) {
-    return 'Extra · $count alimente · $kcal kcal';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de alimente',
+      few: '$count alimente',
+      one: '1 aliment',
+    );
+    return 'Extra · $_temp0 · $kcal kcal';
   }
 
   @override
@@ -2862,7 +2869,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String overviewSets(int sets) {
-    return '$sets serii';
+    String _temp0 = intl.Intl.pluralLogic(
+      sets,
+      locale: localeName,
+      other: '$sets de serii',
+      few: '$sets serii',
+      one: '1 serie',
+    );
+    return '$_temp0';
   }
 
   @override

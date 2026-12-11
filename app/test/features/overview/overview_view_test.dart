@@ -75,6 +75,7 @@ Map<String, dynamic> _overview({
     'comparedOn': '2026-11-07',
   },
   bool canAct = true,
+  Map<String, dynamic>? inProgress,
 }) {
   final d = date ?? _today;
   final start = weekStart(d);
@@ -83,7 +84,7 @@ Map<String, dynamic> _overview({
     'today': isoDate(_today),
     'weekStart': isoDate(start),
     'canAct': canAct,
-    'inProgress': null,
+    'inProgress': inProgress,
     'day': {
       'eaten': {
         'kcal': eatenKcal,
@@ -212,11 +213,11 @@ void main() {
     expect(find.text('2 / 4'), findsOneWidget);
     expect(find.text('Next: Leg day · Thu, Dec 10'), findsOneWidget);
     expect(find.text('82.4 kg'), findsOneWidget);
-    expect(find.text('−1.2 kg in 30 days'), findsOneWidget);
+    expect(find.text('−1.2 kg since Nov 7'), findsOneWidget);
     // Meals and workout of the day.
     expect(find.text('Oat bowl'), findsOneWidget);
     expect(find.text('Oats, Milk, Banana +2 more'), findsOneWidget);
-    expect(find.text('Extras · 1 items · 80 kcal'), findsOneWidget);
+    expect(find.text('Extras · 1 item · 80 kcal'), findsOneWidget);
     expect(find.text('Leg day'), findsOneWidget);
     expect(find.text('Back squat · 4 × 6 · 90 kg'), findsOneWidget);
     expect(find.text('Plank · 3 sets'), findsOneWidget);
@@ -300,7 +301,7 @@ void main() {
     await _pump(t, api);
 
     expect(find.text('No weigh-ins yet'), findsOneWidget);
-    expect(find.textContaining('kg in 30 days'), findsNothing);
+    expect(find.textContaining('kg since'), findsNothing);
   });
 
   testWidgets('weightWithoutComparisonHidesTheChange', (t) async {
@@ -320,7 +321,7 @@ void main() {
     await _pump(t, api);
 
     expect(find.text('82.4 kg'), findsOneWidget);
-    expect(find.textContaining('kg in 30 days'), findsNothing);
+    expect(find.textContaining('kg since'), findsNothing);
   });
 
   testWidgets('tappingABarPicksTheDay', (t) async {
@@ -404,7 +405,38 @@ void main() {
 
     await t.tap(find.text('Leg day'));
     await t.pumpAndSettle();
-    expect(_location, '/coach/workouts/calendar/w1');
+    expect(_location, '/coach/workouts/calendar/w1?clientPage=c1');
+  });
+
+  testWidgets('inProgressOnlyWorkoutHidesRestDay', (t) async {
+    final api = FakeApi();
+    _serve(
+      api,
+      (d) => _overview(
+        date: d,
+        workouts: const [],
+        inProgress: _summary(status: 'IN_PROGRESS'),
+      ),
+    );
+    await _pump(t, api);
+
+    expect(find.text('Rest day'), findsNothing);
+    expect(find.text('Workout'), findsOneWidget);
+  });
+
+  testWidgets('inProgressOnAnotherDayKeepsRestDay', (t) async {
+    final api = FakeApi();
+    _serve(
+      api,
+      (d) => _overview(
+        date: d,
+        workouts: const [],
+        inProgress: _summary(status: 'IN_PROGRESS', date: '2026-12-08'),
+      ),
+    );
+    await _pump(t, api);
+
+    expect(find.text('Rest day'), findsOneWidget);
   });
 
   testWidgets('clientActionsGetTheirFlags', (t) async {

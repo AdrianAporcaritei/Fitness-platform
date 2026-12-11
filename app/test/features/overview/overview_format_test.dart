@@ -3,8 +3,11 @@ import 'package:ana_fit_lab/core/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ana_fit_lab/features/overview/overview_format.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('en'));
+
   final l = lookupAppLocalizations(const Locale('en'));
 
   ExerciseLine line(String n, int sets, int? reps, num? kg) =>
@@ -32,15 +35,31 @@ void main() {
     kg: 80,
     measuredOn: DateTime(2026, 12, 9),
     changeKg: change,
-    comparedOn: null,
+    comparedOn: DateTime(2026, 11, 9),
   );
 
   test('weightLoss', () {
-    expect(weightChangeText(weight(-1.6), l), '−1.6 kg in 30 days');
+    expect(weightChangeText(weight(-1.6), l), '−1.6 kg since Nov 9');
   });
 
   test('weightGain', () {
-    expect(weightChangeText(weight(0.4), l), '+0.4 kg in 30 days');
+    expect(weightChangeText(weight(0.4), l), '+0.4 kg since Nov 9');
+  });
+
+  test('pluralsOfSetsAndExtras', () {
+    expect(
+      exerciseLineText(line('Deadlift', 1, null, null), l),
+      'Deadlift · 1 set',
+    );
+    expect(l.overviewExtras(1, '80'), 'Extras · 1 item · 80 kcal');
+    expect(l.overviewExtras(2, '80'), 'Extras · 2 items · 80 kcal');
+    final ro = lookupAppLocalizations(const Locale('ro'));
+    expect(ro.overviewSets(1), '1 serie');
+    expect(ro.overviewSets(3), '3 serii');
+    expect(ro.overviewSets(20), '20 de serii');
+    expect(ro.overviewExtras(1, '80'), 'Extra · 1 aliment · 80 kcal');
+    expect(ro.overviewExtras(3, '80'), 'Extra · 3 alimente · 80 kcal');
+    expect(ro.overviewExtras(20, '80'), 'Extra · 20 de alimente · 80 kcal');
   });
 
   test('onTargetBoundaries', () {

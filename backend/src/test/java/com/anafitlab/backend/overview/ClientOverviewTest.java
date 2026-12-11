@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -254,6 +255,10 @@ class ClientOverviewTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.date").value("2026-12-10"))
 			.andExpect(jsonPath("$.today").value("2026-12-10"))
 			.andExpect(jsonPath("$.weekStart").value("2026-12-07"));
+		overview(coach, "").andExpect(status().isOk())
+			.andExpect(jsonPath("$.date").value("2026-12-10"))
+			.andExpect(jsonPath("$.today").value("2026-12-10"))
+			.andExpect(jsonPath("$.weekStart").value("2026-12-07"));
 	}
 
 	// ---- nutrition
@@ -381,6 +386,24 @@ class ClientOverviewTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.week.next.id").value(fri.toString()))
 			.andExpect(jsonPath("$.week.next.name").value("Fri"))
 			.andExpect(jsonPath("$.week.next.date").value("2026-12-11"));
+	}
+
+	@Test
+	void weekCountsAndNextIgnoreOtherCoachesWorkouts() throws Exception {
+		AppUser coachB = fixtures.user(Role.COACH, UserStatus.ACTIVE, "b2@x.test");
+		workout(coach, "A done", "2026-12-07", "COMPLETED");
+		UUID aFri = workout(coach, "A Fri", "2026-12-11", "PLANNED");
+		workout(coachB, "B done", "2026-12-08", "COMPLETED");
+		workout(coachB, "B Thu", "2026-12-10", "PLANNED");
+		for (AppUser viewer : List.of(coach, client)) {
+			overview(viewer, "").andExpect(status().isOk())
+				.andExpect(jsonPath("$.week.workoutsScheduled").value(2))
+				.andExpect(jsonPath("$.week.workoutsCompleted").value(1))
+				.andExpect(jsonPath("$.week.days[0].workoutCompleted").value(true))
+				.andExpect(jsonPath("$.week.days[1].workoutCompleted").value(false))
+				.andExpect(jsonPath("$.week.next.id").value(aFri.toString()))
+				.andExpect(jsonPath("$.week.next.name").value("A Fri"));
+		}
 	}
 
 	@Test

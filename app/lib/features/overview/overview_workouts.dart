@@ -27,11 +27,13 @@ class OverviewWorkoutsBlock extends StatelessWidget {
   const OverviewWorkoutsBlock({
     super.key,
     required this.overview,
+    required this.clientId,
     required this.isCoach,
     this.actions,
   });
 
   final ClientOverview overview;
+  final String clientId;
   final bool isCoach;
   final OverviewWorkoutActions? actions;
 
@@ -41,13 +43,21 @@ class OverviewWorkoutsBlock extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final day = overview.day;
     final isToday = dateOnly(overview.date) == dateOnly(overview.today);
+    // The client's running workout of this day is the banner's, not the list's.
+    final running = overview.inProgress;
+    final runningToday =
+        !isCoach &&
+        running != null &&
+        dateOnly(running.scheduledDate) == dateOnly(overview.date);
     Widget card(OverviewWorkout w, {required bool isMissed}) => Padding(
       padding: const EdgeInsets.only(top: 10),
       child: ClientWorkoutCard(
         workout: w.workout,
         showDate: isMissed,
         onTap: isCoach
-            ? () => context.go(Routes.coachBooking(w.workout.id))
+            ? () => context.go(
+                Routes.coachBooking(w.workout.id, clientId: clientId),
+              )
             : null,
         extra: _ExerciseLines(w),
         actions: isCoach
@@ -66,7 +76,7 @@ class OverviewWorkoutsBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l.overviewWorkout, style: text.titleMedium),
-          if (day.workouts.isEmpty)
+          if (day.workouts.isEmpty && !runningToday)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(l.overviewRestDay, style: text.bodyMedium?.muted),

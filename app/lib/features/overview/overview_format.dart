@@ -26,13 +26,14 @@ String exerciseLineText(ExerciseLine line, AppLocalizations l) {
   return kg == null ? base : '$base · ${_oneDecimal(kg, l.localeName)} kg';
 }
 
-/// "−1.6 kg in 30 days" (real minus sign); the caller hides it when
-/// `changeKg` is null.
+/// "−1.6 kg since 9 Nov" (real minus sign); the caller hides it when
+/// `changeKg` or `comparedOn` is null.
 String weightChangeText(OverviewWeight w, AppLocalizations l) {
   final change = w.changeKg!;
   final rounded = (change * 10).round() / 10;
   final sign = rounded < 0 ? '−' : (rounded > 0 ? '+' : '');
   return l.overviewWeightChange(
     '$sign${_oneDecimal(rounded.abs(), l.localeName)}',
+    DateFormat.MMMd(l.localeName).format(w.comparedOn!),
   );
 }

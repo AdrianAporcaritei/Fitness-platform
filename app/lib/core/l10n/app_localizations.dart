@@ -5093,8 +5093,8 @@ abstract class AppLocalizations {
   /// No description provided for @overviewWeightChange.
   ///
   /// In en, this message translates to:
-  /// **'{change} kg in 30 days'**
-  String overviewWeightChange(String change);
+  /// **'{change} kg since {date}'**
+  String overviewWeightChange(String change, String date);
 
   /// No description provided for @overviewMeals.
   ///
@@ -5105,7 +5105,7 @@ abstract class AppLocalizations {
   /// No description provided for @overviewExtras.
   ///
   /// In en, this message translates to:
-  /// **'Extras · {count} items · {kcal} kcal'**
+  /// **'Extras · {count, plural, =1{1 item} other{{count} items}} · {kcal} kcal'**
   String overviewExtras(int count, String kcal);
 
   /// No description provided for @overviewNothingLogged.
@@ -5147,7 +5147,7 @@ abstract class AppLocalizations {
   /// No description provided for @overviewSets.
   ///
   /// In en, this message translates to:
-  /// **'{sets} sets'**
+  /// **'{sets, plural, =1{1 set} other{{sets} sets}}'**
   String overviewSets(int sets);
 
   /// No description provided for @overviewLoadError.

@@ -9107,7 +9107,7 @@ components:
       properties:
         name:
           type: string
-          description: In the request's language.
+          description: The exercise's name (exercise.name, not translated).
         sets:
           type: integer
           format: int32

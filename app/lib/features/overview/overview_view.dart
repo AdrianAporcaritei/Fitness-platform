@@ -255,6 +255,7 @@ class _Content extends StatelessWidget {
     );
     final workouts = OverviewWorkoutsBlock(
       overview: o,
+      clientId: clientId,
       isCoach: isCoach,
       actions: actions,
     );
