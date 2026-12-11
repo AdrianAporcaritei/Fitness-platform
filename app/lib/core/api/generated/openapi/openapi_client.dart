@@ -20,6 +20,7 @@ import '../models/client_list_status.dart';
 import '../models/client_meal_day.dart';
 import '../models/client_meal_plan.dart';
 import '../models/client_meal_request.dart';
+import '../models/client_overview.dart';
 import '../models/client_profile.dart';
 import '../models/client_summary.dart';
 import '../models/client_today_response.dart';
@@ -1166,6 +1167,17 @@ abstract class OpenapiClient {
     @Path('clientId') required String clientId,
     @Query('from') String? from,
     @Query('to') String? to,
+  });
+
+  /// One day and its week at a glance (nutrition, workouts, weight).
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship. Everything uses the client's today and week (Monday to Sunday). `date` defaults to the client's today and cannot be after it. The workouts are the ones the viewer sees elsewhere: the client sees the current coach's workouts (all of them without a coach), a coach only the workouts they created for the client. Read-only; `canAct` tells the app whether to offer the client's workout actions.
+  ///
+  /// [date] - The chosen day, as yyyy-MM-dd. Defaults to the client's today.
+  @GET('/clients/{clientId}/overview')
+  Future<ClientOverview> getClientOverview({
+    @Path('clientId') required String clientId,
+    @Query('date') String? date,
   });
 
   /// Log an extra food or recipe.

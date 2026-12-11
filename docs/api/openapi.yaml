@@ -5999,6 +5999,60 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/overview:
+    get:
+      operationId: getClientOverview
+      summary: One day and its week at a glance (nutrition, workouts, weight).
+      description: >-
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship. Everything uses the client's today and week (Monday to Sunday). `date` defaults to the client's today and cannot be after it. The workouts are the ones the viewer sees elsewhere: the client sees the current coach's workouts (all of them without a coach), a coach only the workouts they created for the client. Read-only; `canAct` tells the app whether to offer the client's workout actions.
+      tags: [overview]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          required: false
+          description: The chosen day, as yyyy-MM-dd. Defaults to the client's today.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        '200':
+          description: The overview.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientOverview'
+        '400':
+          description: VALIDATION_FAILED (`date` OUT_OF_RANGE when after the client's today) or MALFORMED_REQUEST (clientId is not a UUID or `date` is not yyyy-MM-dd).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN accounts have no access (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /clients/{clientId}/diary/{date}/entries:
     post:
       operationId: addDiaryEntry
@@ -8934,6 +8988,206 @@ components:
           description: Only dates with a diary row or a ticked meal, ascending.
           items:
             $ref: '#/components/schemas/DiaryDaySummary'
+    ClientOverview:
+      type: object
+      required: [date, today, weekStart, canAct, inProgress, day, week, weight]
+      properties:
+        date:
+          type: string
+          format: date
+          description: The chosen day.
+        today:
+          type: string
+          format: date
+          description: The client's today.
+        weekStart:
+          type: string
+          format: date
+          description: Monday of the chosen day's week.
+        canAct:
+          type: boolean
+          description: True when the viewer is the client and has an ACTIVE relationship with a coach.
+        inProgress:
+          oneOf:
+            - $ref: '#/components/schemas/ClientWorkoutSummary'
+            - type: 'null'
+          description: Client viewer only, else null. The current coach's workout in progress, on any date.
+        day:
+          $ref: '#/components/schemas/OverviewDay'
+        week:
+          $ref: '#/components/schemas/OverviewWeek'
+        weight:
+          oneOf:
+            - $ref: '#/components/schemas/OverviewWeight'
+            - type: 'null'
+          description: Latest weigh-in on or before `date`; null when there is none.
+    OverviewDay:
+      type: object
+      required: [eaten, target, meals, extras, workouts, missed]
+      properties:
+        eaten:
+          $ref: '#/components/schemas/Nutrients'
+        target:
+          oneOf:
+            - $ref: '#/components/schemas/DayTarget'
+            - type: 'null'
+          description: The nutrition target in force on `date`; null when none covers it.
+        meals:
+          type: array
+          description: On a day with a plan, one entry per plan meal. Without a plan, one per meal type that has diary entries.
+          items:
+            $ref: '#/components/schemas/OverviewMeal'
+        extras:
+          $ref: '#/components/schemas/OverviewExtras'
+        workouts:
+          type: array
+          description: The day's workouts except the one in progress, by start time then name.
+          items:
+            $ref: '#/components/schemas/OverviewWorkout'
+        missed:
+          type: array
+          description: Missed workouts (PLANNED in the past). Empty unless the viewer is the client and `date` is the client's today.
+          items:
+            $ref: '#/components/schemas/OverviewWorkout'
+    OverviewMeal:
+      type: object
+      required: [name, mealType, foods, moreFoods, kcal, eaten]
+      properties:
+        name:
+          type: [string, 'null']
+          description: The plan meal's name; null on a day without a plan (the app shows the meal-type label).
+        mealType:
+          $ref: '#/components/schemas/MealType'
+        foods:
+          type: array
+          description: Names of the first 3 foods (non-removed items).
+          maxItems: 3
+          items:
+            type: string
+        moreFoods:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Foods beyond the first 3.
+        kcal:
+          type: number
+        eaten:
+          type: boolean
+          description: The meal is ticked; always true on a day without a plan.
+    OverviewExtras:
+      type: object
+      required: [count, kcal]
+      description: The day's diary extras. Zero on a day without a plan.
+      properties:
+        count:
+          type: integer
+          format: int32
+          minimum: 0
+        kcal:
+          type: number
+    OverviewWorkout:
+      type: object
+      required: [workout, exercises, moreExercises]
+      properties:
+        workout:
+          $ref: '#/components/schemas/ClientWorkoutSummary'
+        exercises:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/ExerciseLine'
+        moreExercises:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Exercises beyond the first 3.
+    ExerciseLine:
+      type: object
+      required: [name, sets, reps, kg]
+      properties:
+        name:
+          type: string
+          description: In the request's language.
+        sets:
+          type: integer
+          format: int32
+          description: Planned sets; for a COMPLETED workout the logged sets.
+        reps:
+          type: [integer, 'null']
+          format: int32
+          description: Set only when every set shares the same reps.
+        kg:
+          type: [number, 'null']
+          description: Set only when every set shares the same weight.
+    OverviewWeek:
+      type: object
+      required: [days, workoutsCompleted, workoutsScheduled, next]
+      properties:
+        days:
+          type: array
+          description: Always 7 items, Monday to Sunday.
+          minItems: 7
+          maxItems: 7
+          items:
+            $ref: '#/components/schemas/OverviewWeekDay'
+        workoutsCompleted:
+          type: integer
+          format: int32
+          minimum: 0
+        workoutsScheduled:
+          type: integer
+          format: int32
+          minimum: 0
+          description: All workouts in the week, any status.
+        next:
+          oneOf:
+            - $ref: '#/components/schemas/OverviewNextWorkout'
+            - type: 'null'
+          description: The first PLANNED workout from the client's today on, in any week; null when none.
+    OverviewWeekDay:
+      type: object
+      required: [date, eatenKcal, targetKcal, workoutCompleted]
+      properties:
+        date:
+          type: string
+          format: date
+        eatenKcal:
+          type: [number, 'null']
+          description: Null for days after the client's today; 0 for past days with nothing eaten.
+        targetKcal:
+          type: [integer, 'null']
+          format: int32
+          description: The target in force on that day; null when none.
+        workoutCompleted:
+          type: boolean
+    OverviewNextWorkout:
+      type: object
+      required: [id, name, date]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        date:
+          type: string
+          format: date
+    OverviewWeight:
+      type: object
+      required: [kg, measuredOn, changeKg, comparedOn]
+      properties:
+        kg:
+          type: number
+        measuredOn:
+          type: string
+          format: date
+        changeKg:
+          type: [number, 'null']
+          description: Against the latest weigh-in at least 30 days before `measuredOn`; null when there is none.
+        comparedOn:
+          type: [string, 'null']
+          format: date
+          description: Date of the weigh-in `changeKg` compares against.
     Problem:
       type: object
       required: [type, title, status, code]
