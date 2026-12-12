@@ -1166,3 +1166,56 @@ Map<String, dynamic> clientOverviewJson({
     'weight': null,
   };
 }
+
+/// `GET /coach/dashboard`; the defaults are a coach with no clients yet.
+Map<String, dynamic> coachDashboardJson({
+  int active = 0,
+  int paused = 0,
+  int invited = 0,
+  int workoutsCompleted = 0,
+  int workoutsScheduled = 0,
+  int foodLogged = 0,
+  int foodWithTarget = 0,
+  List<Map<String, dynamic>> today = const [],
+  List<Map<String, dynamic>> attention = const [],
+}) => {
+  'clients': {'active': active, 'paused': paused, 'invited': invited},
+  'week': {
+    'workoutsCompleted': workoutsCompleted,
+    'workoutsScheduled': workoutsScheduled,
+  },
+  'foodToday': {'logged': foodLogged, 'withTarget': foodWithTarget},
+  'today': today,
+  'attention': attention,
+};
+
+/// One row of the dashboard's Today list.
+Map<String, dynamic> todayWorkoutJson({
+  String clientId = 'c1',
+  String clientName = 'Ana Pop',
+  Map<String, dynamic>? workout,
+}) => {
+  'clientId': clientId,
+  'clientName': clientName,
+  'workout': workout ?? clientWorkoutSummaryJson(),
+};
+
+/// One row of the dashboard's Needs attention list.
+Map<String, dynamic> attentionItemJson({
+  String kind = 'CLIENT',
+  String id = 'c1',
+  String name = 'Ana Pop',
+  List<Map<String, dynamic>>? reasons,
+}) => {
+  'kind': kind,
+  'id': id,
+  'name': name,
+  'reasons': reasons ?? [attentionReasonJson()],
+};
+
+Map<String, dynamic> attentionReasonJson({
+  String type = 'MISSED_WORKOUTS',
+  int? count = 2,
+  int? ofDays,
+  String? since,
+}) => {'type': type, 'count': count, 'ofDays': ofDays, 'since': since};

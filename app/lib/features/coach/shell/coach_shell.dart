@@ -15,8 +15,8 @@ import '../../../core/widgets/pending_email_banner.dart';
 /// Below this width the sidebar moves into a drawer.
 const coachSidebarBreakpoint = 840.0;
 
-/// Layout of every coach page: sidebar navigation (Clients, Workouts and Nutrition work
-/// for now; the other sections are shown disabled), the email-confirmation
+/// Layout of every coach page: sidebar navigation (Dashboard, Clients, Workouts
+/// and Nutrition work for now; Chat is shown disabled), the email-confirmation
 /// banner for an unverified coach, and [child].
 class CoachShell extends ConsumerWidget {
   const CoachShell({super.key, required this.location, required this.child});
@@ -124,6 +124,8 @@ class _Sidebar extends ConsumerWidget {
               _NavItem(
                 icon: Icons.space_dashboard_outlined,
                 label: l.navDashboard,
+                selected: location.startsWith(Routes.coachDashboard),
+                onTap: () => go(Routes.coachDashboard),
               ),
               _NavItem(
                 icon: Icons.people_outline,

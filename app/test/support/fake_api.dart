@@ -91,6 +91,10 @@ class FakeApi implements HttpClientAdapter {
         'totalPages': 0,
       });
     }
+    // A coach lands on the dashboard (no clients yet); tests that care
+    // register their own handler.
+    _handlers['GET /coach/dashboard'] = (_) =>
+        FakeResponse.json(200, coachDashboardJson());
   }
 
   /// Every request that had no handler, e.g. `GET /me`.

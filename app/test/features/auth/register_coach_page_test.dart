@@ -38,11 +38,11 @@ FakeApi _apiOk() {
       ),
     ),
   );
-  // A new coach lands on the (empty) client list.
+  // A new coach lands on the (empty) dashboard.
   api.on(
     'GET',
-    '/coach/clients',
-    (_) => FakeResponse.json(200, clientPageJson()),
+    '/coach/dashboard',
+    (_) => FakeResponse.json(200, coachDashboardJson()),
   );
   return api;
 }
@@ -154,13 +154,13 @@ void main() {
   });
 
   testWidgets(
-    'success with a PENDING coach lands on the client list with banner',
+    'success with a PENDING coach lands on the dashboard with banner',
     (t) async {
       await pumpApp(t, api: _apiOk(), initialLocation: '/register');
       await _fill(t);
       await _submit(t);
-      expect(currentLocation(t), '/coach/clients');
-      expect(find.text('No clients yet'), findsOneWidget);
+      expect(currentLocation(t), '/coach/dashboard');
+      expect(find.text('Add your first client'), findsOneWidget);
       expect(
         find.text('Confirm your email – we sent a link to ana@example.ro'),
         findsOneWidget,
