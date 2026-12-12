@@ -5,9 +5,12 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;
@@ -16,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -25,9 +29,14 @@ import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.InviteStatus;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
+import com.anafitlab.backend.nutrition.entity.Food;
+import com.anafitlab.backend.nutrition.entity.FoodSource;
+import com.anafitlab.backend.nutrition.repository.FoodRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
 import com.anafitlab.backend.support.TestFixtures;
+
+import tools.jackson.databind.ObjectMapper;
 
 /** GET /coach/dashboard: scope, per-client dates, tiles, Today, attention reasons and access. */
 class CoachDashboardTest extends IntegrationTestBase {
@@ -43,6 +52,12 @@ class CoachDashboardTest extends IntegrationTestBase {
 
 	@Autowired
 	JdbcTemplate jdbc;
+
+	@Autowired
+	FoodRepository foods;
+
+	@Autowired
+	ObjectMapper json;
 
 	@Autowired
 	MutableClock clock;
@@ -105,6 +120,66 @@ class CoachDashboardTest extends IntegrationTestBase {
 				INSERT INTO food_diary_entry (diary_id, meal_type, position, kind, name, quantity_g, kcal, protein_g,
 				carbs_g, fat_g, fibre_g, logged_at) VALUES (?, 'SNACK', 0, 'FOOD', 'Apple', 100.0, ?::numeric, 1.0, 2.0,
 				3.0, 0.5, '2026-12-09T08:00:00Z')""", diary, kcal);
+	}
+
+	/** A 2-day plan (Rice 150 g = 150 kcal and Oil 100 g = 900 kcal, the oil removed) assigned from the date. */
+	private String plan(AppUser client, String startDate) throws Exception {
+		Food rice = food("Rice", "100.0");
+		Food oil = food("Oil", "900.0");
+		String created = mockMvc
+			.perform(post("/api/v1/meal-plans").header(HttpHeaders.AUTHORIZATION, fixtures.bearer(coach))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"name\":\"Cut\",\"description\":null,\"cycleDays\":2}"))
+			.andExpect(status().isCreated())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		String template = json.readTree(created).get("id").asString();
+		for (int day = 0; day < 2; day++) {
+			mockMvc
+				.perform(put("/api/v1/meal-plans/" + template + "/days/" + day)
+					.header(HttpHeaders.AUTHORIZATION, fixtures.bearer(coach))
+					.contentType(MediaType.APPLICATION_JSON)
+					.content("{\"notes\":null,\"meals\":[{\"mealType\":\"LUNCH\",\"name\":\"Lunch\",\"items\":"
+							+ "[{\"kind\":\"FOOD\",\"foodId\":\"" + rice.getId() + "\",\"quantityG\":150},"
+							+ "{\"kind\":\"FOOD\",\"foodId\":\"" + oil.getId() + "\",\"quantityG\":100}]}]}"))
+				.andExpect(status().isOk());
+		}
+		String assigned = mockMvc
+			.perform(post("/api/v1/meal-plans/" + template + "/assign")
+				.header(HttpHeaders.AUTHORIZATION, fixtures.bearer(coach))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"clientId\":\"" + client.getId() + "\",\"startDate\":\"2026-12-09\",\"lengthDays\":2}"))
+			.andExpect(status().isCreated())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		String planId = json.readTree(assigned).get("id").asString();
+		// Assigning needs a start from today; move it back so day 0 can be in the past.
+		jdbc.update("UPDATE meal_plan SET start_date = ?::date WHERE id = ?::uuid", startDate, planId);
+		jdbc.update("""
+				UPDATE meal_item SET is_removed = true WHERE kcal >= 800 AND meal_id IN (
+				SELECT m.id FROM meal m JOIN meal_plan_day d ON d.id = m.meal_plan_day_id
+				WHERE d.meal_plan_id = ?::uuid)""", planId);
+		return planId;
+	}
+
+	private void tick(String planId, int dayIndex) {
+		jdbc.update("""
+				UPDATE meal SET eaten_at = '2026-12-09T10:00:00Z' WHERE meal_plan_day_id IN (
+				SELECT id FROM meal_plan_day WHERE meal_plan_id = ?::uuid AND day_index = ?)""", planId, dayIndex);
+	}
+
+	private Food food(String name, String kcal100g) {
+		Food f = new Food();
+		f.setOwnerId(coach.getId());
+		f.setSource(FoodSource.COACH);
+		f.setName(name);
+		f.setKcal100g(new BigDecimal(kcal100g));
+		f.setProtein100g(new BigDecimal("10.0"));
+		f.setCarbs100g(new BigDecimal("20.0"));
+		f.setFat100g(new BigDecimal("5.0"));
+		return foods.saveAndFlush(f);
 	}
 
 	// ---- scope
@@ -176,6 +251,56 @@ class CoachDashboardTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.attention[0].reasons[*].type", contains("NO_FOOD_LOGGED")))
 			.andExpect(jsonPath("$.foodToday.logged").value(0))
 			.andExpect(jsonPath("$.foodToday.withTarget").value(1));
+	}
+
+	@Test
+	void tickedMealsCountAsLoggedFood() throws Exception {
+		AppUser a = client("Ana");
+		workout(a, "Ahead", "2026-12-10", "PLANNED");
+		target(a, "2026-11-01", 2000);
+		// Day 0 (12-08) stays unticked; day 1 (12-09, today) is ticked, with a diary entry the same day.
+		String plan = plan(a, "2026-12-08");
+		tick(plan, 1);
+		eat(a, "2026-12-09", "50.0");
+		dashboard(coach).andExpect(status().isOk())
+			.andExpect(jsonPath("$.foodToday.logged").value(1))
+			.andExpect(jsonPath("$.foodToday.withTarget").value(1))
+			.andExpect(jsonPath("$.attention", empty()));
+	}
+
+	@Test
+	void offTargetUsesTickedItemsPlusEntriesWithoutRemovedItems() throws Exception {
+		AppUser a = client("Ana");
+		workout(a, "Ahead", "2026-12-10", "PLANNED");
+		target(a, "2026-11-01", 1000);
+		// 12-08: ticked rice 150 + entry 850 = 1000 (on target); the removed oil (900) must not count.
+		tick(plan(a, "2026-12-08"), 0);
+		eat(a, "2026-12-08", "850.0");
+		eat(a, "2026-12-07", "2000.0");
+		eat(a, "2026-12-06", "2000.0");
+		eat(a, "2026-12-09", "200.0");
+		dashboard(coach).andExpect(status().isOk())
+			.andExpect(jsonPath("$.attention[0].reasons[*].type", contains("OFF_TARGET")))
+			.andExpect(jsonPath("$.attention[0].reasons[0].count").value(1))
+			.andExpect(jsonPath("$.attention[0].reasons[0].ofDays").value(3));
+	}
+
+	@Test
+	void noFoodSinceStaysInsideClientsOwnWindow() throws Exception {
+		clock.set(Instant.parse("2026-12-09T11:30:00Z"));
+		AppUser auckland = client("Aka");
+		AppUser la = client("Lou");
+		jdbc.update("UPDATE app_user SET timezone = 'Pacific/Auckland' WHERE id = ?", auckland.getId());
+		jdbc.update("UPDATE app_user SET timezone = 'America/Los_Angeles' WHERE id = ?", la.getId());
+		workout(auckland, "Ahead", "2026-12-10", "PLANNED");
+		target(auckland, "2026-11-01", 2000);
+		// Auckland's today is 12-10, so its window starts 11-26; 11-25 is inside LA's window only.
+		eat(auckland, "2026-11-25", "1800.0");
+		dashboard(coach).andExpect(status().isOk())
+			.andExpect(jsonPath("$.attention[?(@.id == '" + auckland.getId() + "')].reasons[0].type",
+					contains("NO_FOOD_LOGGED")))
+			.andExpect(jsonPath("$.attention[?(@.id == '" + auckland.getId() + "')].reasons[0].since",
+					contains(nullValue())));
 	}
 
 	@Test

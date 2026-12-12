@@ -130,7 +130,15 @@ public class CoachDashboardService {
 								row.workout())));
 					}
 				}
-				ClientFacts facts = new ClientFacts(day, planned, eaten.getOrDefault(c.id(), Map.of()),
+				// The window is shared by all clients; keep only this client's own [today - 14, today].
+				LocalDate earliest = day.minusDays(AttentionRules.MISSED_DAYS);
+				Map<LocalDate, BigDecimal> ownEaten = new HashMap<>();
+				eaten.getOrDefault(c.id(), Map.of()).forEach((date, kcal) -> {
+					if (!date.isBefore(earliest) && !date.isAfter(day)) {
+						ownEaten.put(date, kcal);
+					}
+				});
+				ClientFacts facts = new ClientFacts(day, planned, ownEaten,
 						targetsByClient.getOrDefault(c.id(), List.of()));
 				if (facts.targetOn(day) != null) {
 					withTarget++;
