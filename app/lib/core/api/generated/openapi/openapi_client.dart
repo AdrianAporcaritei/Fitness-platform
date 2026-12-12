@@ -29,6 +29,7 @@ import '../models/client_workout_response.dart';
 import '../models/client_workout_set_response.dart';
 import '../models/close_goal_request.dart';
 import '../models/coach_client_response.dart';
+import '../models/coach_dashboard.dart';
 import '../models/coach_link_request.dart';
 import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
@@ -495,6 +496,12 @@ abstract class OpenapiClient {
     @Path('id') required String id,
     @Path('week') required int week,
   });
+
+  /// The coach's home across all their clients (who needs attention, totals, today's workouts).
+  ///
+  /// Read-only aggregate of the calling coach's own clients (ACTIVE or PAUSED) and PENDING invitations; ENDED clients appear nowhere. PAUSED clients count only in `clients.paused`. Every date is the client's own today (client time zone, UTC when unknown or invalid) and the week is Monday to Sunday of that day. Only workouts the coach created for the client count. `attention` lists the ACTIVE clients with at least one reason, then the expired invitations. Reasons: MISSED_WORKOUTS (a PLANNED workout in the last 14 days), NO_FOOD_LOGGED (a target is in force and no food logged on the last 3 days), OFF_TARGET (over the last 7 days before today, at least 3 days with food and a target, fewer than half within 10 percent of the target), NOTHING_SCHEDULED (no PLANNED workout in the next 7 days, today included) and INVITATION_EXPIRED. Clients are sorted by number of reasons (more first), then oldest `since`, then name; invitations by expiry, oldest first. `today` holds the coach's workouts dated on each ACTIVE client's today, by start time (untimed last), then client name. Available to coaches whose email is not yet verified.
+  @GET('/coach/dashboard')
+  Future<CoachDashboard> getCoachDashboard();
 
   /// Scheduled workouts of the coach's clients in a date range.
   ///

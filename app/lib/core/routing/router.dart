@@ -16,6 +16,7 @@ import '../../features/client_profile/client_own_profile_page.dart';
 import '../../features/client_profile/client_profile_page.dart';
 import '../../features/coach/clients/clients_page.dart';
 import '../../features/coach/clients/client_list_query.dart';
+import '../../features/coach/dashboard/coach_dashboard_page.dart';
 import '../../features/coach/shell/coach_shell.dart';
 import '../../features/coach/workouts/calendar/calendar_dates.dart';
 import '../../features/coach/workouts/calendar/calendar_page.dart';
@@ -68,6 +69,7 @@ abstract final class Routes {
   static const myFoods = '/meals/foods';
   static String workout(String id) => '$workouts/$id';
   static const workoutsHistory = '/workouts?tab=history';
+  static const coachDashboard = '/coach/dashboard';
   static const coachClients = '/coach/clients';
   static const coachWorkouts = '/coach/workouts';
   static const coachWorkoutLibrary = '/coach/workouts/library';
@@ -81,18 +83,20 @@ abstract final class Routes {
 
   /// A booked workout; [back] is the calendar view to return to.
   /// [planId] is the client plan it was opened from, if any; [clientId] the
-  /// client page (back returns there).
+  /// client page (back returns there); [fromDashboard] the dashboard.
   static String coachBooking(
     String id, {
     Uri? back,
     String? planId,
     String? clientId,
+    bool fromDashboard = false,
   }) {
     final base = '$coachCalendar/$id';
     final parts = [
       if (back != null && back.query.isNotEmpty) back.query,
       if (planId != null) 'plan=${Uri.encodeQueryComponent(planId)}',
       if (clientId != null) 'clientPage=${Uri.encodeQueryComponent(clientId)}',
+      if (fromDashboard) 'from=dashboard',
     ];
     return parts.isEmpty ? base : '$base?${parts.join('&')}';
   }
@@ -134,6 +138,7 @@ const _signedInOnly = {
   Routes.progress,
   Routes.meals,
   Routes.myFoods,
+  Routes.coachDashboard,
   Routes.coachClients,
   Routes.coachWorkouts,
   Routes.coachNutrition,
@@ -155,6 +160,7 @@ const _known = {
   Routes.progress,
   Routes.meals,
   Routes.myFoods,
+  Routes.coachDashboard,
   Routes.coachClients,
   Routes.coachWorkouts,
   Routes.coachNutrition,
@@ -249,7 +255,7 @@ String? authRedirect(AuthState auth, Uri uri) {
     // Coaches work in the coach area; everyone else stays out of it.
     final isCoach = auth.user.role == UserResponseRole.coach;
     if (isCoach && (path == Routes.home || path == Routes.profile)) {
-      return Routes.coachClients;
+      return Routes.coachDashboard;
     }
     if (auth.user.role == UserResponseRole.admin && path == Routes.profile) {
       return Routes.home;
@@ -262,7 +268,7 @@ String? authRedirect(AuthState auth, Uri uri) {
             path == Routes.meals ||
             path == Routes.myFoods ||
             isWorkoutDetail)) {
-      return isCoach ? Routes.coachClients : Routes.home;
+      return isCoach ? Routes.coachDashboard : Routes.home;
     }
   }
   return null;
@@ -375,6 +381,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             CoachShell(location: s.uri.path, child: child),
         routes: [
           GoRoute(
+            path: Routes.coachDashboard,
+            builder: (_, _) => const CoachDashboardPage(),
+          ),
+          GoRoute(
             path: Routes.coachClients,
             builder: (_, s) =>
                 ClientsPage(query: ClientListQuery.fromUri(s.uri)),
@@ -463,9 +473,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '${Routes.coachCalendar}/:id',
             onExit: (context, _) => confirmLeave(context),
             builder: (_, s) {
-              // Opened from a client plan or a client page: back is that.
+              // Opened from a client plan, a client page or the dashboard:
+              // back is that.
               final plan = s.uri.queryParameters['plan'];
               final client = s.uri.queryParameters['clientPage'];
+              final fromDashboard =
+                  s.uri.queryParameters['from'] == 'dashboard';
               return WorkoutEditorPage(
                 target: BookingTarget(
                   s.pathParameters['id']!,
@@ -473,6 +486,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ? Uri.parse(Routes.coachPlan(plan))
                       : client != null
                       ? Uri.parse(Routes.coachClient(client))
+                      : fromDashboard
+                      ? Uri.parse(Routes.coachDashboard)
                       : CalendarQuery.fromUri(
                           s.uri,
                           dateOnly(ref.read(nowProvider)()),

@@ -25,11 +25,15 @@ public class ClientToday {
 	}
 
 	public LocalDate of(UUID clientId) {
-		return clock.instant().atZone(zone(clientId)).toLocalDate();
+		return ofZone(users.findById(clientId).map(AppUser::getTimezone).orElse(null));
 	}
 
-	private ZoneId zone(UUID clientId) {
-		String timezone = users.findById(clientId).map(AppUser::getTimezone).orElse(null);
+	/** Today in the given time zone name; UTC when null or not a valid zone. */
+	public LocalDate ofZone(String timezone) {
+		return clock.instant().atZone(zone(timezone)).toLocalDate();
+	}
+
+	private static ZoneId zone(String timezone) {
 		if (timezone == null) {
 			return ZoneOffset.UTC;
 		}

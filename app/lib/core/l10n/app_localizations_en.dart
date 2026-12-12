@@ -2859,4 +2859,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overviewNextWeek => 'Next week';
+
+  @override
+  String get dashboardTitle => 'Dashboard';
+
+  @override
+  String get dashboardRefresh => 'Refresh';
+
+  @override
+  String get dashboardClientsTile => 'Clients';
+
+  @override
+  String dashboardClientsActive(int count) {
+    return '$count active';
+  }
+
+  @override
+  String dashboardClientsPaused(int count) {
+    return '$count paused';
+  }
+
+  @override
+  String dashboardClientsInvited(int count) {
+    return '$count invited';
+  }
+
+  @override
+  String get dashboardInvitationUnnamed => 'Invitation';
+
+  @override
+  String get dashboardWorkoutsTile => 'Workouts this week';
+
+  @override
+  String dashboardOfTotal(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get dashboardFoodTile => 'Food logged today';
+
+  @override
+  String get dashboardAttentionTile => 'Need attention';
+
+  @override
+  String get dashboardNeedsAttention => 'Needs attention';
+
+  @override
+  String get dashboardToday => 'Today';
+
+  @override
+  String get dashboardAllClear => 'Everyone\'s on track';
+
+  @override
+  String get dashboardEmptyTitle => 'Add your first client';
+
+  @override
+  String get dashboardEmptyAction => 'Go to clients';
+
+  @override
+  String dashboardReasonMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missed workouts',
+      one: '1 missed workout',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardReasonNoFood(int days) {
+    return 'No food logged for $days+ days';
+  }
+
+  @override
+  String dashboardReasonOffTarget(int count, int days) {
+    return 'On target $count of $days days';
+  }
+
+  @override
+  String get dashboardReasonNothingScheduled => 'Nothing scheduled this week';
+
+  @override
+  String get dashboardReasonInvitationExpired => 'Invitation expired';
+
+  @override
+  String get dashboardStatusToDo => 'To do';
 }

@@ -2177,6 +2177,34 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /coach/dashboard:
+    get:
+      operationId: getCoachDashboard
+      summary: The coach's home across all their clients (who needs attention, totals, today's workouts).
+      description: >-
+        Read-only aggregate of the calling coach's own clients (ACTIVE or PAUSED) and PENDING invitations; ENDED clients appear nowhere. PAUSED clients count only in `clients.paused`. Every date is the client's own today (client time zone, UTC when unknown or invalid) and the week is Monday to Sunday of that day. Only workouts the coach created for the client count. `attention` lists the ACTIVE clients with at least one reason, then the expired invitations. Reasons: MISSED_WORKOUTS (a PLANNED workout in the last 14 days), NO_FOOD_LOGGED (a target is in force and no food logged on the last 3 days), OFF_TARGET (over the last 7 days before today, at least 3 days with food and a target, fewer than half within 10 percent of the target), NOTHING_SCHEDULED (no PLANNED workout in the next 7 days, today included) and INVITATION_EXPIRED. Clients are sorted by number of reasons (more first), then oldest `since`, then name; invitations by expiry, oldest first. `today` holds the coach's workouts dated on each ACTIVE client's today, by start time (untimed last), then client name. Available to coaches whose email is not yet verified.
+      tags: [dashboard]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The dashboard.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoachDashboard'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Not a coach (FORBIDDEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /coach/calendar:
     get:
       operationId: listCalendar
@@ -8988,6 +9016,108 @@ components:
           description: Only dates with a diary row or a ticked meal, ascending.
           items:
             $ref: '#/components/schemas/DiaryDaySummary'
+    CoachDashboard:
+      type: object
+      required: [clients, week, foodToday, today, attention]
+      properties:
+        clients:
+          $ref: '#/components/schemas/DashboardClients'
+        week:
+          $ref: '#/components/schemas/DashboardWeek'
+        foodToday:
+          $ref: '#/components/schemas/DashboardFoodToday'
+        today:
+          type: array
+          description: The coach's workouts dated on each ACTIVE client's today, any status. By start time (untimed last), then client name, then creation order.
+          items:
+            $ref: '#/components/schemas/TodayWorkout'
+        attention:
+          type: array
+          description: Items that need the coach, already sorted. Clients first, then invitations.
+          items:
+            $ref: '#/components/schemas/AttentionItem'
+    DashboardClients:
+      type: object
+      required: [active, paused, invited]
+      properties:
+        active:
+          type: integer
+        paused:
+          type: integer
+        invited:
+          type: integer
+          description: All PENDING invitations of the coach, expired ones included.
+    DashboardWeek:
+      type: object
+      required: [workoutsCompleted, workoutsScheduled]
+      description: Across ACTIVE clients, each client's own Monday to Sunday week.
+      properties:
+        workoutsCompleted:
+          type: integer
+          description: COMPLETED workouts among the scheduled ones.
+        workoutsScheduled:
+          type: integer
+          description: All the coach's workouts dated in the week, any status.
+    DashboardFoodToday:
+      type: object
+      required: [logged, withTarget]
+      properties:
+        logged:
+          type: integer
+          description: ACTIVE clients with a target today who logged food today.
+        withTarget:
+          type: integer
+          description: ACTIVE clients with a nutrition target in force today.
+    TodayWorkout:
+      type: object
+      required: [clientId, clientName, workout]
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        clientName:
+          type: string
+        workout:
+          $ref: '#/components/schemas/ClientWorkoutSummary'
+    AttentionItemKind:
+      type: string
+      enum: [CLIENT, INVITATION]
+    AttentionReasonType:
+      type: string
+      enum: [MISSED_WORKOUTS, NO_FOOD_LOGGED, OFF_TARGET, NOTHING_SCHEDULED, INVITATION_EXPIRED]
+    AttentionItem:
+      type: object
+      required: [kind, id, name, reasons]
+      properties:
+        kind:
+          $ref: '#/components/schemas/AttentionItemKind'
+        id:
+          type: string
+          format: uuid
+          description: The client's user id, or the invitation id.
+        name:
+          type: string
+          description: The client's full name; for an invitation its label, else the email.
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttentionReason'
+    AttentionReason:
+      type: object
+      required: [type, count, ofDays, since]
+      properties:
+        type:
+          $ref: '#/components/schemas/AttentionReasonType'
+        count:
+          type: [integer, 'null']
+          description: MISSED_WORKOUTS the number of missed workouts; NO_FOOD_LOGGED the days without food (3); OFF_TARGET the on-target days. Null otherwise.
+        ofDays:
+          type: [integer, 'null']
+          description: OFF_TARGET only, the days counted. Null otherwise.
+        since:
+          type: [string, 'null']
+          format: date
+          description: MISSED_WORKOUTS the earliest missed date; NO_FOOD_LOGGED the last day with food logged in the last 14 days (null when none); INVITATION_EXPIRED the expiry date (UTC). Null otherwise.
     ClientOverview:
       type: object
       required: [date, today, weekStart, canAct, inProgress, day, week, weight]

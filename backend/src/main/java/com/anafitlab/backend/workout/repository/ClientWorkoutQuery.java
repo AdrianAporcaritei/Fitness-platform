@@ -28,7 +28,7 @@ import com.anafitlab.backend.workout.util.BookingTimes;
 @Repository
 public class ClientWorkoutQuery {
 
-	private static final String SELECT = "SELECT w.id, w.name, w.scheduled_date, w.start_time, w.duration_minutes,"
+	private static final String SELECT = "SELECT w.client_id, w.id, w.name, w.scheduled_date, w.start_time, w.duration_minutes,"
 			+ " w.status, p.name AS plan_name, w.perceived_exertion, f.rating,"
 			+ " (SELECT count(*) FROM workout_exercise we WHERE we.workout_id = w.id) AS exercise_count,"
 			+ " (SELECT count(*) FROM workout_set s JOIN workout_exercise we ON we.id = s.workout_exercise_id"
@@ -100,6 +100,26 @@ public class ClientWorkoutQuery {
 				+ BY_DAY + " LIMIT 1",
 				new MapSqlParameterSource("clientId", clientId).addValue("coachId", coachId).addValue("today", today),
 				mapper(today)).stream().findFirst();
+	}
+
+	/**
+	 * This coach's workouts of the given clients dated from {@code from} to {@code to} inclusive, every status, in day
+	 * order. Each summary's {@code missed} flag uses its own client's today.
+	 */
+	public List<ClientWorkoutRow> ofClients(Collection<UUID> clientIds, UUID coachId, LocalDate from, LocalDate to,
+			Map<UUID, LocalDate> todayByClient) {
+		if (clientIds.isEmpty()) {
+			return List.of();
+		}
+		return jdbc.query(SELECT + " WHERE w.client_id IN (:clientIds) AND w.coach_id = :coachId"
+				+ " AND w.scheduled_date BETWEEN :from AND :to" + BY_DAY,
+				new MapSqlParameterSource("clientIds", clientIds).addValue("coachId", coachId)
+					.addValue("from", from)
+					.addValue("to", to),
+				(rs, n) -> {
+					UUID clientId = rs.getObject("client_id", UUID.class);
+					return new ClientWorkoutRow(clientId, mapper(todayByClient.get(clientId)).mapRow(rs, n));
+				});
 	}
 
 	private static String ofCoach(UUID coachId) {

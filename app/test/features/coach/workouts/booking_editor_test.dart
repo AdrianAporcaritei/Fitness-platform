@@ -660,6 +660,14 @@ void main() {
       expect(currentLocation(t), '/coach/clients/c1');
     });
 
+    testWidgets('opened from the dashboard, Back returns to the dashboard', (
+      t,
+    ) async {
+      await _pump(t, location: '/coach/workouts/calendar/b1?from=dashboard');
+      await _back(t);
+      expect(currentLocation(t), '/coach/dashboard');
+    });
+
     testWidgets('opened from a plan, Save then Back returns to the plan', (
       t,
     ) async {

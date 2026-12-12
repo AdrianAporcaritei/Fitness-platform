@@ -5173,6 +5173,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next week'**
   String get overviewNextWeek;
+
+  /// No description provided for @dashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboardTitle;
+
+  /// No description provided for @dashboardRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get dashboardRefresh;
+
+  /// No description provided for @dashboardClientsTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get dashboardClientsTile;
+
+  /// No description provided for @dashboardClientsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String dashboardClientsActive(int count);
+
+  /// No description provided for @dashboardClientsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} paused'**
+  String dashboardClientsPaused(int count);
+
+  /// No description provided for @dashboardClientsInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} invited'**
+  String dashboardClientsInvited(int count);
+
+  /// No description provided for @dashboardInvitationUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation'**
+  String get dashboardInvitationUnnamed;
+
+  /// No description provided for @dashboardWorkoutsTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts this week'**
+  String get dashboardWorkoutsTile;
+
+  /// No description provided for @dashboardOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String dashboardOfTotal(int done, int total);
+
+  /// No description provided for @dashboardFoodTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Food logged today'**
+  String get dashboardFoodTile;
+
+  /// No description provided for @dashboardAttentionTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Need attention'**
+  String get dashboardAttentionTile;
+
+  /// No description provided for @dashboardNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get dashboardNeedsAttention;
+
+  /// No description provided for @dashboardToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dashboardToday;
+
+  /// No description provided for @dashboardAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone\'s on track'**
+  String get dashboardAllClear;
+
+  /// No description provided for @dashboardEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first client'**
+  String get dashboardEmptyTitle;
+
+  /// No description provided for @dashboardEmptyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to clients'**
+  String get dashboardEmptyAction;
+
+  /// No description provided for @dashboardReasonMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 missed workout} other{{count} missed workouts}}'**
+  String dashboardReasonMissed(int count);
+
+  /// No description provided for @dashboardReasonNoFood.
+  ///
+  /// In en, this message translates to:
+  /// **'No food logged for {days}+ days'**
+  String dashboardReasonNoFood(int days);
+
+  /// No description provided for @dashboardReasonOffTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'On target {count} of {days} days'**
+  String dashboardReasonOffTarget(int count, int days);
+
+  /// No description provided for @dashboardReasonNothingScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled this week'**
+  String get dashboardReasonNothingScheduled;
+
+  /// No description provided for @dashboardReasonInvitationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation expired'**
+  String get dashboardReasonInvitationExpired;
+
+  /// No description provided for @dashboardStatusToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get dashboardStatusToDo;
 }
 
 class _AppLocalizationsDelegate

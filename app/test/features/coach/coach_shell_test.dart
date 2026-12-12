@@ -9,24 +9,21 @@ import '../../support/widget_harness.dart';
 import 'coach_test_support.dart';
 
 void main() {
-  testWidgets(
-    'sidebar: Clients and Workouts are active, the rest are coming soon',
-    (t) async {
-      await pumpCoach(t);
-      for (final label in [
-        'Dashboard',
-        'Clients',
-        'Workouts',
-        'Nutrition',
-        'Chat',
-      ]) {
-        expect(find.text(label), findsWidgets, reason: label);
-      }
-      expect(find.text('Coming soon'), findsNWidgets(2));
+  testWidgets('sidebar: only Chat is coming soon', (t) async {
+    await pumpCoach(t);
+    for (final label in [
+      'Dashboard',
+      'Clients',
+      'Workouts',
+      'Nutrition',
+      'Chat',
+    ]) {
+      expect(find.text(label), findsWidgets, reason: label);
+    }
+    expect(find.text('Coming soon'), findsOneWidget);
 
-      expect(find.byType(Drawer), findsNothing);
-    },
-  );
+    expect(find.byType(Drawer), findsNothing);
+  });
 
   testWidgets('Workouts opens the workout library', (t) async {
     await pumpCoach(t);
@@ -40,6 +37,22 @@ void main() {
     expect(label.style?.fontWeight, FontWeight.w600);
     final clients = t.widget<Text>(find.text('Clients'));
     // Unselected items use the bodyMedium role (no 14 px medium role).
+    expect(clients.style?.fontWeight, FontWeight.w400);
+  });
+
+  testWidgets('dashboardItemNavigatesAndIsSelected', (t) async {
+    await pumpCoach(t);
+    expect(
+      t.widget<Text>(find.text('Dashboard')).style?.fontWeight,
+      FontWeight.w400,
+    );
+    await t.tap(find.text('Dashboard'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/dashboard');
+    // The sidebar item comes first; the page title is the second.
+    final label = t.widget<Text>(find.text('Dashboard').first);
+    expect(label.style?.fontWeight, FontWeight.w600);
+    final clients = t.widget<Text>(find.text('Clients'));
     expect(clients.style?.fontWeight, FontWeight.w400);
   });
 

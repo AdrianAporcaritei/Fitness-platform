@@ -4,6 +4,9 @@ import 'package:ana_fit_lab/core/auth/auth_controller.dart';
 import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:ana_fit_lab/core/routing/router.dart';
 import 'package:ana_fit_lab/features/coach/clients/clients_page.dart';
+import 'package:ana_fit_lab/features/coach/dashboard/coach_dashboard_page.dart';
+import 'package:ana_fit_lab/features/coach/workouts/library/editor_target.dart';
+import 'package:ana_fit_lab/features/coach/workouts/library/workout_editor_page.dart';
 import 'package:ana_fit_lab/features/auth/login/login_page.dart';
 import 'package:ana_fit_lab/features/client/client_shell.dart';
 import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
@@ -324,7 +327,7 @@ void main() {
         await _pumpSignedIn(t, '/workouts', role: role);
         expect(
           currentLocation(t),
-          role == 'COACH' ? '/coach/clients' : '/home',
+          role == 'COACH' ? '/coach/dashboard' : '/home',
         );
       });
 
@@ -332,14 +335,14 @@ void main() {
         await _pumpSignedIn(t, '/workouts/w1', role: role);
         expect(
           currentLocation(t),
-          role == 'COACH' ? '/coach/clients' : '/home',
+          role == 'COACH' ? '/coach/dashboard' : '/home',
         );
       });
     }
 
     testWidgets('coachCannotOpenClientProgressRoute', (t) async {
       await _pumpSignedIn(t, '/progress', role: 'COACH');
-      expect(currentLocation(t), '/coach/clients');
+      expect(currentLocation(t), '/coach/dashboard');
     });
 
     testWidgets('signedOutWorkoutsGoesToLogin', (t) async {
@@ -355,12 +358,46 @@ void main() {
 
   group('coach area', () {
     for (final path in ['/', '/home', '/login']) {
-      testWidgets('coach signed in at $path -> /coach/clients', (t) async {
+      testWidgets('coach signed in at $path -> /coach/dashboard', (t) async {
         await _pumpSignedIn(t, path, role: 'COACH');
-        expect(currentLocation(t), '/coach/clients');
-        expect(find.byType(ClientsPage), findsOneWidget);
+        expect(currentLocation(t), '/coach/dashboard');
+        expect(find.byType(CoachDashboardPage), findsOneWidget);
       });
     }
+
+    testWidgets('coach can open the clients list directly', (t) async {
+      await _pumpSignedIn(t, '/coach/clients', role: 'COACH');
+      expect(currentLocation(t), '/coach/clients');
+      expect(find.byType(ClientsPage), findsOneWidget);
+    });
+
+    testWidgets('signed out at /coach/dashboard -> login with from', (t) async {
+      await pumpApp(t, initialLocation: '/coach/dashboard');
+      expect(currentLocation(t), '/login?from=%2Fcoach%2Fdashboard');
+    });
+
+    testWidgets('bookingFromDashboardBackReturnsToDashboard', (t) async {
+      final location = Routes.coachBooking('w1', fromDashboard: true);
+      expect(location, '/coach/workouts/calendar/w1?from=dashboard');
+      await _pumpSignedIn(
+        t,
+        location,
+        role: 'COACH',
+        setup: (api) => api.on(
+          'GET',
+          '/coach/scheduled-workouts/w1',
+          (_) => FakeResponse.json(200, scheduledWorkoutJson(id: 'w1')),
+        ),
+      );
+      expect(currentLocation(t), location);
+      final editor = t.widget<WorkoutEditorPage>(
+        find.byType(WorkoutEditorPage),
+      );
+      expect(
+        (editor.target as BookingTarget).back,
+        Uri.parse('/coach/dashboard'),
+      );
+    });
 
     testWidgets('coach deep link keeps the list query', (t) async {
       await _pumpSignedIn(t, '/coach/clients?status=invited', role: 'COACH');
@@ -418,7 +455,7 @@ void main() {
 
     testWidgets('unknown paths under plans go to the start', (t) async {
       await _pumpSignedIn(t, '/coach/workouts/plans/x/y', role: 'COACH');
-      expect(currentLocation(t), '/coach/clients');
+      expect(currentLocation(t), '/coach/dashboard');
     });
 
     testWidgets('clients are kept out of workout routes', (t) async {
@@ -428,7 +465,7 @@ void main() {
 
     testWidgets('unknown paths under the library go to the start', (t) async {
       await _pumpSignedIn(t, '/coach/workouts/library/a/b', role: 'COACH');
-      expect(currentLocation(t), '/coach/clients');
+      expect(currentLocation(t), '/coach/dashboard');
     });
 
     testWidgets('signed-out deep link to an exercise asks for login', (
@@ -468,7 +505,7 @@ void main() {
 
     testWidgets('unknown paths under exercises go to the start', (t) async {
       await _pumpSignedIn(t, '/coach/workouts/exercises/a/b', role: 'COACH');
-      expect(currentLocation(t), '/coach/clients');
+      expect(currentLocation(t), '/coach/dashboard');
     });
 
     for (final role in ['CLIENT', 'ADMIN']) {
@@ -476,6 +513,12 @@ void main() {
         final api = await _pumpSignedIn(t, '/coach/clients', role: role);
         expect(currentLocation(t), '/home');
         expect(api.count('GET', '/coach/clients'), 0);
+      });
+
+      testWidgets('$role at /coach/dashboard -> /home', (t) async {
+        final api = await _pumpSignedIn(t, '/coach/dashboard', role: role);
+        expect(currentLocation(t), '/home');
+        expect(api.count('GET', '/coach/dashboard'), 0);
       });
     }
 
@@ -553,9 +596,9 @@ void main() {
   });
 
   group('own profile', () {
-    testWidgets('coach at /profile -> /coach/clients', (t) async {
+    testWidgets('coach at /profile -> /coach/dashboard', (t) async {
       await _pumpSignedIn(t, '/profile', role: 'COACH');
-      expect(currentLocation(t), '/coach/clients');
+      expect(currentLocation(t), '/coach/dashboard');
     });
 
     testWidgets('admin at /profile -> /home', (t) async {
