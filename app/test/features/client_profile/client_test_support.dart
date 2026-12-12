@@ -22,6 +22,11 @@ void clientRoutes(
 }) {
   api.on(
     'GET',
+    '/clients/c1/overview',
+    (_) => FakeResponse.json(200, clientOverviewJson(workouts: [])),
+  );
+  api.on(
+    'GET',
     '/clients/c1/nutrition-targets',
     (_) => FakeResponse.json(200, targets),
   );
@@ -79,7 +84,8 @@ Future<FakeApi> openClient(
 }) => pumpCoach(
   t,
   location: '/coach/clients/c1',
-  size: size,
+  // Tall, so the sections below the overview card stay on screen.
+  size: size ?? const Size(800, 3000),
   locale: locale,
   setup: (api) {
     clientRoutes(

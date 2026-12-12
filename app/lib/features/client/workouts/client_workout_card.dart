@@ -10,13 +10,16 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/ui/status_badge.dart';
 
 /// A workout in the client's lists: name, date or time, plan, exercise count,
-/// status, effort and stars. Tapping opens the workout; [actions] sit below.
+/// status, effort and stars. Tapping opens the workout (or runs [onTap]);
+/// [extra] sits under the summary and [actions] below.
 class ClientWorkoutCard extends StatelessWidget {
   const ClientWorkoutCard({
     super.key,
     required this.workout,
     this.actions = const [],
     this.showDate = true,
+    this.onTap,
+    this.extra,
   });
 
   final ClientWorkoutSummary workout;
@@ -24,6 +27,12 @@ class ClientWorkoutCard extends StatelessWidget {
 
   /// Home's Today cards leave the date out and show only the time.
   final bool showDate;
+
+  /// Replaces opening the client's workout page, e.g. the coach's booking.
+  final VoidCallback? onTap;
+
+  /// Extra content under the summary, e.g. the overview's exercise lines.
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +58,7 @@ class ClientWorkoutCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: radius,
-        onTap: () => context.go(Routes.workout(workout.id)),
+        onTap: onTap ?? () => context.go(Routes.workout(workout.id)),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -79,6 +88,7 @@ class ClientWorkoutCard extends StatelessWidget {
                 details,
                 style: Theme.of(context).textTheme.bodyMedium?.muted,
               ),
+              if (extra != null) ...[const SizedBox(height: 8), extra!],
               if (workout.perceivedExertion != null || workout.rating != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),

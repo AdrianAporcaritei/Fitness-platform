@@ -111,6 +111,7 @@ void main() {
         profile: clientProfileJson(),
         size: const Size(390, 844),
       );
+      await t.scrollUntilVisible(find.text('Moderately active'), 300);
       expect(find.text('Moderately active'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
@@ -362,6 +363,7 @@ void main() {
 
     testWidgets('form fits a phone', (t) async {
       await openClient(t, size: const Size(390, 844));
+      await t.scrollUntilVisible(find.text('Complete profile'), 300);
       await t.tap(find.text('Complete profile'));
       await t.pumpAndSettle();
       expect(find.text('BMR formula'), findsOneWidget);

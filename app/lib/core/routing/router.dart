@@ -80,12 +80,19 @@ abstract final class Routes {
   static const coachCalendar = '/coach/workouts/calendar';
 
   /// A booked workout; [back] is the calendar view to return to.
-  /// [planId] is the client plan it was opened from, if any.
-  static String coachBooking(String id, {Uri? back, String? planId}) {
+  /// [planId] is the client plan it was opened from, if any; [clientId] the
+  /// client page (back returns there).
+  static String coachBooking(
+    String id, {
+    Uri? back,
+    String? planId,
+    String? clientId,
+  }) {
     final base = '$coachCalendar/$id';
     final parts = [
       if (back != null && back.query.isNotEmpty) back.query,
       if (planId != null) 'plan=${Uri.encodeQueryComponent(planId)}',
+      if (clientId != null) 'clientPage=${Uri.encodeQueryComponent(clientId)}',
     ];
     return parts.isEmpty ? base : '$base?${parts.join('&')}';
   }
@@ -456,13 +463,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '${Routes.coachCalendar}/:id',
             onExit: (context, _) => confirmLeave(context),
             builder: (_, s) {
-              // Opened from a client plan: back is that plan.
+              // Opened from a client plan or a client page: back is that.
               final plan = s.uri.queryParameters['plan'];
+              final client = s.uri.queryParameters['clientPage'];
               return WorkoutEditorPage(
                 target: BookingTarget(
                   s.pathParameters['id']!,
                   plan != null
                       ? Uri.parse(Routes.coachPlan(plan))
+                      : client != null
+                      ? Uri.parse(Routes.coachClient(client))
                       : CalendarQuery.fromUri(
                           s.uri,
                           dateOnly(ref.read(nowProvider)()),

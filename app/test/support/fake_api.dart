@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fixtures.dart';
+
 typedef FakeHandler = FutureOr<FakeResponse> Function(RequestOptions r);
 
 class FakeResponse {
@@ -75,6 +77,10 @@ class FakeApi implements HttpClientAdapter {
       'missed': <Object>[],
       'canAct': true,
     });
+    // ... and the overview of the client's own id (nothing planned).
+    _handlers['GET /clients/11111111-1111-1111-1111-111111111111/overview'] = (
+      _,
+    ) => FakeResponse.json(200, clientOverviewJson(workouts: []));
     // ... and /workouts its (empty) lists.
     for (final list in ['upcoming', 'history']) {
       _handlers['GET /me/workouts/$list'] = (_) => FakeResponse.json(200, {

@@ -21,6 +21,7 @@ import 'finish_dialog.dart';
 import 'rate_dialog.dart';
 import 'set_log_row.dart';
 import 'skip_dialog.dart';
+import '../../overview/overview_repository.dart';
 
 /// One of the client's workouts, by status: PLANNED is a preview (Start and
 /// Skip when allowed), IN_PROGRESS the logging view, COMPLETED / SKIPPED the
@@ -51,6 +52,7 @@ class _ClientWorkoutPageState extends ConsumerState<ClientWorkoutPage> {
 
   void _invalidateLists() => ref
     ..invalidate(clientTodayProvider)
+    ..invalidate(overviewProvider)
     ..invalidate(clientUpcomingProvider)
     ..invalidate(clientHistoryProvider);
 
@@ -87,7 +89,9 @@ class _ClientWorkoutPageState extends ConsumerState<ClientWorkoutPage> {
       final base =
           _workout ?? ref.read(clientWorkoutProvider(widget.id)).requireValue;
       setState(() => _workout = _withSet(base, saved));
-      ref.invalidate(clientTodayProvider);
+      ref
+        ..invalidate(clientTodayProvider)
+        ..invalidate(overviewProvider);
       return true;
     } on ApiError catch (e) {
       if (mounted) _showError(e);

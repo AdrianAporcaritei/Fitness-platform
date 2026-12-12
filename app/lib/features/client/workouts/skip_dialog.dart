@@ -6,6 +6,7 @@ import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/ui/app_snack.dart';
 import '../client_workouts_repository.dart';
+import '../../overview/overview_repository.dart';
 
 /// Asks for an optional reason, then skips the workout. Returns true when it
 /// was skipped; a failure shows a snackbar and returns false.
@@ -31,6 +32,7 @@ Future<bool> showSkipDialog(
   }
   ref
     ..invalidate(clientTodayProvider)
+    ..invalidate(overviewProvider)
     ..invalidate(clientHistoryProvider)
     ..invalidate(clientUpcomingProvider)
     ..invalidate(clientWorkoutProvider(workoutId));

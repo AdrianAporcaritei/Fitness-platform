@@ -5017,6 +5017,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Information'**
   String get snackInfo;
+
+  /// No description provided for @overviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overviewTitle;
+
+  /// No description provided for @overviewWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {range}'**
+  String overviewWeekOf(String range);
+
+  /// No description provided for @overviewCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get overviewCalories;
+
+  /// No description provided for @overviewKcalLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} left'**
+  String overviewKcalLeft(String n);
+
+  /// No description provided for @overviewKcalOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} over'**
+  String overviewKcalOver(String n);
+
+  /// No description provided for @overviewNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No target set'**
+  String get overviewNoTarget;
+
+  /// No description provided for @overviewMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'Macros'**
+  String get overviewMacros;
+
+  /// No description provided for @overviewWorkoutsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts this week'**
+  String get overviewWorkoutsWeek;
+
+  /// No description provided for @overviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name} · {day}'**
+  String overviewNext(String name, String day);
+
+  /// No description provided for @overviewNonePlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'None planned'**
+  String get overviewNonePlanned;
+
+  /// No description provided for @overviewWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get overviewWeight;
+
+  /// No description provided for @overviewNoWeighIns.
+  ///
+  /// In en, this message translates to:
+  /// **'No weigh-ins yet'**
+  String get overviewNoWeighIns;
+
+  /// No description provided for @overviewWeightChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} kg since {date}'**
+  String overviewWeightChange(String change, String date);
+
+  /// No description provided for @overviewMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get overviewMeals;
+
+  /// No description provided for @overviewExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras · {count, plural, =1{1 item} other{{count} items}} · {kcal} kcal'**
+  String overviewExtras(int count, String kcal);
+
+  /// No description provided for @overviewNothingLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged'**
+  String get overviewNothingLogged;
+
+  /// No description provided for @overviewOpenDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Open day'**
+  String get overviewOpenDay;
+
+  /// No description provided for @overviewWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get overviewWorkout;
+
+  /// No description provided for @overviewRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get overviewRestDay;
+
+  /// No description provided for @overviewMoreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'+{n} more'**
+  String overviewMoreItems(int n);
+
+  /// No description provided for @overviewSetsReps.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets} × {reps}'**
+  String overviewSetsReps(int sets, int reps);
+
+  /// No description provided for @overviewSets.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets, plural, =1{1 set} other{{sets} sets}}'**
+  String overviewSets(int sets);
+
+  /// No description provided for @overviewLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the overview'**
+  String get overviewLoadError;
+
+  /// No description provided for @overviewThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get overviewThisWeek;
+
+  /// No description provided for @overviewPreviousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get overviewPreviousWeek;
+
+  /// No description provided for @overviewNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get overviewNextWeek;
 }
 
 class _AppLocalizationsDelegate

@@ -87,6 +87,26 @@ Future<FakeApi> _pump(
     );
     api.on('DELETE', _api, delete ?? (_) => FakeResponse.empty(204));
     _emptyCalendar(api);
+    if (location.contains('clientPage=')) {
+      // The client page shown after leaving for it; its cards may fail, the
+      // location is what counts.
+      api.on(
+        'GET',
+        '/clients/c1',
+        (_) => FakeResponse.json(200, clientSummaryJson()),
+      );
+      for (final tail in [
+        'profile',
+        'health-notes',
+        'goals',
+        'overview',
+        'measurements',
+        'nutrition-targets',
+        'meal-plans',
+      ]) {
+        api.on('GET', '/clients/c1/$tail', (_) => FakeResponse.json(500, {}));
+      }
+    }
     if (location.contains('plan=') || booking?['planId'] != null) {
       // The plan page shown after leaving for it.
       api.on(
@@ -630,6 +650,14 @@ void main() {
       );
       await _back(t);
       expect(currentLocation(t), '/coach/workouts/plans/p1');
+    });
+
+    testWidgets('opened from a client page, Back returns to the client', (
+      t,
+    ) async {
+      await _pump(t, location: '/coach/workouts/calendar/b1?clientPage=c1');
+      await _back(t);
+      expect(currentLocation(t), '/coach/clients/c1');
     });
 
     testWidgets('opened from a plan, Save then Back returns to the plan', (

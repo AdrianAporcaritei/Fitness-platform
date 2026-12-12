@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +23,7 @@ import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.nutrition.dto.DayTargetResponse;
 import com.anafitlab.backend.nutrition.dto.NutritionCalculationRequest;
 import com.anafitlab.backend.nutrition.dto.NutritionCalculationResponse;
 import com.anafitlab.backend.nutrition.dto.NutritionTargetRequest;
@@ -85,6 +87,24 @@ public class NutritionTargetService {
 		return found.stream()
 			.map(t -> NutritionTargetResponse.from(t, setBy.get(t.getSetBy()), calculated.get(t.getId())))
 			.toList();
+	}
+
+	/**
+	 * The target in force on each day of {@code from..to} (the newest one starting on or before the day), in one read.
+	 * No access check: the caller checks. Days before the client's first target are absent.
+	 */
+	@Transactional(readOnly = true)
+	public Map<LocalDate, DayTargetResponse> targetsByDay(UUID clientId, LocalDate from, LocalDate to) {
+		List<NutritionTarget> newestFirst = targets.findByClientIdOrderByValidFromDesc(clientId);
+		Map<LocalDate, DayTargetResponse> byDay = new LinkedHashMap<>();
+		for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
+			LocalDate d = day;
+			newestFirst.stream()
+				.filter(t -> !t.getValidFrom().isAfter(d))
+				.findFirst()
+				.ifPresent(t -> byDay.put(d, DayTargetResponse.from(t)));
+		}
+		return byDay;
 	}
 
 	/**

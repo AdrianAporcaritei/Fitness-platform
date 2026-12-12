@@ -1094,3 +1094,75 @@ Map<String, dynamic> diaryDayJson({
   'totals': {'eaten': eaten ?? nutrientsJson(), 'planned': planned},
   'target': target,
 };
+
+/// A `ClientOverview` of 2026-12-09 (a Wednesday), the client's today.
+/// [workouts] and [missed] are `ClientWorkoutSummary` JSONs; each is wrapped
+/// with [exercises] lines. [mealName] names the one plan meal.
+Map<String, dynamic> clientOverviewJson({
+  Map<String, dynamic>? inProgress,
+  List<Map<String, dynamic>>? workouts,
+  List<Map<String, dynamic>> missed = const [],
+  bool canAct = true,
+  String date = '2026-12-09',
+  String today = '2026-12-09',
+  String mealName = 'Oat bowl',
+  List<Map<String, dynamic>>? exercises,
+}) {
+  final lines =
+      exercises ??
+      [
+        {'name': 'Back squat', 'sets': 4, 'reps': 6, 'kg': 90},
+      ];
+  Map<String, dynamic> wrap(Map<String, dynamic> w) => {
+    'workout': w,
+    'exercises': lines,
+    'moreExercises': 0,
+  };
+  return {
+    'date': date,
+    'today': today,
+    'weekStart': '2026-12-07',
+    'canAct': canAct,
+    'inProgress': inProgress,
+    'day': {
+      'eaten': {
+        'kcal': 1200,
+        'proteinG': 80,
+        'carbsG': 120,
+        'fatG': 40,
+        'fibreG': 10,
+      },
+      'target': {'kcal': 2300, 'proteinG': 150, 'carbsG': 250, 'fatG': 70},
+      'meals': [
+        {
+          'name': mealName,
+          'mealType': 'BREAKFAST',
+          'foods': ['Oats', 'Milk'],
+          'moreFoods': 0,
+          'kcal': 450,
+          'eaten': true,
+        },
+      ],
+      'extras': {'count': 0, 'kcal': 0},
+      'workouts': [
+        for (final w in workouts ?? [clientWorkoutSummaryJson()]) wrap(w),
+      ],
+      'missed': [for (final w in missed) wrap(w)],
+    },
+    'week': {
+      'days': [
+        for (var i = 0; i < 7; i++)
+          {
+            'date': '2026-12-${(7 + i).toString().padLeft(2, '0')}',
+            'eatenKcal': i <= 2 ? 2000 : null,
+            'targetKcal': 2300,
+            'workoutCompleted': i == 0,
+          },
+      ],
+      'workoutsCompleted': 1,
+      'workoutsScheduled': 3,
+      'next': null,
+    },
+    'weight': null,
+  };
+}

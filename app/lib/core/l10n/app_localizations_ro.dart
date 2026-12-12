@@ -2780,4 +2780,114 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get snackInfo => 'Informație';
+
+  @override
+  String get overviewTitle => 'Prezentare generală';
+
+  @override
+  String overviewWeekOf(String range) {
+    return 'Săptămâna $range';
+  }
+
+  @override
+  String get overviewCalories => 'Calorii';
+
+  @override
+  String overviewKcalLeft(String n) {
+    return '$n rămase';
+  }
+
+  @override
+  String overviewKcalOver(String n) {
+    return '$n peste';
+  }
+
+  @override
+  String get overviewNoTarget => 'Fără țintă setată';
+
+  @override
+  String get overviewMacros => 'Macronutrienți';
+
+  @override
+  String get overviewWorkoutsWeek => 'Antrenamente în această săptămână';
+
+  @override
+  String overviewNext(String name, String day) {
+    return 'Urmează: $name · $day';
+  }
+
+  @override
+  String get overviewNonePlanned => 'Niciunul planificat';
+
+  @override
+  String get overviewWeight => 'Greutate';
+
+  @override
+  String get overviewNoWeighIns => 'Nicio cântărire încă';
+
+  @override
+  String overviewWeightChange(String change, String date) {
+    return '$change kg din $date';
+  }
+
+  @override
+  String get overviewMeals => 'Mese';
+
+  @override
+  String overviewExtras(int count, String kcal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de alimente',
+      few: '$count alimente',
+      one: '1 aliment',
+    );
+    return 'Extra · $_temp0 · $kcal kcal';
+  }
+
+  @override
+  String get overviewNothingLogged => 'Nimic înregistrat';
+
+  @override
+  String get overviewOpenDay => 'Deschide ziua';
+
+  @override
+  String get overviewWorkout => 'Antrenament';
+
+  @override
+  String get overviewRestDay => 'Zi de odihnă';
+
+  @override
+  String overviewMoreItems(int n) {
+    return '+$n în plus';
+  }
+
+  @override
+  String overviewSetsReps(int sets, int reps) {
+    return '$sets × $reps';
+  }
+
+  @override
+  String overviewSets(int sets) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sets,
+      locale: localeName,
+      other: '$sets de serii',
+      few: '$sets serii',
+      one: '1 serie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewLoadError => 'Nu am putut încărca prezentarea generală';
+
+  @override
+  String get overviewThisWeek => 'Această săptămână';
+
+  @override
+  String get overviewPreviousWeek => 'Săptămâna anterioară';
+
+  @override
+  String get overviewNextWeek => 'Săptămâna următoare';
 }

@@ -2751,4 +2751,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get snackInfo => 'Information';
+
+  @override
+  String get overviewTitle => 'Overview';
+
+  @override
+  String overviewWeekOf(String range) {
+    return 'Week of $range';
+  }
+
+  @override
+  String get overviewCalories => 'Calories';
+
+  @override
+  String overviewKcalLeft(String n) {
+    return '$n left';
+  }
+
+  @override
+  String overviewKcalOver(String n) {
+    return '$n over';
+  }
+
+  @override
+  String get overviewNoTarget => 'No target set';
+
+  @override
+  String get overviewMacros => 'Macros';
+
+  @override
+  String get overviewWorkoutsWeek => 'Workouts this week';
+
+  @override
+  String overviewNext(String name, String day) {
+    return 'Next: $name · $day';
+  }
+
+  @override
+  String get overviewNonePlanned => 'None planned';
+
+  @override
+  String get overviewWeight => 'Weight';
+
+  @override
+  String get overviewNoWeighIns => 'No weigh-ins yet';
+
+  @override
+  String overviewWeightChange(String change, String date) {
+    return '$change kg since $date';
+  }
+
+  @override
+  String get overviewMeals => 'Meals';
+
+  @override
+  String overviewExtras(int count, String kcal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return 'Extras · $_temp0 · $kcal kcal';
+  }
+
+  @override
+  String get overviewNothingLogged => 'Nothing logged';
+
+  @override
+  String get overviewOpenDay => 'Open day';
+
+  @override
+  String get overviewWorkout => 'Workout';
+
+  @override
+  String get overviewRestDay => 'Rest day';
+
+  @override
+  String overviewMoreItems(int n) {
+    return '+$n more';
+  }
+
+  @override
+  String overviewSetsReps(int sets, int reps) {
+    return '$sets × $reps';
+  }
+
+  @override
+  String overviewSets(int sets) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sets,
+      locale: localeName,
+      other: '$sets sets',
+      one: '1 set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewLoadError => 'Couldn\'t load the overview';
+
+  @override
+  String get overviewThisWeek => 'This week';
+
+  @override
+  String get overviewPreviousWeek => 'Previous week';
+
+  @override
+  String get overviewNextWeek => 'Next week';
 }
