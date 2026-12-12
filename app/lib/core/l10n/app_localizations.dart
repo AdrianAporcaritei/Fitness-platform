@@ -5225,7 +5225,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardAttentionTile.
   ///
   /// In en, this message translates to:
-  /// **'Needs attention'**
+  /// **'Need attention'**
   String get dashboardAttentionTile;
 
   /// No description provided for @dashboardNeedsAttention.

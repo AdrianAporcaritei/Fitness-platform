@@ -2891,7 +2891,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardFoodTile => 'Food logged today';
 
   @override
-  String get dashboardAttentionTile => 'Needs attention';
+  String get dashboardAttentionTile => 'Need attention';
 
   @override
   String get dashboardNeedsAttention => 'Needs attention';

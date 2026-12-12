@@ -1098,7 +1098,7 @@
   "dashboardOfTotal": "{done} of {total}",
   "@dashboardOfTotal": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "dashboardFoodTile": "Food logged today",
-  "dashboardAttentionTile": "Needs attention",
+  "dashboardAttentionTile": "Need attention",
   "dashboardNeedsAttention": "Needs attention",
   "dashboardToday": "Today",
   "dashboardAllClear": "Everyone's on track",
