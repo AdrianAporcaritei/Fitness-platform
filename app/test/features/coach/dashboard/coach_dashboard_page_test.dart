@@ -108,6 +108,29 @@ void main() {
     expect(find.text('—'), findsNWidgets(2));
   });
 
+  testWidgets('invitationWithoutLabelShowsFallbackName', (t) async {
+    await _pump(
+      t,
+      _answer(
+        coachDashboardJson(
+          invited: 1,
+          attention: [
+            attentionItemJson(
+              kind: 'INVITATION',
+              id: 'i2',
+              name: '',
+              reasons: [
+                attentionReasonJson(type: 'INVITATION_EXPIRED', count: null),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('Invitation'), findsOneWidget);
+    expect(find.text('Invitation expired'), findsOneWidget);
+  });
+
   testWidgets('foodTileDashWhenNobodyHasTarget', (t) async {
     await _pump(t, _answer(coachDashboardJson(active: 3)));
     expect(find.text('Food logged today'), findsOneWidget);

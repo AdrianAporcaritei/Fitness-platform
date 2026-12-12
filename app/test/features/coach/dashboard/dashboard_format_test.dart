@@ -47,4 +47,20 @@ void main() {
     expect(missed(3), '3 antrenamente ratate');
     expect(missed(20), '20 de antrenamente ratate');
   });
+
+  test('clientsTileCountsRomanianPlurals', () {
+    expect(ro.dashboardClientsActive(1), '1 activ');
+    expect(ro.dashboardClientsActive(3), '3 activi');
+    expect(ro.dashboardClientsActive(20), '20 de activi');
+    expect(ro.dashboardClientsPaused(1), '1 în pauză');
+    expect(ro.dashboardClientsInvited(1), '1 invitat');
+    expect(ro.dashboardClientsInvited(3), '3 invitați');
+    expect(ro.dashboardClientsInvited(20), '20 de invitați');
+  });
+
+  test('clientsTileCountsEnglish', () {
+    expect(en.dashboardClientsActive(1), '1 active');
+    expect(en.dashboardClientsPaused(1), '1 paused');
+    expect(en.dashboardClientsInvited(1), '1 invited');
+  });
 }

@@ -2902,13 +2902,35 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String dashboardClientsActive(int count) {
-    return '$count activi';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de activi',
+      few: '$count activi',
+      one: '1 activ',
+    );
+    return '$_temp0';
   }
 
   @override
-  String dashboardClientsOther(int paused, int invited) {
-    return '$paused în pauză · $invited invitați';
+  String dashboardClientsPaused(int count) {
+    return '$count în pauză';
   }
+
+  @override
+  String dashboardClientsInvited(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de invitați',
+      few: '$count invitați',
+      one: '1 invitat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardInvitationUnnamed => 'Invitație';
 
   @override
   String get dashboardWorkoutsTile => 'Antrenamente în această săptămână';

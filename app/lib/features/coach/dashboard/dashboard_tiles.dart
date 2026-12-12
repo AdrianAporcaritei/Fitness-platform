@@ -28,7 +28,8 @@ class DashboardTiles extends StatelessWidget {
       _Tile(
         title: l.dashboardClientsTile,
         value: l.dashboardClientsActive(d.clients.active),
-        note: l.dashboardClientsOther(d.clients.paused, d.clients.invited),
+        note: '${l.dashboardClientsPaused(d.clients.paused)} · '
+            '${l.dashboardClientsInvited(d.clients.invited)}',
       ),
       _Tile(
         title: l.dashboardWorkoutsTile,

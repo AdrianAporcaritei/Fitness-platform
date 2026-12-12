@@ -70,6 +70,9 @@ class _Row extends StatelessWidget {
       AttentionItemKind.invitation => _invitedClients,
       AttentionItemKind.$unknown => null,
     };
+    final name = item.name.isEmpty && item.kind == AttentionItemKind.invitation
+        ? l.dashboardInvitationUnnamed
+        : item.name;
     final reasons = [for (final r in item.reasons) reasonText(l, r)]
         .where((s) => s.isNotEmpty);
     return InkWell(
@@ -80,7 +83,7 @@ class _Row extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              item.name,
+              name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleSmall,

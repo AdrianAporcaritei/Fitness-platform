@@ -2875,9 +2875,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String dashboardClientsOther(int paused, int invited) {
-    return '$paused paused · $invited invited';
+  String dashboardClientsPaused(int count) {
+    return '$count paused';
   }
+
+  @override
+  String dashboardClientsInvited(int count) {
+    return '$count invited';
+  }
+
+  @override
+  String get dashboardInvitationUnnamed => 'Invitation';
 
   @override
   String get dashboardWorkoutsTile => 'Workouts this week';

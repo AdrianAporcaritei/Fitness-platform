@@ -2,7 +2,9 @@ package com.anafitlab.backend.dashboard;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -266,6 +268,19 @@ class CoachDashboardTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.foodToday.logged").value(1))
 			.andExpect(jsonPath("$.foodToday.withTarget").value(1))
 			.andExpect(jsonPath("$.attention", empty()));
+	}
+
+	@Test
+	void tickedMealAloneCountsAsLoggedFood() throws Exception {
+		AppUser a = client("Ana");
+		workout(a, "Ahead", "2026-12-10", "PLANNED");
+		target(a, "2026-11-01", 2000);
+		// The only food in the last 3 days is the ticked meal on day 1 (12-09, today): no diary entry at all.
+		tick(plan(a, "2026-12-08"), 1);
+		dashboard(coach).andExpect(status().isOk())
+			.andExpect(jsonPath("$.foodToday.logged").value(1))
+			.andExpect(jsonPath("$.foodToday.withTarget").value(1))
+			.andExpect(jsonPath("$.attention[*].reasons[*].type", not(hasItem("NO_FOOD_LOGGED"))));
 	}
 
 	@Test

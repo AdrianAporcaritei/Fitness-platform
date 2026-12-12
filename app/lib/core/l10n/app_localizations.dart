@@ -5198,11 +5198,23 @@ abstract class AppLocalizations {
   /// **'{count} active'**
   String dashboardClientsActive(int count);
 
-  /// No description provided for @dashboardClientsOther.
+  /// No description provided for @dashboardClientsPaused.
   ///
   /// In en, this message translates to:
-  /// **'{paused} paused · {invited} invited'**
-  String dashboardClientsOther(int paused, int invited);
+  /// **'{count} paused'**
+  String dashboardClientsPaused(int count);
+
+  /// No description provided for @dashboardClientsInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} invited'**
+  String dashboardClientsInvited(int count);
+
+  /// No description provided for @dashboardInvitationUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation'**
+  String get dashboardInvitationUnnamed;
 
   /// No description provided for @dashboardWorkoutsTile.
   ///
