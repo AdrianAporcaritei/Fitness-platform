@@ -208,7 +208,42 @@ Rules the service applies (from spec §2–§4):
 
 **Files:** this plan (verification notes)
 
-- [ ] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter test && flutter analyze` → green.
-- [ ] **Step 2:** Final whole-branch review from the spec commit, one fix round, one re-review.
-- [ ] **Step 3:** Browser check by the user (backend local profile + Flutter web :5173), desktop and 390 px: client Home today (tiles, meals, workout actions, missed, in-progress banner), previous week and back, tap days, open day / weight links; coach client page (ACTIVE and PAUSED client), read-only cards, booking link.
-- [ ] **Step 4:** Verification notes appended here after the user's OK; commit `docs: client overview verification notes`.
+- [x] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter test && flutter analyze` → green.
+- [x] **Step 2:** Final whole-branch review from the spec commit, one fix round, one re-review.
+- [x] **Step 3:** Browser check by the user (backend local profile + Flutter web :5173), desktop and 390 px: client Home today (tiles, meals, workout actions, missed, in-progress banner), previous week and back, tap days, open day / weight links; coach client page (ACTIVE and PAUSED client), read-only cards, booking link.
+- [x] **Step 4:** Verification notes appended here after the user's OK; commit `docs: client overview verification notes`.
+
+## Verification notes (2026-12-12)
+
+**Result:** executed subagent-driven on `feature/client-overview` (863b013..c9a07cc); browser check passed (user OK, desktop and 390 px).
+
+**Tests:** on c9a07cc, backend `./mvnw test` 1005 run, 0 failures; `flutter test` 1199 passing; `flutter analyze` clean.
+
+**Reviews:** every task review approved. Task 3 had two confirmed gaps (coach "Rest day" during an in-progress workout, ordering wording), and Task 6 restored the phone tests to 390×844 with scrolling. The final whole-branch review raised 7 items, all fixed in c9a07cc and confirmed by the scoped re-review with no new breakage.
+
+**Rulings:**
+- overview/dto has its own response records; the service maps from `workout/service` `ExerciseLine`.
+- The first overview request sends `date: null`; the week selection is built from the response's `today`/`date` (only the server knows the client's today).
+- `client_profile_page_test.dart` created (the plan said "existing").
+- A COMPLETED workout's exercise with no logged sets shows as `ExerciseLine(name, 0, null, null)`, kept in order.
+- `OpenApiContractCoverageTest` was allowed to fail between Task 1 and Task 3.
+- Access check (404/403) runs before the future-date 400.
+- For a coach viewer, `day.workouts` includes the day's IN_PROGRESS workout; for the client it stays in the in-progress banner.
+- Workout order is start time (untimed last), then creation order — spec and openapi wording aligned to Home's existing query.
+- OverviewView renders `day.missed`; the host page renders `inProgress`.
+- Extra "This week" button on past weeks, beside ‹ ›.
+- Home's in-progress banner reads the same `overviewProvider` key (date null), no second request.
+- Weight change text is "{change} kg since {date}" (from `comparedOn`), not "in 30 days".
+- No "Rest day" when the client's in-progress workout is on the chosen day.
+- Coach workout card opens the calendar's booking view with `clientPage=<id>`; back returns to the client page (`client=` is already the calendar filter).
+- The final fix wave also took two minors: the `ExerciseLine.name` description and a coach-viewer case in `defaultDateIsClientToday`.
+
+**Parked minors:**
+- `targetsByDay` duplicates `DiaryService.range`'s target rule (targets loaded up to 3× per request).
+- ±10 % on-target check uses float `target*0.1` in the app and is written in both diary and overview.
+- `nextWeek()` not guarded by `canGoForward`.
+- Unit literals ('kcal', ' g', ' kg') not localized; `overviewKcal`/`onTargetColour` live in `overview_tiles.dart`.
+- `_shown`/`_selection` mutated in build; 8 px spacer when an exercise list is empty.
+- Test gaps: removed meal item / `moreFoods > 0`, exact-30-day weight boundary, unticked set of a COMPLETED exercise, IN_PROGRESS exercise lines, tapping a card when `!canAct`, ro-locale decimals.
+- `openClient` test helper defaults to 800×3000 (behaviour tests only).
+- domain-model title line says v0.23 under a v0.28 status (pre-existing).
