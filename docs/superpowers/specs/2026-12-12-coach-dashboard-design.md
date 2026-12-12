@@ -16,7 +16,7 @@ The coach's home across all their clients, answering **"who needs me?"**: a list
 - `PAUSED` clients count in the Clients tile only: they are never listed and add nothing to the other tiles or to Today.
 - Workouts: only those this coach booked or planned for the client (`workout.coach_id` = caller, the same filter as the coach's calendar and the overview). Another coach's history is ignored.
 - Every date is the **client's own** today (`ClientToday`: `app_user.timezone`, UTC when unknown or invalid), computed per client. The client's week is Monday–Sunday of their today.
-- "Food logged" on a day: the client has at least one ticked meal item or at least one diary extra that day. Eaten kcal = ticked items + extras (the diary's `DiaryTotals.eaten`).
+- "Food logged" on a day: the client has at least one ticked meal (`meal.eaten_at` not null, any plan of the client) or at least one `food_diary_entry` that day; a `food_diary` row with only notes does not count. Eaten kcal = ticked items + extras (the diary's `DiaryTotals.eaten`).
 - "On target" on a day: `|eatenKcal − targetKcal| × 10 ≤ targetKcal` (±10 %, the overview's rule, whole-number arithmetic). The target is the one in force that day (newest `valid_from` on or before it).
 
 ## 3. Attention reasons
@@ -26,7 +26,7 @@ Computed per ACTIVE client from facts loaded for that client; invitations separa
 | Type | Rule | Fields | Text (en) |
 |---|---|---|---|
 | `MISSED_WORKOUTS` | ≥ 1 of this coach's `PLANNED` workouts with `scheduled_date` in `[today − 14, today − 1]` (`ClientWorkoutService.MISSED_DAYS`) | `count`, `since` = earliest such date | "1 missed workout" / "{n} missed workouts" |
-| `NO_FOOD_LOGGED` | The client has a target in force today, and no food logged on today, today − 1 or today − 2 (`NO_FOOD_DAYS` = 3) | `count` = 3, `since` = last day with food logged before that, or null | "No food logged for 3+ days" |
+| `NO_FOOD_LOGGED` | The client has a target in force today, and no food logged on today, today − 1 or today − 2 (`NO_FOOD_DAYS` = 3) | `count` = 3, `since` = last day with food logged inside the read window (from `today − 14`), or null | "No food logged for 3+ days" |
 | `OFF_TARGET` | Over `[today − 7, today − 1]` (`OFF_TARGET_DAYS` = 7; today excluded, it is still in progress): the days with food logged **and** a target number at least 3 (`OFF_TARGET_MIN_DAYS`), and the on-target days among them are fewer than half (`onTarget × 2 < counted`) | `count` = on-target days, `ofDays` = counted days | "On target {count} of {ofDays} days" |
 | `NOTHING_SCHEDULED` | No `PLANNED` workout of this coach with `scheduled_date` in `[today, today + 6]` (`AHEAD_DAYS` = 7) | — | "Nothing scheduled this week" |
 | `INVITATION_EXPIRED` | A `PENDING` `coach_invite` of this coach with `expires_at` < now (links live 7 days, `InviteService.VALIDITY`) | `since` = expiry date (UTC) | "Invitation expired" |
@@ -69,7 +69,7 @@ Needs attention                         Today
 
 ## 5. API (contract first: `docs/api/openapi.yaml`)
 
-`GET /coach/dashboard` — role COACH only (CLIENT and ADMIN → 403 by a SecurityConfig role rule). No parameters.
+`GET /coach/dashboard` — role COACH only (CLIENT and ADMIN → 403 by the existing `/coach/**` role rule). No parameters.
 
 ```
 CoachDashboard {
@@ -102,14 +102,14 @@ New feature package `dashboard/`:
 - `service/CoachDashboardService` — loads the coach's ACTIVE/PAUSED clients with time zones, computes each client's today, runs the batch reads once for all clients over one date window (the earliest `today − 14` to the latest `today + 6` among them), splits the rows per client, builds each client's facts and asks `AttentionRules`.
 - `service/AttentionRules` — pure Java, no Spring or database: one client's facts (today, missed dates, planned dates ahead, logged days with eaten kcal, targets by day) → reasons; and the sort. Holds the constants of §3.
 - `service/ClientFacts` (record) — the input of `AttentionRules`.
-- `repository/CoachDashboardQuery` — JDBC, each read takes the client ids (`IN (:ids)`) and the window:
-  - this coach's workouts of those clients in the window (id, client, date, start time, status, created order, plus what `ClientWorkoutSummary` needs — reuse `ClientWorkoutQuery`'s summary mapping where it fits);
-  - food-logged days with eaten kcal per client and date (ticked items + extras);
-  - targets of those clients (all rows, newest first; resolved per day in Java);
-  - this coach's PENDING invitations (count, and the expired ones with label, email, expiry).
-  A fixed number of queries regardless of how many clients (about 5–6).
-- `nutrition/service/OnTarget` — `static boolean within(long eatenKcal, long targetKcal)`, the integer ±10 % rule, unit-tested; the dashboard uses it.
-- SecurityConfig: `GET API + "/coach/dashboard"` → `hasRole("COACH")`.
+- `repository/DashboardClientQuery` — JDBC, only lists the coach's ACTIVE/PAUSED clients (id, name, status, time zone). The batch reads live with the features that own the tables, each taking the client ids (`IN (:ids)`) and the window:
+  - `ClientWorkoutQuery.ofClients` (workout): this coach's workouts of those clients in the window (id, client, date, start time, status, creation order, plus what `ClientWorkoutSummary` needs);
+  - `nutrition/repository/LoggedDaysQuery`: food-logged days with eaten kcal per client and date (ticked items + extras);
+  - target repository method: targets of those clients (all rows, newest first; resolved per day in Java);
+  - invite repository method: this coach's PENDING invitations (count, and the expired ones with label, email, expiry).
+  A fixed number of queries regardless of how many clients (about 5-6).
+- `nutrition/service/OnTarget` — `static boolean within(BigDecimal eatenKcal, int targetKcal)` (eaten kcal is a one-decimal `BigDecimal` from the diary totals, the target an `int` column; a `long` would round eaten kcal), the integer ±10 % rule, unit-tested; the dashboard uses it.
+- No SecurityConfig change: the existing rule `API + "/coach/**"` → `hasRole("COACH")` already covers `/coach/dashboard`.
 - `docs/domain-model.md`: v0.29, decision #53 (the rules of §2–§3), roadmap line.
 
 ## 7. App
