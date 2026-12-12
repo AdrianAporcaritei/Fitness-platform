@@ -2890,4 +2890,84 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get overviewNextWeek => 'Săptămâna următoare';
+
+  @override
+  String get dashboardTitle => 'Panou';
+
+  @override
+  String get dashboardRefresh => 'Reîmprospătează';
+
+  @override
+  String get dashboardClientsTile => 'Clienți';
+
+  @override
+  String dashboardClientsActive(int count) {
+    return '$count activi';
+  }
+
+  @override
+  String dashboardClientsOther(int paused, int invited) {
+    return '$paused în pauză · $invited invitați';
+  }
+
+  @override
+  String get dashboardWorkoutsTile => 'Antrenamente în această săptămână';
+
+  @override
+  String dashboardOfTotal(int done, int total) {
+    return '$done din $total';
+  }
+
+  @override
+  String get dashboardFoodTile => 'Alimentație înregistrată azi';
+
+  @override
+  String get dashboardAttentionTile => 'Necesită atenție';
+
+  @override
+  String get dashboardNeedsAttention => 'Necesită atenție';
+
+  @override
+  String get dashboardToday => 'Azi';
+
+  @override
+  String get dashboardAllClear => 'Toți sunt pe drumul cel bun';
+
+  @override
+  String get dashboardEmptyTitle => 'Adaugă primul client';
+
+  @override
+  String get dashboardEmptyAction => 'Mergi la clienți';
+
+  @override
+  String dashboardReasonMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de antrenamente ratate',
+      few: '$count antrenamente ratate',
+      one: '1 antrenament ratat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardReasonNoFood(int days) {
+    return 'Nicio masă înregistrată de $days+ zile';
+  }
+
+  @override
+  String dashboardReasonOffTarget(int count, int days) {
+    return 'În țintă $count din $days zile';
+  }
+
+  @override
+  String get dashboardReasonNothingScheduled =>
+      'Nimic programat în această săptămână';
+
+  @override
+  String get dashboardReasonInvitationExpired => 'Invitația a expirat';
+
+  @override
+  String get dashboardStatusToDo => 'De făcut';
 }
