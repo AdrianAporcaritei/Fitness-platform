@@ -193,7 +193,31 @@ Note: `OpenApiContractCoverageTest` fails from here until Task 3 implements the 
 
 **Files:** this plan (verification notes)
 
-- [ ] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter test && flutter analyze` → green.
-- [ ] **Step 2:** Final whole-branch review from the spec commit, one fix round, one re-review.
-- [ ] **Step 3:** Browser check by the user (backend local profile + Flutter web :5173), desktop and 390 px: coach lands on Dashboard; tiles; Needs attention reasons for seeded situations (missed workout, no food with target, off target, nothing scheduled, expired invitation); Today rows and Back from a workout; client and invitation taps; empty coach; refresh.
-- [ ] **Step 4:** Verification notes appended here after the user's OK; commit `docs: coach dashboard verification notes`.
+- [x] **Step 1:** `cd backend && ./mvnw test` and `cd app && flutter test && flutter analyze` → green.
+- [x] **Step 2:** Final whole-branch review from the spec commit, one fix round, one re-review.
+- [x] **Step 3:** Browser check by the user (backend local profile + Flutter web :5173), desktop and 390 px: coach lands on Dashboard; tiles; Needs attention reasons for seeded situations (missed workout, no food with target, off target, nothing scheduled, expired invitation); Today rows and Back from a workout; client and invitation taps; empty coach; refresh.
+- [x] **Step 4:** Verification notes appended here after the user's OK; commit `docs: coach dashboard verification notes`.
+
+## Verification notes (2026-12-12)
+
+**Result:** executed subagent-driven on `feature/coach-dashboard` (c0c7a85..3923fc1); browser check passed (user OK).
+
+**Tests:** on 3923fc1, backend `./mvnw test` 1028 run, 0 failures; `flutter test` 1224 passing; `flutter analyze` clean.
+
+**Reviews:** Tasks 1, 2 and 5 approved first time; Task 3 took one fix round (ticked-meal branch of the food-logged read untested; `NO_FOOD_LOGGED.since` could fall before the client's own today − 14); Task 4 took one (tile title "Need attention"). The final whole-branch review raised 1 Important (Romanian Clients tile counts not pluralised) and 5 Minor; the Important plus two Minors were fixed in 3923fc1 and confirmed by the scoped re-review with no new breakage.
+
+**Rulings:**
+- Test `reasonsAndOrder` gives client A a planned workout ahead so its reasons are exactly missed + no food.
+- `NO_FOOD_LOGGED.since` = latest logged day before today − 2 inside the client's own [today − 14, today], else null; trimmed per client in the service.
+- The reviewer's "since outside the window" minor was taken into the fix round as a deviation from the plan decision.
+- Today badge for a completed workout reads "Completed" (existing status string), not "Done".
+- Wide layout from 840 px of page width (as the overview), so ~840–1080 px screens with the sidebar get the stacked layout.
+- Final fix wave: Romanian plurals, a ticked-meal-only test, and an "Invitation" fallback name for invitations without label or email; `dashboardClientsOther` split into `dashboardClientsPaused` + `dashboardClientsInvited`.
+
+**Parked minors:**
+- Refresh with data on screen shows no loading feedback.
+- The eaten-kcal SQL is duplicated in `LoggedDaysQuery` and `ClientMealDayQuery.tickedTotals`.
+- The openapi operation description mentions the `NO_FOOD_LOGGED.since` window only on the field; domain-model title still says v0.23 (pre-existing).
+- The " · " separator in the Clients tile lives in code, not the ARB.
+- Test gaps: invitation name/id sort tie-breaks; week tile Sunday and IN_PROGRESS/SKIPPED; `eaten_at` filter on a counted day; skipping unknown reason chips; back target with both `clientPage` and `from=dashboard`; ro reason texts beyond "missed".
+- Import cycle router → dashboard page → coach shell (for `coachSidebarBreakpoint`); a fourth local copy of the workout-status → badge mapping.
