@@ -48,17 +48,20 @@ The coach gives each client periodic feedback: one review per calendar week, wit
 ## API (contract-first, `docs/api/openapi.yaml`, tag `reviews`)
 
 **`GET /clients/{clientId}/weekly-reviews?page=0&size=20`** (size 1–100)
-- 200 `WeeklyReviewPage`: `{ items: WeeklyReview[], page, size, totalElements, currentWeekStart }`.
+- 200 `WeeklyReviewPage`: `{ items: WeeklyReview[], page, size, totalItems, totalPages, currentWeekStart, firstWeekStart }`, the same paged shape as `ClientWorkoutPage` (`totalItems` / `totalPages`).
 - Items are sorted by `weekStart` descending, then `createdAt` descending.
 - `currentWeekStart` (date) is the Monday of the client's current week in their time zone. The app uses it for the week picker and the default week without knowing the zone.
+- `firstWeekStart` (date, nullable) is the Monday of the week the current relationship started, in the client's time zone; null when the client has no current relationship. The week picker offers only weeks within the relationship, and the app has no other way to know `started_at`.
 
 **`WeeklyReview`**
-- Fields: `id`, `weekStart` (date), `rating`, `message`, `coach: { id, name }`, `createdAt`, `updatedAt`, `canEdit`.
+- Fields: `id`, `weekStart` (date), `rating`, `message`, `coach` (the existing `Author` schema: `id`, `firstName`, `lastName`, `role`; the backend reuses `AuthorLookup`), `createdAt`, `updatedAt`, `canEdit`.
 - `canEdit` is true only when the caller is the author and the relationship is `ACTIVE`.
 
 **`POST /clients/{clientId}/weekly-reviews`**
 - Body `CreateWeeklyReviewRequest { weekStart, rating, message }`. Returns 201 `WeeklyReview`.
 - Errors: 400 validation / `WEEK_NOT_MONDAY` / `WEEK_IN_FUTURE` / `WEEK_BEFORE_RELATIONSHIP`, 404, 409 `WEEKLY_REVIEW_EXISTS` (with `existingId`).
+- `existingId` is an optional property on the shared `Problem` schema, present for `WEEKLY_REVIEW_EXISTS`. Backend: `WeeklyReviewExistsException extends ApiException`, and `GlobalExceptionHandler` sets the property (like `RateLimitedException` sets `Retry-After`). App: `ApiError.existingId`.
+- `message` is validated after trimming (1–2000 characters after trimming); the request schema keeps `minLength: 1` / `maxLength: 2000`.
 
 **`PUT /clients/{clientId}/weekly-reviews/{id}`**
 - Body `UpdateWeeklyReviewRequest { rating, message }`. Returns 200 `WeeklyReview`. Errors: 400, 404.
@@ -75,7 +78,7 @@ The cards use `GET` with `size=1`; there is no separate "latest" endpoint.
 **Migration `V23__weekly_review.sql`**
 - `id uuid PK`.
 - `client_id uuid NOT NULL REFERENCES app_user ON DELETE CASCADE`.
-- `coach_id uuid NOT NULL REFERENCES app_user`.
+- `coach_id uuid NOT NULL REFERENCES app_user ON DELETE CASCADE`, like every other `coach_id` column (coach account deletion does not exist yet).
 - `week_start date NOT NULL CHECK (extract(isodow from week_start) = 1)`.
 - `rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5)`.
 - `message text NOT NULL CHECK (char_length(message) BETWEEN 1 AND 2000)`.
@@ -108,7 +111,7 @@ Unit tests cover the week validation.
 - Five tappable stars (required) and a multiline message with a counter (required, max 2000).
 - A 409 on save switches the dialog to editing the existing review.
 
-**"Weekly reviews" page**, a route under the client.
+**"Weekly reviews" page**, a route under the client: coach `/coach/clients/:clientId/reviews`, client `/reviews` (signed-in, client only, like `/progress`).
 - Paged list, newest first.
 - An item menu with Edit and Delete only where `canEdit` is true. Delete asks for confirmation.
 

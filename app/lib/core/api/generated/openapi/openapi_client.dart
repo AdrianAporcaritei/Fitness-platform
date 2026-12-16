@@ -33,6 +33,7 @@ import '../models/coach_dashboard.dart';
 import '../models/coach_link_request.dart';
 import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
+import '../models/create_weekly_review_request.dart';
 import '../models/diary_day.dart';
 import '../models/diary_entry_patch_request.dart';
 import '../models/diary_entry_request.dart';
@@ -95,8 +96,11 @@ import '../models/skip_workout_request.dart';
 import '../models/token_response.dart';
 import '../models/update_coach_profile_request.dart';
 import '../models/update_me_request.dart';
+import '../models/update_weekly_review_request.dart';
 import '../models/user_response.dart';
 import '../models/verify_email_request.dart';
+import '../models/weekly_review.dart';
+import '../models/weekly_review_page.dart';
 import '../models/workout.dart';
 import '../models/workout_list_page.dart';
 import '../models/workout_plan.dart';
@@ -800,6 +804,46 @@ abstract class OpenapiClient {
   /// Delete a measurement (author only).
   @DELETE('/clients/{clientId}/measurements/{id}')
   Future<void> deleteMeasurement({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// The client's weekly reviews from their coaches.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship (ClientAccessPolicy read access; ADMIN and everyone else get 404). The client sees all their own reviews from every coach, also while PAUSED, after ENDED and without a coach; a coach sees the full history, including earlier coaches' reviews (read-only). Sorted by `weekStart` descending, then `createdAt` descending. `currentWeekStart` is the Monday of the client's current week in their time zone; `firstWeekStart` is the Monday of the week the current relationship started (null without a current relationship). The app uses both for the week picker.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/clients/{clientId}/weekly-reviews')
+  Future<WeeklyReviewPage> listWeeklyReviews({
+    @Path('clientId') required String clientId,
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+  });
+
+  /// Write the review for a week.
+  ///
+  /// Callable only by a coach with an ACTIVE relationship (ClientAccessPolicy write access plus the COACH role; the client, a PAUSED or ENDED coach and ADMIN get 404 CLIENT_NOT_FOUND). The caller becomes the author. Checks in order: `weekStart` is a Monday (WEEK_NOT_MONDAY), is not after the client's current week (WEEK_IN_FUTURE), and the week overlaps the current relationship, i.e. is not before `firstWeekStart` (WEEK_BEFORE_RELATIONSHIP). One review per client, coach and week: a second one is 409 WEEKLY_REVIEW_EXISTS and the problem carries `existingId`. Not audited.
+  @POST('/clients/{clientId}/weekly-reviews')
+  Future<WeeklyReview> createWeeklyReview({
+    @Path('clientId') required String clientId,
+    @Body() required CreateWeeklyReviewRequest body,
+  });
+
+  /// Change a review's rating and message (author only).
+  ///
+  /// Callable only by the review's author while their relationship with the client is ACTIVE. The week cannot be changed. Every access failure is 404: no write access or not a coach (CLIENT_NOT_FOUND), or a review that is missing, belongs to another client or was written by another coach (WEEKLY_REVIEW_NOT_FOUND).
+  @PUT('/clients/{clientId}/weekly-reviews/{id}')
+  Future<WeeklyReview> updateWeeklyReview({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required UpdateWeeklyReviewRequest body,
+  });
+
+  /// Delete a review (author only).
+  ///
+  /// Same access rules as updating; every failure is 404.
+  @DELETE('/clients/{clientId}/weekly-reviews/{id}')
+  Future<void> deleteWeeklyReview({
     @Path('clientId') required String clientId,
     @Path('id') required String id,
   });
