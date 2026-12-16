@@ -32,6 +32,8 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import com.anafitlab.backend.review.service.WeeklyReviewExistsException;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
@@ -55,6 +57,9 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		if (ex instanceof RateLimitedException limited) {
 			long seconds = (limited.retryAfter().toMillis() + 999) / 1000;
 			headers.set(HttpHeaders.RETRY_AFTER, Long.toString(seconds));
+		}
+		if (ex instanceof WeeklyReviewExistsException exists) {
+			problem.setProperty("existingId", exists.existingId());
 		}
 		return respond(problem, headers);
 	}
