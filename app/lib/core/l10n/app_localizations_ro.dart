@@ -2992,4 +2992,74 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dashboardStatusToDo => 'De făcut';
+
+  @override
+  String get reviewsCardTitle => 'Review-uri săptămânale';
+
+  @override
+  String get reviewsClientCardTitle => 'Review-ul coach-ului';
+
+  @override
+  String get reviewsEmpty => 'Încă nu există review-uri';
+
+  @override
+  String get reviewsWrite => 'Scrie review';
+
+  @override
+  String get reviewsSeeAll => 'Vezi tot';
+
+  @override
+  String get reviewsLoadMore => 'Încarcă mai multe';
+
+  @override
+  String get reviewsWeek => 'Săptămâna';
+
+  @override
+  String get reviewsReviewed => 'are review';
+
+  @override
+  String get reviewsRating => 'Notă';
+
+  @override
+  String get reviewsMessage => 'Mesaj';
+
+  @override
+  String get reviewsEditTitle => 'Editează review-ul';
+
+  @override
+  String get reviewsNewTitle => 'Review săptămânal';
+
+  @override
+  String get reviewsDelete => 'Ștergi review-ul?';
+
+  @override
+  String reviewsByCoach(String name) {
+    return 'De la $name';
+  }
+
+  @override
+  String reviewsStars(int n) {
+    return '$n din 5';
+  }
+
+  @override
+  String get reviewsExistsNotice =>
+      'Săptămâna are deja review-ul tău; acum îl editezi.';
+
+  @override
+  String get error_WEEK_NOT_MONDAY =>
+      'Săptămâna trebuie să înceapă într-o zi de luni.';
+
+  @override
+  String get error_WEEK_IN_FUTURE => 'Această săptămână nu a început încă.';
+
+  @override
+  String get error_WEEK_BEFORE_RELATIONSHIP =>
+      'Această săptămână este înainte de începutul colaborării cu acest client.';
+
+  @override
+  String get error_WEEKLY_REVIEW_NOT_FOUND => 'Recenzia nu a fost găsită.';
+
+  @override
+  String get reviewsDeleteAction => 'Șterge';
 }

@@ -97,6 +97,10 @@ const knownErrorCodes = <String>[
   'WEIGHT_REQUIRED',
   'BODY_FAT_REQUIRED',
   'MACROS_EXCEED_KCAL',
+  'WEEK_NOT_MONDAY',
+  'WEEK_IN_FUTURE',
+  'WEEK_BEFORE_RELATIONSHIP',
+  'WEEKLY_REVIEW_NOT_FOUND',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -207,6 +211,10 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'WEIGHT_REQUIRED' => l.error_WEIGHT_REQUIRED,
   'BODY_FAT_REQUIRED' => l.error_BODY_FAT_REQUIRED,
   'MACROS_EXCEED_KCAL' => l.error_MACROS_EXCEED_KCAL,
+  'WEEK_NOT_MONDAY' => l.error_WEEK_NOT_MONDAY,
+  'WEEK_IN_FUTURE' => l.error_WEEK_IN_FUTURE,
+  'WEEK_BEFORE_RELATIONSHIP' => l.error_WEEK_BEFORE_RELATIONSHIP,
+  'WEEKLY_REVIEW_NOT_FOUND' => l.error_WEEKLY_REVIEW_NOT_FOUND,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

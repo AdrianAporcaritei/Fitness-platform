@@ -118,4 +118,17 @@ void main() {
       allOf(contains('X'), contains('400')),
     );
   });
+
+  test('apiErrorReadsExistingId', () async {
+    final api = FakeApi()
+      ..on(
+        'GET',
+        '/x',
+        (_) =>
+            FakeResponse.problem(409, 'WEEKLY_REVIEW_EXISTS', existingId: 'r9'),
+      );
+    final err = ApiError.fromDio(await _catch(_dio(api), '/x'));
+    expect(err.status, 409);
+    expect(err.existingId, 'r9');
+  });
 }
