@@ -53,7 +53,8 @@ FakeHandler diaryFromMealDays(
 };
 
 /// Registers [handler] for the diary day of every date from 2026-11-16 to
-/// 2026-11-30 under [clientId] (FakeApi matches exact paths only).
+/// 2026-11-30 under [clientId] (FakeApi matches exact paths only), with the
+/// week's eaten range and no coach feedback.
 void onDiaryDays(FakeApi api, String clientId, FakeHandler handler) {
   onDiaryRange(api, clientId);
   for (var d = 16; d <= 30; d++) {
@@ -92,16 +93,42 @@ Map<String, dynamic> diaryRangeJson({
 };
 
 /// The coach's week strip asks for the eaten range: an empty week by default.
+/// Also registers the day's coach feedback (none), which the diary day of
+/// either role asks for.
 void onDiaryRange(
   FakeApi api,
   String clientId, {
   Map<String, num> days = const {},
   num? targetKcal,
+}) {
+  api.on(
+    'GET',
+    '/clients/$clientId/diary',
+    (_) => FakeResponse.json(
+      200,
+      diaryRangeJson(days: days, targetKcal: targetKcal),
+    ),
+  );
+  onNutritionFeedback(api, clientId);
+}
+
+/// The coach feedback card under the day's totals: answers every
+/// `GET /clients/[clientId]/nutrition-day-reviews` (any date) with [items]
+/// and [canWrite]; none by default.
+void onNutritionFeedback(
+  FakeApi api,
+  String clientId, {
+  List<Map<String, dynamic>> items = const [],
+  bool canWrite = false,
 }) => api.on(
   'GET',
-  '/clients/$clientId/diary',
-  (_) => FakeResponse.json(
+  '/clients/$clientId/nutrition-day-reviews',
+  (r) => FakeResponse.json(
     200,
-    diaryRangeJson(days: days, targetKcal: targetKcal),
+    nutritionDayReviewsJson(
+      date: '${r.queryParameters['date']}',
+      items: items,
+      canWrite: canWrite,
+    ),
   ),
 );

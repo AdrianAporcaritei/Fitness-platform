@@ -1138,5 +1138,16 @@
   "error_WEEK_IN_FUTURE": "This week hasn't started yet.",
   "error_WEEK_BEFORE_RELATIONSHIP": "This week is before you started coaching this client.",
   "error_WEEKLY_REVIEW_NOT_FOUND": "Review not found.",
-  "reviewsDeleteAction": "Delete"
+  "reviewsDeleteAction": "Delete",
+  "nutritionFeedbackTitle": "Coach feedback",
+  "nutritionVerdictOnTrack": "On track",
+  "nutritionVerdictPartly": "Partly",
+  "nutritionVerdictOffTrack": "Off track",
+  "nutritionFeedbackNoteHint": "Add a note (optional)",
+  "nutritionFeedbackSave": "Save feedback",
+  "nutritionFeedbackEdit": "Edit",
+  "nutritionFeedbackDeleteTitle": "Delete feedback?",
+  "error_DAY_IN_FUTURE": "This day hasn't come yet.",
+  "error_DAY_BEFORE_RELATIONSHIP": "This day is before you started coaching this client.",
+  "error_NUTRITION_DAY_REVIEW_NOT_FOUND": "Feedback not found."
 }

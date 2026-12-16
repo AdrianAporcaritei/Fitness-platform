@@ -3062,4 +3062,39 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get reviewsDeleteAction => 'Șterge';
+
+  @override
+  String get nutritionFeedbackTitle => 'Feedback-ul coach-ului';
+
+  @override
+  String get nutritionVerdictOnTrack => 'Pe drumul bun';
+
+  @override
+  String get nutritionVerdictPartly => 'Parțial';
+
+  @override
+  String get nutritionVerdictOffTrack => 'Abătut de la plan';
+
+  @override
+  String get nutritionFeedbackNoteHint => 'Adaugă o notă (opțional)';
+
+  @override
+  String get nutritionFeedbackSave => 'Salvează feedback-ul';
+
+  @override
+  String get nutritionFeedbackEdit => 'Editează';
+
+  @override
+  String get nutritionFeedbackDeleteTitle => 'Ștergi feedback-ul?';
+
+  @override
+  String get error_DAY_IN_FUTURE => 'Ziua aceasta nu a venit încă.';
+
+  @override
+  String get error_DAY_BEFORE_RELATIONSHIP =>
+      'Ziua aceasta este înainte de începutul colaborării cu acest client.';
+
+  @override
+  String get error_NUTRITION_DAY_REVIEW_NOT_FOUND =>
+      'Feedback-ul nu a fost găsit.';
 }

@@ -5431,6 +5431,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get reviewsDeleteAction;
+
+  /// No description provided for @nutritionFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach feedback'**
+  String get nutritionFeedbackTitle;
+
+  /// No description provided for @nutritionVerdictOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get nutritionVerdictOnTrack;
+
+  /// No description provided for @nutritionVerdictPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly'**
+  String get nutritionVerdictPartly;
+
+  /// No description provided for @nutritionVerdictOffTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Off track'**
+  String get nutritionVerdictOffTrack;
+
+  /// No description provided for @nutritionFeedbackNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note (optional)'**
+  String get nutritionFeedbackNoteHint;
+
+  /// No description provided for @nutritionFeedbackSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save feedback'**
+  String get nutritionFeedbackSave;
+
+  /// No description provided for @nutritionFeedbackEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get nutritionFeedbackEdit;
+
+  /// No description provided for @nutritionFeedbackDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete feedback?'**
+  String get nutritionFeedbackDeleteTitle;
+
+  /// No description provided for @error_DAY_IN_FUTURE.
+  ///
+  /// In en, this message translates to:
+  /// **'This day hasn\'t come yet.'**
+  String get error_DAY_IN_FUTURE;
+
+  /// No description provided for @error_DAY_BEFORE_RELATIONSHIP.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is before you started coaching this client.'**
+  String get error_DAY_BEFORE_RELATIONSHIP;
+
+  /// No description provided for @error_NUTRITION_DAY_REVIEW_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback not found.'**
+  String get error_NUTRITION_DAY_REVIEW_NOT_FOUND;
 }
 
 class _AppLocalizationsDelegate

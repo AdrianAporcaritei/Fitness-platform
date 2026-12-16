@@ -101,6 +101,9 @@ const knownErrorCodes = <String>[
   'WEEK_IN_FUTURE',
   'WEEK_BEFORE_RELATIONSHIP',
   'WEEKLY_REVIEW_NOT_FOUND',
+  'DAY_IN_FUTURE',
+  'DAY_BEFORE_RELATIONSHIP',
+  'NUTRITION_DAY_REVIEW_NOT_FOUND',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -215,6 +218,9 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'WEEK_IN_FUTURE' => l.error_WEEK_IN_FUTURE,
   'WEEK_BEFORE_RELATIONSHIP' => l.error_WEEK_BEFORE_RELATIONSHIP,
   'WEEKLY_REVIEW_NOT_FOUND' => l.error_WEEKLY_REVIEW_NOT_FOUND,
+  'DAY_IN_FUTURE' => l.error_DAY_IN_FUTURE,
+  'DAY_BEFORE_RELATIONSHIP' => l.error_DAY_BEFORE_RELATIONSHIP,
+  'NUTRITION_DAY_REVIEW_NOT_FOUND' => l.error_NUTRITION_DAY_REVIEW_NOT_FOUND,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

@@ -113,6 +113,7 @@ Future<FakeApi> _pump(
     (_) => FakeResponse.json(200, day),
   );
   if (asCoach) onDiaryRange(api, _client);
+  onNutritionFeedback(api, _client);
   _foodsAndRecipes(api);
   handlers?.call(api);
   await pumpMealDayWidget(

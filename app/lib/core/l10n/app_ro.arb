@@ -1046,5 +1046,16 @@
   "error_WEEK_IN_FUTURE": "Această săptămână nu a început încă.",
   "error_WEEK_BEFORE_RELATIONSHIP": "Această săptămână este înainte de începutul colaborării cu acest client.",
   "error_WEEKLY_REVIEW_NOT_FOUND": "Review-ul nu a fost găsit.",
-  "reviewsDeleteAction": "Șterge"
+  "reviewsDeleteAction": "Șterge",
+  "nutritionFeedbackTitle": "Feedback-ul coach-ului",
+  "nutritionVerdictOnTrack": "Pe drumul bun",
+  "nutritionVerdictPartly": "Parțial",
+  "nutritionVerdictOffTrack": "Abătut de la plan",
+  "nutritionFeedbackNoteHint": "Adaugă o notă (opțional)",
+  "nutritionFeedbackSave": "Salvează feedback-ul",
+  "nutritionFeedbackEdit": "Editează",
+  "nutritionFeedbackDeleteTitle": "Ștergi feedback-ul?",
+  "error_DAY_IN_FUTURE": "Ziua aceasta nu a venit încă.",
+  "error_DAY_BEFORE_RELATIONSHIP": "Ziua aceasta este înainte de începutul colaborării cu acest client.",
+  "error_NUTRITION_DAY_REVIEW_NOT_FOUND": "Feedback-ul nu a fost găsit."
 }

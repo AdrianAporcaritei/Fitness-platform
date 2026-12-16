@@ -3014,4 +3014,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewsDeleteAction => 'Delete';
+
+  @override
+  String get nutritionFeedbackTitle => 'Coach feedback';
+
+  @override
+  String get nutritionVerdictOnTrack => 'On track';
+
+  @override
+  String get nutritionVerdictPartly => 'Partly';
+
+  @override
+  String get nutritionVerdictOffTrack => 'Off track';
+
+  @override
+  String get nutritionFeedbackNoteHint => 'Add a note (optional)';
+
+  @override
+  String get nutritionFeedbackSave => 'Save feedback';
+
+  @override
+  String get nutritionFeedbackEdit => 'Edit';
+
+  @override
+  String get nutritionFeedbackDeleteTitle => 'Delete feedback?';
+
+  @override
+  String get error_DAY_IN_FUTURE => 'This day hasn\'t come yet.';
+
+  @override
+  String get error_DAY_BEFORE_RELATIONSHIP =>
+      'This day is before you started coaching this client.';
+
+  @override
+  String get error_NUTRITION_DAY_REVIEW_NOT_FOUND => 'Feedback not found.';
 }
