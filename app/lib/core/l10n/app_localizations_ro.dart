@@ -3073,7 +3073,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get nutritionVerdictPartly => 'Parțial';
 
   @override
-  String get nutritionVerdictOffTrack => 'Abătut de la plan';
+  String get nutritionVerdictOffTrack => 'În afara planului';
 
   @override
   String get nutritionFeedbackNoteHint => 'Adaugă o notă (opțional)';

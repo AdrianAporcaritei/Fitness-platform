@@ -493,7 +493,7 @@ void main() {
     );
     expect(t.takeException(), isNull);
     expect(_inCard(find.text('Feedback-ul coach-ului')), findsOneWidget);
-    expect(_inCard(find.text('Abătut de la plan')), findsNWidgets(2));
+    expect(_inCard(find.text('În afara planului')), findsNWidgets(2));
     expect(_inCard(find.text('Salvează feedback-ul')), findsOneWidget);
   });
 }
