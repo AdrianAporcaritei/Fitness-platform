@@ -855,30 +855,34 @@ abstract class OpenapiClient {
   ///
   /// Callable by the client or a coach with an ACTIVE or PAUSED relationship (ClientAccessPolicy read access; ADMIN and everyone else get 404). The client sees all their own feedback from every coach, also while PAUSED, after ENDED and without a coach; a coach also sees earlier coaches' feedback (read-only). `items` holds every coach's feedback for `date`, oldest `createdAt` first. `canWrite` is true only for a COACH with write access (ACTIVE) when the day is not in the future and not before the current relationship started.
   ///
-  /// [date] - The day, in the client's calendar.
+  /// [date] - The day in the client's calendar, as yyyy-MM-dd.
   @GET('/clients/{clientId}/nutrition-day-reviews')
   Future<NutritionDayReviews> listNutritionDayReviews({
     @Path('clientId') required String clientId,
-    @Query('date') required DateTime date,
+    @Query('date') required String date,
   });
 
   /// Give or replace the caller's nutrition feedback for a day.
   ///
   /// Callable only by a coach with an ACTIVE relationship (ClientAccessPolicy write access plus the COACH role; the client, a PAUSED or ENDED coach and ADMIN get 404 CLIENT_NOT_FOUND). Creates the caller's feedback for the day or replaces it (upsert, always 200; there is no 409). Checks in order: the day is not after the client's today (DAY_IN_FUTURE) and not before the date the current relationship started in the client's time zone (DAY_BEFORE_RELATIONSHIP). Whether the client logged anything that day does not matter. Not audited.
+  ///
+  /// [date] - The day in the client's calendar, as yyyy-MM-dd.
   @PUT('/clients/{clientId}/nutrition-day-reviews/{date}')
   Future<NutritionDayReview> setNutritionDayReview({
     @Path('clientId') required String clientId,
-    @Path('date') required DateTime date,
+    @Path('date') required String date,
     @Body() required SetNutritionDayReviewRequest body,
   });
 
   /// Delete the caller's nutrition feedback for a day.
   ///
   /// Same access rules as setting it; every failure is 404.
+  ///
+  /// [date] - The day in the client's calendar, as yyyy-MM-dd.
   @DELETE('/clients/{clientId}/nutrition-day-reviews/{date}')
   Future<void> deleteNutritionDayReview({
     @Path('clientId') required String clientId,
-    @Path('date') required DateTime date,
+    @Path('date') required String date,
   });
 
   /// Calculate a nutrition target without saving it.

@@ -4149,10 +4149,10 @@ paths:
         - name: date
           in: query
           required: true
-          description: The day, in the client's calendar.
+          description: The day in the client's calendar, as yyyy-MM-dd.
           schema:
             type: string
-            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
       responses:
         '200':
           description: The day's feedback.
@@ -4201,9 +4201,10 @@ paths:
         - name: date
           in: path
           required: true
+          description: The day in the client's calendar, as yyyy-MM-dd.
           schema:
             type: string
-            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
       requestBody:
         required: true
         content:
@@ -4252,9 +4253,10 @@ paths:
         - name: date
           in: path
           required: true
+          description: The day in the client's calendar, as yyyy-MM-dd.
           schema:
             type: string
-            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
       responses:
         '204':
           description: The feedback was deleted.

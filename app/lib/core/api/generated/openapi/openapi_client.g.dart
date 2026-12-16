@@ -2533,10 +2533,10 @@ class _OpenapiClient implements OpenapiClient {
   @override
   Future<NutritionDayReviews> listNutritionDayReviews({
     required String clientId,
-    required DateTime date,
+    required String date,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'date': date.toIso8601String()};
+    final queryParameters = <String, dynamic>{r'date': date};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<NutritionDayReviews>(
@@ -2563,7 +2563,7 @@ class _OpenapiClient implements OpenapiClient {
   @override
   Future<NutritionDayReview> setNutritionDayReview({
     required String clientId,
-    required DateTime date,
+    required String date,
     required SetNutritionDayReviewRequest body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -2595,7 +2595,7 @@ class _OpenapiClient implements OpenapiClient {
   @override
   Future<void> deleteNutritionDayReview({
     required String clientId,
-    required DateTime date,
+    required String date,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
