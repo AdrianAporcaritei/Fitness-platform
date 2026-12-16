@@ -130,3 +130,123 @@ Unit tests cover the week validation.
 ## Out of scope
 
 Client replies or acknowledgements, notifications, dashboard reminders for unreviewed weeks, per-area ratings and review templates.
+
+---
+
+# Addendum (2026-12-16): daily nutrition feedback
+
+Added after the weekly reviews were built, before merge; it ships on the same branch. Approved in brainstorming on 2026-12-16.
+
+## Goal
+
+After checking what the client ate on a day, the coach gives feedback on that day: whether the client ate correctly or not, plus an optional note. The feedback can be given daily. The client sees it on their own Meals day.
+
+## Decisions (from brainstorming)
+
+| Topic | Choice |
+|---|---|
+| What the coach gives | A verdict `ON_TRACK` / `PARTLY` / `OFF_TRACK` plus an optional message (not stars) |
+| Message | Optional; the verdict is required |
+| Placement | A "Coach feedback" card under the day summary on the shared nutrition day screen (`DiaryDayScreen`); no marks in the week strip |
+| Storage | New table `nutrition_day_review` (not a generalised review table, not columns on `food_diary`) |
+
+## Rules
+
+**Who can write:** the same as weekly reviews. Only the client's current coach with an `ACTIVE` relationship sets or deletes, and only their own review.
+- `PAUSED`: read only. `ENDED`: no access.
+- A new coach reads earlier coaches' day reviews read-only.
+- The client reads all their own day reviews from any coach, read-only, also when `PAUSED`, after `ENDED` and without a coach. The client never writes.
+- ADMIN: no access.
+- Every access failure is 404.
+
+**Which days**
+- The day must be today or earlier in the client's time zone (`ClientToday`), else 400 `DAY_IN_FUTURE`.
+- The day must be on or after the current relationship's `started_at` converted to a date in the client's zone, else 400 `DAY_BEFORE_RELATIONSHIP`.
+- There is no other lower bound.
+- Whether the client logged anything that day does not matter.
+
+**Content**
+- `verdict` is required: `ON_TRACK`, `PARTLY` or `OFF_TRACK`.
+- `message` is optional and trimmed. Blank after trimming is stored as null.
+- At most 2000 characters after trimming, counted in code points (`codePointCount`, matching the database's `char_length`). Over that is 400, field `message`, code `TOO_LONG`.
+
+**Saving**
+- `PUT` on the day creates or replaces the caller's own review (upsert). There is no 409.
+- `DELETE` removes it. Nothing to delete gives 404 `NUTRITION_DAY_REVIEW_NOT_FOUND`.
+
+**Other**
+- Account deletion: `client_id` and `coach_id` are `ON DELETE CASCADE` (listed in §8.2).
+- Not audited.
+- Domain model: new decision #55 and a new `nutrition_day_review` entity in §8.
+
+## API (contract-first, tag `reviews`)
+
+**`GET /clients/{clientId}/nutrition-day-reviews?date=YYYY-MM-DD`** (`date` required)
+- 200 `NutritionDayReviews`: `{ date, items: NutritionDayReview[], canWrite }`.
+- `items` holds every coach's review of that day, oldest `createdAt` first.
+- `canWrite` is true only for a COACH with write access (`ACTIVE`) when the day passes the day rules.
+
+**`NutritionDayReview`**
+- Fields: `id`, `day` (date), `verdict` (`NutritionVerdict` enum), `message` (string, nullable), `coach` (`Author`), `createdAt`, `updatedAt`, `canEdit`.
+- `canEdit` is true when the caller is the author and a COACH with write access.
+
+**`PUT /clients/{clientId}/nutrition-day-reviews/{date}`**
+- Body `SetNutritionDayReviewRequest { verdict, message? }`. Returns 200 `NutritionDayReview`.
+- Errors: 400 (`DAY_IN_FUTURE`, `DAY_BEFORE_RELATIONSHIP`, field errors `verdict` REQUIRED and `message` TOO_LONG), 404 `CLIENT_NOT_FOUND`.
+
+**`DELETE /clients/{clientId}/nutrition-day-reviews/{date}`**
+- Returns 204. Errors: 404 `CLIENT_NOT_FOUND` or `NUTRITION_DAY_REVIEW_NOT_FOUND`.
+
+## Backend
+
+**Package `review/`**, alongside weekly reviews:
+- entity `NutritionDayReview`, plus its repository, service and controller;
+- pure `ReviewDays` (`firstDay(Instant startedAt, ZoneId)`, `check(day, today, firstDay)`) with unit tests.
+
+**Migration `V24__nutrition_day_review.sql`**
+- `id uuid PK`.
+- `client_id` and `coach_id`: `uuid NOT NULL REFERENCES app_user ON DELETE CASCADE`.
+- `day date NOT NULL`.
+- `verdict varchar(16) NOT NULL CHECK (verdict IN ('ON_TRACK','PARTLY','OFF_TRACK'))`.
+- `message text NULL CHECK (message IS NULL OR char_length(message) BETWEEN 1 AND 2000)`.
+- `created_at` and `updated_at`: `timestamptz NOT NULL`.
+- `UNIQUE (client_id, coach_id, day)`.
+- Index `(client_id, day)`.
+
+**Upsert race:** losing the race on the unique constraint re-reads the winning row and updates it.
+
+**Tests:** Testcontainers integration tests for:
+- every access case (`ACTIVE`, `PAUSED`, `ENDED`, a new coach, the client, ADMIN);
+- the future-day and before-relationship checks;
+- the Auckland zone case;
+- PUT creating then replacing a single row;
+- blank message → null, 2000 emoji accepted, 2001 rejected;
+- `canWrite` and `canEdit`;
+- DELETE of nothing → 404;
+- the cascade on client deletion.
+
+## App
+
+**A "Coach feedback" card** directly under `DaySummaryCard` in `DiaryDayScreen`. It is one widget for both roles (`asCoach`), and it reloads when the selected day changes.
+
+**Coach**
+- No own review and `canWrite` true: three verdict choices, an optional note with an `n/2000` counter, and Save (disabled until a verdict is chosen).
+- Own review saved: a verdict badge (`StatusBadge` — `ON_TRACK` success, `PARTLY` warning, `OFF_TRACK` error), the note, and a menu with Edit (back to the form, prefilled) and Delete (with confirmation).
+- `canWrite` false: existing reviews only. The card is hidden when there are none.
+- Another coach's review: read-only with "By {name}".
+
+**Client**
+- Each coach's badge, note and "By {coach name}", read-only.
+- The card is hidden when there is no feedback.
+
+**Errors:** field errors on the note; others as the diary screen shows them.
+
+**Strings:** all in ARB (en and ro). Romanian wording uses "feedback".
+
+**Tests**
+- Widget tests: the coach empty → form → save (PUT body has the trimmed note or null); the saved view with badge and menu; edit prefills; delete confirms; no form when `canWrite` is false; another coach's review with their name; the client card hidden when empty and read-only when present; switching day reloads.
+- A FakeApi default empty response for the fixture client's own id, so existing diary tests keep passing.
+
+## Out of scope
+
+Verdict marks in the week strip, notifications, dashboard reasons for unreviewed days, client replies.
