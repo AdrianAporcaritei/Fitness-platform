@@ -182,6 +182,7 @@ class _FeedbackBodyState extends ConsumerState<_FeedbackBody> {
               message: note.isEmpty ? null : note,
             ),
           );
+      if (!mounted) return;
       await _reload();
       if (!mounted) return;
       setState(() {
@@ -242,6 +243,7 @@ class _FeedbackBodyState extends ConsumerState<_FeedbackBody> {
       );
     }
     // Also after a failure: the feedback may be gone or no longer ours.
+    if (!mounted) return;
     await _reload();
     if (mounted) setState(() => _busy = false);
   }

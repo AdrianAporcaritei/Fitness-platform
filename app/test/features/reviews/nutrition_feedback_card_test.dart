@@ -299,6 +299,33 @@ void main() {
     expect(_save, findsOneWidget);
   });
 
+  testWidgets('deleteThenSwitchDayDoesNotThrow', (t) async {
+    final pending = Completer<FakeResponse>();
+    await _pump(
+      t,
+      feedback: _answer(),
+      handlers: (api) {
+        api.on(
+          'GET',
+          _reviews,
+          _stateful(api, initial: nutritionDayReviewJson()),
+        );
+        api.on('DELETE', '$_reviews/$_today', (_) => pending.future);
+      },
+    );
+    await _openMenuItem(t, 'Delete');
+    await t.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await t.pump();
+
+    // The coach moves to another day while the DELETE is in flight.
+    await t.tap(find.byKey(const Key('week-day-2026-11-17')));
+    await t.pumpAndSettle();
+    pending.complete(FakeResponse.empty(204));
+    await t.pumpAndSettle();
+
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('noFormWhenCannotWrite', (t) async {
     await _pump(t, feedback: _answer());
     expect(find.byType(NutritionFeedbackCard), findsOneWidget);
