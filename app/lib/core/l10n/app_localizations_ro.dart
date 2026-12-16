@@ -3058,7 +3058,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Această săptămână este înainte de începutul colaborării cu acest client.';
 
   @override
-  String get error_WEEKLY_REVIEW_NOT_FOUND => 'Recenzia nu a fost găsită.';
+  String get error_WEEKLY_REVIEW_NOT_FOUND => 'Review-ul nu a fost găsit.';
 
   @override
   String get reviewsDeleteAction => 'Șterge';

@@ -84,6 +84,10 @@ class _ReviewDialogState extends ConsumerState<ReviewDialog> {
   /// The review being edited; null while writing a new one.
   late String? _editingId = widget.editing?.id;
 
+  /// What was typed for weeks without a review of mine, kept while the
+  /// coach looks at other weeks.
+  final _drafts = <DateTime, ({int rating, String message})>{};
+
   /// A save hit the coach's existing review of the week (409).
   bool _conflict = false;
   bool _submitting = false;
@@ -106,17 +110,22 @@ class _ReviewDialogState extends ConsumerState<ReviewDialog> {
     setState(() {
       _server.clear();
       _conflict = false;
+      // Keep what was typed for a week without a review of mine.
+      final from = _week;
+      if (from != null && _editingId == null) {
+        _drafts[from] = (rating: _rating, message: _message.text);
+      }
       _week = week;
       final existing = mine[week];
       if (existing != null) {
         _editingId = existing.id;
         _rating = existing.rating;
         _message.text = existing.message;
-      } else if (_editingId != null) {
-        // Leaving a review for a fresh week: start empty.
+      } else {
+        final draft = _drafts[week];
         _editingId = null;
-        _rating = 0;
-        _message.clear();
+        _rating = draft?.rating ?? 0;
+        _message.text = draft?.message ?? '';
       }
     });
   }
@@ -261,14 +270,11 @@ class _ReviewDialogState extends ConsumerState<ReviewDialog> {
     final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final mine = _mine(page);
-    final weeks = pickerWeeks(page);
+    // The week of an existing review cannot change, so the field only shows
+    // it (it may be older than the picker's range).
+    final locked = widget.editing != null;
+    final weeks = locked ? [_week!] : pickerWeeks(page);
     final week = _week ??= _initialWeek(page, weeks, mine);
-    // A review opened for editing may be older than the picker's range.
-    if (!weeks.contains(week)) {
-      weeks
-        ..add(week)
-        ..sort((a, b) => b.compareTo(a));
-    }
     final banner = _server.banner;
     return [
       if (_conflict) ...[
@@ -286,7 +292,7 @@ class _ReviewDialogState extends ConsumerState<ReviewDialog> {
         key: ValueKey(week),
         isExpanded: true,
         decoration: InputDecoration(labelText: l.reviewsWeek),
-        onChanged: _submitting
+        onChanged: locked || _submitting
             ? null
             : (w) {
                 if (w != null && w != _week) _pickWeek(w, mine);

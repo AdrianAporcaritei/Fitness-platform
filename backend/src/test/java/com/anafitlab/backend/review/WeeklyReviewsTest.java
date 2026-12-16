@@ -348,6 +348,11 @@ class WeeklyReviewsTest extends IntegrationTestBase {
 		expectField(replace(coach, client.getId(), id, update(4, max + "y")), "message", "TOO_LONG");
 		expectField(replace(coach, client.getId(), id, update(0, "Ok")), "rating", "OUT_OF_RANGE");
 		expectField(replace(coach, client.getId(), id, update(6, "Ok")), "rating", "OUT_OF_RANGE");
+
+		// The limit counts characters (code points), like the DB's char_length.
+		String emoji = "😀".repeat(2000);
+		replace(coach, client.getId(), id, update(4, emoji)).andExpect(status().isOk());
+		expectField(replace(coach, client.getId(), id, update(4, emoji + "😀")), "message", "TOO_LONG");
 	}
 
 	@Test

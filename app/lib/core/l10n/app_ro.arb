@@ -1045,6 +1045,6 @@
   "error_WEEK_NOT_MONDAY": "Săptămâna trebuie să înceapă într-o zi de luni.",
   "error_WEEK_IN_FUTURE": "Această săptămână nu a început încă.",
   "error_WEEK_BEFORE_RELATIONSHIP": "Această săptămână este înainte de începutul colaborării cu acest client.",
-  "error_WEEKLY_REVIEW_NOT_FOUND": "Recenzia nu a fost găsită.",
+  "error_WEEKLY_REVIEW_NOT_FOUND": "Review-ul nu a fost găsit.",
   "reviewsDeleteAction": "Șterge"
 }

@@ -149,13 +149,13 @@ public class WeeklyReviewService {
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WEEKLY_REVIEW_NOT_FOUND"));
 	}
 
-	/** Trimmed; blank is REQUIRED, over 2000 characters TOO_LONG. */
+	/** Trimmed; blank is REQUIRED, over 2000 characters (code points, like char_length) TOO_LONG. */
 	private static String message(String raw) {
 		String message = raw.strip();
 		if (message.isEmpty()) {
 			throw FieldValidationException.of("message", "REQUIRED");
 		}
-		if (message.length() > MESSAGE_MAX) {
+		if (message.codePointCount(0, message.length()) > MESSAGE_MAX) {
 			throw FieldValidationException.of("message", "TOO_LONG");
 		}
 		return message;

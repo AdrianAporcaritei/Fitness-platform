@@ -173,4 +173,87 @@ void main() {
     await t.pumpAndSettle();
     expect(currentLocation(t), '/coach/clients/c1');
   });
+
+  testWidgets('editingLocksWeek', (t) async {
+    await _openPage(
+      t,
+      more: (api) => reviewsRoute(
+        api,
+        firstWeekStart: '2026-06-01',
+        items: [
+          // Older than the picker's 12 weeks.
+          weeklyReviewJson(
+            id: 'r1',
+            weekStart: '2026-08-03',
+            message: 'Old note',
+            coach: meAuthor(),
+          ),
+        ],
+      ),
+    );
+    await t.tap(_menus);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Edit review'));
+    await t.pumpAndSettle();
+    expect(
+      find.descendant(of: weekDropdown, matching: find.text('3–9 Aug')),
+      findsOneWidget,
+    );
+    final dropdown = t.widget<DropdownButton<DateTime>>(
+      find.byWidgetPredicate((w) => w is DropdownButton<DateTime>),
+    );
+    expect(dropdown.onChanged, isNull);
+  });
+
+  testWidgets('loadMoreSkipsDuplicates', (t) async {
+    await _openPage(
+      t,
+      more: (api) => reviewsRoute(
+        api,
+        page: (r) {
+          final page = int.parse('${r.queryParameters['page']}');
+          // A review written between the two loads shifts r2 onto page 1.
+          return FakeResponse.json(
+            200,
+            weeklyReviewPageJson(
+              page: page,
+              totalItems: 3,
+              totalPages: 2,
+              items: page == 0
+                  ? [
+                      weeklyReviewJson(
+                        id: 'r3',
+                        weekStart: '2026-12-07',
+                        message: 'Third',
+                      ),
+                      weeklyReviewJson(
+                        id: 'r2',
+                        weekStart: '2026-11-30',
+                        message: 'Second',
+                      ),
+                    ]
+                  : [
+                      weeklyReviewJson(
+                        id: 'r2',
+                        weekStart: '2026-11-30',
+                        message: 'Second',
+                      ),
+                      weeklyReviewJson(
+                        id: 'r1',
+                        weekStart: '2026-11-23',
+                        message: 'First',
+                      ),
+                    ],
+            ),
+          );
+        },
+      ),
+    );
+    await t.tap(find.text('Load more'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.byType(ReviewTile), findsNWidgets(3));
+    expect(find.text('Second'), findsOneWidget);
+    expect(find.text('First'), findsOneWidget);
+  });
 }

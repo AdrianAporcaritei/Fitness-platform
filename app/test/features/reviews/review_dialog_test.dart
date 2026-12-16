@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:ana_fit_lab/features/reviews/review_widgets.dart';
 import 'package:ana_fit_lab/features/reviews/weekly_reviews_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,9 @@ Finder _selectedWeek(String label) =>
 
 String _messageText(WidgetTester t) =>
     t.widget<TextField>(messageField).controller!.text;
+
+int _ratingValue(WidgetTester t) =>
+    t.widget<StarPicker>(find.byType(StarPicker)).value;
 
 void main() {
   testWidgets('defaultsToLastWeek', (t) async {
@@ -257,5 +261,50 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(Dialog), findsOneWidget);
+  });
+
+  testWidgets('switchingWeeksKeepsDraft', (t) async {
+    await openClient(
+      t,
+      more: (api) => reviewsRoute(
+        api,
+        items: [
+          weeklyReviewJson(
+            id: 'r9',
+            weekStart: '2026-11-30',
+            rating: 3,
+            message: 'Old note',
+          ),
+        ],
+      ),
+    );
+    await _openWrite(t);
+    expect(_selectedWeek('7–13 Dec'), findsOneWidget);
+    await t.tap(find.byTooltip('4 of 5'));
+    await t.enterText(messageField, 'Draft for last week');
+    await t.pump();
+
+    // A reviewed week loads its saved review.
+    await pickWeek(t, '30 Nov – 6 Dec');
+    expect(find.text('Edit review'), findsOneWidget);
+    expect(_messageText(t), 'Old note');
+    expect(_ratingValue(t), 3);
+
+    // Back on last week: the draft is restored.
+    await pickWeek(t, '7–13 Dec');
+    expect(find.text('Weekly review'), findsOneWidget);
+    expect(_messageText(t), 'Draft for last week');
+    expect(_ratingValue(t), 4);
+
+    // A week without a draft starts empty, and keeps its own draft too.
+    await pickWeek(t, '14–20 Dec');
+    expect(_messageText(t), '');
+    expect(_ratingValue(t), 0);
+    await t.enterText(messageField, 'This week');
+    await t.pump();
+    await pickWeek(t, '7–13 Dec');
+    expect(_messageText(t), 'Draft for last week');
+    await pickWeek(t, '14–20 Dec');
+    expect(_messageText(t), 'This week');
   });
 }

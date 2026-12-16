@@ -81,7 +81,9 @@ class _WeeklyReviewsPageState extends ConsumerState<WeeklyReviewsPage> {
     ];
 
     // The pages loaded so far, in order, up to the first one still pending.
+    // Offset paging can repeat a review when one is written in between.
     final items = <WeeklyReview>[];
+    final seen = <String>{};
     WeeklyReviewPage? lastLoaded;
     AsyncValue<WeeklyReviewPage>? pending;
     var pendingIndex = 0;
@@ -92,7 +94,7 @@ class _WeeklyReviewsPageState extends ConsumerState<WeeklyReviewsPage> {
         pendingIndex = i;
         break;
       }
-      items.addAll(page.items);
+      items.addAll(page.items.where((r) => seen.add(r.id)));
       lastLoaded = page;
     }
 
