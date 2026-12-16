@@ -40,4 +40,13 @@ void main() {
     expect(find.text('Profile'), findsWidgets);
     expect(find.text('Health notes'), findsOneWidget);
   });
+
+  testWidgets('clientPageShowsReviewsCardAfterOverview', (t) async {
+    await openClient(t, size: const Size(1280, 3000));
+    final overview = t.getTopLeft(find.text('Overview')).dy;
+    final reviews = t.getTopLeft(find.text('Weekly reviews')).dy;
+    final profile = t.getTopLeft(find.text('Profile').first).dy;
+    expect(overview, lessThan(reviews));
+    expect(reviews, lessThan(profile));
+  });
 }

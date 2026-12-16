@@ -5,8 +5,8 @@ import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../coach/coach_test_support.dart';
 
-/// Registers the four read endpoints of client `c1`. [profile] null = not
-/// completed (404 CLIENT_PROFILE_NOT_FOUND); [profileHandler] and
+/// Registers the read endpoints of client `c1` (no weekly reviews). [profile]
+/// null = not completed (404 CLIENT_PROFILE_NOT_FOUND); [profileHandler] and
 /// [summaryHandler] override the plain values.
 void clientRoutes(
   FakeApi api, {
@@ -34,6 +34,11 @@ void clientRoutes(
     'GET',
     '/clients/c1/meal-plans',
     (_) => FakeResponse.json(200, <Object>[]),
+  );
+  api.on(
+    'GET',
+    '/clients/c1/weekly-reviews',
+    (_) => FakeResponse.json(200, weeklyReviewPageJson()),
   );
   api.on(
     'GET',

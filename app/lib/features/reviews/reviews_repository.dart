@@ -56,7 +56,7 @@ final latestReviewProvider = FutureProvider.autoDispose
       retry: (_, _) => null,
     );
 
-/// The first 50 reviews, for the all-reviews dialog.
+/// The first 50 reviews, for the write dialog's week picker.
 final recentReviewsProvider = FutureProvider.autoDispose
     .family<WeeklyReviewPage, String>(
       (ref, clientId) =>
@@ -64,8 +64,20 @@ final recentReviewsProvider = FutureProvider.autoDispose
       retry: (_, _) => null,
     );
 
-/// Refreshes both review providers after a create, update or delete.
+/// One page (20 items, newest first) of the all-reviews page.
+final reviewsPageProvider = FutureProvider.autoDispose
+    .family<WeeklyReviewPage, ({String clientId, int page})>(
+      (ref, key) => ref
+          .watch(reviewsRepositoryProvider)
+          .list(key.clientId, page: key.page),
+      retry: (_, _) => null,
+    );
+
+/// Refreshes every review provider of [clientId] after a create, update or
+/// delete.
 void invalidateReviews(WidgetRef ref, String clientId) {
   ref.invalidate(latestReviewProvider(clientId));
   ref.invalidate(recentReviewsProvider(clientId));
+  // Every loaded page of the list, since items shift between pages.
+  ref.invalidate(reviewsPageProvider);
 }

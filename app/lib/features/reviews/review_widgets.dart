@@ -64,7 +64,7 @@ class StarPicker extends StatelessWidget {
 enum _ReviewAction { edit, delete }
 
 /// One review: week, stars, message, optionally the coach, and an edit /
-/// delete menu when the callbacks are given.
+/// delete menu when the callbacks are given. [maxLines] clamps the message.
 class ReviewTile extends StatelessWidget {
   const ReviewTile({
     super.key,
@@ -72,12 +72,14 @@ class ReviewTile extends StatelessWidget {
     this.showCoach = false,
     this.onEdit,
     this.onDelete,
+    this.maxLines,
   });
 
   final WeeklyReview review;
   final bool showCoach;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +116,12 @@ class ReviewTile extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 6),
-                Text(review.message, style: text.bodyMedium),
+                Text(
+                  review.message,
+                  style: text.bodyMedium,
+                  maxLines: maxLines,
+                  overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),

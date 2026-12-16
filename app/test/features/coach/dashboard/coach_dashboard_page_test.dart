@@ -204,6 +204,7 @@ void main() {
             'measurements',
             'nutrition-targets',
             'meal-plans',
+            'weekly-reviews',
           ]) {
             api.on(
               'GET',
