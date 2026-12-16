@@ -183,8 +183,115 @@ Client card: title `reviewsClientCardTitle`, coach name always shown, "See all" 
 - [ ] **Step 4:** `flutter test` (whole suite) → all pass; `flutter analyze` clean.
 - [ ] **Step 5:** Commit: `feat(app): client weekly review card and page`.
 
-### Task 7: Final verification
+## Addendum: daily nutrition feedback (Tasks 7–10)
+
+**Spec:** the addendum at the end of `docs/superpowers/specs/2026-12-15-weekly-reviews-design.md` (commit 402d812). Tasks 1–6 are done; final verification moved to Task 11 and covers both features.
+
+**Addendum constraints** (in addition to the Global Constraints above):
+- Access exactly as weekly reviews: read = `policy.requireReadAccess`; write = `policy.requireWriteAccess` **and** role `COACH`, else 404 `CLIENT_NOT_FOUND`; deleting when the caller has no review that day is 404 `NUTRITION_DAY_REVIEW_NOT_FOUND`.
+- Day rules, in this order: `day > today` (client's zone, `ClientToday.of`) → 400 `DAY_IN_FUTURE`; `day < firstDay` → 400 `DAY_BEFORE_RELATIONSHIP`, where `firstDay` = the current relationship's `started_at` as a date in the client's zone (`ClientToday.zoneOf`).
+- `verdict` ∈ `ON_TRACK`, `PARTLY`, `OFF_TRACK` (required; field error `verdict` `REQUIRED`). `message` optional: trimmed, blank → null, > 2000 code points after trim → field error `message` `TOO_LONG`.
+- `PUT` is an upsert of the caller's own row (always 200); no 409.
+- `canWrite` (GET) = caller is COACH, `policy.canWrite`, and the day passes the day rules. `canEdit` = author, COACH and `policy.canWrite`.
+- Romanian wording uses "feedback", never "recenzie".
+
+**Addendum Review Focus**
+1. A client in `Pacific/Auckland` early on their Monday (still Sunday in UTC): their Monday is allowed, Tuesday is `DAY_IN_FUTURE` — `dayUsesClientZone` (Task 9).
+2. PUT twice on the same day by the same coach leaves one row with the second verdict and note; a note cleared to spaces becomes null — `putReplacesOwnReview` (Task 9).
+3. Client changed coach: the new coach sees the old coach's review for that day read-only and can add their own for the same day (two items) — `newCoachAddsOwnBesideOld` (Task 9).
+4. Switching day in the week strip while the form has a chosen verdict must not save it onto the new day; the card shows the new day's state — `switchingDayReloadsCard` (Task 10).
+5. The client's own Meals day with no feedback shows no card and no gap; the existing diary tests still pass — `clientCardHiddenWithoutFeedback` (Task 10).
+
+### Task 7: Contract and domain model for daily nutrition feedback
+
+**Files:**
+- Modify: `docs/api/openapi.yaml` (3 operations, tag `reviews`; schemas)
+- Modify: `docs/domain-model.md` (status line v0.31 with #55; `nutrition_day_review` entity in §8; decision #55 after #54; §8.2 deletion list; §11 roadmap line)
+- Regenerate: `app/lib/core/api/generated/**`
+
+- [ ] **Step 1:** Paths: `GET /clients/{clientId}/nutrition-day-reviews` operationId `listNutritionDayReviews`, required query `date` (`format: date`); `/clients/{clientId}/nutrition-day-reviews/{date}`: `setNutritionDayReview` (PUT, 200), `deleteNutritionDayReview` (DELETE, 204). Responses per the addendum API section (400 with `DAY_IN_FUTURE`, `DAY_BEFORE_RELATIONSHIP`, field errors; 404 `CLIENT_NOT_FOUND`, `NUTRITION_DAY_REVIEW_NOT_FOUND`). Descriptions state the access rules.
+- [ ] **Step 2:** Schemas: `NutritionVerdict` enum (`ON_TRACK`, `PARTLY`, `OFF_TRACK`); `NutritionDayReview` (`id`, `day` date, `verdict`, `message` `[string, 'null']`, `coach` `$ref Author`, `createdAt`, `updatedAt`, `canEdit`; all required); `NutritionDayReviews` (`date`, `items`, `canWrite`; all required); `SetNutritionDayReviewRequest` (`verdict` required; `message` optional string, description "Trimmed; blank is stored as null; at most 2000 characters after trimming").
+- [ ] **Step 3:** Domain model (Romanian): `### nutrition_day_review *(feedback-ul zilnic al coach-ului pe alimentație)*` in §8 with the migration's columns and the rules; decision #55 summarising the addendum Rules; add the table to §8.2; status line → v0.31 with #55; §11 roadmap line.
+- [ ] **Step 4:** `cd app && dart run swagger_parser && dart run build_runner build -d`; `flutter analyze` clean.
+- [ ] **Step 5:** Commit the two docs and the changed generated files: `feat(api): daily nutrition feedback contract`.
+
+### Task 8: Migration, entity, repository, day rules
+
+**Files:**
+- Create: `backend/src/main/resources/db/migration/V24__nutrition_day_review.sql`
+- Create: `backend/src/main/java/com/anafitlab/backend/review/entity/{NutritionDayReview, NutritionVerdict}.java`
+- Create: `backend/src/main/java/com/anafitlab/backend/review/repository/NutritionDayReviewRepository.java`
+- Create: `backend/src/main/java/com/anafitlab/backend/review/service/ReviewDays.java`
+- Test: `backend/src/test/java/com/anafitlab/backend/review/ReviewDaysTest.java`
+
+**Interfaces:**
+- Produces: `NutritionDayReview` (JPA, hand-written accessors; `id`, `clientId`, `coachId`, `day` `LocalDate`, `verdict` `NutritionVerdict` as `@Enumerated(STRING)`, `message` nullable, `createdAt`/`updatedAt` like `WeeklyReview`).
+- Produces: `NutritionDayReviewRepository` with `List<NutritionDayReview> findByClientIdAndDayOrderByCreatedAtAsc(UUID, LocalDate)`, `Optional<NutritionDayReview> findByClientIdAndCoachIdAndDay(UUID, UUID, LocalDate)`.
+- Produces: `ReviewDays` (static): `LocalDate firstDay(Instant startedAt, ZoneId zone)`; `boolean allowed(LocalDate day, LocalDate today, LocalDate firstDay)`; `void check(LocalDate day, LocalDate today, LocalDate firstDay)` throwing `ApiException(BAD_REQUEST, "DAY_IN_FUTURE" | "DAY_BEFORE_RELATIONSHIP")` in that order (`allowed` is `check` without throwing, for `canWrite`).
+
+- [ ] **Step 1: Failing unit tests** `ReviewDaysTest`: `firstDayInClientZone` (`2026-12-09T10:00Z` UTC → 2026-12-09; `2026-12-09T11:30Z` in `Pacific/Auckland` → 2026-12-10); `checkOrder` (today 2026-12-16, first 2026-12-02: 2026-12-17 → `DAY_IN_FUTURE`; 2026-12-01 → `DAY_BEFORE_RELATIONSHIP`; 2026-12-16 and 2026-12-02 pass); `allowedMatchesCheck` (same four cases → false, false, true, true).
+- [ ] **Step 2:** `cd backend && ./mvnw test -Dtest=ReviewDaysTest` → fails to compile.
+- [ ] **Step 3:** Migration exactly as the addendum's Backend section, constraint names `uq_nutrition_day_review_client_coach_day`, `ck_nutrition_day_review_verdict`, `ck_nutrition_day_review_message`, index `ix_nutrition_day_review_client_day (client_id, day)`. Then entity, enum, repository, `ReviewDays`.
+- [ ] **Step 4:** `./mvnw test -Dtest=ReviewDaysTest` → PASS; `./mvnw test -Dtest=MeasurementsTest` → PASS (V24 applies, Hibernate validates). `OpenApiContractCoverageTest` stays red until Task 9 (contract first).
+- [ ] **Step 5:** Commit: `feat(review): nutrition_day_review table and day rules`.
+
+### Task 9: Nutrition day review service and controller
+
+**Files:**
+- Create: `backend/src/main/java/com/anafitlab/backend/review/dto/{NutritionDayReviewResponse, NutritionDayReviewsResponse, SetNutritionDayReviewRequest}.java`
+- Create: `backend/src/main/java/com/anafitlab/backend/review/service/NutritionDayReviewService.java`
+- Create: `backend/src/main/java/com/anafitlab/backend/review/controller/NutritionDayReviewController.java`
+- Modify: `backend/src/main/resources/messages.properties`, `messages_ro.properties` (`error.DAY_IN_FUTURE` "This day hasn't come yet." / "Ziua aceasta nu a venit încă."; `error.DAY_BEFORE_RELATIONSHIP` "This day is before you started coaching this client." / "Ziua aceasta este înainte de începutul colaborării cu acest client."; `error.NUTRITION_DAY_REVIEW_NOT_FOUND` "Feedback not found." / "Feedback-ul nu a fost găsit.")
+- Test: `backend/src/test/java/com/anafitlab/backend/review/NutritionDayReviewsTest.java`
+
+**Interfaces:**
+- Consumes: Task 8's entity, repository, `ReviewDays`; `ClientToday.of/zoneOf`; `ClientAccessPolicy`; `AuthorLookup`; `CoachClientRepository.findCurrentByClientId`; the message rule as `WeeklyReviewService` applies it (strip, `codePointCount`, `FieldValidationException`) — extract a shared package-private helper in `review/service` if it would otherwise be duplicated verbatim.
+- Produces: `NutritionDayReviewService.list(CurrentUser, UUID clientId, LocalDate date)`, `set(CurrentUser, UUID, LocalDate, SetNutritionDayReviewRequest)`, `delete(CurrentUser, UUID, LocalDate)`; JSON as Task 7's schemas.
+
+- [ ] **Step 1: Failing integration tests** (clock 2026-12-16T12:00Z; relationships with explicit `started_at` where it matters):
+  - `coachSetsReadsReplacesDeletes` — PUT 200 (`verdict` ON_TRACK, note trimmed, `canEdit` true); GET `?date=` returns it with `canWrite` true; DELETE 204; GET empty with `canWrite` true; DELETE again → 404 `NUTRITION_DAY_REVIEW_NOT_FOUND`.
+  - `putReplacesOwnReview` — Addendum Review Focus 2 (repository count 1).
+  - `pausedCoachReadsOnly` — GET 200 `canWrite` false, `canEdit` false; PUT/DELETE 404 `CLIENT_NOT_FOUND`.
+  - `endedCoachStrangerAdminGet404`.
+  - `clientReadsOwnAndCannotWrite` — GET 200 `canWrite` false; PUT 404; still readable after ENDED.
+  - `newCoachAddsOwnBesideOld` — Addendum Review Focus 3 (two items, oldest first; old item `canEdit` false; new coach's DELETE removes only their own).
+  - `dayRulesEnforced` — 2026-12-17 → 400 `DAY_IN_FUTURE` and GET `canWrite` false for that date; started 2026-12-02: 2026-12-01 → 400 `DAY_BEFORE_RELATIONSHIP`, 2026-12-02 accepted.
+  - `dayUsesClientZone` — Addendum Review Focus 1 (client `Pacific/Auckland`, clock 2026-12-20T20:00Z = Mon 21 local: 2026-12-21 accepted, 2026-12-22 `DAY_IN_FUTURE`).
+  - `messageOptionalTrimmedAndBounded` — no message → null; "   " → null; 2000 × "😀" accepted; 2001 → 400 `message` `TOO_LONG`; missing verdict → 400 `verdict` `REQUIRED`; unknown verdict → 400.
+  - `deletedClientCascades`.
+- [ ] **Step 2:** `./mvnw test -Dtest=NutritionDayReviewsTest` → fails.
+- [ ] **Step 3:** Implement. Upsert: find own row for the day → update, else insert with `saveAndFlush`; on `DataIntegrityViolationException` for `uq_nutrition_day_review_client_coach_day`, re-read in a new transaction and update it (as `WeeklyReviewService` re-reads). `date` path/query parsed as ISO date (400 on bad format via existing handling).
+- [ ] **Step 4:** `./mvnw test -Dtest=NutritionDayReviewsTest` → PASS; full `./mvnw test` → 0 failures/errors (`OpenApiContractCoverageTest` green again).
+- [ ] **Step 5:** Commit: `feat(review): daily nutrition feedback API`.
+
+### Task 10: Coach feedback card on the nutrition day screen
+
+**Files:**
+- Create: `app/lib/features/reviews/nutrition_feedback_repository.dart` (repository + `nutritionFeedbackProvider` `FutureProvider.autoDispose.family<NutritionDayReviews, ({String clientId, DateTime date})>`, retry off)
+- Create: `app/lib/features/reviews/nutrition_feedback_card.dart` (`NutritionFeedbackCard({required clientId, required date, required asCoach})`)
+- Modify: `app/lib/features/nutrition/diary/diary_day_screen.dart` (card directly under `DaySummaryCard`)
+- Modify: `app/lib/core/l10n/app_en.arb`, `app_ro.arb` (keys below; `flutter gen-l10n`), `app/lib/core/errors/error_messages.dart` (`DAY_IN_FUTURE`, `DAY_BEFORE_RELATIONSHIP`, `NUTRITION_DAY_REVIEW_NOT_FOUND`, same texts as the backend)
+- Modify: `app/test/support/fake_api.dart` (default empty `GET /clients/1111…/nutrition-day-reviews` → `{date, items: [], canWrite: false}` for any date), `app/test/support/fixtures.dart` (`nutritionDayReviewJson`, `nutritionDayReviewsJson`), `app/test/features/nutrition/diary_day_support.dart` and any coach-side diary test helper (register the coach-side default)
+- Test: `app/test/features/reviews/nutrition_feedback_card_test.dart`
+
+**ARB keys (en / ro):** `nutritionFeedbackTitle` "Coach feedback" / "Feedback-ul coach-ului"; `nutritionVerdictOnTrack` "On track" / "Pe drumul bun"; `nutritionVerdictPartly` "Partly" / "Parțial"; `nutritionVerdictOffTrack` "Off track" / "Abătut de la plan"; `nutritionFeedbackNoteHint` "Add a note (optional)" / "Adaugă o notă (opțional)"; `nutritionFeedbackSave` "Save feedback" / "Salvează feedback-ul"; `nutritionFeedbackEdit` "Edit" / "Editează"; `nutritionFeedbackDeleteTitle` "Delete feedback?" / "Ștergi feedback-ul?"; reuse `reviewsByCoach`, `reviewsDeleteAction`; `error_DAY_IN_FUTURE`, `error_DAY_BEFORE_RELATIONSHIP`, `error_NUTRITION_DAY_REVIEW_NOT_FOUND` as the backend texts.
+
+**Interfaces:**
+- Consumes: Task 7's generated `listNutritionDayReviews`, `setNutritionDayReview`, `deleteNutritionDayReview`, `NutritionDayReviews`, `NutritionDayReview`, `NutritionVerdict`, `SetNutritionDayReviewRequest`; `StatusBadge`/`StatusKind` (`ON_TRACK` success, `PARTLY` warning, `OFF_TRACK` error); `ApiError`; `authControllerProvider` for "me".
+
+Card rules (addendum App section): coach with no own review and `canWrite` → form (three verdict choices as a `SegmentedButton` or `ChoiceChip`s, optional note with `n/2000` counter, Save disabled until a verdict is chosen; sends the trimmed note or null); own review → badge, note, menu Edit (form prefilled) / Delete (confirm); other coaches' reviews read-only with `reviewsByCoach`; `canWrite` false and no items → nothing rendered; client → items read-only with coach name, nothing rendered when empty or loading. After a write, invalidate `nutritionFeedbackProvider` for that client and day. Form state is keyed by the day so it resets when the day changes.
+
+- [ ] **Step 1: Failing widget tests:** `coachEmptyShowsFormAndSaves` (PUT body `{verdict: ON_TRACK, message: null}` with blank note; then badge shown); `coachSavesTrimmedNote`; `ownReviewShowsBadgeAndMenu`; `editPrefillsForm`; `deleteAsksThenDeletes`; `noFormWhenCannotWrite`; `otherCoachShownWithName`; `switchingDayReloadsCard` (Addendum Review Focus 4: choose a verdict, switch day, no PUT sent, new day's GET made); `clientCardHiddenWithoutFeedback` (Addendum Review Focus 5); `clientSeesFeedbackReadOnly`; `fitsAt390`.
+- [ ] **Step 2:** `cd app && flutter test test/features/reviews/nutrition_feedback_card_test.dart` → fail.
+- [ ] **Step 3:** Implement; `flutter gen-l10n` after ARB edits.
+- [ ] **Step 4:** Same command → PASS; full `flutter test` → all pass; `flutter analyze` clean.
+- [ ] **Step 5:** Commit: `feat(app): coach feedback card on the nutrition day`.
+
+### Task 11: Final verification (both features)
 
 - [ ] **Step 1:** `cd backend && ./mvnw test` → 0 failures/errors (record the count). `cd app && flutter analyze && flutter test` → no issues, all pass (record the count).
-- [ ] **Step 2:** Browser check (local backend + `flutter run -d web-server --web-port 5173`), offered to the user: coach writes a review for last week, edits it, sees it on the card and the list; pauses the relationship and loses the write button; the client sees the card on Home and the read-only list; Romanian locale week labels.
-- [ ] **Step 3:** Append verification notes (counts, browser results, rulings) to this plan and tick the boxes; commit `docs: weekly reviews verification notes`.
+- [ ] **Step 2:** Browser check (local backend + `flutter run -d web-server --web-port 5173`), offered to the user:
+  - **Weekly reviews:** coach writes a review for last week, switches weeks after typing (draft kept), edits it, sees it on the card and the list; pauses the relationship and loses the write button; the client sees the card on Home and the read-only list.
+  - **Daily nutrition feedback:** coach opens the client's Meals day, gives "On track" with no note, gives another day "Off track" with a note, edits and deletes; the client sees the feedback on their Meals day and no card on a day without feedback.
+  - **Romanian locale:** week labels and the feedback labels.
+- [ ] **Step 3:** Append verification notes (counts, browser results, rulings) to this plan and tick the boxes; commit `docs: weekly reviews and nutrition feedback verification notes`.
