@@ -13,7 +13,9 @@ import 'review_widgets.dart';
 import 'reviews_repository.dart';
 
 /// The client's latest weekly review, with Write review ([canWrite]) and
-/// See all. [isCoach] picks the coach variant (the only one so far).
+/// See all. [isCoach] picks the coach variant; the client variant is
+/// read-only, always names the coach and renders nothing (not even spacing)
+/// while loading, on error or without reviews.
 class WeeklyReviewsCard extends ConsumerWidget {
   const WeeklyReviewsCard({
     super.key,
@@ -31,8 +33,12 @@ class WeeklyReviewsCard extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final auth = ref.watch(authControllerProvider);
     final myId = auth is SignedIn ? auth.user.id : null;
+    final value = ref.watch(latestReviewProvider(clientId));
+    if (!isCoach && value.value?.items.isEmpty != false) {
+      return const SizedBox.shrink();
+    }
     return SectionCard.async<WeeklyReviewPage>(
-      title: l.reviewsCardTitle,
+      title: isCoach ? l.reviewsCardTitle : l.reviewsClientCardTitle,
       action: isCoach && canWrite
           ? TextButton.icon(
               onPressed: () => showReviewDialog(context, clientId: clientId),
@@ -40,7 +46,7 @@ class WeeklyReviewsCard extends ConsumerWidget {
               label: Text(l.reviewsWrite),
             )
           : null,
-      value: ref.watch(latestReviewProvider(clientId)),
+      value: value,
       onRetry: () => ref.invalidate(latestReviewProvider(clientId)),
       data: (page) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,7 +54,7 @@ class WeeklyReviewsCard extends ConsumerWidget {
           if (page.items.firstOrNull case final latest?)
             ReviewTile(
               review: latest,
-              showCoach: latest.coach.id != myId,
+              showCoach: !isCoach || latest.coach.id != myId,
               maxLines: 3,
             )
           else
@@ -58,7 +64,9 @@ class WeeklyReviewsCard extends ConsumerWidget {
             ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: () => context.go(Routes.coachClientReviews(clientId)),
+            onPressed: () => context.go(
+              isCoach ? Routes.coachClientReviews(clientId) : Routes.reviews,
+            ),
             child: Text(l.reviewsSeeAll),
           ),
         ],

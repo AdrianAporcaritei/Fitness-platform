@@ -66,6 +66,7 @@ abstract final class Routes {
   static const profile = '/profile';
   static const workouts = '/workouts';
   static const progress = '/progress';
+  static const reviews = '/reviews';
   static const meals = '/meals';
   static const myFoods = '/meals/foods';
   static String workout(String id) => '$workouts/$id';
@@ -139,6 +140,7 @@ const _signedInOnly = {
   Routes.profile,
   Routes.workouts,
   Routes.progress,
+  Routes.reviews,
   Routes.meals,
   Routes.myFoods,
   Routes.coachDashboard,
@@ -161,6 +163,7 @@ const _known = {
   Routes.profile,
   Routes.workouts,
   Routes.progress,
+  Routes.reviews,
   Routes.meals,
   Routes.myFoods,
   Routes.coachDashboard,
@@ -270,6 +273,7 @@ String? authRedirect(AuthState auth, Uri uri) {
     if (auth.user.role != UserResponseRole.client &&
         (path == Routes.workouts ||
             path == Routes.progress ||
+            path == Routes.reviews ||
             path == Routes.meals ||
             path == Routes.myFoods ||
             isWorkoutDetail)) {
@@ -372,6 +376,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               final auth = ref.read(authControllerProvider);
               return auth is SignedIn
                   ? ProgressPage(clientId: auth.user.id)
+                  : const SizedBox.shrink();
+            },
+          ),
+          GoRoute(
+            path: Routes.reviews,
+            builder: (_, _) {
+              final auth = ref.read(authControllerProvider);
+              return auth is SignedIn
+                  ? WeeklyReviewsPage(clientId: auth.user.id, isCoach: false)
                   : const SizedBox.shrink();
             },
           ),
