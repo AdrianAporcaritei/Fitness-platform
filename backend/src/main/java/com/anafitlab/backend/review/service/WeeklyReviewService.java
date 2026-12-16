@@ -22,7 +22,6 @@ import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.ConstraintViolations;
-import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.profile.dto.AuthorResponse;
 import com.anafitlab.backend.profile.service.AuthorLookup;
@@ -40,8 +39,6 @@ import com.anafitlab.backend.review.repository.WeeklyReviewRepository;
  */
 @Service
 public class WeeklyReviewService {
-
-	static final int MESSAGE_MAX = 2000;
 
 	private static final String UNIQUE_CONSTRAINT = "uq_weekly_review_client_coach_week";
 
@@ -85,7 +82,7 @@ public class WeeklyReviewService {
 	@Transactional
 	public WeeklyReviewResponse create(CurrentUser current, UUID clientId, CreateWeeklyReviewRequest request) {
 		requireCoachWriteAccess(current, clientId);
-		String message = message(request.message());
+		String message = ReviewMessages.required(request.message());
 		ZoneId zone = clientToday.zoneOf(clientId);
 		LocalDate first = firstWeekStart(clientId, zone);
 		// Writes always have a current ACTIVE relationship; a missing start date leaves no lower bound.
@@ -119,7 +116,7 @@ public class WeeklyReviewService {
 			UpdateWeeklyReviewRequest request) {
 		requireCoachWriteAccess(current, clientId);
 		WeeklyReview review = findOwn(current, clientId, id);
-		String message = message(request.message());
+		String message = ReviewMessages.required(request.message());
 		review.setRating(request.rating().shortValue());
 		review.setMessage(message);
 		return respond(reviews.saveAndFlush(review));
@@ -147,18 +144,6 @@ public class WeeklyReviewService {
 		return reviews.findByIdAndClientId(id, clientId)
 			.filter(r -> current.id().equals(r.getCoachId()))
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "WEEKLY_REVIEW_NOT_FOUND"));
-	}
-
-	/** Trimmed; blank is REQUIRED, over 2000 characters (code points, like char_length) TOO_LONG. */
-	private static String message(String raw) {
-		String message = raw.strip();
-		if (message.isEmpty()) {
-			throw FieldValidationException.of("message", "REQUIRED");
-		}
-		if (message.codePointCount(0, message.length()) > MESSAGE_MAX) {
-			throw FieldValidationException.of("message", "TOO_LONG");
-		}
-		return message;
 	}
 
 	private LocalDate currentWeekStart(ZoneId zone) {
