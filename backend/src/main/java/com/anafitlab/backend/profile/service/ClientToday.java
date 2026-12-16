@@ -33,6 +33,11 @@ public class ClientToday {
 		return clock.instant().atZone(zone(timezone)).toLocalDate();
 	}
 
+	/** The client's time zone; UTC when the client is unknown or the zone invalid. */
+	public ZoneId zoneOf(UUID clientId) {
+		return zone(users.findById(clientId).map(AppUser::getTimezone).orElse(null));
+	}
+
 	private static ZoneId zone(String timezone) {
 		if (timezone == null) {
 			return ZoneOffset.UTC;
