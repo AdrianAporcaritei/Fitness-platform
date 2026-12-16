@@ -75,6 +75,8 @@ import '../models/muscle_group.dart';
 import '../models/my_coach_response.dart';
 import '../models/nutrition_calculation.dart';
 import '../models/nutrition_calculation_request.dart';
+import '../models/nutrition_day_review.dart';
+import '../models/nutrition_day_reviews.dart';
 import '../models/nutrition_target.dart';
 import '../models/nutrition_target_request.dart';
 import '../models/password_reset_confirm_request.dart';
@@ -92,6 +94,7 @@ import '../models/save_goal_request.dart';
 import '../models/save_health_note_request.dart';
 import '../models/scheduled_workout.dart';
 import '../models/scheduled_workout_request.dart';
+import '../models/set_nutrition_day_review_request.dart';
 import '../models/skip_workout_request.dart';
 import '../models/token_response.dart';
 import '../models/update_coach_profile_request.dart';
@@ -846,6 +849,36 @@ abstract class OpenapiClient {
   Future<void> deleteWeeklyReview({
     @Path('clientId') required String clientId,
     @Path('id') required String id,
+  });
+
+  /// The coaches' nutrition feedback for one day.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship (ClientAccessPolicy read access; ADMIN and everyone else get 404). The client sees all their own feedback from every coach, also while PAUSED, after ENDED and without a coach; a coach also sees earlier coaches' feedback (read-only). `items` holds every coach's feedback for `date`, oldest `createdAt` first. `canWrite` is true only for a COACH with write access (ACTIVE) when the day is not in the future and not before the current relationship started.
+  ///
+  /// [date] - The day, in the client's calendar.
+  @GET('/clients/{clientId}/nutrition-day-reviews')
+  Future<NutritionDayReviews> listNutritionDayReviews({
+    @Path('clientId') required String clientId,
+    @Query('date') required DateTime date,
+  });
+
+  /// Give or replace the caller's nutrition feedback for a day.
+  ///
+  /// Callable only by a coach with an ACTIVE relationship (ClientAccessPolicy write access plus the COACH role; the client, a PAUSED or ENDED coach and ADMIN get 404 CLIENT_NOT_FOUND). Creates the caller's feedback for the day or replaces it (upsert, always 200; there is no 409). Checks in order: the day is not after the client's today (DAY_IN_FUTURE) and not before the date the current relationship started in the client's time zone (DAY_BEFORE_RELATIONSHIP). Whether the client logged anything that day does not matter. Not audited.
+  @PUT('/clients/{clientId}/nutrition-day-reviews/{date}')
+  Future<NutritionDayReview> setNutritionDayReview({
+    @Path('clientId') required String clientId,
+    @Path('date') required DateTime date,
+    @Body() required SetNutritionDayReviewRequest body,
+  });
+
+  /// Delete the caller's nutrition feedback for a day.
+  ///
+  /// Same access rules as setting it; every failure is 404.
+  @DELETE('/clients/{clientId}/nutrition-day-reviews/{date}')
+  Future<void> deleteNutritionDayReview({
+    @Path('clientId') required String clientId,
+    @Path('date') required DateTime date,
   });
 
   /// Calculate a nutrition target without saving it.

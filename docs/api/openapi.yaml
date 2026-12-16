@@ -4126,6 +4126,156 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/nutrition-day-reviews:
+    get:
+      operationId: listNutritionDayReviews
+      tags: [reviews]
+      summary: The coaches' nutrition feedback for one day.
+      description: >
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship (ClientAccessPolicy read access; ADMIN
+        and everyone else get 404). The client sees all their own feedback from every coach, also while PAUSED, after
+        ENDED and without a coach; a coach also sees earlier coaches' feedback (read-only). `items` holds every
+        coach's feedback for `date`, oldest `createdAt` first. `canWrite` is true only for a COACH with write access
+        (ACTIVE) when the day is not in the future and not before the current relationship started.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          required: true
+          description: The day, in the client's calendar.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The day's feedback.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NutritionDayReviews'
+        '400':
+          description: MALFORMED_REQUEST (clientId is not a UUID, or `date` is missing or not a date).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no read access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/nutrition-day-reviews/{date}:
+    put:
+      operationId: setNutritionDayReview
+      tags: [reviews]
+      summary: Give or replace the caller's nutrition feedback for a day.
+      description: >
+        Callable only by a coach with an ACTIVE relationship (ClientAccessPolicy write access plus the COACH role; the
+        client, a PAUSED or ENDED coach and ADMIN get 404 CLIENT_NOT_FOUND). Creates the caller's feedback for the
+        day or replaces it (upsert, always 200; there is no 409). Checks in order: the day is not after the client's
+        today (DAY_IN_FUTURE) and not before the date the current relationship started in the client's time zone
+        (DAY_BEFORE_RELATIONSHIP). Whether the client logged anything that day does not matter. Not audited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetNutritionDayReviewRequest'
+      responses:
+        '200':
+          description: The saved feedback.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NutritionDayReview'
+        '400':
+          description: VALIDATION_FAILED (REQUIRED on `verdict`; TOO_LONG on `message` over 2000 characters after trimming), DAY_IN_FUTURE, DAY_BEFORE_RELATIONSHIP or MALFORMED_REQUEST (a path value is malformed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteNutritionDayReview
+      tags: [reviews]
+      summary: Delete the caller's nutrition feedback for a day.
+      description: Same access rules as setting it; every failure is 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '204':
+          description: The feedback was deleted.
+        '400':
+          description: MALFORMED_REQUEST (clientId is not a UUID or `date` is not a date).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach) or NUTRITION_DAY_REVIEW_NOT_FOUND (the caller has no feedback for that day).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /clients/{clientId}/nutrition-targets/preview:
     post:
       operationId: previewNutritionTarget
@@ -9849,6 +9999,62 @@ components:
           minLength: 1
           maxLength: 2000
           description: Trimmed; 1-2000 characters after trimming.
+    NutritionVerdict:
+      type: string
+      enum: [ON_TRACK, PARTLY, OFF_TRACK]
+      description: The coach's verdict on what the client ate that day.
+    NutritionDayReview:
+      type: object
+      description: A coach's feedback on what the client ate on one day (the client's calendar date).
+      required: [id, day, verdict, message, coach, createdAt, updatedAt, canEdit]
+      properties:
+        id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        verdict:
+          $ref: '#/components/schemas/NutritionVerdict'
+        message:
+          type: [string, 'null']
+        coach:
+          $ref: '#/components/schemas/Author'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        canEdit:
+          type: boolean
+          description: True only when the caller is the author, a COACH, and the relationship is ACTIVE.
+    NutritionDayReviews:
+      type: object
+      required: [date, items, canWrite]
+      properties:
+        date:
+          type: string
+          format: date
+        items:
+          type: array
+          description: Every coach's feedback for the day, oldest `createdAt` first.
+          items:
+            $ref: '#/components/schemas/NutritionDayReview'
+        canWrite:
+          type: boolean
+          description: >
+            True only for a COACH with write access (ACTIVE) when the day is not in the future and not before the
+            current relationship started.
+    SetNutritionDayReviewRequest:
+      type: object
+      required: [verdict]
+      properties:
+        verdict:
+          $ref: '#/components/schemas/NutritionVerdict'
+        message:
+          type: string
+          description: Trimmed; blank is stored as null; at most 2000 characters after trimming.
     ClientWorkoutPage:
       type: object
       required: [items, page, size, totalItems, totalPages]
