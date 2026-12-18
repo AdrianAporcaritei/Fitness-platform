@@ -3048,4 +3048,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_NUTRITION_DAY_REVIEW_NOT_FOUND => 'Feedback not found.';
+
+  @override
+  String get chatLoadOlder => 'Load older';
+
+  @override
+  String get chatSeen => 'Seen';
+
+  @override
+  String get chatToday => 'Today';
+
+  @override
+  String get chatYesterday => 'Yesterday';
+
+  @override
+  String get chatComposerHint => 'Write a message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatEnded => 'This conversation has ended.';
+
+  @override
+  String get chatPaused => 'Paused';
+
+  @override
+  String get chatEndedBadge => 'Ended';
+
+  @override
+  String get chatReconnecting => 'Reconnecting…';
+
+  @override
+  String get chatEmptyThread => 'No messages yet. Say hello!';
+
+  @override
+  String get error_CONVERSATION_NOT_FOUND => 'Conversation not found.';
+
+  @override
+  String get error_CONVERSATION_ENDED => 'This conversation has ended.';
+
+  @override
+  String get error_MESSAGE_NOT_FOUND => 'Message not found.';
 }

@@ -5497,6 +5497,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Feedback not found.'**
   String get error_NUTRITION_DAY_REVIEW_NOT_FOUND;
+
+  /// No description provided for @chatLoadOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Load older'**
+  String get chatLoadOlder;
+
+  /// No description provided for @chatSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get chatSeen;
+
+  /// No description provided for @chatToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get chatToday;
+
+  /// No description provided for @chatYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get chatYesterday;
+
+  /// No description provided for @chatComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get chatComposerHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation has ended.'**
+  String get chatEnded;
+
+  /// No description provided for @chatPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get chatPaused;
+
+  /// No description provided for @chatEndedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get chatEndedBadge;
+
+  /// No description provided for @chatReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get chatReconnecting;
+
+  /// No description provided for @chatEmptyThread.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hello!'**
+  String get chatEmptyThread;
+
+  /// No description provided for @error_CONVERSATION_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation not found.'**
+  String get error_CONVERSATION_NOT_FOUND;
+
+  /// No description provided for @error_CONVERSATION_ENDED.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation has ended.'**
+  String get error_CONVERSATION_ENDED;
+
+  /// No description provided for @error_MESSAGE_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Message not found.'**
+  String get error_MESSAGE_NOT_FOUND;
 }
 
 class _AppLocalizationsDelegate

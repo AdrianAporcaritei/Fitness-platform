@@ -231,8 +231,12 @@ class OpenThreads extends Notifier<Set<String>> {
 
   void add(String conversationId) => state = {...state, conversationId};
 
-  void remove(String conversationId) =>
-      state = {...state}..remove(conversationId);
+  /// Safe after the container is gone (the view removes its id after
+  /// dispose).
+  void remove(String conversationId) {
+    if (!ref.mounted) return;
+    state = {...state}..remove(conversationId);
+  }
 }
 
 final openThreadsProvider = NotifierProvider<OpenThreads, Set<String>>(

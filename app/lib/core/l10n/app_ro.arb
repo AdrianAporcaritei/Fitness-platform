@@ -1057,5 +1057,19 @@
   "nutritionFeedbackDeleteTitle": "Ștergi feedback-ul?",
   "error_DAY_IN_FUTURE": "Ziua aceasta nu a venit încă.",
   "error_DAY_BEFORE_RELATIONSHIP": "Ziua aceasta este înainte de începutul colaborării cu acest client.",
-  "error_NUTRITION_DAY_REVIEW_NOT_FOUND": "Feedback-ul nu a fost găsit."
+  "error_NUTRITION_DAY_REVIEW_NOT_FOUND": "Feedback-ul nu a fost găsit.",
+  "chatLoadOlder": "Mesaje mai vechi",
+  "chatSeen": "Văzut",
+  "chatToday": "Azi",
+  "chatYesterday": "Ieri",
+  "chatComposerHint": "Scrie un mesaj",
+  "chatSend": "Trimite",
+  "chatEnded": "Această conversație s-a încheiat.",
+  "chatPaused": "În pauză",
+  "chatEndedBadge": "Încheiată",
+  "chatReconnecting": "Se reconectează…",
+  "chatEmptyThread": "Niciun mesaj încă. Spune salut!",
+  "error_CONVERSATION_NOT_FOUND": "Conversația nu a fost găsită.",
+  "error_CONVERSATION_ENDED": "Această conversație s-a încheiat.",
+  "error_MESSAGE_NOT_FOUND": "Mesajul nu a fost găsit."
 }

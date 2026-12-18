@@ -3097,4 +3097,46 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_NUTRITION_DAY_REVIEW_NOT_FOUND =>
       'Feedback-ul nu a fost găsit.';
+
+  @override
+  String get chatLoadOlder => 'Mesaje mai vechi';
+
+  @override
+  String get chatSeen => 'Văzut';
+
+  @override
+  String get chatToday => 'Azi';
+
+  @override
+  String get chatYesterday => 'Ieri';
+
+  @override
+  String get chatComposerHint => 'Scrie un mesaj';
+
+  @override
+  String get chatSend => 'Trimite';
+
+  @override
+  String get chatEnded => 'Această conversație s-a încheiat.';
+
+  @override
+  String get chatPaused => 'În pauză';
+
+  @override
+  String get chatEndedBadge => 'Încheiată';
+
+  @override
+  String get chatReconnecting => 'Se reconectează…';
+
+  @override
+  String get chatEmptyThread => 'Niciun mesaj încă. Spune salut!';
+
+  @override
+  String get error_CONVERSATION_NOT_FOUND => 'Conversația nu a fost găsită.';
+
+  @override
+  String get error_CONVERSATION_ENDED => 'Această conversație s-a încheiat.';
+
+  @override
+  String get error_MESSAGE_NOT_FOUND => 'Mesajul nu a fost găsit.';
 }
