@@ -64,6 +64,9 @@ class CoachShell extends ConsumerWidget {
           );
         }
         final l = AppLocalizations.of(context);
+        // The sidebar's badge is hidden in the closed drawer: the menu
+        // button carries the count instead.
+        final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
         return Scaffold(
           appBar: AppBar(
             backgroundColor: AppTokens.surface,
@@ -72,7 +75,19 @@ class CoachShell extends ConsumerWidget {
             leading: Builder(
               builder: (context) => IconButton(
                 tooltip: l.openMenu,
-                icon: const Icon(Icons.menu),
+                icon: unread > 0
+                    ? Semantics(
+                        key: const ValueKey('menu-unread'),
+                        label: l.messagesUnreadBadge(unread),
+                        excludeSemantics: true,
+                        child: Badge(
+                          label: Text(unread > 99 ? '99+' : '$unread'),
+                          backgroundColor: AppTokens.accent,
+                          textColor: AppTokens.onAccent,
+                          child: const Icon(Icons.menu),
+                        ),
+                      )
+                    : const Icon(Icons.menu),
                 onPressed: () => Scaffold.of(context).openDrawer(),
               ),
             ),

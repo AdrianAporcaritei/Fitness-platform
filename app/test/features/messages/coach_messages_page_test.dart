@@ -162,6 +162,35 @@ void main() {
     expect(label.style?.fontWeight, FontWeight.w600);
   });
 
+  testWidgets('narrowMenuButtonShowsUnread', (t) async {
+    final chat = _Chat()..unread = 3;
+    await _pump(
+      t,
+      location: '/coach/dashboard',
+      size: const Size(390, 800),
+      chat: chat,
+    );
+    final indicator = find.descendant(
+      of: find.byTooltip('Open menu'),
+      matching: find.byKey(const ValueKey('menu-unread')),
+    );
+    expect(indicator, findsOneWidget);
+    expect(
+      find.descendant(of: indicator, matching: find.text('3')),
+      findsOneWidget,
+    );
+    final semantics = t.ensureSemantics();
+    expect(find.bySemanticsLabel(RegExp('3 unread messages')), findsOneWidget);
+    semantics.dispose();
+
+    // Everything read elsewhere: the count refetches to 0.
+    chat.unread = 0;
+    chat.socket.emit(ChatReadEvent('conv2', DateTime.utc(2026, 10, 11, 12)));
+    await t.pumpAndSettle();
+    expect(indicator, findsNothing);
+    expect(find.byTooltip('Open menu'), findsOneWidget);
+  });
+
   testWidgets('wideShowsTwoPanes', (t) async {
     await _pump(t);
 
