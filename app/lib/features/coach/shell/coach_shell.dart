@@ -11,13 +11,17 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/language_switch.dart';
 import '../../../core/widgets/pending_email_banner.dart';
+import '../../messages/chat_session.dart';
+import '../../messages/messages_repository.dart';
+import '../../messages/unread_badge.dart';
 
 /// Below this width the sidebar moves into a drawer.
 const coachSidebarBreakpoint = 840.0;
 
-/// Layout of every coach page: sidebar navigation (Dashboard, Clients, Workouts
-/// and Nutrition work for now; Chat is shown disabled), the email-confirmation
-/// banner for an unverified coach, and [child].
+/// Layout of every coach page: sidebar navigation (Dashboard, Clients,
+/// Workouts, Nutrition, Messages with its unread badge), the
+/// email-confirmation banner for an unverified coach, and [child]. Keeps the
+/// chat session (live socket) running while the coach is signed in.
 class CoachShell extends ConsumerWidget {
   const CoachShell({super.key, required this.location, required this.child});
 
@@ -29,6 +33,7 @@ class CoachShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
     final user = auth is SignedIn ? auth.user : null;
+    ref.watch(chatSessionProvider);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -145,7 +150,14 @@ class _Sidebar extends ConsumerWidget {
                 selected: location.startsWith(Routes.coachNutrition),
                 onTap: () => go(Routes.coachFoods),
               ),
-              _NavItem(icon: Icons.chat_bubble_outline, label: l.navChat),
+              _NavItem(
+                key: const ValueKey('nav-messages'),
+                icon: Icons.chat_bubble_outline,
+                label: l.navMessages,
+                selected: location.startsWith(Routes.coachMessages),
+                badge: ref.watch(unreadMessageCountProvider).value ?? 0,
+                onTap: () => go(Routes.coachMessages),
+              ),
               const Spacer(),
               if (user != null) _UserBlock(user: user),
               const SizedBox(height: 8),
@@ -170,29 +182,26 @@ class _Sidebar extends ConsumerWidget {
   }
 }
 
-/// A sidebar entry; without [onTap] it is disabled and marked "coming soon".
+/// A sidebar entry; [badge] > 0 shows an unread count.
 class _NavItem extends StatelessWidget {
   const _NavItem({
+    super.key,
     required this.icon,
     required this.label,
+    required this.onTap,
     this.selected = false,
-    this.onTap,
+    this.badge = 0,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
-  final VoidCallback? onTap;
+  final int badge;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final enabled = onTap != null;
-    final color = selected
-        ? AppTokens.text
-        : enabled
-        ? AppTokens.textMuted
-        : AppTokens.textSubtle.withValues(alpha: 0.6);
+    final color = selected ? AppTokens.text : AppTokens.textMuted;
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
@@ -221,11 +230,7 @@ class _NavItem extends StatelessWidget {
                             ?.copyWith(color: color),
                   ),
                 ),
-                if (!enabled)
-                  Text(
-                    l.navComingSoon,
-                    style: Theme.of(context).textTheme.labelSmall?.subtle,
-                  ),
+                if (badge > 0) UnreadBadge(badge),
               ],
             ),
           ),

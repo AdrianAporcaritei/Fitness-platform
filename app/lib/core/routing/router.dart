@@ -34,6 +34,7 @@ import '../../features/coach/workouts/plans/plan_list_query.dart';
 import '../../features/coach/workouts/plans/plan_page.dart';
 import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/messages/coach_messages_page.dart';
 import '../../features/nutrition/coach/coach_foods_page.dart';
 import '../../features/nutrition/coach/coach_recipes_page.dart';
 import '../../features/nutrition/coach/meal_day_editor_page.dart';
@@ -108,6 +109,19 @@ abstract final class Routes {
   static String coachExercise(String id) => '$coachExercises/$id';
   static String coachExerciseEdit(String id) => '$coachExercises/$id/edit';
 
+  static const coachMessages = '/coach/messages';
+
+  /// The two-pane view with [conversationId] selected (narrow screens show
+  /// its thread).
+  static String coachMessagesSelected(String conversationId) => Uri(
+    path: coachMessages,
+    queryParameters: {'conversation': conversationId},
+  ).toString();
+
+  /// A thread on its own (narrow screens).
+  static String coachMessage(String conversationId) =>
+      '$coachMessages/$conversationId';
+
   static const coachNutrition = '/coach/nutrition';
   static const coachFoods = '/coach/nutrition/foods';
   static const coachRecipes = '/coach/nutrition/recipes';
@@ -150,6 +164,7 @@ const _signedInOnly = {
   Routes.coachFoods,
   Routes.coachRecipes,
   Routes.coachMealPlans,
+  Routes.coachMessages,
 };
 const _known = {
   Routes.root,
@@ -173,6 +188,7 @@ const _known = {
   Routes.coachFoods,
   Routes.coachRecipes,
   Routes.coachMealPlans,
+  Routes.coachMessages,
 };
 final _clientWorkoutPath = RegExp(r'^/workouts/[^/]+$');
 final _joinPath = RegExp(r'^/join/[^/]+$');
@@ -186,6 +202,7 @@ final _recipePath = RegExp(r'^/coach/nutrition/recipes(/new|/[^/]+)?$');
 final _mealPlanPath = RegExp(
   r'^/coach/nutrition/meal-plans(/[^/]+(/days/[^/]+)?)?$',
 );
+final _messagesPath = RegExp(r'^/coach/messages/[^/]+$');
 final _exercisePath = RegExp(
   r'^/coach/workouts/exercises(/new|/[^/]+(/edit)?)?$',
 );
@@ -216,6 +233,7 @@ String? authRedirect(AuthState auth, Uri uri) {
       _workoutPath.hasMatch(path) ||
       _calendarPath.hasMatch(path) ||
       _planPath.hasMatch(path) ||
+      _messagesPath.hasMatch(path) ||
       _recipePath.hasMatch(path) ||
       _mealPlanPath.hasMatch(path);
   final known =
@@ -520,6 +538,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               );
             },
+          ),
+          GoRoute(
+            path: Routes.coachMessages,
+            builder: (_, s) => CoachMessagesPage(
+              conversationId: s.uri.queryParameters['conversation'],
+            ),
+          ),
+          // A sibling, not a child: the list page is not kept underneath.
+          GoRoute(
+            path: '${Routes.coachMessages}/:conversationId',
+            builder: (_, s) => CoachMessagesPage(
+              conversationId: s.pathParameters['conversationId'],
+            ),
           ),
           // The guard sends this to the foods tab; the route only has to exist.
           GoRoute(

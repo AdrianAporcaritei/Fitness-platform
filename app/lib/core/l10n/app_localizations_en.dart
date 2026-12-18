@@ -294,10 +294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodsLoadError => 'Couldn\'t load the foods.';
 
   @override
-  String get navChat => 'Chat';
-
-  @override
-  String get navComingSoon => 'Coming soon';
+  String get navMessages => 'Messages';
 
   @override
   String get clientNavHome => 'Home';
@@ -3090,4 +3087,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_MESSAGE_NOT_FOUND => 'Message not found.';
+
+  @override
+  String get messagesTitle => 'Messages';
+
+  @override
+  String get messagesEmptyCoach => 'No conversations yet.';
+
+  @override
+  String get messagesYouPrefix => 'You: ';
+
+  @override
+  String get messagesSelectHint => 'Select a conversation';
+
+  @override
+  String get clientMessageButton => 'Message';
+
+  @override
+  String messagesUnreadBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '$count unread message',
+    );
+    return '$_temp0';
+  }
 }

@@ -9,18 +9,18 @@ import '../../support/widget_harness.dart';
 import 'coach_test_support.dart';
 
 void main() {
-  testWidgets('sidebar: only Chat is coming soon', (t) async {
+  testWidgets('sidebar: every item is live, Messages included', (t) async {
     await pumpCoach(t);
     for (final label in [
       'Dashboard',
       'Clients',
       'Workouts',
       'Nutrition',
-      'Chat',
+      'Messages',
     ]) {
       expect(find.text(label), findsWidgets, reason: label);
     }
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.text('Coming soon'), findsNothing);
 
     expect(find.byType(Drawer), findsNothing);
   });

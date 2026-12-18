@@ -632,17 +632,11 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load the foods.'**
   String get foodsLoadError;
 
-  /// No description provided for @navChat.
+  /// No description provided for @navMessages.
   ///
   /// In en, this message translates to:
-  /// **'Chat'**
-  String get navChat;
-
-  /// No description provided for @navComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get navComingSoon;
+  /// **'Messages'**
+  String get navMessages;
 
   /// No description provided for @clientNavHome.
   ///
@@ -5581,6 +5575,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message not found.'**
   String get error_MESSAGE_NOT_FOUND;
+
+  /// No description provided for @messagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messagesTitle;
+
+  /// No description provided for @messagesEmptyCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet.'**
+  String get messagesEmptyCoach;
+
+  /// No description provided for @messagesYouPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'You: '**
+  String get messagesYouPrefix;
+
+  /// No description provided for @messagesSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a conversation'**
+  String get messagesSelectHint;
+
+  /// No description provided for @clientMessageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get clientMessageButton;
+
+  /// No description provided for @messagesUnreadBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} unread message} other{{count} unread messages}}'**
+  String messagesUnreadBadge(int count);
 }
 
 class _AppLocalizationsDelegate

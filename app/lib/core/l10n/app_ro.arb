@@ -124,8 +124,7 @@
   "nutritionTabRecipes": "Rețete",
   "nutritionTabFoods": "Alimente",
   "foodsLoadError": "Nu am putut încărca alimentele.",
-  "navChat": "Chat",
-  "navComingSoon": "În curând",
+  "navMessages": "Mesaje",
   "clientNavHome": "Acasă",
   "clientNavWorkouts": "Antrenamente",
   "mealsBackToMeals": "Înapoi la mese",
@@ -1071,5 +1070,11 @@
   "chatEmptyThread": "Niciun mesaj încă. Spune salut!",
   "error_CONVERSATION_NOT_FOUND": "Conversația nu a fost găsită.",
   "error_CONVERSATION_ENDED": "Această conversație s-a încheiat.",
-  "error_MESSAGE_NOT_FOUND": "Mesajul nu a fost găsit."
+  "error_MESSAGE_NOT_FOUND": "Mesajul nu a fost găsit.",
+  "messagesTitle": "Mesaje",
+  "messagesEmptyCoach": "Nicio conversație încă.",
+  "messagesYouPrefix": "Tu: ",
+  "messagesSelectHint": "Alege o conversație",
+  "clientMessageButton": "Mesaj",
+  "messagesUnreadBadge": "{count, plural, =1{{count} mesaj necitit} few{{count} mesaje necitite} other{{count} de mesaje necitite}}"
 }

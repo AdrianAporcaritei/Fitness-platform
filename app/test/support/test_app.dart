@@ -10,9 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'app_container.dart';
 import 'fake_api.dart';
+import 'fake_chat_socket.dart';
 
 /// Pumps the real [App] (router, theme, l10n) on the [testOverrides] seams,
-/// opened at [initialLocation] as if typed in the address bar. Returns once
+/// opened at [initialLocation] as if typed in the address bar ([chatSocket]:
+/// the fake socket tests push live events into). Returns once
 /// the launch `start()` has settled; while it is still pending (e.g. a
 /// refresh held by a `Completer`), returns with the splash shown.
 Future<void> pumpApp(
@@ -22,6 +24,7 @@ Future<void> pumpApp(
   String initialLocation = '/',
   Map<String, Object> prefs = const {},
   Locale browserLocale = const Locale('en'),
+  FakeChatSocket? chatSocket,
 }) async {
   t.view.physicalSize = const Size(1280, 900);
   t.view.devicePixelRatio = 1;
@@ -34,6 +37,7 @@ Future<void> pumpApp(
     store: store,
     prefs: prefs,
     browser: browserLocale,
+    chatSocket: chatSocket,
   );
   await t.pumpWidget(ProviderScope(overrides: overrides, child: const App()));
   await settleAuth(t);

@@ -12,6 +12,7 @@ import '../../core/routing/router.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/status_badge.dart';
 import '../../core/theme/tokens.dart';
+import '../messages/messages_repository.dart';
 import '../nutrition/coach/client_meal_plans_card.dart';
 import '../nutrition/targets/nutrition_target_card.dart';
 import '../overview/overview_view.dart';
@@ -40,6 +41,14 @@ class ClientProfilePage extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final isCoach =
         auth is SignedIn && auth.user.role == UserResponseRole.coach;
+    // The conversation with this client (the current one comes first).
+    final conversation = isCoach
+        ? ref
+              .watch(conversationsProvider)
+              .value
+              ?.where((c) => c.clientId == clientId)
+              .firstOrNull
+        : null;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -62,7 +71,14 @@ class ClientProfilePage extends ConsumerWidget {
             const SizedBox(height: 8),
             ...switch (summary) {
               AsyncValue(:final value?) => [
-                _Header(value),
+                _Header(
+                  value,
+                  onMessage: conversation == null
+                      ? null
+                      : () => context.go(
+                          Routes.coachMessagesSelected(conversation.id),
+                        ),
+                ),
                 const SizedBox(height: 20),
                 if (isCoach) ...[
                   AppCard(
@@ -135,9 +151,12 @@ class ClientProfilePage extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header(this.summary);
+  const _Header(this.summary, {this.onMessage});
 
   final ClientSummary summary;
+
+  /// Opens the conversation with the client; no button when null.
+  final VoidCallback? onMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +176,12 @@ class _Header extends StatelessWidget {
           summary.email,
           style: Theme.of(context).textTheme.bodyMedium!.subtle,
         ),
+        if (onMessage != null)
+          OutlinedButton.icon(
+            onPressed: onMessage,
+            icon: const Icon(Icons.chat_bubble_outline, size: 18),
+            label: Text(l.clientMessageButton),
+          ),
       ],
     );
   }

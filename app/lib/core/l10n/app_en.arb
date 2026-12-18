@@ -124,8 +124,7 @@
   "nutritionTabRecipes": "Recipes",
   "nutritionTabFoods": "Foods",
   "foodsLoadError": "Couldn't load the foods.",
-  "navChat": "Chat",
-  "navComingSoon": "Coming soon",
+  "navMessages": "Messages",
   "clientNavHome": "Home",
   "clientNavWorkouts": "Workouts",
   "mealsBackToMeals": "Back to meals",
@@ -1163,5 +1162,12 @@
   "chatEmptyThread": "No messages yet. Say hello!",
   "error_CONVERSATION_NOT_FOUND": "Conversation not found.",
   "error_CONVERSATION_ENDED": "This conversation has ended.",
-  "error_MESSAGE_NOT_FOUND": "Message not found."
+  "error_MESSAGE_NOT_FOUND": "Message not found.",
+  "messagesTitle": "Messages",
+  "messagesEmptyCoach": "No conversations yet.",
+  "messagesYouPrefix": "You: ",
+  "messagesSelectHint": "Select a conversation",
+  "clientMessageButton": "Message",
+  "messagesUnreadBadge": "{count, plural, =1{{count} unread message} other{{count} unread messages}}",
+  "@messagesUnreadBadge": {"placeholders": {"count": {"type": "int"}}}
 }

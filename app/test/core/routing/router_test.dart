@@ -595,6 +595,25 @@ void main() {
     });
   });
 
+  group('coach messages', () {
+    for (final path in ['/coach/messages', '/coach/messages/conv1']) {
+      testWidgets('CLIENT at $path -> /home', (t) async {
+        await _pumpSignedIn(t, path, role: 'CLIENT');
+        expect(currentLocation(t), '/home');
+      });
+
+      testWidgets('COACH stays on $path', (t) async {
+        await _pumpSignedIn(t, path, role: 'COACH');
+        expect(currentLocation(t), path);
+      });
+
+      testWidgets('signed out at $path -> login with from', (t) async {
+        await pumpApp(t, initialLocation: path);
+        expect(currentLocation(t), '/login?from=${Uri.encodeComponent(path)}');
+      });
+    }
+  });
+
   group('own profile', () {
     testWidgets('coach at /profile -> /coach/dashboard', (t) async {
       await _pumpSignedIn(t, '/profile', role: 'COACH');
