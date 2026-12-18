@@ -2945,4 +2945,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardStatusToDo => 'To do';
+
+  @override
+  String get reviewsCardTitle => 'Weekly reviews';
+
+  @override
+  String get reviewsClientCardTitle => 'Coach\'s review';
+
+  @override
+  String get reviewsEmpty => 'No reviews yet';
+
+  @override
+  String get reviewsWrite => 'Write review';
+
+  @override
+  String get reviewsSeeAll => 'See all';
+
+  @override
+  String get reviewsLoadMore => 'Load more';
+
+  @override
+  String get reviewsWeek => 'Week';
+
+  @override
+  String get reviewsReviewed => 'reviewed';
+
+  @override
+  String get reviewsRating => 'Rating';
+
+  @override
+  String get reviewsMessage => 'Message';
+
+  @override
+  String get reviewsEditTitle => 'Edit review';
+
+  @override
+  String get reviewsNewTitle => 'Weekly review';
+
+  @override
+  String get reviewsDelete => 'Delete review?';
+
+  @override
+  String reviewsByCoach(String name) {
+    return 'By $name';
+  }
+
+  @override
+  String reviewsStars(int n) {
+    return '$n of 5';
+  }
+
+  @override
+  String get reviewsExistsNotice =>
+      'This week already has your review; you are now editing it.';
+
+  @override
+  String get error_WEEK_NOT_MONDAY => 'The week must start on a Monday.';
+
+  @override
+  String get error_WEEK_IN_FUTURE => 'This week hasn\'t started yet.';
+
+  @override
+  String get error_WEEK_BEFORE_RELATIONSHIP =>
+      'This week is before you started coaching this client.';
+
+  @override
+  String get error_WEEKLY_REVIEW_NOT_FOUND => 'Review not found.';
+
+  @override
+  String get reviewsDeleteAction => 'Delete';
+
+  @override
+  String get nutritionFeedbackTitle => 'Coach feedback';
+
+  @override
+  String get nutritionVerdictOnTrack => 'On track';
+
+  @override
+  String get nutritionVerdictPartly => 'Partly';
+
+  @override
+  String get nutritionVerdictOffTrack => 'Off track';
+
+  @override
+  String get nutritionFeedbackNoteHint => 'Add a note (optional)';
+
+  @override
+  String get nutritionFeedbackSave => 'Save feedback';
+
+  @override
+  String get nutritionFeedbackEdit => 'Edit';
+
+  @override
+  String get nutritionFeedbackDeleteTitle => 'Delete feedback?';
+
+  @override
+  String get error_DAY_IN_FUTURE => 'This day hasn\'t come yet.';
+
+  @override
+  String get error_DAY_BEFORE_RELATIONSHIP =>
+      'This day is before you started coaching this client.';
+
+  @override
+  String get error_NUTRITION_DAY_REVIEW_NOT_FOUND => 'Feedback not found.';
 }

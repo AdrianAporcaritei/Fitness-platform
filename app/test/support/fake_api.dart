@@ -31,11 +31,13 @@ class FakeResponse {
     String code, {
     List<Map<String, String>> errors = const [],
     int? retryAfterSeconds,
+    String? existingId,
   }) => FakeResponse._(
     status,
     jsonEncode({
       'status': status,
       'code': code,
+      'existingId': ?existingId,
       if (errors.isNotEmpty) 'errors': errors,
     }),
     'application/problem+json',
@@ -91,6 +93,16 @@ class FakeApi implements HttpClientAdapter {
         'totalPages': 0,
       });
     }
+    // ... and the client's own reviews card (no reviews yet).
+    _handlers['GET /clients/11111111-1111-1111-1111-111111111111/weekly-reviews'] =
+        (_) => FakeResponse.json(200, weeklyReviewPageJson());
+    // ... and the coach feedback card of the client's own diary day (none,
+    // for any date: handlers match the path only).
+    _handlers['GET /clients/11111111-1111-1111-1111-111111111111/nutrition-day-reviews'] =
+        (r) => FakeResponse.json(
+          200,
+          nutritionDayReviewsJson(date: '${r.queryParameters['date']}'),
+        );
     // A coach lands on the dashboard (no clients yet); tests that care
     // register their own handler.
     _handlers['GET /coach/dashboard'] = (_) =>

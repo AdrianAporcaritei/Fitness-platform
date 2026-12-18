@@ -25,6 +25,9 @@ abstract class Problem with _$Problem {
 
     /// Present for validation failures.
     List<Errors>? errors,
+
+    /// Present for WEEKLY_REVIEW_EXISTS (409), the id of the review that already exists.
+    String? existingId,
   }) = _Problem;
   
   factory Problem.fromJson(Map<String, Object?> json) => _$ProblemFromJson(json);

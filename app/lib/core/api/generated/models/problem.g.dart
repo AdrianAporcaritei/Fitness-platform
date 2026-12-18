@@ -16,6 +16,7 @@ _Problem _$ProblemFromJson(Map<String, dynamic> json) => _Problem(
   errors: (json['errors'] as List<dynamic>?)
       ?.map((e) => Errors.fromJson(e as Map<String, dynamic>))
       .toList(),
+  existingId: json['existingId'] as String?,
 );
 
 Map<String, dynamic> _$ProblemToJson(_Problem instance) => <String, dynamic>{
@@ -26,4 +27,5 @@ Map<String, dynamic> _$ProblemToJson(_Problem instance) => <String, dynamic>{
   'detail': instance.detail,
   'instance': instance.instance,
   'errors': instance.errors?.map((e) => e.toJson()).toList(),
+  'existingId': instance.existingId,
 };

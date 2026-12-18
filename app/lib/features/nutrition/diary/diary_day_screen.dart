@@ -9,6 +9,7 @@ import '../../../core/ui/app_snack.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../coach/workouts/calendar/calendar_dates.dart';
+import '../../reviews/nutrition_feedback_card.dart';
 import '../client_plans/add_to_meal_sheet.dart';
 import '../client_plans/amount_dialog.dart';
 import '../client_plans/client_meal_plans_repository.dart';
@@ -253,6 +254,11 @@ class _DayState extends ConsumerState<_Day> {
           totals: day.totals.eaten,
           target: day.target,
           planned: day.totals.planned,
+        ),
+        NutritionFeedbackCard(
+          clientId: widget.clientId,
+          date: widget.date,
+          asCoach: widget.asCoach,
         ),
         if (diaryLine != null)
           _MutedLine(

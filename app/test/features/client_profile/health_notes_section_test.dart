@@ -281,6 +281,8 @@ void main() {
   testWidgets('form fits a phone', (t) async {
     await openClient(t, size: const Size(390, 844));
     await t.scrollUntilVisible(find.text('Add note'), 300);
+    await t.ensureVisible(find.text('Add note'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Add note'));
     await t.pumpAndSettle();
     expect(find.text('Add health note'), findsOneWidget);

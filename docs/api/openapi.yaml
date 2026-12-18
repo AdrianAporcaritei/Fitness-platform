@@ -3911,6 +3911,373 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/weekly-reviews:
+    get:
+      operationId: listWeeklyReviews
+      tags: [reviews]
+      summary: The client's weekly reviews from their coaches.
+      description: >
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship (ClientAccessPolicy read access; ADMIN
+        and everyone else get 404). The client sees all their own reviews from every coach, also while PAUSED, after
+        ENDED and without a coach; a coach sees the full history, including earlier coaches' reviews (read-only).
+        Sorted by `weekStart` descending, then `createdAt` descending. `currentWeekStart` is the Monday of the client's
+        current week in their time zone; `firstWeekStart` is the Monday of the week the current relationship started
+        (null without a current relationship). The app uses both for the week picker.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page index.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: The reviews.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyReviewPage'
+        '400':
+          description: MALFORMED_REQUEST (clientId is not a UUID, or page/size is not a number) or VALIDATION_FAILED (page or size out of range).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no read access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createWeeklyReview
+      tags: [reviews]
+      summary: Write the review for a week.
+      description: >
+        Callable only by a coach with an ACTIVE relationship (ClientAccessPolicy write access plus the COACH role; the
+        client, a PAUSED or ENDED coach and ADMIN get 404 CLIENT_NOT_FOUND). The caller becomes the author. Checks in
+        order: `weekStart` is a Monday (WEEK_NOT_MONDAY), is not after the client's current week (WEEK_IN_FUTURE), and
+        the week overlaps the current relationship, i.e. is not before `firstWeekStart` (WEEK_BEFORE_RELATIONSHIP).
+        One review per client, coach and week: a second one is 409 WEEKLY_REVIEW_EXISTS and the problem carries
+        `existingId`. Not audited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWeeklyReviewRequest'
+      responses:
+        '201':
+          description: The review was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyReview'
+        '400':
+          description: VALIDATION_FAILED (REQUIRED on `weekStart`, `rating` or `message` (blank after trimming); OUT_OF_RANGE on `rating`; TOO_LONG on `message` over 2000 characters after trimming), WEEK_NOT_MONDAY, WEEK_IN_FUTURE, WEEK_BEFORE_RELATIONSHIP or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: WEEKLY_REVIEW_EXISTS (this coach already reviewed that week; `existingId` is the existing review).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/weekly-reviews/{id}:
+    put:
+      operationId: updateWeeklyReview
+      tags: [reviews]
+      summary: Change a review's rating and message (author only).
+      description: >
+        Callable only by the review's author while their relationship with the client is ACTIVE. The week cannot be
+        changed. Every access failure is 404: no write access or not a coach (CLIENT_NOT_FOUND), or a review that is
+        missing, belongs to another client or was written by another coach (WEEKLY_REVIEW_NOT_FOUND).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateWeeklyReviewRequest'
+      responses:
+        '200':
+          description: The updated review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyReview'
+        '400':
+          description: VALIDATION_FAILED (REQUIRED on `rating` or `message` (blank after trimming); OUT_OF_RANGE on `rating`; TOO_LONG on `message` over 2000 characters after trimming) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach) or WEEKLY_REVIEW_NOT_FOUND (unknown id, another client's review, or not the caller's own).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteWeeklyReview
+      tags: [reviews]
+      summary: Delete a review (author only).
+      description: Same access rules as updating; every failure is 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: The review was deleted.
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach) or WEEKLY_REVIEW_NOT_FOUND (unknown id, another client's review, or not the caller's own).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/nutrition-day-reviews:
+    get:
+      operationId: listNutritionDayReviews
+      tags: [reviews]
+      summary: The coaches' nutrition feedback for one day.
+      description: >
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship (ClientAccessPolicy read access; ADMIN
+        and everyone else get 404). The client sees all their own feedback from every coach, also while PAUSED, after
+        ENDED and without a coach; a coach also sees earlier coaches' feedback (read-only). `items` holds every
+        coach's feedback for `date`, oldest `createdAt` first. `canWrite` is true only for a COACH with write access
+        (ACTIVE) when the day is not in the future and not before the current relationship started.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          required: true
+          description: The day in the client's calendar, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        '200':
+          description: The day's feedback.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NutritionDayReviews'
+        '400':
+          description: MALFORMED_REQUEST (clientId is not a UUID, or `date` is missing or not a date).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no read access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/nutrition-day-reviews/{date}:
+    put:
+      operationId: setNutritionDayReview
+      tags: [reviews]
+      summary: Give or replace the caller's nutrition feedback for a day.
+      description: >
+        Callable only by a coach with an ACTIVE relationship (ClientAccessPolicy write access plus the COACH role; the
+        client, a PAUSED or ENDED coach and ADMIN get 404 CLIENT_NOT_FOUND). Creates the caller's feedback for the
+        day or replaces it (upsert, always 200; there is no 409). Checks in order: the day is not after the client's
+        today (DAY_IN_FUTURE) and not before the date the current relationship started in the client's time zone
+        (DAY_BEFORE_RELATIONSHIP). Whether the client logged anything that day does not matter. Not audited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day in the client's calendar, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetNutritionDayReviewRequest'
+      responses:
+        '200':
+          description: The saved feedback.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NutritionDayReview'
+        '400':
+          description: VALIDATION_FAILED (REQUIRED on `verdict`; TOO_LONG on `message` over 2000 characters after trimming), DAY_IN_FUTURE, DAY_BEFORE_RELATIONSHIP or MALFORMED_REQUEST (a path value is malformed).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteNutritionDayReview
+      tags: [reviews]
+      summary: Delete the caller's nutrition feedback for a day.
+      description: Same access rules as setting it; every failure is 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          description: The day in the client's calendar, as yyyy-MM-dd.
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        '204':
+          description: The feedback was deleted.
+        '400':
+          description: MALFORMED_REQUEST (clientId is not a UUID or `date` is not a date).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach) or NUTRITION_DAY_REVIEW_NOT_FOUND (the caller has no feedback for that day).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /clients/{clientId}/nutrition-targets/preview:
     post:
       operationId: previewNutritionTarget
@@ -9349,6 +9716,10 @@ components:
                 type: string
               code:
                 type: string
+        existingId:
+          type: string
+          format: uuid
+          description: Present for WEEKLY_REVIEW_EXISTS (409), the id of the review that already exists.
     UserResponse:
       type: object
       required: [id, email, role, status, firstName, lastName, locale, timezone]
@@ -9541,6 +9912,151 @@ components:
         canAct:
           type: boolean
           description: True while the relationship with the coach is ACTIVE; drives the home banner.
+    WeeklyReview:
+      type: object
+      description: A coach's review of one calendar week (Monday to Sunday, by the client's date).
+      required: [id, weekStart, rating, message, coach, createdAt, updatedAt, canEdit]
+      properties:
+        id:
+          type: string
+          format: uuid
+        weekStart:
+          type: string
+          format: date
+          description: The Monday of the reviewed week.
+        rating:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 5
+        message:
+          type: string
+        coach:
+          $ref: '#/components/schemas/Author'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        canEdit:
+          type: boolean
+          description: True only when the caller is the author and the relationship is ACTIVE.
+    WeeklyReviewPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages, currentWeekStart, firstWeekStart]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeeklyReview'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        currentWeekStart:
+          type: string
+          format: date
+          description: The Monday of the client's current week in their time zone.
+        firstWeekStart:
+          type: [string, 'null']
+          format: date
+          description: >
+            The Monday of the week the current relationship started, in the client's time zone; null when the
+            client has no current relationship.
+    CreateWeeklyReviewRequest:
+      type: object
+      required: [weekStart, rating, message]
+      properties:
+        weekStart:
+          type: string
+          format: date
+          description: Must be a Monday, not after the client's current week, and not before the relationship's first week.
+        rating:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 5
+        message:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: Trimmed; 1-2000 characters after trimming.
+    UpdateWeeklyReviewRequest:
+      type: object
+      required: [rating, message]
+      properties:
+        rating:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 5
+        message:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: Trimmed; 1-2000 characters after trimming.
+    NutritionVerdict:
+      type: string
+      enum: [ON_TRACK, PARTLY, OFF_TRACK]
+      description: The coach's verdict on what the client ate that day.
+    NutritionDayReview:
+      type: object
+      description: A coach's feedback on what the client ate on one day (the client's calendar date).
+      required: [id, day, verdict, message, coach, createdAt, updatedAt, canEdit]
+      properties:
+        id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        verdict:
+          $ref: '#/components/schemas/NutritionVerdict'
+        message:
+          type: [string, 'null']
+        coach:
+          $ref: '#/components/schemas/Author'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        canEdit:
+          type: boolean
+          description: True only when the caller is the author, a COACH, and the relationship is ACTIVE.
+    NutritionDayReviews:
+      type: object
+      required: [date, items, canWrite]
+      properties:
+        date:
+          type: string
+          format: date
+        items:
+          type: array
+          description: Every coach's feedback for the day, oldest `createdAt` first.
+          items:
+            $ref: '#/components/schemas/NutritionDayReview'
+        canWrite:
+          type: boolean
+          description: >
+            True only for a COACH with write access (ACTIVE) when the day is not in the future and not before the
+            current relationship started.
+    SetNutritionDayReviewRequest:
+      type: object
+      required: [verdict]
+      properties:
+        verdict:
+          $ref: '#/components/schemas/NutritionVerdict'
+        message:
+          type: string
+          description: Trimmed; blank is stored as null; at most 2000 characters after trimming.
     ClientWorkoutPage:
       type: object
       required: [items, page, size, totalItems, totalPages]

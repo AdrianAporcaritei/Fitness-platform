@@ -328,6 +328,11 @@ void main() {
             '/clients/$id/meal-plans',
             (_) => FakeResponse.json(200, <Object>[]),
           );
+          api.on(
+            'GET',
+            '/clients/$id/weekly-reviews',
+            (_) => FakeResponse.json(200, weeklyReviewPageJson()),
+          );
         }
       }
 

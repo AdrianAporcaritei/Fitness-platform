@@ -19,7 +19,8 @@ mixin _$Problem {
  String get type; String get title; int get status;/// Stable machine-readable error code.
  String get code;/// Localized from the user's locale, or Accept-Language when unauthenticated.
  String? get detail; String? get instance;/// Present for validation failures.
- List<Errors>? get errors;
+ List<Errors>? get errors;/// Present for WEEKLY_REVIEW_EXISTS (409), the id of the review that already exists.
+ String? get existingId;
 /// Create a copy of Problem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +34,20 @@ $ProblemCopyWith<Problem> get copyWith => _$ProblemCopyWithImpl<Problem>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Problem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Problem&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.detail, _this.detail) || other.detail == _this.detail)&&(identical(other.instance, _this.instance) || other.instance == _this.instance)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Problem&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.detail, _this.detail) || other.detail == _this.detail)&&(identical(other.instance, _this.instance) || other.instance == _this.instance)&&const DeepCollectionEquality().equals(other.errors, _this.errors)&&(identical(other.existingId, _this.existingId) || other.existingId == _this.existingId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Problem;
-  return Object.hash(runtimeType,_this.type,_this.title,_this.status,_this.code,_this.detail,_this.instance,const DeepCollectionEquality().hash(_this.errors));
+  return Object.hash(runtimeType,_this.type,_this.title,_this.status,_this.code,_this.detail,_this.instance,const DeepCollectionEquality().hash(_this.errors),_this.existingId);
 }
 
 @override
 String toString() {
   final _this = this as Problem;
-  return 'Problem(type: ${_this.type}, title: ${_this.title}, status: ${_this.status}, code: ${_this.code}, detail: ${_this.detail}, instance: ${_this.instance}, errors: ${_this.errors})';
+  return 'Problem(type: ${_this.type}, title: ${_this.title}, status: ${_this.status}, code: ${_this.code}, detail: ${_this.detail}, instance: ${_this.instance}, errors: ${_this.errors}, existingId: ${_this.existingId})';
 }
 
 
@@ -57,7 +58,7 @@ abstract mixin class $ProblemCopyWith<$Res>  {
   factory $ProblemCopyWith(Problem value, $Res Function(Problem) _then) = _$ProblemCopyWithImpl;
 @useResult
 $Res call({
- String type, String title, int status, String code, String? detail, String? instance, List<Errors>? errors
+ String type, String title, int status, String code, String? detail, String? instance, List<Errors>? errors, String? existingId
 });
 
 
@@ -74,7 +75,7 @@ class _$ProblemCopyWithImpl<$Res>
 
 /// Create a copy of Problem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? title = null,Object? status = null,Object? code = null,Object? detail = freezed,Object? instance = freezed,Object? errors = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? title = null,Object? status = null,Object? code = null,Object? detail = freezed,Object? instance = freezed,Object? errors = freezed,Object? existingId = freezed,}) {
   return _then(Problem(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -83,7 +84,8 @@ as int,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nu
 as String,detail: freezed == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
 as String?,instance: freezed == instance ? _self.instance : instance // ignore: cast_nullable_to_non_nullable
 as String?,errors: freezed == errors ? _self.errors : errors // ignore: cast_nullable_to_non_nullable
-as List<Errors>?,
+as List<Errors>?,existingId: freezed == existingId ? _self.existingId : existingId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -168,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String type,  String title,  int status,  String code,  String? detail,  String? instance,  List<Errors>? errors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String type,  String title,  int status,  String code,  String? detail,  String? instance,  List<Errors>? errors,  String? existingId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Problem() when $default != null:
-return $default(_that.type,_that.title,_that.status,_that.code,_that.detail,_that.instance,_that.errors);case _:
+return $default(_that.type,_that.title,_that.status,_that.code,_that.detail,_that.instance,_that.errors,_that.existingId);case _:
   return orElse();
 
 }
@@ -189,10 +191,10 @@ return $default(_that.type,_that.title,_that.status,_that.code,_that.detail,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String type,  String title,  int status,  String code,  String? detail,  String? instance,  List<Errors>? errors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String type,  String title,  int status,  String code,  String? detail,  String? instance,  List<Errors>? errors,  String? existingId)  $default,) {final _that = this;
 switch (_that) {
 case _Problem():
-return $default(_that.type,_that.title,_that.status,_that.code,_that.detail,_that.instance,_that.errors);case _:
+return $default(_that.type,_that.title,_that.status,_that.code,_that.detail,_that.instance,_that.errors,_that.existingId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +211,10 @@ return $default(_that.type,_that.title,_that.status,_that.code,_that.detail,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String type,  String title,  int status,  String code,  String? detail,  String? instance,  List<Errors>? errors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String type,  String title,  int status,  String code,  String? detail,  String? instance,  List<Errors>? errors,  String? existingId)?  $default,) {final _that = this;
 switch (_that) {
 case _Problem() when $default != null:
-return $default(_that.type,_that.title,_that.status,_that.code,_that.detail,_that.instance,_that.errors);case _:
+return $default(_that.type,_that.title,_that.status,_that.code,_that.detail,_that.instance,_that.errors,_that.existingId);case _:
   return null;
 
 }
@@ -224,7 +226,7 @@ return $default(_that.type,_that.title,_that.status,_that.code,_that.detail,_tha
 @JsonSerializable()
 
 class _Problem implements Problem {
-  const _Problem({required this.type, required this.title, required this.status, required this.code, this.detail, this.instance,  List<Errors>? errors}): _errors = errors;
+  const _Problem({required this.type, required this.title, required this.status, required this.code, this.detail, this.instance,  List<Errors>? errors, this.existingId}): _errors = errors;
   factory _Problem.fromJson(Map<String, dynamic> json) => _$ProblemFromJson(json);
 
 @override final  String type;
@@ -246,6 +248,8 @@ class _Problem implements Problem {
   return EqualUnmodifiableListView(value);
 }
 
+/// Present for WEEKLY_REVIEW_EXISTS (409), the id of the review that already exists.
+@override final  String? existingId;
 
 /// Create a copy of Problem
 /// with the given fields replaced by the non-null parameter values.
@@ -260,18 +264,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Problem&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.code, code) || other.code == code)&&(identical(other.detail, detail) || other.detail == detail)&&(identical(other.instance, instance) || other.instance == instance)&&const DeepCollectionEquality().equals(other.errors, _errors));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Problem&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.code, code) || other.code == code)&&(identical(other.detail, detail) || other.detail == detail)&&(identical(other.instance, instance) || other.instance == instance)&&const DeepCollectionEquality().equals(other.errors, _errors)&&(identical(other.existingId, existingId) || other.existingId == existingId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,title,status,code,detail,instance,const DeepCollectionEquality().hash(_errors));
+    return Object.hash(runtimeType,type,title,status,code,detail,instance,const DeepCollectionEquality().hash(_errors),existingId);
 }
 
 @override
 String toString() {
-    return 'Problem(type: $type, title: $title, status: $status, code: $code, detail: $detail, instance: $instance, errors: $errors)';
+    return 'Problem(type: $type, title: $title, status: $status, code: $code, detail: $detail, instance: $instance, errors: $errors, existingId: $existingId)';
 }
 
 
@@ -282,7 +286,7 @@ abstract mixin class _$ProblemCopyWith<$Res> implements $ProblemCopyWith<$Res> {
   factory _$ProblemCopyWith(_Problem value, $Res Function(_Problem) _then) = __$ProblemCopyWithImpl;
 @override @useResult
 $Res call({
- String type, String title, int status, String code, String? detail, String? instance, List<Errors>? errors
+ String type, String title, int status, String code, String? detail, String? instance, List<Errors>? errors, String? existingId
 });
 
 
@@ -299,7 +303,7 @@ class __$ProblemCopyWithImpl<$Res>
 
 /// Create a copy of Problem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? title = null,Object? status = null,Object? code = null,Object? detail = freezed,Object? instance = freezed,Object? errors = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? title = null,Object? status = null,Object? code = null,Object? detail = freezed,Object? instance = freezed,Object? errors = freezed,Object? existingId = freezed,}) {
   return _then(_Problem(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -308,7 +312,8 @@ as int,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nu
 as String,detail: freezed == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
 as String?,instance: freezed == instance ? _self.instance : instance // ignore: cast_nullable_to_non_nullable
 as String?,errors: freezed == errors ? _self._errors : errors // ignore: cast_nullable_to_non_nullable
-as List<Errors>?,
+as List<Errors>?,existingId: freezed == existingId ? _self.existingId : existingId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

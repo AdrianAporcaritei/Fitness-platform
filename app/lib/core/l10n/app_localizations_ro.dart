@@ -2992,4 +2992,109 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dashboardStatusToDo => 'De făcut';
+
+  @override
+  String get reviewsCardTitle => 'Review-uri săptămânale';
+
+  @override
+  String get reviewsClientCardTitle => 'Review-ul coach-ului';
+
+  @override
+  String get reviewsEmpty => 'Încă nu există review-uri';
+
+  @override
+  String get reviewsWrite => 'Scrie review';
+
+  @override
+  String get reviewsSeeAll => 'Vezi tot';
+
+  @override
+  String get reviewsLoadMore => 'Încarcă mai multe';
+
+  @override
+  String get reviewsWeek => 'Săptămâna';
+
+  @override
+  String get reviewsReviewed => 'are review';
+
+  @override
+  String get reviewsRating => 'Notă';
+
+  @override
+  String get reviewsMessage => 'Mesaj';
+
+  @override
+  String get reviewsEditTitle => 'Editează review-ul';
+
+  @override
+  String get reviewsNewTitle => 'Review săptămânal';
+
+  @override
+  String get reviewsDelete => 'Ștergi review-ul?';
+
+  @override
+  String reviewsByCoach(String name) {
+    return 'De la $name';
+  }
+
+  @override
+  String reviewsStars(int n) {
+    return '$n din 5';
+  }
+
+  @override
+  String get reviewsExistsNotice =>
+      'Săptămâna are deja review-ul tău; acum îl editezi.';
+
+  @override
+  String get error_WEEK_NOT_MONDAY =>
+      'Săptămâna trebuie să înceapă într-o zi de luni.';
+
+  @override
+  String get error_WEEK_IN_FUTURE => 'Această săptămână nu a început încă.';
+
+  @override
+  String get error_WEEK_BEFORE_RELATIONSHIP =>
+      'Această săptămână este înainte de începutul colaborării cu acest client.';
+
+  @override
+  String get error_WEEKLY_REVIEW_NOT_FOUND => 'Review-ul nu a fost găsit.';
+
+  @override
+  String get reviewsDeleteAction => 'Șterge';
+
+  @override
+  String get nutritionFeedbackTitle => 'Feedback-ul coach-ului';
+
+  @override
+  String get nutritionVerdictOnTrack => 'Pe drumul bun';
+
+  @override
+  String get nutritionVerdictPartly => 'Parțial';
+
+  @override
+  String get nutritionVerdictOffTrack => 'În afara planului';
+
+  @override
+  String get nutritionFeedbackNoteHint => 'Adaugă o notă (opțional)';
+
+  @override
+  String get nutritionFeedbackSave => 'Salvează feedback-ul';
+
+  @override
+  String get nutritionFeedbackEdit => 'Editează';
+
+  @override
+  String get nutritionFeedbackDeleteTitle => 'Ștergi feedback-ul?';
+
+  @override
+  String get error_DAY_IN_FUTURE => 'Ziua aceasta nu a venit încă.';
+
+  @override
+  String get error_DAY_BEFORE_RELATIONSHIP =>
+      'Ziua aceasta este înainte de începutul colaborării cu acest client.';
+
+  @override
+  String get error_NUTRITION_DAY_REVIEW_NOT_FOUND =>
+      'Feedback-ul nu a fost găsit.';
 }

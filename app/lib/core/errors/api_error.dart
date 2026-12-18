@@ -18,12 +18,16 @@ class ApiError implements Exception {
     required this.code,
     this.fieldErrors = const [],
     this.retryAfter,
+    this.existingId,
   });
 
   final int? status;
   final String code;
   final List<FieldError> fieldErrors;
   final Duration? retryAfter;
+
+  /// Set for `WEEKLY_REVIEW_EXISTS`: the review that already exists.
+  final String? existingId;
 
   factory ApiError.fromDio(DioException e) {
     final wrapped = e.error;
@@ -54,6 +58,9 @@ class ApiError implements Exception {
         code: body['code'] as String,
         fieldErrors: fieldErrors,
         retryAfter: seconds == null ? null : Duration(seconds: seconds),
+        existingId: body['existingId'] is String
+            ? body['existingId'] as String
+            : null,
       );
     }
     return ApiError(status: status, code: 'INTERNAL_ERROR');

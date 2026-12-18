@@ -1219,3 +1219,63 @@ Map<String, dynamic> attentionReasonJson({
   int? ofDays,
   String? since,
 }) => {'type': type, 'count': count, 'ofDays': ofDays, 'since': since};
+
+Map<String, dynamic> weeklyReviewJson({
+  String id = 'r1',
+  String weekStart = '2026-12-07',
+  int rating = 4,
+  String message = 'Great week, keep the routine.',
+  Object? coach,
+  bool canEdit = true,
+}) => {
+  'id': id,
+  'weekStart': weekStart,
+  'rating': rating,
+  'message': message,
+  'coach': coach ?? authorJson(),
+  'createdAt': '2026-12-14T10:00:00Z',
+  'updatedAt': '2026-12-14T10:00:00Z',
+  'canEdit': canEdit,
+};
+
+Map<String, dynamic> weeklyReviewPageJson({
+  List<Map<String, dynamic>> items = const [],
+  int page = 0,
+  int size = 20,
+  int? totalItems,
+  int? totalPages,
+  String currentWeekStart = '2026-12-14',
+  String? firstWeekStart = '2026-11-02',
+}) => {
+  'items': items,
+  'page': page,
+  'size': size,
+  'totalItems': totalItems ?? items.length,
+  'totalPages': totalPages ?? (items.isEmpty ? 0 : 1),
+  'currentWeekStart': currentWeekStart,
+  'firstWeekStart': firstWeekStart,
+};
+
+Map<String, dynamic> nutritionDayReviewJson({
+  String id = 'nr1',
+  String day = '2026-11-18',
+  String verdict = 'ON_TRACK',
+  String? message = 'Good protein today.',
+  Object? coach,
+  bool canEdit = true,
+}) => {
+  'id': id,
+  'day': day,
+  'verdict': verdict,
+  'message': message,
+  'coach': coach ?? authorJson(),
+  'createdAt': '2026-11-18T20:00:00Z',
+  'updatedAt': '2026-11-18T20:00:00Z',
+  'canEdit': canEdit,
+};
+
+Map<String, dynamic> nutritionDayReviewsJson({
+  String date = '2026-11-18',
+  List<Map<String, dynamic>> items = const [],
+  bool canWrite = false,
+}) => {'date': date, 'items': items, 'canWrite': canWrite};

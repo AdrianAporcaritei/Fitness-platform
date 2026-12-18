@@ -47,6 +47,7 @@ import '../../features/nutrition/client/client_meals_page.dart';
 import '../../features/nutrition/coach/coach_client_meals_page.dart';
 import '../../features/nutrition/client/my_foods_page.dart';
 import '../../features/progress/progress_page.dart';
+import '../../features/reviews/weekly_reviews_page.dart';
 import '../api/generated/export.dart' hide ClientWorkoutPage, MealPlanPage;
 import '../auth/auth_controller.dart';
 import '../time.dart';
@@ -65,6 +66,7 @@ abstract final class Routes {
   static const profile = '/profile';
   static const workouts = '/workouts';
   static const progress = '/progress';
+  static const reviews = '/reviews';
   static const meals = '/meals';
   static const myFoods = '/meals/foods';
   static String workout(String id) => '$workouts/$id';
@@ -120,6 +122,8 @@ abstract final class Routes {
   static String coachClient(String id) => '$coachClients/$id';
   static String coachClientProgress(String clientId) =>
       '${coachClient(clientId)}/progress';
+  static String coachClientReviews(String clientId) =>
+      '${coachClient(clientId)}/reviews';
   static String coachClientMeals(String clientId, {DateTime? date}) =>
       date == null
       ? '${coachClient(clientId)}/meals'
@@ -136,6 +140,7 @@ const _signedInOnly = {
   Routes.profile,
   Routes.workouts,
   Routes.progress,
+  Routes.reviews,
   Routes.meals,
   Routes.myFoods,
   Routes.coachDashboard,
@@ -158,6 +163,7 @@ const _known = {
   Routes.profile,
   Routes.workouts,
   Routes.progress,
+  Routes.reviews,
   Routes.meals,
   Routes.myFoods,
   Routes.coachDashboard,
@@ -170,7 +176,9 @@ const _known = {
 };
 final _clientWorkoutPath = RegExp(r'^/workouts/[^/]+$');
 final _joinPath = RegExp(r'^/join/[^/]+$');
-final _coachClientPath = RegExp(r'^/coach/clients/[^/]+(/progress|/meals)?$');
+final _coachClientPath = RegExp(
+  r'^/coach/clients/[^/]+(/progress|/meals|/reviews)?$',
+);
 final _workoutPath = RegExp(r'^/coach/workouts/library(/new|/[^/]+)?$');
 final _calendarPath = RegExp(r'^/coach/workouts/calendar(/[^/]+)?$');
 final _planPath = RegExp(r'^/coach/workouts/plans(/[^/]+(/workouts/[^/]+)?)?$');
@@ -265,6 +273,7 @@ String? authRedirect(AuthState auth, Uri uri) {
     if (auth.user.role != UserResponseRole.client &&
         (path == Routes.workouts ||
             path == Routes.progress ||
+            path == Routes.reviews ||
             path == Routes.meals ||
             path == Routes.myFoods ||
             isWorkoutDetail)) {
@@ -371,6 +380,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             },
           ),
           GoRoute(
+            path: Routes.reviews,
+            builder: (_, _) {
+              final auth = ref.read(authControllerProvider);
+              return auth is SignedIn
+                  ? WeeklyReviewsPage(clientId: auth.user.id, isCoach: false)
+                  : const SizedBox.shrink();
+            },
+          ),
+          GoRoute(
             path: Routes.profile,
             builder: (_, _) => const ClientOwnProfilePage(),
           ),
@@ -398,6 +416,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'progress',
                 builder: (_, s) =>
                     ProgressPage(clientId: s.pathParameters['clientId']!),
+              ),
+              GoRoute(
+                path: 'reviews',
+                builder: (_, s) => WeeklyReviewsPage(
+                  clientId: s.pathParameters['clientId']!,
+                  isCoach: true,
+                ),
               ),
               GoRoute(
                 path: 'meals',

@@ -33,6 +33,7 @@ import '../models/coach_dashboard.dart';
 import '../models/coach_link_request.dart';
 import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
+import '../models/create_weekly_review_request.dart';
 import '../models/diary_day.dart';
 import '../models/diary_entry_patch_request.dart';
 import '../models/diary_entry_request.dart';
@@ -74,6 +75,8 @@ import '../models/muscle_group.dart';
 import '../models/my_coach_response.dart';
 import '../models/nutrition_calculation.dart';
 import '../models/nutrition_calculation_request.dart';
+import '../models/nutrition_day_review.dart';
+import '../models/nutrition_day_reviews.dart';
 import '../models/nutrition_target.dart';
 import '../models/nutrition_target_request.dart';
 import '../models/password_reset_confirm_request.dart';
@@ -91,12 +94,16 @@ import '../models/save_goal_request.dart';
 import '../models/save_health_note_request.dart';
 import '../models/scheduled_workout.dart';
 import '../models/scheduled_workout_request.dart';
+import '../models/set_nutrition_day_review_request.dart';
 import '../models/skip_workout_request.dart';
 import '../models/token_response.dart';
 import '../models/update_coach_profile_request.dart';
 import '../models/update_me_request.dart';
+import '../models/update_weekly_review_request.dart';
 import '../models/user_response.dart';
 import '../models/verify_email_request.dart';
+import '../models/weekly_review.dart';
+import '../models/weekly_review_page.dart';
 import '../models/workout.dart';
 import '../models/workout_list_page.dart';
 import '../models/workout_plan.dart';
@@ -802,6 +809,80 @@ abstract class OpenapiClient {
   Future<void> deleteMeasurement({
     @Path('clientId') required String clientId,
     @Path('id') required String id,
+  });
+
+  /// The client's weekly reviews from their coaches.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship (ClientAccessPolicy read access; ADMIN and everyone else get 404). The client sees all their own reviews from every coach, also while PAUSED, after ENDED and without a coach; a coach sees the full history, including earlier coaches' reviews (read-only). Sorted by `weekStart` descending, then `createdAt` descending. `currentWeekStart` is the Monday of the client's current week in their time zone; `firstWeekStart` is the Monday of the week the current relationship started (null without a current relationship). The app uses both for the week picker.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/clients/{clientId}/weekly-reviews')
+  Future<WeeklyReviewPage> listWeeklyReviews({
+    @Path('clientId') required String clientId,
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+  });
+
+  /// Write the review for a week.
+  ///
+  /// Callable only by a coach with an ACTIVE relationship (ClientAccessPolicy write access plus the COACH role; the client, a PAUSED or ENDED coach and ADMIN get 404 CLIENT_NOT_FOUND). The caller becomes the author. Checks in order: `weekStart` is a Monday (WEEK_NOT_MONDAY), is not after the client's current week (WEEK_IN_FUTURE), and the week overlaps the current relationship, i.e. is not before `firstWeekStart` (WEEK_BEFORE_RELATIONSHIP). One review per client, coach and week: a second one is 409 WEEKLY_REVIEW_EXISTS and the problem carries `existingId`. Not audited.
+  @POST('/clients/{clientId}/weekly-reviews')
+  Future<WeeklyReview> createWeeklyReview({
+    @Path('clientId') required String clientId,
+    @Body() required CreateWeeklyReviewRequest body,
+  });
+
+  /// Change a review's rating and message (author only).
+  ///
+  /// Callable only by the review's author while their relationship with the client is ACTIVE. The week cannot be changed. Every access failure is 404: no write access or not a coach (CLIENT_NOT_FOUND), or a review that is missing, belongs to another client or was written by another coach (WEEKLY_REVIEW_NOT_FOUND).
+  @PUT('/clients/{clientId}/weekly-reviews/{id}')
+  Future<WeeklyReview> updateWeeklyReview({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required UpdateWeeklyReviewRequest body,
+  });
+
+  /// Delete a review (author only).
+  ///
+  /// Same access rules as updating; every failure is 404.
+  @DELETE('/clients/{clientId}/weekly-reviews/{id}')
+  Future<void> deleteWeeklyReview({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// The coaches' nutrition feedback for one day.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship (ClientAccessPolicy read access; ADMIN and everyone else get 404). The client sees all their own feedback from every coach, also while PAUSED, after ENDED and without a coach; a coach also sees earlier coaches' feedback (read-only). `items` holds every coach's feedback for `date`, oldest `createdAt` first. `canWrite` is true only for a COACH with write access (ACTIVE) when the day is not in the future and not before the current relationship started.
+  ///
+  /// [date] - The day in the client's calendar, as yyyy-MM-dd.
+  @GET('/clients/{clientId}/nutrition-day-reviews')
+  Future<NutritionDayReviews> listNutritionDayReviews({
+    @Path('clientId') required String clientId,
+    @Query('date') required String date,
+  });
+
+  /// Give or replace the caller's nutrition feedback for a day.
+  ///
+  /// Callable only by a coach with an ACTIVE relationship (ClientAccessPolicy write access plus the COACH role; the client, a PAUSED or ENDED coach and ADMIN get 404 CLIENT_NOT_FOUND). Creates the caller's feedback for the day or replaces it (upsert, always 200; there is no 409). Checks in order: the day is not after the client's today (DAY_IN_FUTURE) and not before the date the current relationship started in the client's time zone (DAY_BEFORE_RELATIONSHIP). Whether the client logged anything that day does not matter. Not audited.
+  ///
+  /// [date] - The day in the client's calendar, as yyyy-MM-dd.
+  @PUT('/clients/{clientId}/nutrition-day-reviews/{date}')
+  Future<NutritionDayReview> setNutritionDayReview({
+    @Path('clientId') required String clientId,
+    @Path('date') required String date,
+    @Body() required SetNutritionDayReviewRequest body,
+  });
+
+  /// Delete the caller's nutrition feedback for a day.
+  ///
+  /// Same access rules as setting it; every failure is 404.
+  ///
+  /// [date] - The day in the client's calendar, as yyyy-MM-dd.
+  @DELETE('/clients/{clientId}/nutrition-day-reviews/{date}')
+  Future<void> deleteNutritionDayReview({
+    @Path('clientId') required String clientId,
+    @Path('date') required String date,
   });
 
   /// Calculate a nutrition target without saving it.

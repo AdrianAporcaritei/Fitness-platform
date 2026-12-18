@@ -5305,6 +5305,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To do'**
   String get dashboardStatusToDo;
+
+  /// No description provided for @reviewsCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly reviews'**
+  String get reviewsCardTitle;
+
+  /// No description provided for @reviewsClientCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach\'s review'**
+  String get reviewsClientCardTitle;
+
+  /// No description provided for @reviewsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get reviewsEmpty;
+
+  /// No description provided for @reviewsWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write review'**
+  String get reviewsWrite;
+
+  /// No description provided for @reviewsSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get reviewsSeeAll;
+
+  /// No description provided for @reviewsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get reviewsLoadMore;
+
+  /// No description provided for @reviewsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get reviewsWeek;
+
+  /// No description provided for @reviewsReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'reviewed'**
+  String get reviewsReviewed;
+
+  /// No description provided for @reviewsRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get reviewsRating;
+
+  /// No description provided for @reviewsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get reviewsMessage;
+
+  /// No description provided for @reviewsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit review'**
+  String get reviewsEditTitle;
+
+  /// No description provided for @reviewsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review'**
+  String get reviewsNewTitle;
+
+  /// No description provided for @reviewsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete review?'**
+  String get reviewsDelete;
+
+  /// No description provided for @reviewsByCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'By {name}'**
+  String reviewsByCoach(String name);
+
+  /// No description provided for @reviewsStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of 5'**
+  String reviewsStars(int n);
+
+  /// No description provided for @reviewsExistsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This week already has your review; you are now editing it.'**
+  String get reviewsExistsNotice;
+
+  /// No description provided for @error_WEEK_NOT_MONDAY.
+  ///
+  /// In en, this message translates to:
+  /// **'The week must start on a Monday.'**
+  String get error_WEEK_NOT_MONDAY;
+
+  /// No description provided for @error_WEEK_IN_FUTURE.
+  ///
+  /// In en, this message translates to:
+  /// **'This week hasn\'t started yet.'**
+  String get error_WEEK_IN_FUTURE;
+
+  /// No description provided for @error_WEEK_BEFORE_RELATIONSHIP.
+  ///
+  /// In en, this message translates to:
+  /// **'This week is before you started coaching this client.'**
+  String get error_WEEK_BEFORE_RELATIONSHIP;
+
+  /// No description provided for @error_WEEKLY_REVIEW_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Review not found.'**
+  String get error_WEEKLY_REVIEW_NOT_FOUND;
+
+  /// No description provided for @reviewsDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get reviewsDeleteAction;
+
+  /// No description provided for @nutritionFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach feedback'**
+  String get nutritionFeedbackTitle;
+
+  /// No description provided for @nutritionVerdictOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get nutritionVerdictOnTrack;
+
+  /// No description provided for @nutritionVerdictPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly'**
+  String get nutritionVerdictPartly;
+
+  /// No description provided for @nutritionVerdictOffTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Off track'**
+  String get nutritionVerdictOffTrack;
+
+  /// No description provided for @nutritionFeedbackNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note (optional)'**
+  String get nutritionFeedbackNoteHint;
+
+  /// No description provided for @nutritionFeedbackSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save feedback'**
+  String get nutritionFeedbackSave;
+
+  /// No description provided for @nutritionFeedbackEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get nutritionFeedbackEdit;
+
+  /// No description provided for @nutritionFeedbackDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete feedback?'**
+  String get nutritionFeedbackDeleteTitle;
+
+  /// No description provided for @error_DAY_IN_FUTURE.
+  ///
+  /// In en, this message translates to:
+  /// **'This day hasn\'t come yet.'**
+  String get error_DAY_IN_FUTURE;
+
+  /// No description provided for @error_DAY_BEFORE_RELATIONSHIP.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is before you started coaching this client.'**
+  String get error_DAY_BEFORE_RELATIONSHIP;
+
+  /// No description provided for @error_NUTRITION_DAY_REVIEW_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback not found.'**
+  String get error_NUTRITION_DAY_REVIEW_NOT_FOUND;
 }
 
 class _AppLocalizationsDelegate
