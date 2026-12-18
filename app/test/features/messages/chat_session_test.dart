@@ -231,6 +231,36 @@ void main() {
     expect(api.count('GET', _messages), 3);
   });
 
+  test('unreadCountResetsOnUserSwitch', () async {
+    var count = 3;
+    api.on(
+      'GET',
+      '/conversations/unread-count',
+      (_) => FakeResponse.json(200, {'count': count}),
+    );
+    await signIn('COACH');
+    container.listen(unreadMessageCountProvider, (_, _) {});
+    expect(await container.read(unreadMessageCountProvider.future), 3);
+
+    // Another user in the same tab, the socket never connecting.
+    await container.read(authControllerProvider.notifier).logout();
+    count = 0;
+    await container
+        .read(authControllerProvider.notifier)
+        .applySession(
+          TokenResponse.fromJson(
+            tokenJson(
+              user: userJson(role: 'CLIENT')
+                ..['id'] = '22222222-2222-2222-2222-222222222222',
+              now: testNow,
+            ),
+          ),
+        );
+    await pumpEventQueue();
+    expect(container.read(unreadMessageCountProvider).value, 0);
+    expect(api.count('GET', '/conversations/unread-count'), 2);
+  });
+
   test('adminDoesNotConnect', () async {
     await signIn('ADMIN');
     await pumpEventQueue();

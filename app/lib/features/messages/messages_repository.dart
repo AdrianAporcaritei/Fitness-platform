@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/generated/export.dart';
+import '../../core/auth/auth_controller.dart';
 import '../../core/errors/api_error.dart';
 
 /// Coach–client chat over REST. Failures are thrown as [ApiError].
@@ -51,11 +52,16 @@ final conversationsProvider = FutureProvider.autoDispose<List<Conversation>>(
   retry: (_, _) => null,
 );
 
-/// Unread messages across all conversations (menu badge).
-final unreadMessageCountProvider = FutureProvider<int>(
-  (ref) => ref.watch(messagesRepositoryProvider).unreadCount(),
-  retry: (_, _) => null,
-);
+/// Unread messages across all conversations (menu badge), for the
+/// signed-in user: another user in the same tab refetches (0 while signed
+/// out).
+final unreadMessageCountProvider = FutureProvider<int>((ref) async {
+  final userId = ref.watch(
+    authControllerProvider.select((a) => a is SignedIn ? a.user.id : null),
+  );
+  if (userId == null) return 0;
+  return ref.watch(messagesRepositoryProvider).unreadCount();
+}, retry: (_, _) => null);
 
 class ThreadState {
   const ThreadState({

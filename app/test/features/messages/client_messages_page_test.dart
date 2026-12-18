@@ -1,4 +1,5 @@
 import 'package:ana_fit_lab/features/messages/chat_thread.dart';
+import 'package:ana_fit_lab/features/messages/unread_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +19,7 @@ Map<String, dynamic> _current({String status = 'ACTIVE'}) => conversationJson(
   lastMessage: {'body': 'Message in cur', 'sentAt': _today, 'mine': false},
 );
 
-Map<String, dynamic> _past() => conversationJson(
+Map<String, dynamic> _past({int unread = 0}) => conversationJson(
   id: 'old',
   clientId: '11111111-1111-1111-1111-111111111111',
   other: authorJson(id: 'coach0', firstName: 'Old', lastName: 'Coach'),
@@ -30,6 +31,7 @@ Map<String, dynamic> _past() => conversationJson(
     'sentAt': '2026-10-04T09:00:00Z',
     'mine': false,
   },
+  unreadCount: unread,
 );
 
 /// Registers the conversation list, the unread count and, per
@@ -179,6 +181,112 @@ void main() {
     await t.pumpAndSettle();
     expect(currentLocation(t), '/messages');
   });
+
+  testWidgets('pastLinkShowsEndedUnread', (t) async {
+    await pumpClientApp(
+      t,
+      location: '/messages',
+      setup: _routes([
+        conversationJson(
+          id: 'cur',
+          other: authorJson(id: 'coach1', firstName: 'Dana', lastName: 'Coach'),
+          unreadCount: 4,
+        ),
+        _past(unread: 2),
+        conversationJson(
+          id: 'older',
+          status: 'ENDED',
+          canSend: false,
+          unreadCount: 1,
+        ),
+      ]),
+    );
+    final link = find.widgetWithText(TextButton, 'Past conversations');
+    final badge = find.descendant(of: link, matching: find.byType(UnreadBadge));
+    expect(badge, findsOneWidget);
+    // Only the ended conversations' unread messages.
+    expect(
+      find.descendant(of: badge, matching: find.text('3')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('pastLinkWithoutEndedUnreadHasNoBadge', (t) async {
+    await pumpClientApp(
+      t,
+      location: '/messages',
+      setup: _routes([_current(), _past()]),
+    );
+    final link = find.widgetWithText(TextButton, 'Past conversations');
+    expect(link, findsOneWidget);
+    expect(
+      find.descendant(of: link, matching: find.byType(UnreadBadge)),
+      findsNothing,
+    );
+  });
+
+  for (final dropped in [false, true]) {
+    testWidgets(
+      'clientSendAfterEndKeepsThread${dropped ? ' (dropped from list)' : ''}',
+      (t) async {
+        var ended = false;
+        final api = await pumpClientApp(
+          t,
+          location: '/messages',
+          setup: (api) {
+            _routes([_current()])(api);
+            api.on(
+              'GET',
+              '/conversations',
+              (_) => FakeResponse.json(
+                200,
+                !ended
+                    ? [_current()]
+                    : dropped
+                    ? <Map<String, dynamic>>[]
+                    : [
+                        conversationJson(
+                          id: 'cur',
+                          clientId: '11111111-1111-1111-1111-111111111111',
+                          other: authorJson(
+                            id: 'coach1',
+                            firstName: 'Dana',
+                            lastName: 'Coach',
+                          ),
+                          status: 'ENDED',
+                          endedAt: '2026-10-11T11:58:00Z',
+                          canSend: false,
+                        ),
+                      ],
+              ),
+            );
+            api.on('POST', '/conversations/cur/messages', (_) {
+              ended = true;
+              return FakeResponse.problem(409, 'CONVERSATION_ENDED');
+            });
+          },
+        );
+        final loads = api.count('GET', '/conversations');
+
+        await t.enterText(find.byType(TextField), 'Are you there?');
+        await t.pump();
+        await t.tap(find.byTooltip('Send'));
+        await t.pumpAndSettle();
+
+        expect(api.count('GET', '/conversations'), greaterThan(loads));
+        expect(find.byType(ChatThread), findsOneWidget);
+        expect(find.text('Dana Coach'), findsOneWidget);
+        expect(find.text('This conversation has ended.'), findsOneWidget);
+        final field = t.widget<TextField>(find.byType(TextField));
+        expect(field.controller!.text, 'Are you there?');
+        expect(field.enabled, isFalse);
+        expect(
+          find.text("You don't have a coach to message yet."),
+          findsNothing,
+        );
+      },
+    );
+  }
 
   testWidgets('pastConversationReadOnly', (t) async {
     await pumpClientApp(

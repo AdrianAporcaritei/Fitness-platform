@@ -284,6 +284,42 @@ void main() {
     expect(find.text('Message in conv1'), findsOneWidget);
   });
 
+  for (final wide in [true, false]) {
+    testWidgets('coachSendAfterEndKeepsThread (${wide ? 'wide' : 'narrow'})', (
+      t,
+    ) async {
+      final chat = _Chat();
+      final (api, _) = await _pump(
+        t,
+        chat: chat,
+        size: wide ? null : const Size(390, 800),
+        location: wide
+            ? '/coach/messages?conversation=conv2'
+            : '/coach/messages/conv2',
+        setup: (api) => api.on('POST', '/conversations/conv2/messages', (_) {
+          // Ended with nothing the client wrote: it leaves the list.
+          chat.conversations = [_conv1(), _conv3()];
+          return FakeResponse.problem(409, 'CONVERSATION_ENDED');
+        }),
+      );
+      final loads = api.count('GET', '/conversations');
+
+      await t.enterText(find.byType(TextField), 'Are you there?');
+      await t.pump();
+      await t.tap(find.byTooltip('Send'));
+      await t.pumpAndSettle();
+
+      expect(api.count('GET', '/conversations'), greaterThan(loads));
+      expect(find.byType(ChatThread), findsOneWidget);
+      expect(find.text('Conversation not found.'), findsNothing);
+      expect(find.text('This conversation has ended.'), findsOneWidget);
+      final field = t.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text, 'Are you there?');
+      expect(field.enabled, isFalse);
+      if (wide) expect(_tile('conv2'), findsNothing);
+    });
+  }
+
   testWidgets('queryParamSelectsConversation', (t) async {
     await _pump(t, location: '/coach/messages?conversation=conv2');
 

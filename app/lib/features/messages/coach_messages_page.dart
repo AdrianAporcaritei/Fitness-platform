@@ -109,14 +109,25 @@ class _ListPane extends StatelessWidget {
 }
 
 /// The thread of [conversationId], found in the conversation list (a
-/// refetch keeps the thread mounted).
-class _ThreadPane extends ConsumerWidget {
+/// refetch keeps the thread mounted). A conversation that leaves the list
+/// while shown (ended without messages from the client) stays shown as last
+/// listed, so a send that found it ended keeps the notice and the typed
+/// text.
+class _ThreadPane extends ConsumerStatefulWidget {
   const _ThreadPane({required this.conversationId});
 
   final String conversationId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ThreadPane> createState() => _ThreadPaneState();
+}
+
+class _ThreadPaneState extends ConsumerState<_ThreadPane> {
+  /// The conversation shown, as last listed.
+  Conversation? _shown;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final value = ref.watch(conversationsProvider);
     final conversations = value.value;
@@ -124,9 +135,12 @@ class _ThreadPane extends ConsumerWidget {
       if (value.hasError) return _Notice(detailedErrorMessage(l, value.error!));
       return const Center(child: CircularProgressIndicator());
     }
-    final conversation = conversations
-        .where((c) => c.id == conversationId)
-        .firstOrNull;
+    final id = widget.conversationId;
+    final shown = _shown;
+    final conversation =
+        conversations.where((c) => c.id == id).firstOrNull ??
+        (shown?.id == id ? shown : null);
+    _shown = conversation;
     if (conversation == null) {
       return _Notice(
         errorMessage(l, const ApiError(code: 'CONVERSATION_NOT_FOUND')),
