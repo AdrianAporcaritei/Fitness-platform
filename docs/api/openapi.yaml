@@ -5,6 +5,15 @@ info:
   description: >
     Hand-written contract; each endpoint is added here before it is implemented.
     Errors follow RFC 9457 (application/problem+json) with a stable machine-readable `code`.
+
+    Live chat (tag `messages`) uses STOMP over a plain WebSocket at `/ws` (no SockJS). The app sends the access
+    token as an `Authorization: Bearer <access token>` header of the STOMP `CONNECT` frame (never in the URL); a
+    missing, invalid or expired token, or an ADMIN, is rejected, and the server closes the session when the token
+    expires. The only allowed subscription is `/user/queue/chat`; clients never send frames. Events are pushed after
+    the database commit, only to the two people of the relationship, as JSON. `{"type": "MESSAGE", "conversationId":
+    <uuid>, "message": <Message>}` goes to both people (`mine` is computed per recipient) when a message is sent.
+    `{"type": "READ", "conversationId": <uuid>, "readAt": <date-time>}` goes to the person whose messages were read.
+    The REST operations remain the source of truth; the app reloads after every reconnect.
 servers:
   - url: /api/v1
 paths:
@@ -6912,6 +6921,203 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /conversations:
+    get:
+      operationId: listConversations
+      tags: [messages]
+      summary: The caller's conversations.
+      description: >
+        One conversation per `coach_client` relationship of the caller (the conversation id is the `coach_client` id):
+        relationships in ACTIVE or PAUSED, plus ENDED ones that have at least one message. PENDING invitations are not
+        conversations. Callable by COACH and CLIENT; ADMIN gets 403. Coach order: not ended before ended; within each,
+        latest message first, then conversations without messages by the other person's name, then id. Client order: the
+        current relationship first, then past ones by latest message. STOMP events on `/user/queue/chat` mirror
+        changes to these conversations.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The conversations.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conversation'
+        '403':
+          description: FORBIDDEN (ADMIN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /conversations/unread-count:
+    get:
+      operationId: getUnreadMessageCount
+      tags: [messages]
+      summary: Total unread messages across the caller's conversations.
+      description: >
+        Counts messages from the other person with no `readAt`, in every relationship the caller belongs to (any status).
+        Callable by COACH and CLIENT; ADMIN gets 403. Used for the menu badge.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadMessageCount'
+        '403':
+          description: FORBIDDEN (ADMIN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /conversations/{conversationId}/messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: A page of messages in a conversation, newest first.
+      description: >
+        Callable by the coach or the client of the relationship, in every status including ENDED (a deliberate
+        exception to "ENDED gives no access", for this conversation only). Everyone else, ADMIN included, gets 404
+        CONVERSATION_NOT_FOUND. Ordered by `(sentAt, id)` descending. `before` is the id of a message in this
+        conversation; the page holds the messages strictly older than it in the same order. "Load older" passes the
+        oldest loaded message id. A `before` id that is not in this conversation is 404 MESSAGE_NOT_FOUND.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: before
+          in: query
+          required: false
+          description: Id of a message in this conversation; returns only older messages.
+          schema:
+            type: string
+            format: uuid
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: The messages.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePage'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID, or size is not a number) or VALIDATION_FAILED (size out of range).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CONVERSATION_NOT_FOUND (also for no access) or MESSAGE_NOT_FOUND (`before` is not in this conversation).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message.
+      description: >
+        Callable by the coach or the client of the relationship while it is ACTIVE or PAUSED (the chat stays open
+        while paused). In an ENDED conversation the person can still read it, so sending is 409 CONVERSATION_ENDED
+        rather than 404. Everyone else, ADMIN included, gets 404 CONVERSATION_NOT_FOUND. The body is trimmed, then must
+        be 1 to 2000 Unicode code points (blank is `REQUIRED`, longer is `TOO_LONG`, on field `body`). Limited to 30
+        messages per minute per user. Messages cannot be edited or deleted. After the commit, a STOMP `MESSAGE` event is
+        pushed to both people on `/user/queue/chat`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '201':
+          description: The stored message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: MALFORMED_REQUEST (conversationId is not a UUID) or VALIDATION_FAILED (body REQUIRED or TOO_LONG).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CONVERSATION_NOT_FOUND (also for no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: CONVERSATION_ENDED (the relationship has ended).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: RATE_LIMITED (30 messages per minute per user); see Retry-After.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /conversations/{conversationId}/read:
+    post:
+      operationId: markConversationRead
+      tags: [messages]
+      summary: Mark the other person's messages as read.
+      description: >
+        Sets `readAt` on every unread message from the other person, also in an ENDED conversation. Callable by the
+        coach or the client of the relationship; everyone else, ADMIN included, gets 404 CONVERSATION_NOT_FOUND.
+        Idempotent. When at least one message changed, a STOMP `READ` event is pushed to the other person on
+        `/user/queue/chat`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Marked as read.
+        '400':
+          description: MALFORMED_REQUEST (conversationId is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CONVERSATION_NOT_FOUND (also for no access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -10233,3 +10439,100 @@ components:
           format: int32
           minimum: 1
           maximum: 5
+    Conversation:
+      type: object
+      description: One coach-client relationship seen as a chat. `id` is the `coach_client` id.
+      required: [id, clientId, other, status, startedAt, endedAt, lastMessage, unreadCount, canSend]
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        other:
+          $ref: '#/components/schemas/Author'
+        status:
+          type: string
+          enum: [ACTIVE, PAUSED, ENDED]
+        startedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        endedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        lastMessage:
+          oneOf:
+            - $ref: '#/components/schemas/MessagePreview'
+            - type: 'null'
+        unreadCount:
+          type: integer
+          format: int32
+        canSend:
+          type: boolean
+          description: True while the relationship is ACTIVE or PAUSED.
+    MessagePreview:
+      type: object
+      required: [body, sentAt, mine]
+      properties:
+        body:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+        mine:
+          type: boolean
+    Message:
+      type: object
+      required: [id, senderId, mine, body, sentAt, readAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        senderId:
+          type: string
+          format: uuid
+        mine:
+          type: boolean
+          description: True when the caller sent it.
+        body:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+        readAt:
+          description: When the other person opened the conversation; null while unread.
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+    MessagePage:
+      type: object
+      description: Cursor page, newest first. Pass the oldest loaded message id as `before` to load older ones.
+      required: [items, hasMore]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        hasMore:
+          type: boolean
+    UnreadMessageCount:
+      type: object
+      required: [count]
+      properties:
+        count:
+          type: integer
+          format: int32
+    SendMessageRequest:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000

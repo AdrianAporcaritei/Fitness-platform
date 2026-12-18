@@ -177,6 +177,12 @@ export 'models/skip_workout_request.dart';
 export 'models/log_set_request.dart';
 export 'models/finish_workout_request.dart';
 export 'models/rate_workout_request.dart';
+export 'models/conversation.dart';
+export 'models/message_preview.dart';
+export 'models/message.dart';
+export 'models/message_page.dart';
+export 'models/unread_message_count.dart';
+export 'models/send_message_request.dart';
 export 'models/errors.dart';
 export 'models/recipe_language.dart';
 export 'models/client_meal_plan_status.dart';
@@ -194,6 +200,7 @@ export 'models/user_response_locale.dart';
 export 'models/register_coach_request_locale.dart';
 export 'models/register_client_request_locale.dart';
 export 'models/coach_link_response_status.dart';
+export 'models/conversation_status.dart';
 // Root client
 export 'api_client.dart';
 

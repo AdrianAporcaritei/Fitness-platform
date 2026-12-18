@@ -52,11 +52,12 @@ All endpoints: COACH and CLIENT. On the list endpoints ADMIN gets 403; on a sing
 | `sendMessage` `POST /conversations/{conversationId}/messages` | `{body}` | 201 `Message` |
 | `markConversationRead` `POST /conversations/{conversationId}/read` | — | 204 |
 
-- `Conversation`: `id` (the `coach_client` id), `clientId`, `other` (`Author`: id, name), `status` (`ACTIVE`/`PAUSED`/`ENDED`), `lastMessage` (`{body, sentAt, mine}` or null), `unreadCount`, `canSend`.
+- `Conversation`: `id` (the `coach_client` id), `clientId`, `other` (the existing `Author` schema: `id`, `firstName`, `lastName`, `role`, like the review cards), `status` (`ACTIVE`/`PAUSED`/`ENDED`), `startedAt` and `endedAt` (nullable; the "Past conversations" list shows when each ended), `lastMessage` (`{body, sentAt, mine}` or null), `unreadCount`, `canSend`.
   - Which rows: the caller's relationships in `ACTIVE` or `PAUSED`, plus `ENDED` ones that have at least one message. `PENDING` invitations are not conversations.
   - Coach order: not ended before ended; within each, latest message first, then conversations without messages by the other person's name, then id.
   - Client order: the current relationship first, then past ones by latest message.
 - `Message`: `id`, `senderId`, `mine`, `body`, `sentAt`, `readAt` (nullable).
+- `MessagePage` is a cursor page `{items, hasMore}`, not the numbered page shape: "Load older" passes `before` = the oldest loaded message id.
 - `listMessages`: newest first, ordered by `(sent_at, id)` descending. `before` returns messages strictly older than that message in the same order; a `before` id not in this conversation is 404 `MESSAGE_NOT_FOUND`.
 - `markConversationRead`: sets `read_at = now()` on every unread message from the other person, also in `ENDED` conversations. Allowed for both people. Publishes a `READ` event to the other person when at least one row changed.
 
@@ -83,6 +84,11 @@ Domain model: v0.32, decision #56, `message` entity notes (CHECK, indexes, `read
 ## App
 
 Folder `lib/features/messages/`.
+
+- **Routes:** client `/messages` (current conversation), `/messages/past` (past list), `/messages/:conversationId`; coach `/coach/messages` (list, and the two-pane view on wide screens; `?conversation=<id>` selects one) and `/coach/messages/:conversationId` (thread on narrow screens). Wide = the same breakpoint the coach shell uses for its sidebar.
+- **Navigation:** the coach sidebar's existing disabled "Chat" item (`navChat`) becomes the live "Messages" item; the key `navChat` is replaced by `navMessages` ("Messages" / "Mesaje"). The client gets a sixth destination "Messages" (rail and bottom bar).
+- **Tab visibility** uses Flutter's `AppLifecycleListener` (web maps `visibilitychange` to `hidden`/`resumed`); no web-specific code.
+- **STOMP URL** is derived from `apiBaseUrl`: same host and port, scheme `ws`/`wss`, path `/ws` (default `ws://localhost:8080/ws`).
 
 - **`ChatSocket`** (interface + `StompChatSocket`): connects after login with the current access token, reconnects with backoff (1, 2, 5, 10, 30 s) after refreshing the token, disconnects on logout, exposes `Stream<ChatEvent>` and a connection-state stream. Widget tests use a `FakeChatSocket`.
 - **After every (re)connect** the app invalidates the conversation list, the unread count and the open thread, so messages missed while offline appear.
