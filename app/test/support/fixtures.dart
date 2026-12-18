@@ -1279,3 +1279,41 @@ Map<String, dynamic> nutritionDayReviewsJson({
   List<Map<String, dynamic>> items = const [],
   bool canWrite = false,
 }) => {'date': date, 'items': items, 'canWrite': canWrite};
+
+Map<String, dynamic> messageJson({
+  String id = 'm1',
+  String senderId = 'u1',
+  bool mine = false,
+  String body = 'Hello',
+  String sentAt = '2026-12-18T10:00:00Z',
+  String? readAt,
+}) => {
+  'id': id,
+  'senderId': senderId,
+  'mine': mine,
+  'body': body,
+  'sentAt': sentAt,
+  'readAt': readAt,
+};
+
+Map<String, dynamic> conversationJson({
+  String id = 'conv1',
+  String clientId = 'c1',
+  Object? other,
+  String status = 'ACTIVE',
+  String? startedAt = '2026-10-01T09:00:00Z',
+  String? endedAt,
+  Map<String, dynamic>? lastMessage,
+  int unreadCount = 0,
+  bool canSend = true,
+}) => {
+  'id': id,
+  'clientId': clientId,
+  'other': other ?? authorJson(),
+  'status': status,
+  'startedAt': startedAt,
+  'endedAt': endedAt,
+  'lastMessage': lastMessage,
+  'unreadCount': unreadCount,
+  'canSend': canSend,
+};

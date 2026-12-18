@@ -107,6 +107,11 @@ class FakeApi implements HttpClientAdapter {
     // register their own handler.
     _handlers['GET /coach/dashboard'] = (_) =>
         FakeResponse.json(200, coachDashboardJson());
+    // Coaches and clients load their conversations and the unread badge
+    // (none yet).
+    _handlers['GET /conversations'] = (_) => FakeResponse.json(200, <Object>[]);
+    _handlers['GET /conversations/unread-count'] = (_) =>
+        FakeResponse.json(200, {'count': 0});
   }
 
   /// Every request that had no handler, e.g. `GET /me`.
