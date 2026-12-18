@@ -224,17 +224,34 @@ final threadProvider = AsyncNotifierProvider.autoDispose
 
 /// Conversation ids whose thread is on screen. The thread view adds its id
 /// on mount and removes it on dispose; live messages for these are appended
-/// (and marked read) instead of refreshing the list.
+/// (and marked read) instead of refreshing the list. Mounts are counted per
+/// id, so a view remounted in the same frame (its add queued before the old
+/// view's remove) keeps the id open.
 class OpenThreads extends Notifier<Set<String>> {
-  @override
-  Set<String> build() => const {};
+  final _mounts = <String, int>{};
 
-  void add(String conversationId) => state = {...state, conversationId};
+  @override
+  Set<String> build() {
+    _mounts.clear();
+    return const {};
+  }
+
+  void add(String conversationId) {
+    _mounts.update(conversationId, (n) => n + 1, ifAbsent: () => 1);
+    if (!state.contains(conversationId)) state = {...state, conversationId};
+  }
 
   /// Safe after the container is gone (the view removes its id after
   /// dispose).
   void remove(String conversationId) {
     if (!ref.mounted) return;
+    final n = _mounts[conversationId];
+    if (n == null) return;
+    if (n > 1) {
+      _mounts[conversationId] = n - 1;
+      return;
+    }
+    _mounts.remove(conversationId);
     state = {...state}..remove(conversationId);
   }
 }

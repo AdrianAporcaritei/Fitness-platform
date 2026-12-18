@@ -59,9 +59,15 @@ class _ThreadViewState extends ConsumerState<_ThreadView> {
   /// The newest unread message of the other person already marked read.
   String? _markedUpTo;
 
+  /// A load found unread messages while the tab was hidden: they are marked
+  /// once it is visible again.
+  bool _readDeferred = false;
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
     _openThreads = ref.read(openThreadsProvider.notifier);
     // Providers cannot change while the tree builds.
     Future.microtask(() => _openThreads.add(_id));
@@ -74,6 +80,7 @@ class _ThreadViewState extends ConsumerState<_ThreadView> {
     final openThreads = _openThreads;
     // Riverpod forbids changing providers while the tree is being disposed.
     Future.microtask(() => openThreads.remove(id));
+    _lifecycle.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -96,6 +103,19 @@ class _ThreadViewState extends ConsumerState<_ThreadView> {
         if (_scroll.hasClients) _scroll.jumpTo(0);
       });
     }
+    _markRead(loaded);
+  }
+
+  void _onLifecycle(AppLifecycleState state) {
+    if (!_readDeferred || !_tabVisible()) return;
+    _readDeferred = false;
+    final loaded = ref.read(threadProvider(_id)).value;
+    if (loaded != null) _markRead(loaded);
+  }
+
+  /// Marks the other person's unread messages in [loaded] read, at most
+  /// once per newest unread message; never while the tab is hidden.
+  void _markRead(ThreadState loaded) {
     Message? unread;
     for (final m in loaded.messages.reversed) {
       if (!m.mine && m.readAt == null) {
@@ -103,7 +123,11 @@ class _ThreadViewState extends ConsumerState<_ThreadView> {
         break;
       }
     }
-    if (unread == null || unread.id == _markedUpTo || !_tabVisible()) return;
+    if (unread == null || unread.id == _markedUpTo) return;
+    if (!_tabVisible()) {
+      _readDeferred = true;
+      return;
+    }
     _markedUpTo = unread.id;
     unawaited(
       ref.read(threadProvider(_id).notifier).markRead().catchError((Object _) {

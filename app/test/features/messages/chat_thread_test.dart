@@ -61,7 +61,12 @@ Future<_Thread> _pump(
       endedAt: status == 'ENDED' ? '2026-10-05T09:00:00Z' : null,
     ),
   );
-  await t.pumpWidget(
+  await t.pumpWidget(_app(container, ChatThread(conversation: conversation)));
+  await t.pumpAndSettle();
+  return (api: api, container: container);
+}
+
+Widget _app(ProviderContainer container, Widget body) =>
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
@@ -69,12 +74,14 @@ Future<_Thread> _pump(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: ChatThread(conversation: conversation)),
+        home: Scaffold(body: body),
       ),
-    ),
-  );
-  await t.pumpAndSettle();
-  return (api: api, container: container);
+    );
+
+void _lifecycle(WidgetTester t, List<AppLifecycleState> states) {
+  for (final s in states) {
+    t.binding.handleAppLifecycleStateChanged(s);
+  }
 }
 
 FakeHandler _echo({String id = 'sent1'}) =>
@@ -525,5 +532,73 @@ void main() {
       dayLabel(DateTime.utc(2026, 10, 11, 1), const Locale('ro'), now: testNow),
       'Azi',
     );
+  });
+
+  testWidgets('loadWhileHiddenMarksReadOnResume', (t) async {
+    _lifecycle(t, [AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    addTearDown(
+      () => _lifecycle(t, [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]),
+    );
+    final thread = await _pump(
+      t,
+      unreadCount: 1,
+      messages: [messageJson(id: 'm1', body: 'Ping', sentAt: _today)],
+    );
+    // Hidden: no frames, but the first page has loaded.
+    expect(
+      thread.container.read(threadProvider('conv1')).value?.messages,
+      hasLength(1),
+    );
+    expect(thread.api.count('POST', '/conversations/conv1/read'), 0);
+
+    _lifecycle(t, [AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    await t.pumpAndSettle();
+
+    expect(thread.api.count('POST', '/conversations/conv1/read'), 1);
+
+    // Hiding and showing again does not mark it a second time.
+    _lifecycle(t, [AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    _lifecycle(t, [AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    await t.pumpAndSettle();
+    expect(thread.api.count('POST', '/conversations/conv1/read'), 1);
+  });
+
+  testWidgets('remountInSameFrameStaysOpen', (t) async {
+    final thread = await _pump(t);
+    expect(thread.container.read(openThreadsProvider), {'conv1'});
+
+    // A different parent: the old view is disposed and a new one mounted in
+    // the same frame (e.g. two-pane <-> single-pane on resize).
+    await t.pumpWidget(
+      _app(
+        thread.container,
+        Padding(
+          padding: EdgeInsets.zero,
+          child: ChatThread(
+            conversation: Conversation.fromJson(conversationJson()),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+
+    expect(thread.container.read(openThreadsProvider), {'conv1'});
+  });
+
+  test('openThreadsCountsMounts', () async {
+    final container = await makeContainer(api: FakeApi());
+    final open = container.read(openThreadsProvider.notifier);
+    open
+      ..add('conv1')
+      ..add('conv1')
+      ..remove('conv1');
+    expect(container.read(openThreadsProvider), {'conv1'});
+    open.remove('conv1');
+    expect(container.read(openThreadsProvider), isEmpty);
+    open.remove('conv1');
+    expect(container.read(openThreadsProvider), isEmpty);
   });
 }
