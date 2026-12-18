@@ -3,6 +3,9 @@ import 'package:ana_fit_lab/core/auth/auth_controller.dart';
 import 'package:ana_fit_lab/features/messages/chat_session.dart';
 import 'package:ana_fit_lab/features/messages/chat_socket.dart';
 import 'package:ana_fit_lab/features/messages/messages_repository.dart';
+
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,9 +77,12 @@ void main() {
   });
 
   tearDown(() {
-    if (binding.lifecycleState != AppLifecycleState.resumed &&
-        binding.lifecycleState != null) {
-      lifecycle([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    switch (binding.lifecycleState) {
+      case AppLifecycleState.hidden:
+        lifecycle([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+      case AppLifecycleState.inactive:
+        lifecycle([AppLifecycleState.resumed]);
+      default:
     }
   });
 
@@ -97,12 +103,76 @@ void main() {
   test('liveMessageForOpenThreadAppendsAndMarksRead', () async {
     await signIn('CLIENT');
     await openThread();
+    container.listen(conversationsProvider, (_, _) {});
+    await container.read(conversationsProvider.future);
+    expect(api.count('GET', '/conversations'), 1);
 
     socket.emit(ChatMessageEvent('conv1', incoming('m2')));
     await pumpEventQueue();
 
     expect(threadIds(), ['m1', 'm2']);
     expect(api.count('POST', _read), 1);
+    // The list preview and order follow the new message.
+    expect(api.count('GET', '/conversations'), 2);
+  });
+
+  test('liveMessageDuringFirstLoadKept', () async {
+    await signIn('CLIENT');
+    final page = Completer<FakeResponse>();
+    api.on('GET', _messages, (_) => page.future);
+    container.listen(threadProvider('conv1'), (_, _) {});
+    container.read(openThreadsProvider.notifier).add('conv1');
+    await pumpEventQueue();
+
+    socket.emit(ChatMessageEvent('conv1', incoming('m2')));
+    await pumpEventQueue();
+    page.complete(
+      FakeResponse.json(200, {
+        'items': [messageJson(id: 'm1')],
+        'hasMore': false,
+      }),
+    );
+    await container.read(threadProvider('conv1').future);
+
+    expect(threadIds(), ['m1', 'm2']);
+  });
+
+  test('inactiveStillMarksRead', () async {
+    await signIn('CLIENT');
+    await openThread();
+
+    lifecycle([AppLifecycleState.inactive]);
+    socket.emit(ChatMessageEvent('conv1', incoming('m2')));
+    await pumpEventQueue();
+
+    expect(api.count('POST', _read), 1);
+  });
+
+  test('resumeWithoutDeferredSendsNothing', () async {
+    await signIn('CLIENT');
+    await openThread();
+
+    lifecycle([AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    lifecycle([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    await pumpEventQueue();
+
+    expect(api.count('POST', _read), 0);
+  });
+
+  test('connectionProviderTracksSocket', () async {
+    expect(container.read(chatConnectionProvider), ChatConnection.disconnected);
+
+    socket.setConnection(ChatConnection.connecting);
+    await pumpEventQueue();
+    expect(container.read(chatConnectionProvider), ChatConnection.connecting);
+
+    socket.setConnection(ChatConnection.connected);
+    await pumpEventQueue();
+    expect(container.read(chatConnectionProvider), ChatConnection.connected);
+
+    socket.setConnection(ChatConnection.disconnected);
+    await pumpEventQueue();
+    expect(container.read(chatConnectionProvider), ChatConnection.disconnected);
   });
 
   test('liveMessageForOtherConversationInvalidatesList', () async {

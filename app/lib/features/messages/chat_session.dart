@@ -41,6 +41,9 @@ class ChatSession {
   ChatConnection _connection = ChatConnection.disconnected;
   bool _visible = true;
 
+  /// Open threads with a live message whose read waits for visibility.
+  final _deferredReads = <String>{};
+
   void _onAuth(AuthState auth) {
     final user = auth is SignedIn ? auth.user : null;
     final chatUser =
@@ -64,6 +67,7 @@ class ChatSession {
   void _onConnection(ChatConnection state) {
     final previous = _connection;
     _connection = state;
+    _ref.read(chatConnectionProvider.notifier).set(state);
     if (state != ChatConnection.connected ||
         previous == ChatConnection.connected) {
       return;
@@ -83,7 +87,14 @@ class ChatSession {
           return;
         }
         _ref.read(threadProvider(conversationId).notifier).onLive(message);
-        if (!message.mine && _visible) _markRead(conversationId);
+        if (!message.mine && _visible) {
+          // Refreshes the list and the badge once it is done.
+          _markRead(conversationId);
+          return;
+        }
+        if (!message.mine) _deferredReads.add(conversationId);
+        // The list preview and order follow the new message.
+        _ref.invalidate(conversationsProvider);
       case ChatReadEvent(:final conversationId, :final readAt):
         if (!open) {
           _refreshList();
@@ -96,10 +107,12 @@ class ChatSession {
   void _onLifecycle(AppLifecycleState state) {
     final wasVisible = _visible;
     _visible = _isVisible(state);
-    if (_visible && !wasVisible) {
-      for (final id in _ref.read(openThreadsProvider)) {
-        _markRead(id);
-      }
+    if (!_visible || wasVisible) return;
+    final open = _ref.read(openThreadsProvider);
+    final deferred = _deferredReads.where(open.contains).toList();
+    _deferredReads.clear();
+    for (final id in deferred) {
+      _markRead(id);
     }
   }
 
@@ -118,8 +131,13 @@ class ChatSession {
     );
   }
 
-  static bool _isVisible(AppLifecycleState? state) =>
-      state == null || state == AppLifecycleState.resumed;
+  /// `inactive` stays visible: Flutter web maps a window blur to it.
+  static bool _isVisible(AppLifecycleState? state) => switch (state) {
+    AppLifecycleState.hidden ||
+    AppLifecycleState.paused ||
+    AppLifecycleState.detached => false,
+    _ => true,
+  };
 
   void dispose() {
     _lifecycle.dispose();
@@ -135,3 +153,17 @@ final chatSessionProvider = Provider<ChatSession>((ref) {
   ref.onDispose(session.dispose);
   return session;
 });
+
+/// The socket's current state (e.g. for a "Reconnecting…" line), kept by
+/// [ChatSession].
+class ChatConnectionState extends Notifier<ChatConnection> {
+  @override
+  ChatConnection build() => ChatConnection.disconnected;
+
+  void set(ChatConnection value) => state = value;
+}
+
+final chatConnectionProvider =
+    NotifierProvider<ChatConnectionState, ChatConnection>(
+      ChatConnectionState.new,
+    );

@@ -90,15 +90,25 @@ class ThreadController extends AsyncNotifier<ThreadState> {
 
   MessagesRepository get _repo => ref.read(messagesRepositoryProvider);
 
+  /// Live messages and the latest read receipt that arrived while a page
+  /// was (re)loading; merged into it at the end of [build].
+  final _pendingLive = <Message>[];
+  DateTime? _pendingRead;
+
   @override
   Future<ThreadState> build() async {
     final page = await ref
         .watch(messagesRepositoryProvider)
         .messages(conversationId);
-    return ThreadState(
-      messages: page.items.reversed.toList(),
-      hasMore: page.hasMore,
-    );
+    var messages = page.items.reversed.toList();
+    for (final m in _pendingLive) {
+      messages = _merged(messages, m);
+    }
+    _pendingLive.clear();
+    final readAt = _pendingRead;
+    _pendingRead = null;
+    if (readAt != null) messages = _readUpTo(messages, readAt);
+    return ThreadState(messages: messages, hasMore: page.hasMore);
   }
 
   /// Prepends the page before the oldest loaded message. Rethrows failures
@@ -151,16 +161,13 @@ class ThreadController extends AsyncNotifier<ThreadState> {
   /// The other person read the caller's messages sent up to [readAt].
   void onRead(DateTime readAt) {
     final current = state.value;
-    if (current == null) return;
+    if (state.isLoading || current == null) {
+      final pending = _pendingRead;
+      if (pending == null || readAt.isAfter(pending)) _pendingRead = readAt;
+      return;
+    }
     state = AsyncData(
-      current.copyWith(
-        messages: [
-          for (final m in current.messages)
-            m.mine && m.readAt == null && !m.sentAt.isAfter(readAt)
-                ? m.copyWith(readAt: readAt)
-                : m,
-        ],
-      ),
+      current.copyWith(messages: _readUpTo(current.messages, readAt)),
     );
   }
 
@@ -175,16 +182,33 @@ class ThreadController extends AsyncNotifier<ThreadState> {
 
   void _add(Message message) {
     final current = state.value;
-    // Not loaded yet: the first page will contain it.
-    if (current == null) return;
-    if (current.messages.any((m) => m.id == message.id)) return;
-    final messages = [...current.messages, message];
-    if (messages.length > 1 &&
-        _compare(messages[messages.length - 2], message) > 0) {
-      messages.sort(_compare);
+    // (Re)loading: the page being fetched may not contain it yet.
+    if (state.isLoading || current == null) {
+      _pendingLive.add(message);
+      return;
     }
+    final messages = _merged(current.messages, message);
+    if (identical(messages, current.messages)) return;
     state = AsyncData(current.copyWith(messages: messages));
   }
+
+  /// [messages] plus [message] in `(sentAt, id)` order; the same list when
+  /// the id is already there.
+  static List<Message> _merged(List<Message> messages, Message message) {
+    if (messages.any((m) => m.id == message.id)) return messages;
+    final result = [...messages, message];
+    if (result.length > 1 && _compare(result[result.length - 2], message) > 0) {
+      result.sort(_compare);
+    }
+    return result;
+  }
+
+  static List<Message> _readUpTo(List<Message> messages, DateTime readAt) => [
+    for (final m in messages)
+      m.mine && m.readAt == null && !m.sentAt.isAfter(readAt)
+          ? m.copyWith(readAt: readAt)
+          : m,
+  ];
 
   static int _compare(Message a, Message b) {
     final bySent = a.sentAt.compareTo(b.sentAt);
