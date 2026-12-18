@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/errors/error_messages.dart';
@@ -16,19 +17,37 @@ import 'unread_badge.dart';
 /// greyed, with an "Ended" label): initials, name, the last message on one
 /// line ("You: " when it was the coach's), its time and the unread count.
 /// A refetch keeps the current rows on screen.
+///
+/// [where] keeps only some conversations (the client's past ones), shown
+/// with [emptyText] when none is left; [showEndedDate] puts "Ended {date}"
+/// under an ended row instead of the "Ended" label.
 class ConversationList extends ConsumerWidget {
-  const ConversationList({super.key, this.selectedId, required this.onSelect});
+  const ConversationList({
+    super.key,
+    this.selectedId,
+    required this.onSelect,
+    this.where,
+    this.emptyText,
+    this.showEndedDate = false,
+  });
 
   /// The conversation shown beside the list, highlighted.
   final String? selectedId;
   final ValueChanged<Conversation> onSelect;
+  final bool Function(Conversation)? where;
+  final String? emptyText;
+  final bool showEndedDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final value = ref.watch(conversationsProvider);
-    final conversations = value.value;
+    final filter = where;
+    final all = value.value;
+    final conversations = all == null || filter == null
+        ? all
+        : all.where(filter).toList();
     if (conversations == null) {
       final error = value.error;
       if (error == null) {
@@ -60,7 +79,7 @@ class ConversationList extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
-            l.messagesEmptyCoach,
+            emptyText ?? l.messagesEmptyCoach,
             textAlign: TextAlign.center,
             style: text.bodyMedium!.muted,
           ),
@@ -77,6 +96,7 @@ class ConversationList extends ConsumerWidget {
           key: ValueKey('conversation-${c.id}'),
           conversation: c,
           selected: c.id == selectedId,
+          showEndedDate: showEndedDate,
           now: now,
           onTap: () => onSelect(c),
         );
@@ -90,12 +110,14 @@ class _ConversationTile extends StatelessWidget {
     super.key,
     required this.conversation,
     required this.selected,
+    required this.showEndedDate,
     required this.now,
     required this.onTap,
   });
 
   final Conversation conversation;
   final bool selected;
+  final bool showEndedDate;
   final DateTime now;
   final VoidCallback onTap;
 
@@ -113,6 +135,10 @@ class _ConversationTile extends StatelessWidget {
         .join();
     final last = c.lastMessage;
     final nameColor = ended ? AppTokens.textSubtle : AppTokens.text;
+    final endedAt = c.endedAt;
+    final endedDate = ended && showEndedDate && endedAt != null
+        ? DateFormat.yMMMd(locale.toString()).format(endedAt.toLocal())
+        : null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
@@ -186,12 +212,19 @@ class _ConversationTile extends StatelessWidget {
                             const SizedBox(width: 8),
                             UnreadBadge(c.unreadCount),
                           ],
-                          if (ended) ...[
+                          if (ended && endedDate == null) ...[
                             const SizedBox(width: 8),
                             StatusBadge(StatusKind.neutral, l.chatEndedBadge),
                           ],
                         ],
                       ),
+                      if (endedDate != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          l.messagesEndedOn(endedDate),
+                          style: text.labelSmall!.subtle,
+                        ),
+                      ],
                     ],
                   ),
                 ),

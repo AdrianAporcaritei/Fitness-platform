@@ -468,6 +468,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get clientNavProfile => 'Profil';
 
   @override
+  String get clientNavMessages => 'Mesaje';
+
+  @override
   String get openMenu => 'Deschide meniul';
 
   @override
@@ -3163,4 +3166,15 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get messagesPastLink => 'Conversații anterioare';
+
+  @override
+  String messagesEndedOn(String date) {
+    return 'Încheiată pe $date';
+  }
+
+  @override
+  String get messagesEmptyClient => 'Nu ai încă un coach căruia să-i scrii.';
 }

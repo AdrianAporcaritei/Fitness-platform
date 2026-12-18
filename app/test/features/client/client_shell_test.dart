@@ -82,7 +82,14 @@ void main() {
     await _pumpClient(t, size: const Size(600, 900));
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
-    for (final l in ['Home', 'Workouts', 'Meals', 'Progress', 'Profile']) {
+    for (final l in [
+      'Home',
+      'Workouts',
+      'Meals',
+      'Progress',
+      'Messages',
+      'Profile',
+    ]) {
       expect(
         find.descendant(of: find.byType(NavigationBar), matching: find.text(l)),
         findsOneWidget,
@@ -119,6 +126,8 @@ void main() {
     expect(currentLocation(t), '/meals');
     await tapNav('Progress');
     expect(currentLocation(t), '/progress');
+    await tapNav('Messages');
+    expect(currentLocation(t), '/messages');
     await tapNav('Profile');
     expect(currentLocation(t), '/profile');
     await tapNav('Home');
@@ -131,7 +140,14 @@ void main() {
         .widgetList<NavigationDestination>(find.byType(NavigationDestination))
         .map((d) => d.label)
         .toList();
-    expect(labels, ['Home', 'Workouts', 'Meals', 'Progress', 'Profile']);
+    expect(labels, [
+      'Home',
+      'Workouts',
+      'Meals',
+      'Progress',
+      'Messages',
+      'Profile',
+    ]);
     await t.tap(
       find.descendant(
         of: find.byType(NavigationBar),
@@ -197,7 +213,14 @@ void main() {
 
   testWidgets('Romanian labels', (t) async {
     await _pumpClient(t, locale: 'ro');
-    for (final l in ['Acasă', 'Antrenamente', 'Mese', 'Progres', 'Profil']) {
+    for (final l in [
+      'Acasă',
+      'Antrenamente',
+      'Mese',
+      'Progres',
+      'Mesaje',
+      'Profil',
+    ]) {
       expect(find.text(l), findsWidgets, reason: l);
     }
   });

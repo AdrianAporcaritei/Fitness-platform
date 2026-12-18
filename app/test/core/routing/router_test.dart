@@ -614,6 +614,35 @@ void main() {
     }
   });
 
+  group('client messages', () {
+    for (final path in ['/messages', '/messages/past', '/messages/conv1']) {
+      testWidgets('CLIENT stays on $path', (t) async {
+        await _pumpSignedIn(t, path, role: 'CLIENT');
+        expect(currentLocation(t), path);
+      });
+
+      testWidgets('COACH at $path -> /coach/dashboard', (t) async {
+        await _pumpSignedIn(t, path, role: 'COACH');
+        expect(currentLocation(t), '/coach/dashboard');
+      });
+
+      testWidgets('ADMIN at $path -> /home', (t) async {
+        await _pumpSignedIn(t, path, role: 'ADMIN');
+        expect(currentLocation(t), '/home');
+      });
+
+      testWidgets('signed out at $path -> login with from', (t) async {
+        await pumpApp(t, initialLocation: path);
+        expect(currentLocation(t), '/login?from=${Uri.encodeComponent(path)}');
+      });
+    }
+
+    testWidgets('/messages/a/b is unknown -> /home', (t) async {
+      await _pumpSignedIn(t, '/messages/a/b', role: 'CLIENT');
+      expect(currentLocation(t), '/home');
+    });
+  });
+
   group('own profile', () {
     testWidgets('coach at /profile -> /coach/dashboard', (t) async {
       await _pumpSignedIn(t, '/profile', role: 'COACH');

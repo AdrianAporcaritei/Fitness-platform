@@ -956,6 +956,12 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get clientNavProfile;
 
+  /// No description provided for @clientNavMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get clientNavMessages;
+
   /// No description provided for @openMenu.
   ///
   /// In en, this message translates to:
@@ -5611,6 +5617,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{{count} unread message} other{{count} unread messages}}'**
   String messagesUnreadBadge(int count);
+
+  /// No description provided for @messagesPastLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Past conversations'**
+  String get messagesPastLink;
+
+  /// No description provided for @messagesEndedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String messagesEndedOn(String date);
+
+  /// No description provided for @messagesEmptyClient.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have a coach to message yet.'**
+  String get messagesEmptyClient;
 }
 
 class _AppLocalizationsDelegate

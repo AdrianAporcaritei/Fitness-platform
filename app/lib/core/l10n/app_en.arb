@@ -183,6 +183,7 @@
   "measurementNeedValue": "Enter at least one value",
   "measurementInvalidNumber": "Enter a number",
   "clientNavProfile": "Profile",
+  "clientNavMessages": "Messages",
   "openMenu": "Open menu",
   "clientsTitle": "Clients",
   "addClientButton": "+ Add client",
@@ -1169,5 +1170,9 @@
   "messagesSelectHint": "Select a conversation",
   "clientMessageButton": "Message",
   "messagesUnreadBadge": "{count, plural, =1{{count} unread message} other{{count} unread messages}}",
-  "@messagesUnreadBadge": {"placeholders": {"count": {"type": "int"}}}
+  "@messagesUnreadBadge": {"placeholders": {"count": {"type": "int"}}},
+  "messagesPastLink": "Past conversations",
+  "messagesEndedOn": "Ended {date}",
+  "@messagesEndedOn": {"placeholders": {"date": {"type": "String"}}},
+  "messagesEmptyClient": "You don't have a coach to message yet."
 }

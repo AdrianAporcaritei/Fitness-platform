@@ -34,7 +34,9 @@ import '../../features/coach/workouts/plans/plan_list_query.dart';
 import '../../features/coach/workouts/plans/plan_page.dart';
 import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/messages/client_messages_page.dart';
 import '../../features/messages/coach_messages_page.dart';
+import '../../features/messages/past_conversations_page.dart';
 import '../../features/nutrition/coach/coach_foods_page.dart';
 import '../../features/nutrition/coach/coach_recipes_page.dart';
 import '../../features/nutrition/coach/meal_day_editor_page.dart';
@@ -70,6 +72,9 @@ abstract final class Routes {
   static const reviews = '/reviews';
   static const meals = '/meals';
   static const myFoods = '/meals/foods';
+  static const messages = '/messages';
+  static const pastConversations = '/messages/past';
+  static String message(String conversationId) => '$messages/$conversationId';
   static String workout(String id) => '$workouts/$id';
   static const workoutsHistory = '/workouts?tab=history';
   static const coachDashboard = '/coach/dashboard';
@@ -157,6 +162,7 @@ const _signedInOnly = {
   Routes.reviews,
   Routes.meals,
   Routes.myFoods,
+  Routes.messages,
   Routes.coachDashboard,
   Routes.coachClients,
   Routes.coachWorkouts,
@@ -181,6 +187,7 @@ const _known = {
   Routes.reviews,
   Routes.meals,
   Routes.myFoods,
+  Routes.messages,
   Routes.coachDashboard,
   Routes.coachClients,
   Routes.coachWorkouts,
@@ -191,6 +198,7 @@ const _known = {
   Routes.coachMessages,
 };
 final _clientWorkoutPath = RegExp(r'^/workouts/[^/]+$');
+final _clientMessagesPath = RegExp(r'^/messages/[^/]+$');
 final _joinPath = RegExp(r'^/join/[^/]+$');
 final _coachClientPath = RegExp(
   r'^/coach/clients/[^/]+(/progress|/meals|/reviews)?$',
@@ -227,7 +235,9 @@ String? safeFrom(String? from) {
 String? authRedirect(AuthState auth, Uri uri) {
   final path = uri.path;
   final isClientPage = _coachClientPath.hasMatch(path);
-  final isWorkoutDetail = _clientWorkoutPath.hasMatch(path);
+  // The client's own workout or conversation pages.
+  final isClientDetail =
+      _clientWorkoutPath.hasMatch(path) || _clientMessagesPath.hasMatch(path);
   final isExercisePage =
       _exercisePath.hasMatch(path) ||
       _workoutPath.hasMatch(path) ||
@@ -240,7 +250,7 @@ String? authRedirect(AuthState auth, Uri uri) {
       _known.contains(path) ||
       _joinPath.hasMatch(path) ||
       isClientPage ||
-      isWorkoutDetail ||
+      isClientDetail ||
       isExercisePage;
   if (!known) return Routes.root;
 
@@ -273,7 +283,7 @@ String? authRedirect(AuthState auth, Uri uri) {
   if (!signedIn &&
       (_signedInOnly.contains(path) ||
           isClientPage ||
-          isWorkoutDetail ||
+          isClientDetail ||
           isExercisePage)) {
     return Routes.loginFrom(uri.toString());
   }
@@ -294,7 +304,8 @@ String? authRedirect(AuthState auth, Uri uri) {
             path == Routes.reviews ||
             path == Routes.meals ||
             path == Routes.myFoods ||
-            isWorkoutDetail)) {
+            path == Routes.messages ||
+            isClientDetail)) {
       return isCoach ? Routes.coachDashboard : Routes.home;
     }
   }
@@ -405,6 +416,23 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ? WeeklyReviewsPage(clientId: auth.user.id, isCoach: false)
                   : const SizedBox.shrink();
             },
+          ),
+          GoRoute(
+            path: Routes.messages,
+            builder: (_, _) => const ClientMessagesPage(),
+            routes: [
+              // Before `:conversationId`, which would match it too.
+              GoRoute(
+                path: 'past',
+                builder: (_, _) => const PastConversationsPage(),
+              ),
+              GoRoute(
+                path: ':conversationId',
+                builder: (_, s) => ClientMessageThreadPage(
+                  conversationId: s.pathParameters['conversationId']!,
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: Routes.profile,

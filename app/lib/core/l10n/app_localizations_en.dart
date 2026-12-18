@@ -466,6 +466,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientNavProfile => 'Profile';
 
   @override
+  String get clientNavMessages => 'Messages';
+
+  @override
   String get openMenu => 'Open menu';
 
   @override
@@ -3113,4 +3116,15 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get messagesPastLink => 'Past conversations';
+
+  @override
+  String messagesEndedOn(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get messagesEmptyClient => 'You don\'t have a coach to message yet.';
 }

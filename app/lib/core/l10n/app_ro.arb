@@ -181,6 +181,7 @@
   "measurementNeedValue": "Introdu cel puțin o valoare",
   "measurementInvalidNumber": "Introdu un număr",
   "clientNavProfile": "Profil",
+  "clientNavMessages": "Mesaje",
   "openMenu": "Deschide meniul",
   "clientsTitle": "Clienți",
   "addClientButton": "+ Adaugă client",
@@ -1076,5 +1077,8 @@
   "messagesYouPrefix": "Tu: ",
   "messagesSelectHint": "Alege o conversație",
   "clientMessageButton": "Mesaj",
-  "messagesUnreadBadge": "{count, plural, =1{{count} mesaj necitit} few{{count} mesaje necitite} other{{count} de mesaje necitite}}"
+  "messagesUnreadBadge": "{count, plural, =1{{count} mesaj necitit} few{{count} mesaje necitite} other{{count} de mesaje necitite}}",
+  "messagesPastLink": "Conversații anterioare",
+  "messagesEndedOn": "Încheiată pe {date}",
+  "messagesEmptyClient": "Nu ai încă un coach căruia să-i scrii."
 }
