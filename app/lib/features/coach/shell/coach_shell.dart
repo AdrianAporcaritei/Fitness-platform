@@ -14,6 +14,7 @@ import '../../../core/widgets/pending_email_banner.dart';
 import '../../messages/chat_session.dart';
 import '../../messages/messages_repository.dart';
 import '../../messages/unread_badge.dart';
+import '../../notifications/notification_bell.dart';
 import '../../notifications/notification_session.dart';
 
 /// Below this width the sidebar moves into a drawer.
@@ -74,6 +75,7 @@ class CoachShell extends ConsumerWidget {
             backgroundColor: AppTokens.surface,
             surfaceTintColor: Colors.transparent,
             title: const AppLogo(size: 28),
+            actions: const [NotificationBell()],
             leading: Builder(
               builder: (context) => IconButton(
                 tooltip: l.openMenu,
@@ -135,11 +137,19 @@ class _Sidebar extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppLogo(size: 32),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                // In the drawer the bell is already in the app bar.
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: AppLogo(size: 32),
+                      ),
+                    ),
+                    if (!inDrawer) const NotificationBell(),
+                  ],
                 ),
               ),
               const SizedBox(height: 24),

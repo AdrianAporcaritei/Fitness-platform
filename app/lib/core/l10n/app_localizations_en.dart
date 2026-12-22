@@ -3166,4 +3166,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_ACCOUNT_DELETION_NOT_ALLOWED =>
       'Only client accounts can be deleted for now.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsOpen => 'Notifications';
+
+  @override
+  String notificationsUnreadBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread notifications',
+      one: '$count unread notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notificationsLoadMore => 'Load more';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet';
+
+  @override
+  String get notificationUnavailable => 'This item is no longer available';
+
+  @override
+  String notificationWorkoutCompleted(String name, String workout) {
+    return '$name completed $workout';
+  }
+
+  @override
+  String notificationWorkoutCompletedStars(
+    String name,
+    String workout,
+    int stars,
+  ) {
+    return '$name completed $workout · $stars★';
+  }
+
+  @override
+  String notificationWorkoutSkipped(String name, String workout) {
+    return '$name skipped $workout';
+  }
+
+  @override
+  String notificationRecipeCustomized(String name, String date) {
+    return '$name changed a recipe in their meals for $date';
+  }
+
+  @override
+  String notificationWorkoutBooked(String name, String workout, String date) {
+    return '$name scheduled $workout for $date';
+  }
+
+  @override
+  String notificationWorkoutPlanAssigned(
+    String name,
+    String plan,
+    String date,
+  ) {
+    return '$name assigned you the plan $plan, starting $date';
+  }
+
+  @override
+  String notificationMealPlanAssigned(String name, String plan, String date) {
+    return '$name assigned you the meal plan $plan, starting $date';
+  }
+
+  @override
+  String notificationWeeklyReviewPosted(String name, String date) {
+    return '$name wrote your review for the week of $date';
+  }
+
+  @override
+  String notificationNutritionDayReviewed(String name, String date) {
+    return '$name gave feedback on your meals for $date';
+  }
+
+  @override
+  String get timeJustNow => 'Just now';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '$count h ago';
+  }
 }

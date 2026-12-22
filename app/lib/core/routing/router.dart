@@ -37,6 +37,7 @@ import '../../features/home/home_page.dart';
 import '../../features/messages/client_messages_page.dart';
 import '../../features/messages/coach_messages_page.dart';
 import '../../features/messages/past_conversations_page.dart';
+import '../../features/notifications/notifications_page.dart';
 import '../../features/nutrition/coach/coach_foods_page.dart';
 import '../../features/nutrition/coach/coach_recipes_page.dart';
 import '../../features/nutrition/coach/meal_day_editor_page.dart';
@@ -72,6 +73,10 @@ abstract final class Routes {
   static const reviews = '/reviews';
   static const meals = '/meals';
   static const myFoods = '/meals/foods';
+  static String mealsOn(DateTime date) => '$meals?date=${isoDate(date)}';
+
+  /// The client's notifications ([coachNotifications] for a coach).
+  static const notifications = '/notifications';
   static const messages = '/messages';
   static const pastConversations = '/messages/past';
   static String message(String conversationId) => '$messages/$conversationId';
@@ -114,6 +119,7 @@ abstract final class Routes {
   static String coachExercise(String id) => '$coachExercises/$id';
   static String coachExerciseEdit(String id) => '$coachExercises/$id/edit';
 
+  static const coachNotifications = '/coach/notifications';
   static const coachMessages = '/coach/messages';
 
   /// The two-pane view with [conversationId] selected (narrow screens show
@@ -163,6 +169,8 @@ const _signedInOnly = {
   Routes.meals,
   Routes.myFoods,
   Routes.messages,
+  Routes.notifications,
+  Routes.coachNotifications,
   Routes.coachDashboard,
   Routes.coachClients,
   Routes.coachWorkouts,
@@ -188,6 +196,8 @@ const _known = {
   Routes.meals,
   Routes.myFoods,
   Routes.messages,
+  Routes.notifications,
+  Routes.coachNotifications,
   Routes.coachDashboard,
   Routes.coachClients,
   Routes.coachWorkouts,
@@ -292,6 +302,11 @@ String? authRedirect(AuthState auth, Uri uri) {
     final isCoach = auth.user.role == UserResponseRole.coach;
     if (isCoach && (path == Routes.home || path == Routes.profile)) {
       return Routes.coachDashboard;
+    }
+    // One bell link per role; admins have no notifications page.
+    if (path == Routes.notifications) {
+      if (isCoach) return Routes.coachNotifications;
+      if (auth.user.role == UserResponseRole.admin) return Routes.home;
     }
     if (auth.user.role == UserResponseRole.admin && path == Routes.profile) {
       return Routes.home;
@@ -435,6 +450,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(
+            path: Routes.notifications,
+            builder: (_, _) => const NotificationsPage(),
+          ),
+          GoRoute(
             path: Routes.profile,
             builder: (_, _) => const ClientOwnProfilePage(),
           ),
@@ -566,6 +585,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               );
             },
+          ),
+          GoRoute(
+            path: Routes.coachNotifications,
+            builder: (_, _) => const NotificationsPage(),
           ),
           GoRoute(
             path: Routes.coachMessages,

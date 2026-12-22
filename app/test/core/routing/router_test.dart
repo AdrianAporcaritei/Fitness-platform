@@ -643,6 +643,40 @@ void main() {
     });
   });
 
+  group('notifications', () {
+    testWidgets('CLIENT stays on /notifications', (t) async {
+      await _pumpSignedIn(t, '/notifications');
+      expect(currentLocation(t), '/notifications');
+    });
+
+    testWidgets('COACH at /notifications -> /coach/notifications', (t) async {
+      await _pumpSignedIn(t, '/notifications', role: 'COACH');
+      expect(currentLocation(t), '/coach/notifications');
+    });
+
+    testWidgets('ADMIN at /notifications -> /home', (t) async {
+      await _pumpSignedIn(t, '/notifications', role: 'ADMIN');
+      expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('COACH stays on /coach/notifications', (t) async {
+      await _pumpSignedIn(t, '/coach/notifications', role: 'COACH');
+      expect(currentLocation(t), '/coach/notifications');
+    });
+
+    testWidgets('CLIENT at /coach/notifications -> /home', (t) async {
+      await _pumpSignedIn(t, '/coach/notifications');
+      expect(currentLocation(t), '/home');
+    });
+
+    for (final path in ['/notifications', '/coach/notifications']) {
+      testWidgets('signed out at $path -> login with from', (t) async {
+        await pumpApp(t, initialLocation: path);
+        expect(currentLocation(t), '/login?from=${Uri.encodeComponent(path)}');
+      });
+    }
+  });
+
   group('own profile', () {
     testWidgets('coach at /profile -> /coach/dashboard', (t) async {
       await _pumpSignedIn(t, '/profile', role: 'COACH');

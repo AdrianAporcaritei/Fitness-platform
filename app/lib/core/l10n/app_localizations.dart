@@ -5701,6 +5701,124 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only client accounts can be deleted for now.'**
   String get error_ACCOUNT_DELETION_NOT_ALLOWED;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsOpen;
+
+  /// No description provided for @notificationsUnreadBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} unread notification} other{{count} unread notifications}}'**
+  String notificationsUnreadBadge(int count);
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get notificationsLoadMore;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is no longer available'**
+  String get notificationUnavailable;
+
+  /// No description provided for @notificationWorkoutCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} completed {workout}'**
+  String notificationWorkoutCompleted(String name, String workout);
+
+  /// No description provided for @notificationWorkoutCompletedStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} completed {workout} · {stars}★'**
+  String notificationWorkoutCompletedStars(
+    String name,
+    String workout,
+    int stars,
+  );
+
+  /// No description provided for @notificationWorkoutSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} skipped {workout}'**
+  String notificationWorkoutSkipped(String name, String workout);
+
+  /// No description provided for @notificationRecipeCustomized.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed a recipe in their meals for {date}'**
+  String notificationRecipeCustomized(String name, String date);
+
+  /// No description provided for @notificationWorkoutBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} scheduled {workout} for {date}'**
+  String notificationWorkoutBooked(String name, String workout, String date);
+
+  /// No description provided for @notificationWorkoutPlanAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} assigned you the plan {plan}, starting {date}'**
+  String notificationWorkoutPlanAssigned(String name, String plan, String date);
+
+  /// No description provided for @notificationMealPlanAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} assigned you the meal plan {plan}, starting {date}'**
+  String notificationMealPlanAssigned(String name, String plan, String date);
+
+  /// No description provided for @notificationWeeklyReviewPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wrote your review for the week of {date}'**
+  String notificationWeeklyReviewPosted(String name, String date);
+
+  /// No description provided for @notificationNutritionDayReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} gave feedback on your meals for {date}'**
+  String notificationNutritionDayReviewed(String name, String date);
+
+  /// No description provided for @timeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get timeJustNow;
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String timeMinutesAgo(int count);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String timeHoursAgo(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -3215,4 +3215,99 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_ACCOUNT_DELETION_NOT_ALLOWED =>
       'Deocamdată se pot șterge doar conturile de client.';
+
+  @override
+  String get notificationsTitle => 'Notificări';
+
+  @override
+  String get notificationsOpen => 'Notificări';
+
+  @override
+  String notificationsUnreadBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notificări necitite',
+      one: '$count notificare necitită',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsMarkAllRead => 'Marchează toate ca citite';
+
+  @override
+  String get notificationsLoadMore => 'Încarcă mai multe';
+
+  @override
+  String get notificationsEmpty => 'Nicio notificare deocamdată';
+
+  @override
+  String get notificationUnavailable => 'Acest element nu mai este disponibil';
+
+  @override
+  String notificationWorkoutCompleted(String name, String workout) {
+    return '$name a finalizat $workout';
+  }
+
+  @override
+  String notificationWorkoutCompletedStars(
+    String name,
+    String workout,
+    int stars,
+  ) {
+    return '$name a finalizat $workout · $stars★';
+  }
+
+  @override
+  String notificationWorkoutSkipped(String name, String workout) {
+    return '$name a omis $workout';
+  }
+
+  @override
+  String notificationRecipeCustomized(String name, String date) {
+    return '$name a modificat o rețetă din mesele din $date';
+  }
+
+  @override
+  String notificationWorkoutBooked(String name, String workout, String date) {
+    return '$name a programat $workout pe $date';
+  }
+
+  @override
+  String notificationWorkoutPlanAssigned(
+    String name,
+    String plan,
+    String date,
+  ) {
+    return '$name ți-a atribuit planul $plan, din $date';
+  }
+
+  @override
+  String notificationMealPlanAssigned(String name, String plan, String date) {
+    return '$name ți-a atribuit planul alimentar $plan, din $date';
+  }
+
+  @override
+  String notificationWeeklyReviewPosted(String name, String date) {
+    return '$name ți-a scris review-ul pentru săptămâna din $date';
+  }
+
+  @override
+  String notificationNutritionDayReviewed(String name, String date) {
+    return '$name ți-a dat feedback pe mesele din $date';
+  }
+
+  @override
+  String get timeJustNow => 'Acum';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return 'acum $count min';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return 'acum $count h';
+  }
 }

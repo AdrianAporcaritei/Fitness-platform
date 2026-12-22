@@ -13,6 +13,7 @@ import '../coach/shell/coach_shell.dart';
 import '../messages/chat_session.dart';
 import '../messages/messages_repository.dart';
 import '../messages/unread_badge.dart';
+import '../notifications/notification_bell.dart';
 import '../notifications/notification_session.dart';
 
 /// Below this width the navigation is a bottom bar, from it a side rail.
@@ -87,6 +88,7 @@ class ClientShell extends ConsumerWidget {
                   labelType: NavigationRailLabelType.all,
                   selectedIndex: _selected,
                   onDestinationSelected: go,
+                  leading: const NotificationBell(),
                   trailing: Expanded(
                     child: Align(
                       alignment: Alignment.bottomCenter,
@@ -136,7 +138,11 @@ class ClientShell extends ConsumerWidget {
             backgroundColor: AppTokens.surface,
             surfaceTintColor: Colors.transparent,
             title: const AppLogo(size: 28),
-            actions: [signOut, const SizedBox(width: 4)],
+            actions: [
+              const NotificationBell(),
+              signOut,
+              const SizedBox(width: 4),
+            ],
           ),
           body: SafeArea(top: false, bottom: false, child: content),
           bottomNavigationBar: NavigationBar(
