@@ -13,6 +13,8 @@ info:
     the database commit, only to the two people of the relationship, as JSON. `{"type": "MESSAGE", "conversationId":
     <uuid>, "message": <Message>}` goes to both people (`mine` is computed per recipient) when a message is sent.
     `{"type": "READ", "conversationId": <uuid>, "readAt": <date-time>}` goes to the person whose messages were read.
+    `{"type": "CONVERSATION_DELETED", "conversationId": <uuid>}` goes to the coach when their client deletes their
+    account.
     The REST operations remain the source of truth; the app reloads after every reconnect.
 servers:
   - url: /api/v1
@@ -63,6 +65,47 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteMe
+      summary: Delete the authenticated client's account.
+      description: >
+        Permanently deletes the client's account and all their data (domain model §8.2). The access token stops
+        working at once.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+      responses:
+        '204':
+          description: Account deleted.
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG), or INVALID_CURRENT_PASSWORD.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ACCOUNT_DELETION_NOT_ALLOWED (the caller is a COACH or ADMIN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Too many wrong passwords (shares the login budget of 5 per email per 15 minutes).
           content:
             application/problem+json:
               schema:
@@ -7162,6 +7205,13 @@ components:
           minLength: 10
           maxLength: 64
           description: 10-64 characters and at most 72 UTF-8 bytes.
+    DeleteAccountRequest:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          maxLength: 200
     ChangePasswordRequest:
       type: object
       required: [currentPassword, newPassword, refreshToken]

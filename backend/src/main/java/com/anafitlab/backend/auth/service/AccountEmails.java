@@ -33,14 +33,23 @@ public class AccountEmails {
 		publish(user, "email.reset", "/reset-password?token=" + rawToken);
 	}
 
+	/** No link and no data: the account no longer exists when this arrives. */
+	public void sendAccountDeleted(AppUser user) {
+		publish(user, "email.deleted", new Object[] {user.getFirstName()});
+	}
+
 	private void publish(AppUser user, String key, String pathAndQuery) {
+		String link = app.baseUrlWithoutTrailingSlash() + pathAndQuery;
+		publish(user, key, new Object[] {link, user.getFirstName()});
+	}
+
+	private void publish(AppUser user, String key, Object[] bodyArguments) {
 		if (!TransactionSynchronizationManager.isActualTransactionActive()) {
 			throw new IllegalStateException("Account emails must be sent inside a transaction");
 		}
 		Locale locale = Locale.forLanguageTag(user.getLocale());
-		String link = app.baseUrlWithoutTrailingSlash() + pathAndQuery;
 		String subject = messages.getMessage(key + ".subject", null, locale);
-		String body = messages.getMessage(key + ".body", new Object[] {link, user.getFirstName()}, locale);
+		String body = messages.getMessage(key + ".body", bodyArguments, locale);
 		events.publishEvent(new OutgoingEmail(user.getEmail(), subject, body));
 	}
 
