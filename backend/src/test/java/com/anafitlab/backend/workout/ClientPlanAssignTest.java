@@ -1,5 +1,6 @@
 package com.anafitlab.backend.workout;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -7,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,7 @@ import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
+import com.anafitlab.backend.support.NotificationRows;
 import com.anafitlab.backend.support.TestFixtures;
 import com.jayway.jsonpath.JsonPath;
 
@@ -35,6 +38,9 @@ class ClientPlanAssignTest extends IntegrationTestBase {
 	private static final String PLANS = "/api/v1/coach/workout-plans";
 
 	private static final String LIBRARY = "/api/v1/coach/workouts";
+
+	@Autowired
+	NotificationRows notifications;
 
 	@Autowired
 	MockMvc mockMvc;
@@ -302,6 +308,26 @@ class ClientPlanAssignTest extends IntegrationTestBase {
 		send(client, HttpMethod.GET, PLANS + "/" + plan, null).andExpect(status().isForbidden());
 		send(client, HttpMethod.GET, PLANS + "/" + plan + "/workouts/" + workout, null)
 			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void assignNotifiesClientOnce() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		String template = template(coach, "Plan", 2);
+		addTo(coach, template, library(coach, "A"), 0);
+		addTo(coach, template, library(coach, "B"), 2);
+		addTo(coach, template, library(coach, "C"), 9);
+
+		String planId = id(assign(coach, template, client, "2026-11-16").andExpect(status().isCreated()));
+
+		assertThat(notifications.forUser(client.getId())).singleElement().satisfies(row -> {
+			assertThat(row.get("type")).isEqualTo("WORKOUT_ASSIGNED");
+			assertThat(row.get("related_user_id")).isEqualTo(coach.getId());
+			assertThat(row.get("payload")).isEqualTo(
+					Map.of("kind", "PLAN", "planId", planId, "planName", "Plan", "startDate", "2026-11-16"));
+		});
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
 	}
 
 }

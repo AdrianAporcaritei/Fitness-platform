@@ -18,6 +18,9 @@ import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.notification.dto.NotificationPayload;
+import com.anafitlab.backend.notification.dto.NotificationType;
+import com.anafitlab.backend.notification.service.NotificationService;
 import com.anafitlab.backend.workout.dto.BookWorkoutRequest;
 import com.anafitlab.backend.workout.dto.ScheduledWorkoutRequest;
 import com.anafitlab.backend.workout.dto.ScheduledWorkoutResponse;
@@ -63,9 +66,12 @@ public class ScheduledWorkoutService {
 
 	private final ClientToday clientToday;
 
+	private final NotificationService notifications;
+
 	ScheduledWorkoutService(WorkoutRepository workouts, WorkoutContent content, WorkoutContentValidator validator,
 			ClientAccessPolicy policy, AppUserRepository users, WorkoutPlanService plans,
-			WorkoutPlanRepository planRepository, Clock clock, FeedbackRepository feedback, ClientToday clientToday) {
+			WorkoutPlanRepository planRepository, Clock clock, FeedbackRepository feedback, ClientToday clientToday,
+			NotificationService notifications) {
 		this.workouts = workouts;
 		this.content = content;
 		this.validator = validator;
@@ -76,6 +82,7 @@ public class ScheduledWorkoutService {
 		this.clock = clock;
 		this.feedback = feedback;
 		this.clientToday = clientToday;
+		this.notifications = notifications;
 	}
 
 	@Transactional
@@ -93,6 +100,8 @@ public class ScheduledWorkoutService {
 		copy.setDescription(source.getDescription());
 		WorkoutContent.copyContent(source, copy);
 		Workout saved = workouts.saveAndFlush(copy);
+		notifications.notify(coach.id(), request.clientId(), NotificationType.WORKOUT_ASSIGNED,
+				NotificationPayload.workoutBooked(saved.getId(), saved.getName(), saved.getScheduledDate()));
 		return toResponse(saved, RelationshipStatus.ACTIVE,
 				content.visibleById(coach, WorkoutContent.exerciseIds(saved)));
 	}

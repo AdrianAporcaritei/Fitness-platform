@@ -17,6 +17,9 @@ import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.notification.dto.NotificationPayload;
+import com.anafitlab.backend.notification.dto.NotificationType;
+import com.anafitlab.backend.notification.service.NotificationService;
 import com.anafitlab.backend.profile.service.ClientToday;
 import com.anafitlab.backend.workout.dto.ClientWorkoutResponse;
 import com.anafitlab.backend.workout.dto.ClientWorkoutSetResponse;
@@ -52,14 +55,17 @@ public class WorkoutExecutionService {
 
 	private final Clock clock;
 
+	private final NotificationService notifications;
+
 	WorkoutExecutionService(WorkoutRepository workouts, CoachClientRepository links, FeedbackRepository feedback,
-			ClientWorkoutService reads, ClientToday clientToday, Clock clock) {
+			ClientWorkoutService reads, ClientToday clientToday, Clock clock, NotificationService notifications) {
 		this.workouts = workouts;
 		this.links = links;
 		this.feedback = feedback;
 		this.reads = reads;
 		this.clientToday = clientToday;
 		this.clock = clock;
+		this.notifications = notifications;
 	}
 
 	@Transactional
@@ -99,6 +105,8 @@ public class WorkoutExecutionService {
 		requireDue(workout, today);
 		workout.setStatus(locked.next());
 		workout.setClientNotes(request == null ? null : request.reason());
+		notifications.notify(client.id(), workout.getCoachId(), NotificationType.WORKOUT_SKIPPED,
+				NotificationPayload.workoutSkipped(workout.getId(), workout.getName()));
 		return save(workout, today);
 	}
 
@@ -153,6 +161,9 @@ public class WorkoutExecutionService {
 				feedback.save(new Feedback(workout.getId(), client.id(), workout.getCoachId(), request.rating(), now));
 			}
 		}
+		notifications.notify(client.id(), workout.getCoachId(), NotificationType.WORKOUT_COMPLETED,
+				NotificationPayload.workoutCompleted(workout.getId(), workout.getName(),
+						request == null ? null : request.rating()));
 		return save(workout, clientToday.of(client.id()));
 	}
 

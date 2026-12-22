@@ -1,5 +1,6 @@
 package com.anafitlab.backend.workout;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,7 @@ import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.support.IntegrationTestBase;
+import com.anafitlab.backend.support.NotificationRows;
 import com.anafitlab.backend.support.TestFixtures;
 import com.jayway.jsonpath.JsonPath;
 
@@ -36,6 +39,9 @@ class ScheduledWorkoutTest extends IntegrationTestBase {
 	private static final String LIBRARY = "/api/v1/coach/workouts";
 
 	private static final String BASE = "/api/v1/coach/scheduled-workouts";
+
+	@Autowired
+	NotificationRows notifications;
 
 	@Autowired
 	MockMvc mockMvc;
@@ -448,6 +454,37 @@ class ScheduledWorkoutTest extends IntegrationTestBase {
 				copy, coach.getId(), plan);
 
 		bookRaw(coach, client.getId().toString(), copy.toString(), "2026-11-02").andExpect(status().isNotFound());
+	}
+
+	@Test
+	void bookNotifiesClient() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+
+		String id = book(coach, client.getId().toString(), library(coach, "Push day"), "2026-11-04");
+
+		assertThat(notifications.forUser(client.getId())).singleElement().satisfies(row -> {
+			assertThat(row.get("type")).isEqualTo("WORKOUT_ASSIGNED");
+			assertThat(row.get("related_user_id")).isEqualTo(coach.getId());
+			assertThat(row.get("payload")).isEqualTo(
+					Map.of("kind", "BOOKING", "workoutId", id, "workoutName", "Push day", "date", "2026-11-04"));
+		});
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
+	}
+
+	@Test
+	void editingOrDeletingBookingWritesNothing() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client(coach, "k@x.test", RelationshipStatus.ACTIVE);
+		String id = book(coach, client.getId().toString(), library(coach, "Push day"), "2026-11-04");
+
+		send(coach, HttpMethod.PUT, BASE + "/" + id,
+				scheduled("2026-11-05", "Pull day", ex(BENCH, "null", set("WORKING", 5))))
+			.andExpect(status().isOk());
+		send(coach, HttpMethod.DELETE, BASE + "/" + id, null).andExpect(status().isNoContent());
+
+		assertThat(notifications.forUser(client.getId())).hasSize(1);
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
 	}
 
 }

@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -24,6 +25,7 @@ import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
+import com.anafitlab.backend.support.NotificationRows;
 import com.anafitlab.backend.support.RowLockRace;
 import com.jayway.jsonpath.JsonPath;
 
@@ -35,6 +37,9 @@ class ClientWorkoutLifecycleTest extends ClientWorkoutFixtures {
 	private static final String COACH_BOOKINGS = "/api/v1/coach/scheduled-workouts/";
 
 	private static final String TICK = "{\"done\":true,\"actualReps\":10,\"actualWeightKg\":50}";
+
+	@Autowired
+	NotificationRows notifications;
 
 	@Autowired
 	DataSource dataSource;
@@ -407,6 +412,73 @@ class ClientWorkoutLifecycleTest extends ClientWorkoutFixtures {
 		result.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
 			.andExpect(jsonPath("$.errors[0].field").value(field));
+	}
+
+	@Test
+	void finishNotifiesCoach() throws Exception {
+		UUID id = loggedWorkout("Push");
+
+		act(id, "finish", "{\"rating\":4}").andExpect(status().isOk());
+
+		assertOnlyCoachNotified("WORKOUT_COMPLETED",
+				Map.of("workoutId", id.toString(), "workoutName", "Push", "stars", 4));
+	}
+
+	@Test
+	void finishWithoutRatingOmitsStars() throws Exception {
+		UUID id = loggedWorkout("Push");
+
+		act(id, "finish", null).andExpect(status().isOk());
+
+		assertOnlyCoachNotified("WORKOUT_COMPLETED", Map.of("workoutId", id.toString(), "workoutName", "Push"));
+	}
+
+	@Test
+	void skipNotifiesCoach() throws Exception {
+		UUID id = workout(client, "Legs", "2026-01-15", null);
+
+		act(id, "skip", "{\"reason\":\"Sick\"}").andExpect(status().isOk());
+
+		assertOnlyCoachNotified("WORKOUT_SKIPPED", Map.of("workoutId", id.toString(), "workoutName", "Legs"));
+	}
+
+	@Test
+	void finishWithoutSetsWritesNothing() throws Exception {
+		UUID id = workout(client, "Push", "2026-01-15", null);
+		act(id, "start", null).andExpect(status().isOk());
+
+		expectCode(act(id, "finish", null), 409, "NO_SETS_LOGGED");
+
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
+	}
+
+	@Test
+	void rateWritesNothing() throws Exception {
+		UUID id = loggedWorkout("Push");
+		act(id, "finish", null).andExpect(status().isOk());
+
+		act(id, "feedback", "{\"rating\":5}").andExpect(status().isOk());
+
+		assertThat(notifications.forUser(coach.getId())).hasSize(1);
+		assertThat(notifications.forUser(client.getId())).isEmpty();
+	}
+
+	/** An IN_PROGRESS workout of today with one set ticked, ready to finish. */
+	private UUID loggedWorkout(String name) throws Exception {
+		UUID id = workout(client, name, "2026-01-15", null);
+		act(id, "start", null).andExpect(status().isOk());
+		logSet(id, setIds(id).get(0), TICK).andExpect(status().isOk());
+		return id;
+	}
+
+	private void assertOnlyCoachNotified(String type, Map<String, Object> payload) {
+		assertThat(notifications.forUser(coach.getId())).singleElement().satisfies(row -> {
+			assertThat(row.get("type")).isEqualTo(type);
+			assertThat(row.get("related_user_id")).isEqualTo(client.getId());
+			assertThat(row.get("payload")).isEqualTo(payload);
+			assertThat(row.get("read_at")).isNull();
+		});
+		assertThat(notifications.forUser(client.getId())).isEmpty();
 	}
 
 }

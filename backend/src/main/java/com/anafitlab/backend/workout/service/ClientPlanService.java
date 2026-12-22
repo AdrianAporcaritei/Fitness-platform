@@ -19,6 +19,9 @@ import com.anafitlab.backend.auth.repository.AppUserRepository;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.notification.dto.NotificationPayload;
+import com.anafitlab.backend.notification.dto.NotificationType;
+import com.anafitlab.backend.notification.service.NotificationService;
 import com.anafitlab.backend.workout.dto.AssignWorkoutPlanRequest;
 import com.anafitlab.backend.workout.dto.ChangePlanStartRequest;
 import com.anafitlab.backend.workout.dto.WorkoutPlanResponse;
@@ -45,10 +48,13 @@ public class ClientPlanService {
 
 	private final AppUserRepository users;
 
+	private final NotificationService notifications;
+
 	ClientPlanService(WorkoutPlanService plans, WorkoutPlanRepository planRepository, WorkoutRepository workouts,
 			ClientAccessPolicy access, Clock clock,
-			AppUserRepository users) {
+			AppUserRepository users, NotificationService notifications) {
 		this.users = users;
+		this.notifications = notifications;
 		this.plans = plans;
 		this.planRepository = planRepository;
 		this.workouts = workouts;
@@ -83,6 +89,8 @@ public class ClientPlanService {
 			workouts.save(plans.copyInto(original, plan, original.getDayIndex(), now.plus(i, ChronoUnit.MICROS)));
 		}
 		workouts.flush();
+		notifications.notify(coach.id(), request.clientId(), NotificationType.WORKOUT_ASSIGNED,
+				NotificationPayload.workoutPlanAssigned(plan.getId(), plan.getName(), plan.getStartDate()));
 		return plans.response(plan);
 	}
 
