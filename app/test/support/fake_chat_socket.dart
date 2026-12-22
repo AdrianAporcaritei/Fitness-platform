@@ -6,6 +6,7 @@ import 'package:ana_fit_lab/features/messages/chat_socket.dart';
 /// Never opens a network connection.
 class FakeChatSocket implements ChatSocket {
   final _events = StreamController<ChatEvent>.broadcast();
+  final _notificationEvents = StreamController<NotificationEvent>.broadcast();
   final _connection = StreamController<ChatConnection>.broadcast();
 
   int connectCalls = 0;
@@ -16,6 +17,10 @@ class FakeChatSocket implements ChatSocket {
 
   @override
   Stream<ChatEvent> get events => _events.stream;
+
+  @override
+  Stream<NotificationEvent> get notificationEvents =>
+      _notificationEvents.stream;
 
   @override
   Stream<ChatConnection> get connection => _connection.stream;
@@ -33,6 +38,9 @@ class FakeChatSocket implements ChatSocket {
   }
 
   void emit(ChatEvent event) => _events.add(event);
+
+  void emitNotification(NotificationEvent event) =>
+      _notificationEvents.add(event);
 
   void setConnection(ChatConnection state) => _connection.add(state);
 }

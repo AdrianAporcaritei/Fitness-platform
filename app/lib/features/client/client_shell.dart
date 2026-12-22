@@ -13,6 +13,7 @@ import '../coach/shell/coach_shell.dart';
 import '../messages/chat_session.dart';
 import '../messages/messages_repository.dart';
 import '../messages/unread_badge.dart';
+import '../notifications/notification_session.dart';
 
 /// Below this width the navigation is a bottom bar, from it a side rail.
 const clientShellBreakpoint = coachSidebarBreakpoint;
@@ -52,6 +53,7 @@ class ClientShell extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final user = auth is SignedIn ? auth.user : null;
     ref.watch(chatSessionProvider);
+    ref.watch(notificationSessionProvider);
     final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
     final messagesIcon = _MessagesIcon(unread);
     final content = Column(

@@ -77,6 +77,7 @@ import '../models/message_page.dart';
 import '../models/move_plan_workout_request.dart';
 import '../models/muscle_group.dart';
 import '../models/my_coach_response.dart';
+import '../models/notification_page.dart';
 import '../models/nutrition_calculation.dart';
 import '../models/nutrition_calculation_request.dart';
 import '../models/nutrition_day_review.dart';
@@ -103,6 +104,7 @@ import '../models/set_nutrition_day_review_request.dart';
 import '../models/skip_workout_request.dart';
 import '../models/token_response.dart';
 import '../models/unread_message_count.dart';
+import '../models/unread_notification_count.dart';
 import '../models/update_coach_profile_request.dart';
 import '../models/update_me_request.dart';
 import '../models/update_weekly_review_request.dart';
@@ -1403,4 +1405,35 @@ abstract class OpenapiClient {
   Future<void> markConversationRead({
     @Path('conversationId') required String conversationId,
   });
+
+  /// A page of the caller's notifications, newest first.
+  ///
+  /// Callable by COACH and CLIENT; ADMIN gets 403. `available` is false when the target was deleted or the caller no longer has access to it.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/notifications')
+  Future<NotificationPage> listNotifications({
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+  });
+
+  /// The number of the caller's unread notifications.
+  ///
+  /// Callable by COACH and CLIENT; ADMIN gets 403. Used for the bell badge.
+  @GET('/notifications/unread-count')
+  Future<UnreadNotificationCount> getUnreadNotificationCount();
+
+  /// Mark one notification read.
+  ///
+  /// Idempotent: an already read notification keeps its `readAt`. Callable by COACH and CLIENT; ADMIN gets 403.
+  @POST('/notifications/{id}/read')
+  Future<void> markNotificationRead({
+    @Path('id') required String id,
+  });
+
+  /// Mark all the caller's notifications read.
+  ///
+  /// Callable by COACH and CLIENT; ADMIN gets 403.
+  @POST('/notifications/read-all')
+  Future<void> markAllNotificationsRead();
 }

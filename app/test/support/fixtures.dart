@@ -1317,3 +1317,34 @@ Map<String, dynamic> conversationJson({
   'unreadCount': unreadCount,
   'canSend': canSend,
 };
+
+/// An `AppNotification` body (a completed workout unless told otherwise).
+Map<String, Object?> notificationJson({
+  String id = 'n1',
+  String type = 'WORKOUT_COMPLETED',
+  Map<String, Object?>? payload,
+  String createdAt = '2026-10-11T10:00:00Z',
+  String? readAt,
+  bool available = true,
+}) => {
+  'id': id,
+  'type': type,
+  'payload': payload ?? {'workoutId': 'w1', 'workoutName': 'Legs'},
+  'relatedUser': {'id': 'u2', 'firstName': 'Ion', 'lastName': 'Pop'},
+  'createdAt': createdAt,
+  'readAt': readAt,
+  'available': available,
+};
+
+/// A `NotificationPage` body holding page [page] of [all].
+Map<String, Object?> notificationPageJson(
+  List<Map<String, Object?>> all, {
+  int page = 0,
+  int size = 20,
+}) => {
+  'items': all.skip(page * size).take(size).toList(),
+  'page': page,
+  'size': size,
+  'totalItems': all.length,
+  'totalPages': (all.length / size).ceil(),
+};

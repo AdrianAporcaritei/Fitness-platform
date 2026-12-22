@@ -14,6 +14,7 @@ import '../../../core/widgets/pending_email_banner.dart';
 import '../../messages/chat_session.dart';
 import '../../messages/messages_repository.dart';
 import '../../messages/unread_badge.dart';
+import '../../notifications/notification_session.dart';
 
 /// Below this width the sidebar moves into a drawer.
 const coachSidebarBreakpoint = 840.0;
@@ -34,6 +35,7 @@ class CoachShell extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final user = auth is SignedIn ? auth.user : null;
     ref.watch(chatSessionProvider);
+    ref.watch(notificationSessionProvider);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

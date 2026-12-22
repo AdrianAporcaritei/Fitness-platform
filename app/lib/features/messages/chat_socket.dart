@@ -36,10 +36,33 @@ final class ChatConversationDeletedEvent extends ChatEvent {
   const ChatConversationDeletedEvent(super.conversationId);
 }
 
-/// The receive-only chat connection. Everything still works without it
-/// (REST); it only makes new messages and read receipts appear live.
+/// A live update pushed on `/user/queue/notifications`.
+sealed class NotificationEvent {
+  const NotificationEvent(this.unreadCount);
+
+  /// The caller's unread notifications after this change.
+  final int unreadCount;
+}
+
+/// A new notification, or a grouped one that surfaced again (same id).
+final class NotificationCreatedEvent extends NotificationEvent {
+  const NotificationCreatedEvent(this.notification, int unreadCount)
+    : super(unreadCount);
+
+  final AppNotification notification;
+}
+
+/// Notifications were marked read (in any session of the caller).
+final class NotificationsReadEvent extends NotificationEvent {
+  const NotificationsReadEvent(super.unreadCount);
+}
+
+/// The receive-only live connection (chat and notifications). Everything
+/// still works without it (REST); it only makes changes appear live.
 abstract interface class ChatSocket {
   Stream<ChatEvent> get events;
+
+  Stream<NotificationEvent> get notificationEvents;
 
   Stream<ChatConnection> get connection;
 
@@ -88,6 +111,29 @@ ChatEvent? parseChatEvent(String? body) {
   return null;
 }
 
+/// Parses a `/user/queue/notifications` body; `null` for unknown types or
+/// bad JSON.
+NotificationEvent? parseNotificationEvent(String? body) {
+  if (body == null) return null;
+  try {
+    final json = jsonDecode(body) as Map<String, Object?>;
+    switch (json['type']) {
+      case 'NOTIFICATION_CREATED':
+        return NotificationCreatedEvent(
+          AppNotification.fromJson(
+            json['notification'] as Map<String, Object?>,
+          ),
+          json['unreadCount'] as int,
+        );
+      case 'NOTIFICATIONS_READ':
+        return NotificationsReadEvent(json['unreadCount'] as int);
+    }
+  } catch (_) {
+    // Malformed frame: ignore it, the next reload catches up.
+  }
+  return null;
+}
+
 /// STOMP over a plain WebSocket. The server sends no heartbeats, so none are
 /// negotiated; a dropped or server-closed session (bad or expired token)
 /// reconnects after 1, 2, 5, 10, 30 s, then every 30 s, each attempt with a
@@ -103,10 +149,12 @@ class StompChatSocket implements ChatSocket {
     Duration(seconds: 30),
   ];
   static const destination = '/user/queue/chat';
+  static const notificationsDestination = '/user/queue/notifications';
 
   final String url;
 
   final _events = StreamController<ChatEvent>.broadcast();
+  final _notificationEvents = StreamController<NotificationEvent>.broadcast();
   final _connection = StreamController<ChatConnection>.broadcast();
 
   Future<String?> Function()? _token;
@@ -121,6 +169,10 @@ class StompChatSocket implements ChatSocket {
 
   @override
   Stream<ChatEvent> get events => _events.stream;
+
+  @override
+  Stream<NotificationEvent> get notificationEvents =>
+      _notificationEvents.stream;
 
   @override
   Stream<ChatConnection> get connection => _connection.stream;
@@ -144,6 +196,7 @@ class StompChatSocket implements ChatSocket {
   Future<void> dispose() async {
     await disconnect();
     await _events.close();
+    await _notificationEvents.close();
     await _connection.close();
   }
 
@@ -194,6 +247,14 @@ class StompChatSocket implements ChatSocket {
               if (attempt != _attempt) return;
               final event = parseChatEvent(frame.body);
               if (event != null) _events.add(event);
+            },
+          );
+          client.subscribe(
+            destination: notificationsDestination,
+            callback: (frame) {
+              if (attempt != _attempt) return;
+              final event = parseNotificationEvent(frame.body);
+              if (event != null) _notificationEvents.add(event);
             },
           );
           _set(ChatConnection.connected);
