@@ -1,6 +1,6 @@
 # In-app notifications — design
 
-Status: approved in conversation 2026-12-22, awaiting spec review. Becomes domain model decision #58 and the `notification` entity update (§8).
+Status: implemented on `feature/notifications` (approved in conversation 2026-12-22). Becomes domain model decision #58 and the `notification` entity update (§8).
 
 ## Goal
 
@@ -106,6 +106,21 @@ Cleanup: a daily `@Scheduled` job deletes rows with `created_at` older than 90 d
   Exact routes are fixed in the plan. If the target fails to load with 404, the row shows "This item is no longer available".
 - **`NotificationSession`** provider, next to `ChatSession` on the same socket: holds the unread count, inserts or moves rows to the top on `NOTIFICATION_CREATED`, updates the count on `NOTIFICATIONS_READ`, re-reads `unread-count` on reconnect, clears on sign-out.
 - All strings in English and Romanian.
+
+## Planning deviations
+
+Where these differ from the sections above, these apply.
+
+1. **Client page route is `/notifications`**, not `/client/notifications`: client routes in this app have no prefix. The coach page is `/coach/notifications`.
+2. **"No longer available" is computed by the server** as `available: boolean` on every list item, instead of the app noticing a failed target load (decision 8). Coach rows are unavailable without a current `ACTIVE`/`PAUSED` relationship, and workout rows also when the workout was deleted; client rows only when the target was deleted; `NUTRITION_DAY_REVIEWED` is always available. An unavailable row shows "This item is no longer available" and tapping it only marks it read.
+3. **One flat record `NotificationPayload` with one static factory per type**, instead of one record per type. The JSON and the contract stay the flat object above.
+4. **The OpenAPI schema is named `AppNotification`**, so the generated Dart class does not clash with Flutter's `Notification`.
+
+## Implementation notes
+
+1. A re-surfaced grouped notification also updates `related_user_id` to the new actor (so a new coach re-reviewing a day the former coach reviewed is named).
+2. After `read` / `read-all` the app re-reads the unread count over REST too, so the badge is right without the socket.
+3. Only ingredient edits by the client notify (`RECIPE_CUSTOMIZED`); item-level edits (servings, adding or removing a whole item) do not.
 
 ## Testing
 
