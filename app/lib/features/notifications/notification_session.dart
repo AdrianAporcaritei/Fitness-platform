@@ -35,9 +35,14 @@ class NotificationSession {
 
   void _onEvent(NotificationEvent event) {
     _ref.read(unreadNotificationCountProvider.notifier).set(event.unreadCount);
-    if (event is NotificationCreatedEvent &&
-        _ref.exists(notificationListProvider)) {
-      _ref.read(notificationListProvider.notifier).onLive(event.notification);
+    // A list that is not on screen is left alone: a push never loads it.
+    if (!_ref.exists(notificationListProvider)) return;
+    final list = _ref.read(notificationListProvider.notifier);
+    switch (event) {
+      case NotificationCreatedEvent(:final notification):
+        list.onLive(notification);
+      case NotificationsReadEvent(:final unreadCount):
+        list.onRead(unreadCount);
     }
   }
 

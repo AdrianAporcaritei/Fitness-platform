@@ -64,7 +64,10 @@ class NotificationsPage extends ConsumerWidget {
     final value = ref.watch(notificationListProvider);
     final list = value.value;
     final now = ref.watch(nowProvider)();
-    final hasUnread = list?.items.any((n) => n.readAt == null) ?? false;
+    // The count covers rows that are not loaded.
+    final hasUnread =
+        (ref.watch(unreadNotificationCountProvider).value ?? 0) > 0 ||
+        (list?.items.any((n) => n.readAt == null) ?? false);
 
     final List<Widget> body;
     if (list == null) {

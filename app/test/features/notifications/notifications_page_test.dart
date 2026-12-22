@@ -172,6 +172,41 @@ void main() {
     expect(_markAll(t).onPressed, isNull);
   });
 
+  testWidgets('Mark all as read covers unread rows that are not loaded', (
+    t,
+  ) async {
+    var count = 3;
+    final api = await pumpClientApp(
+      t,
+      location: '/notifications',
+      setup: (api) {
+        _serve(api, [_row(0)]);
+        api.on(
+          'GET',
+          '/notifications/unread-count',
+          (_) => FakeResponse.json(200, {'count': count}),
+        );
+        api.on('POST', '/notifications/read-all', (_) {
+          count = 0;
+          return FakeResponse.json(204, null);
+        });
+      },
+    );
+    expect(_markAll(t).onPressed, isNotNull);
+
+    await t.tap(find.text('Mark all as read'));
+    await t.pumpAndSettle();
+
+    expect(api.count('POST', '/notifications/read-all'), 1);
+    expect(_markAll(t).onPressed, isNull);
+  });
+
+  testWidgets('Mark all as read is disabled when nothing is unread', (t) async {
+    await _pump(t, [_row(0)]);
+
+    expect(_markAll(t).onPressed, isNull);
+  });
+
   testWidgets('tapping a row marks it read and opens its target', (t) async {
     final api = await _pump(t, [_row(0, read: false)]);
 

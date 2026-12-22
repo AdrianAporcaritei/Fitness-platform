@@ -150,15 +150,27 @@ class NotificationList extends AsyncNotifier<NotificationListState> {
     );
   }
 
+  /// Notifications were read elsewhere (another tab), leaving [unreadCount].
+  void onRead(int unreadCount) {
+    // With some still unread the event does not say which rows were read; a
+    // page being fetched may predate the read.
+    if (unreadCount > 0 || state.isLoading) {
+      ref.invalidateSelf();
+      return;
+    }
+    _setRead(_loadedIds());
+  }
+
   Future<void> markRead(String id) => _read({id}, () => _repo.markRead(id));
 
   Future<void> markAllRead() {
     // Rows arriving during the request may not be covered by it.
-    final ids = {
-      for (final n in state.value?.items ?? const <AppNotification>[]) n.id,
-    };
-    return _read(ids, _repo.markAllRead);
+    return _read(_loadedIds(), _repo.markAllRead);
   }
+
+  Set<String> _loadedIds() => {
+    for (final n in state.value?.items ?? const <AppNotification>[]) n.id,
+  };
 
   /// Sends a read request, then marks [ids] read and re-reads the badge (the
   /// socket may be down, so no push can be counted on).

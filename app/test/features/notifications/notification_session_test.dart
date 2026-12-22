@@ -164,6 +164,76 @@ void main() {
     expect(listIds(), ['b', 'a']);
   });
 
+  List<bool> listUnread() => container
+      .read(notificationListProvider)
+      .requireValue
+      .items
+      .map((n) => n.readAt == null)
+      .toList();
+
+  test('read event with count 0 marks the loaded rows read', () async {
+    await loadList(['a', 'b']);
+    expect(listUnread(), [true, true]);
+
+    socket.emitNotification(const NotificationsReadEvent(0));
+    await pumpEventQueue();
+
+    expect(listUnread(), [false, false]);
+    // Locally: no request, neither a reload nor a mark-read.
+    expect(api.count('GET', '/notifications'), 1);
+    expect(api.count('POST', '/notifications/read-all'), 0);
+    expect(api.count('POST', '/notifications/a/read'), 0);
+  });
+
+  test('read event with unread left reloads a loaded list', () async {
+    await loadList(['a', 'b']);
+
+    socket.emitNotification(const NotificationsReadEvent(1));
+    await pumpEventQueue();
+
+    expect(api.count('GET', '/notifications'), 2);
+  });
+
+  test(
+    'read event with count 0 during the first list load refetches',
+    () async {
+      final stale = Completer<FakeResponse>();
+      api.on('GET', '/notifications', (_) => stale.future);
+      container.listen(notificationListProvider, (_, _) {});
+      await pumpEventQueue();
+
+      api.on(
+        'GET',
+        '/notifications',
+        (_) => FakeResponse.json(
+          200,
+          notificationPageJson([
+            notificationJson(id: 'a', readAt: '2026-10-11T11:00:00Z'),
+          ]),
+        ),
+      );
+      socket.emitNotification(const NotificationsReadEvent(0));
+      await pumpEventQueue();
+      stale.complete(
+        FakeResponse.json(
+          200,
+          notificationPageJson([notificationJson(id: 'a')]),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(listUnread(), [false]);
+    },
+  );
+
+  test('read event does not load a list that is not on screen', () async {
+    socket.emitNotification(const NotificationsReadEvent(0));
+    socket.emitNotification(const NotificationsReadEvent(3));
+    await pumpEventQueue();
+
+    expect(api.count('GET', '/notifications'), 0);
+  });
+
   test('sign-out resets the count', () async {
     await watchCount();
 
