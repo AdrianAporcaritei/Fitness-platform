@@ -62,6 +62,7 @@ Inside each backend feature package, classes are grouped by layer:
   Deliberate exceptions (decision #56): an `ENDED` conversation stays readable to both its coach and client, but nobody can send in it. The socket only receives: SEND is refused, messages go through REST, and a user may subscribe only to their own `/user/queue/chat`, so membership is enforced by REST and by the per-user queue.
 - Languages: Romanian and English. UI strings go through localization files. Global foods/exercises use translation tables (`*_translation`).
 - Account deletion: when a client deletes their account, ALL their data is permanently deleted (see section 8.2 of the domain model), including progress photos in storage. No soft delete for client data.
+- Every new FK to `app_user` (directly or via a client-owned parent) is `ON DELETE CASCADE` or `SET NULL`; `UserForeignKeyGuardTest` enforces it.
 - Progress photos: private storage, served only through short-lived signed URLs.
 
 ## Commands
