@@ -44,6 +44,7 @@ import com.anafitlab.backend.nutrition.entity.FoodSource;
 import com.anafitlab.backend.nutrition.repository.FoodRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
+import com.anafitlab.backend.support.NotificationRows;
 import com.anafitlab.backend.support.RowLockRace;
 import com.anafitlab.backend.support.TestFixtures;
 
@@ -56,6 +57,9 @@ class ClientMealPlansTest extends IntegrationTestBase {
 
 	@Autowired
 	MockMvc mockMvc;
+
+	@Autowired
+	NotificationRows notifications;
 
 	@Autowired
 	TestFixtures fixtures;
@@ -690,6 +694,23 @@ class ClientMealPlansTest extends IntegrationTestBase {
 		assertThat(response.get().getContentAsString()).contains("MEAL_PLAN_OVERLAP");
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM meal_plan WHERE client_id IS NOT NULL", Integer.class))
 			.isEqualTo(1);
+	}
+
+	// ---- notifications
+
+	@Test
+	void assignNotifiesClient() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+
+		String planId = assigned(coach, template(coach, 1), client, "2026-11-12", 3);
+
+		assertThat(notifications.forUser(client.getId())).singleElement().satisfies(row -> {
+			assertThat(row.get("type")).isEqualTo("MEAL_PLAN_ASSIGNED");
+			assertThat(row.get("related_user_id")).isEqualTo(coach.getId());
+			assertThat(row.get("payload"))
+				.isEqualTo(Map.of("planId", planId, "planName", "Cut", "startDate", "2026-11-12"));
+		});
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
 	}
 
 }

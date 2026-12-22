@@ -22,6 +22,9 @@ import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.ConstraintViolations;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.common.validation.TrimmedText;
+import com.anafitlab.backend.notification.dto.NotificationPayload;
+import com.anafitlab.backend.notification.dto.NotificationType;
+import com.anafitlab.backend.notification.service.NotificationService;
 import com.anafitlab.backend.profile.dto.AuthorResponse;
 import com.anafitlab.backend.profile.service.AuthorLookup;
 import com.anafitlab.backend.profile.service.ClientToday;
@@ -46,16 +49,18 @@ public class NutritionDayReviewService {
 	private final CoachClientRepository relationships;
 	private final AuthorLookup authors;
 	private final ClientToday clientToday;
+	private final NotificationService notifications;
 	private final TransactionTemplate writes;
 
 	NutritionDayReviewService(ClientAccessPolicy policy, NutritionDayReviewRepository reviews,
 			CoachClientRepository relationships, AuthorLookup authors, ClientToday clientToday,
-			PlatformTransactionManager transactionManager) {
+			NotificationService notifications, PlatformTransactionManager transactionManager) {
 		this.policy = policy;
 		this.reviews = reviews;
 		this.relationships = relationships;
 		this.authors = authors;
 		this.clientToday = clientToday;
+		this.notifications = notifications;
 		this.writes = new TransactionTemplate(transactionManager);
 		this.writes.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 	}
@@ -148,7 +153,11 @@ public class NutritionDayReviewService {
 			.orElseGet(() -> newReview(clientId, coachId, day));
 		review.setVerdict(request.verdict());
 		review.setMessage(message);
-		return reviews.saveAndFlush(review);
+		NutritionDayReview saved = reviews.saveAndFlush(review);
+		notifications.notifyGrouped(coachId, clientId, NotificationType.NUTRITION_DAY_REVIEWED,
+				NotificationPayload.nutritionDayReviewed(day),
+				NotificationService.groupKey(NotificationType.NUTRITION_DAY_REVIEWED, clientId, day));
+		return saved;
 	}
 
 	private NutritionDayReviewResponse respond(NutritionDayReview review) {

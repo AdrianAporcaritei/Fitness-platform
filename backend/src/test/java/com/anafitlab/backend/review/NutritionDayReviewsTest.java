@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -37,6 +38,7 @@ import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.review.repository.NutritionDayReviewRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
+import com.anafitlab.backend.support.NotificationRows;
 import com.anafitlab.backend.support.TestFixtures;
 import com.jayway.jsonpath.JsonPath;
 
@@ -49,6 +51,9 @@ class NutritionDayReviewsTest extends IntegrationTestBase {
 
 	@Autowired
 	MockMvc mockMvc;
+
+	@Autowired
+	NotificationRows notifications;
 
 	@Autowired
 	TestFixtures fixtures;
@@ -216,6 +221,7 @@ class NutritionDayReviewsTest extends IntegrationTestBase {
 			pool.shutdownNow();
 		}
 		assertThat(reviews.count()).isEqualTo(1);
+		assertThat(notifications.forUser(client.getId())).hasSize(1);
 	}
 
 	@Test
@@ -387,6 +393,52 @@ class NutritionDayReviewsTest extends IntegrationTestBase {
 		fixtures.delete(client);
 
 		assertThat(reviews.count()).isZero();
+	}
+
+	// ---- notifications
+
+	@Test
+	void daySetNotifiesClient() throws Exception {
+		AppUser coach = coach("coach@example.com", "Ana");
+		AppUser client = client("client@example.com");
+		link(coach, client, RelationshipStatus.ACTIVE, LONG_AGO);
+
+		setId(coach, client.getId(), "2026-12-15", body("ON_TRACK", "Good"));
+
+		assertThat(notifications.forUser(client.getId())).singleElement().satisfies(row -> {
+			assertThat(row.get("type")).isEqualTo("NUTRITION_DAY_REVIEWED");
+			assertThat(row.get("related_user_id")).isEqualTo(coach.getId());
+			assertThat(row.get("payload")).isEqualTo(Map.of("date", "2026-12-15"));
+			assertThat(row.get("read_at")).isNull();
+		});
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
+	}
+
+	@Test
+	void daySetTwiceGivesOneUnreadRow() throws Exception {
+		AppUser coach = coach("coach@example.com", "Ana");
+		AppUser client = client("client@example.com");
+		link(coach, client, RelationshipStatus.ACTIVE, LONG_AGO);
+		setId(coach, client.getId(), "2026-12-15", body("ON_TRACK", "Good"));
+		jdbc.update("UPDATE notification SET read_at = now() WHERE user_id = ?", client.getId());
+
+		setId(coach, client.getId(), "2026-12-15", body("OFF_TRACK", "Changed"));
+
+		assertThat(notifications.forUser(client.getId())).singleElement()
+			.satisfies(row -> assertThat(row.get("read_at")).isNull());
+	}
+
+	@Test
+	void dayDeleteWritesNothing() throws Exception {
+		AppUser coach = coach("coach@example.com", "Ana");
+		AppUser client = client("client@example.com");
+		link(coach, client, RelationshipStatus.ACTIVE, LONG_AGO);
+		setId(coach, client.getId(), "2026-12-15", body("ON_TRACK", "Good"));
+		var before = notifications.forUser(client.getId());
+
+		remove(coach, client.getId(), "2026-12-15").andExpect(status().isNoContent());
+
+		assertThat(notifications.forUser(client.getId())).hasSize(1).isEqualTo(before);
 	}
 
 }

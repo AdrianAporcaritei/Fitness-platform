@@ -24,6 +24,9 @@ import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.ConstraintViolations;
 import com.anafitlab.backend.common.security.CurrentUser;
 import com.anafitlab.backend.common.validation.TrimmedText;
+import com.anafitlab.backend.notification.dto.NotificationPayload;
+import com.anafitlab.backend.notification.dto.NotificationType;
+import com.anafitlab.backend.notification.service.NotificationService;
 import com.anafitlab.backend.profile.dto.AuthorResponse;
 import com.anafitlab.backend.profile.service.AuthorLookup;
 import com.anafitlab.backend.profile.service.ClientToday;
@@ -48,16 +51,18 @@ public class WeeklyReviewService {
 	private final CoachClientRepository relationships;
 	private final AuthorLookup authors;
 	private final ClientToday clientToday;
+	private final NotificationService notifications;
 	private final TransactionTemplate separateRead;
 
 	WeeklyReviewService(ClientAccessPolicy policy, WeeklyReviewRepository reviews,
 			CoachClientRepository relationships, AuthorLookup authors, ClientToday clientToday,
-			PlatformTransactionManager transactionManager) {
+			NotificationService notifications, PlatformTransactionManager transactionManager) {
 		this.policy = policy;
 		this.reviews = reviews;
 		this.relationships = relationships;
 		this.authors = authors;
 		this.clientToday = clientToday;
+		this.notifications = notifications;
 		this.separateRead = new TransactionTemplate(transactionManager);
 		this.separateRead.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 		this.separateRead.setReadOnly(true);
@@ -108,6 +113,8 @@ public class WeeklyReviewService {
 			}
 			throw e;
 		}
+		notifications.notify(current.id(), clientId, NotificationType.WEEKLY_REVIEW_POSTED,
+				NotificationPayload.weeklyReviewPosted(saved.getId(), saved.getWeekStart()));
 		return respond(saved);
 	}
 

@@ -19,6 +19,9 @@ import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.notification.dto.NotificationPayload;
+import com.anafitlab.backend.notification.dto.NotificationType;
+import com.anafitlab.backend.notification.service.NotificationService;
 import com.anafitlab.backend.nutrition.dto.AssignMealPlanRequest;
 import com.anafitlab.backend.nutrition.dto.ClientMealPlanResponse;
 import com.anafitlab.backend.nutrition.entity.MealPlan;
@@ -42,17 +45,20 @@ public class ClientMealPlanService {
 
 	private final ClientDates dates;
 
+	private final NotificationService notifications;
+
 	private final Clock clock;
 
 	ClientMealPlanService(MealPlanService templates, MealPlanRepository plans, CoachClientRepository links,
 			AppUserRepository users, ClientAccessPolicy access, ClientDates dates,
-			Clock clock) {
+			NotificationService notifications, Clock clock) {
 		this.templates = templates;
 		this.plans = plans;
 		this.links = links;
 		this.users = users;
 		this.access = access;
 		this.dates = dates;
+		this.notifications = notifications;
 		this.clock = clock;
 	}
 
@@ -98,7 +104,10 @@ public class ClientMealPlanService {
 			day.setMealPlan(plan);
 			plan.getDays().add(day);
 		}
-		return ClientMealPlanResponse.of(plans.saveAndFlush(plan));
+		MealPlan saved = plans.saveAndFlush(plan);
+		notifications.notify(coach.id(), clientId, NotificationType.MEAL_PLAN_ASSIGNED,
+				NotificationPayload.mealPlanAssigned(saved.getId(), saved.getName(), saved.getStartDate()));
+		return ClientMealPlanResponse.of(saved);
 	}
 
 	@Transactional(readOnly = true)

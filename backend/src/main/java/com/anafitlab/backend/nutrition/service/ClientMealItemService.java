@@ -23,6 +23,9 @@ import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.error.FieldValidationException.FieldViolation;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.notification.dto.NotificationPayload;
+import com.anafitlab.backend.notification.dto.NotificationType;
+import com.anafitlab.backend.notification.service.NotificationService;
 import com.anafitlab.backend.nutrition.dto.ClientMealDayResponse;
 import com.anafitlab.backend.nutrition.dto.MealItemIngredientAddRequest;
 import com.anafitlab.backend.nutrition.dto.MealItemIngredientPatchRequest;
@@ -74,6 +77,8 @@ public class ClientMealItemService {
 
 	private final ClientMealDayService dayService;
 
+	private final NotificationService notifications;
+
 	private final Clock clock;
 
 	@PersistenceContext
@@ -81,7 +86,8 @@ public class ClientMealItemService {
 
 	ClientMealItemService(ClientMealEditGuard guard, MealPlanDayRepository days, FoodRepository foods,
 			RecipeRepository recipes, MealPlanContentValidator validator, MealPlanCalculator calculator,
-			ClientMealDayService dayService, Clock clock) {
+			ClientMealDayService dayService, NotificationService notifications,
+			Clock clock) {
 		this.guard = guard;
 		this.days = days;
 		this.foods = foods;
@@ -89,6 +95,7 @@ public class ClientMealItemService {
 		this.validator = validator;
 		this.calculator = calculator;
 		this.dayService = dayService;
+		this.notifications = notifications;
 		this.clock = clock;
 	}
 
@@ -222,6 +229,7 @@ public class ClientMealItemService {
 		}
 		touch(ingredient, caller);
 		recomputed(item, caller);
+		notifyCoach(caller, clientId, item.getMeal().getDay().getMealPlan(), date);
 		return edited(caller, clientId, date, language);
 	}
 
@@ -259,6 +267,7 @@ public class ClientMealItemService {
 		touch(ingredient, caller);
 		item.getIngredients().add(ingredient);
 		recomputed(item, caller);
+		notifyCoach(caller, clientId, plan, date);
 		return edited(caller, clientId, date, language);
 	}
 
@@ -273,7 +282,17 @@ public class ClientMealItemService {
 		}
 		item.getIngredients().remove(ingredient);
 		recomputed(item, caller);
+		notifyCoach(caller, clientId, item.getMeal().getDay().getMealPlan(), date);
 		return edited(caller, clientId, date, language);
+	}
+
+	/** The client's ingredient edits notify the plan's coach, once per edited day; the coach's own edits do not. */
+	private void notifyCoach(CurrentUser caller, UUID clientId, MealPlan plan, LocalDate date) {
+		if (caller.role() == Role.CLIENT) {
+			notifications.notifyGrouped(caller.id(), plan.getCoachId(), NotificationType.RECIPE_CUSTOMIZED,
+					NotificationPayload.recipeCustomized(date),
+					NotificationService.groupKey(NotificationType.RECIPE_CUSTOMIZED, clientId, date));
+		}
 	}
 
 	/**

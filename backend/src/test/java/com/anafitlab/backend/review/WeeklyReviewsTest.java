@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,7 @@ import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.review.repository.WeeklyReviewRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
+import com.anafitlab.backend.support.NotificationRows;
 import com.anafitlab.backend.support.TestFixtures;
 import com.jayway.jsonpath.JsonPath;
 
@@ -45,6 +47,9 @@ class WeeklyReviewsTest extends IntegrationTestBase {
 
 	@Autowired
 	MockMvc mockMvc;
+
+	@Autowired
+	NotificationRows notifications;
 
 	@Autowired
 	TestFixtures fixtures;
@@ -424,6 +429,49 @@ class WeeklyReviewsTest extends IntegrationTestBase {
 		fixtures.delete(client);
 
 		assertThat(reviews.count()).isZero();
+	}
+
+	// ---- notifications
+
+	@Test
+	void createNotifiesClient() throws Exception {
+		AppUser coach = coach("coach@example.com", "Ana");
+		AppUser client = client("client@example.com");
+		link(coach, client, RelationshipStatus.ACTIVE, LONG_AGO);
+
+		String id = createId(coach, client.getId(), body("2026-12-07", 4, "Good"));
+
+		assertThat(notifications.forUser(client.getId())).singleElement().satisfies(row -> {
+			assertThat(row.get("type")).isEqualTo("WEEKLY_REVIEW_POSTED");
+			assertThat(row.get("related_user_id")).isEqualTo(coach.getId());
+			assertThat(row.get("payload")).isEqualTo(Map.of("reviewId", id, "weekStart", "2026-12-07"));
+		});
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
+	}
+
+	@Test
+	void updateWritesNothing() throws Exception {
+		AppUser coach = coach("coach@example.com", "Ana");
+		AppUser client = client("client@example.com");
+		link(coach, client, RelationshipStatus.ACTIVE, LONG_AGO);
+		String id = createId(coach, client.getId(), body("2026-12-07", 4, "Good"));
+		var before = notifications.forUser(client.getId());
+
+		replace(coach, client.getId(), id, update(2, "Changed")).andExpect(status().isOk());
+
+		assertThat(notifications.forUser(client.getId())).hasSize(1).isEqualTo(before);
+	}
+
+	@Test
+	void duplicateWeeklyReviewWritesNothingNew() throws Exception {
+		AppUser coach = coach("coach@example.com", "Ana");
+		AppUser client = client("client@example.com");
+		link(coach, client, RelationshipStatus.ACTIVE, LONG_AGO);
+		createId(coach, client.getId(), body("2026-12-07", 4, "First"));
+
+		expectCode(create(coach, client.getId(), body("2026-12-07", 2, "Second")), 409, "WEEKLY_REVIEW_EXISTS");
+
+		assertThat(notifications.forUser(client.getId())).hasSize(1);
 	}
 
 }

@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +37,7 @@ import com.anafitlab.backend.nutrition.repository.FoodRepository;
 import com.anafitlab.backend.nutrition.repository.MealPlanDayRepository;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
+import com.anafitlab.backend.support.NotificationRows;
 import com.anafitlab.backend.support.TestFixtures;
 
 import tools.jackson.databind.ObjectMapper;
@@ -49,6 +51,9 @@ class ClientMealIngredientEditsTest extends IntegrationTestBase {
 
 	@Autowired
 	MockMvc mockMvc;
+
+	@Autowired
+	NotificationRows notifications;
 
 	@Autowired
 	TestFixtures fixtures;
@@ -459,6 +464,114 @@ class ClientMealIngredientEditsTest extends IntegrationTestBase {
 
 		assertThat(dayRepository.planIdOfIngredient(ing, client.getId())).contains(UUID.fromString(plan));
 		assertThat(dayRepository.planIdOfIngredient(ing, UUID.randomUUID())).isEmpty();
+	}
+
+	// ---- notifications
+
+	/** A two-day plan from today, each day holding the same recipe item. */
+	private String twoDayRecipePlan(Food a, Food b) throws Exception {
+		String t = template(coach, 1);
+		saveDay(coach, t, 0, servings(recipe(coach, "PRIVATE", a, "80", b, "200"), "2"));
+		return assigned(coach, t, client, TODAY, 2);
+	}
+
+	private Map<String, Object> notificationRow() {
+		return jdbc.queryForMap("SELECT id, read_at FROM notification WHERE user_id = ?", coach.getId());
+	}
+
+	@Test
+	void clientEditsNotifyCoachOncePerDay() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		Food b = food(coach, "B", "250.0");
+		Food mine = food(client, "Mine", "200.0");
+		UUID item = itemId(recipePlan(a, b), 0, 1);
+
+		patchIngredient(client, ingredientId(item, 1), "{\"quantityG\":100}").andExpect(status().isOk());
+		addIngredient(client, item, "{\"foodId\":\"" + mine.getId() + "\",\"quantityG\":50}")
+			.andExpect(status().isCreated());
+		deleteIngredient(client, ingredientId(item, 3)).andExpect(status().isOk());
+
+		assertThat(notifications.forUser(coach.getId())).singleElement().satisfies(row -> {
+			assertThat(row.get("type")).isEqualTo("RECIPE_CUSTOMIZED");
+			assertThat(row.get("related_user_id")).isEqualTo(client.getId());
+			assertThat(row.get("payload")).isEqualTo(Map.of("date", TODAY));
+			assertThat(row.get("read_at")).isNull();
+		});
+	}
+
+	/** Each of the three ingredient edits notifies on its own. */
+	@Test
+	void addAloneAndDeleteAloneNotify() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		Food b = food(coach, "B", "250.0");
+		UUID item = itemId(recipePlan(a, b), 0, 1);
+
+		addIngredient(client, item, "{\"foodId\":\"" + a.getId() + "\",\"quantityG\":50}")
+			.andExpect(status().isCreated());
+		assertThat(notifications.forUser(coach.getId())).hasSize(1);
+
+		jdbc.update("DELETE FROM notification");
+		deleteIngredient(client, ingredientId(item, 3)).andExpect(status().isOk());
+		assertThat(notifications.forUser(coach.getId())).hasSize(1);
+	}
+
+	@Test
+	void editAfterReadResurfaces() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		Food b = food(coach, "B", "250.0");
+		UUID ing = ingredientId(itemId(recipePlan(a, b), 0, 1), 1);
+		patchIngredient(client, ing, "{\"quantityG\":100}").andExpect(status().isOk());
+		Object id = notificationRow().get("id");
+		mockMvc.perform(auth(post("/api/v1/notifications/" + id + "/read"), coach)).andExpect(status().isNoContent());
+		assertThat(notificationRow().get("read_at")).isNotNull();
+
+		patchIngredient(client, ing, "{\"quantityG\":120}").andExpect(status().isOk());
+
+		assertThat(notificationRow().get("id")).isEqualTo(id);
+		assertThat(notificationRow().get("read_at")).isNull();
+	}
+
+	@Test
+	void otherDayIsAnotherNotification() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		Food b = food(coach, "B", "250.0");
+		String plan = twoDayRecipePlan(a, b);
+
+		patchIngredient(client, ingredientId(itemId(plan, 0, 1), 1), "{\"quantityG\":100}")
+			.andExpect(status().isOk());
+		patchIngredient(client, ingredientId(itemId(plan, 1, 1), 1), "{\"quantityG\":100}")
+			.andExpect(status().isOk());
+
+		assertThat(notifications.forUser(coach.getId())).extracting(row -> row.get("payload"))
+			.containsExactlyInAnyOrder(Map.of("date", TODAY), Map.of("date", "2026-11-19"));
+	}
+
+	@Test
+	void coachEditsWriteNothing() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		Food b = food(coach, "B", "250.0");
+		UUID item = itemId(recipePlan(a, b), 0, 1);
+
+		patchIngredient(coach, ingredientId(item, 1), "{\"quantityG\":60}").andExpect(status().isOk());
+		addIngredient(coach, item, "{\"foodId\":\"" + a.getId() + "\",\"quantityG\":10}")
+			.andExpect(status().isCreated());
+		deleteIngredient(coach, ingredientId(item, 3)).andExpect(status().isOk());
+
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
+		// Only the assignment from the setup.
+		assertThat(notifications.forUser(client.getId())).extracting(row -> row.get("type"))
+			.containsExactly("MEAL_PLAN_ASSIGNED");
+	}
+
+	@Test
+	void rejectedEditWritesNothing() throws Exception {
+		Food a = food(coach, "A", "100.0");
+		Food b = food(coach, "B", "250.0");
+		UUID item = itemId(recipePlan(a, b), 0, 1);
+
+		assertCode(deleteIngredient(client, ingredientId(item, 2)), 409, "MEAL_ITEM_PLANNED");
+
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
 	}
 
 }
