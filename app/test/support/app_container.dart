@@ -6,21 +6,26 @@ import 'package:ana_fit_lab/core/auth/web_lock.dart';
 import 'package:ana_fit_lab/core/locale/locale_controller.dart';
 import 'package:ana_fit_lab/core/storage.dart';
 import 'package:ana_fit_lab/core/time.dart';
+import 'package:ana_fit_lab/features/messages/chat_socket.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_api.dart';
+import 'fake_chat_socket.dart';
 
 /// Fixed "now" used by tests unless they pass their own clock.
 final testNow = DateTime.utc(2026, 10, 11, 12);
 
 /// Overrides every platform/time/HTTP seam of the session core. Shared by
-/// [makeContainer] and `pumpApp` so both run on the same seams.
+/// [makeContainer] and `pumpApp` so both run on the same seams. The chat
+/// socket is always a [FakeChatSocket] (a new one unless [chatSocket] is
+/// given), so no test opens a WebSocket.
 Future<List<Override>> testOverrides({
   required FakeApi api,
   TokenStore? store,
+  FakeChatSocket? chatSocket,
   DateTime Function()? now,
   Map<String, Object> prefs = const {},
   Locale browser = const Locale('en'),
@@ -35,6 +40,7 @@ Future<List<Override>> testOverrides({
     crossTabLockProvider.overrideWithValue(InProcessLock()),
     nowProvider.overrideWithValue(now ?? () => testNow),
     httpAdapterProvider.overrideWithValue(api),
+    chatSocketProvider.overrideWithValue(chatSocket ?? FakeChatSocket()),
     ...overrides,
   ];
 }
@@ -44,6 +50,7 @@ Future<List<Override>> testOverrides({
 Future<ProviderContainer> makeContainer({
   required FakeApi api,
   TokenStore? store,
+  FakeChatSocket? chatSocket,
   DateTime Function()? now,
   Map<String, Object> prefs = const {},
   Locale browser = const Locale('en'),
@@ -53,6 +60,7 @@ Future<ProviderContainer> makeContainer({
     overrides: await testOverrides(
       api: api,
       store: store,
+      chatSocket: chatSocket,
       now: now,
       prefs: prefs,
       browser: browser,

@@ -33,6 +33,7 @@ import '../models/coach_dashboard.dart';
 import '../models/coach_link_request.dart';
 import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
+import '../models/conversation.dart';
 import '../models/create_weekly_review_request.dart';
 import '../models/diary_day.dart';
 import '../models/diary_entry_patch_request.dart';
@@ -70,6 +71,8 @@ import '../models/meal_plan_page.dart';
 import '../models/measurement.dart';
 import '../models/measurement_list.dart';
 import '../models/measurement_request.dart';
+import '../models/message.dart';
+import '../models/message_page.dart';
 import '../models/move_plan_workout_request.dart';
 import '../models/muscle_group.dart';
 import '../models/my_coach_response.dart';
@@ -94,9 +97,11 @@ import '../models/save_goal_request.dart';
 import '../models/save_health_note_request.dart';
 import '../models/scheduled_workout.dart';
 import '../models/scheduled_workout_request.dart';
+import '../models/send_message_request.dart';
 import '../models/set_nutrition_day_review_request.dart';
 import '../models/skip_workout_request.dart';
 import '../models/token_response.dart';
+import '../models/unread_message_count.dart';
 import '../models/update_coach_profile_request.dart';
 import '../models/update_me_request.dart';
 import '../models/update_weekly_review_request.dart';
@@ -1347,5 +1352,46 @@ abstract class OpenapiClient {
   Future<ClientMealDay> deleteClientMeal({
     @Path('clientId') required String clientId,
     @Path('id') required String id,
+  });
+
+  /// The caller's conversations.
+  ///
+  /// One conversation per `coach_client` relationship of the caller (the conversation id is the `coach_client` id): relationships in ACTIVE or PAUSED, plus ENDED ones that have at least one message. PENDING invitations are not conversations. Callable by COACH and CLIENT; ADMIN gets 403. Coach order: not ended before ended; within each, latest message first, then conversations without messages by the other person's name, then id. Client order: the current relationship first, then past ones by latest message. STOMP events on `/user/queue/chat` mirror changes to these conversations.
+  @GET('/conversations')
+  Future<List<Conversation>> listConversations();
+
+  /// Total unread messages across the caller's conversations.
+  ///
+  /// Counts messages from the other person with no `readAt`, in every relationship the caller belongs to (any status). Callable by COACH and CLIENT; ADMIN gets 403. Used for the menu badge.
+  @GET('/conversations/unread-count')
+  Future<UnreadMessageCount> getUnreadMessageCount();
+
+  /// A page of messages in a conversation, newest first.
+  ///
+  /// Callable by the coach or the client of the relationship, in every status including ENDED (a deliberate exception to "ENDED gives no access", for this conversation only). Everyone else, ADMIN included, gets 404 CONVERSATION_NOT_FOUND. Ordered by `(sentAt, id)` descending. `before` is the id of a message in this conversation; the page holds the messages strictly older than it in the same order. "Load older" passes the oldest loaded message id. A `before` id that is not in this conversation is 404 MESSAGE_NOT_FOUND.
+  ///
+  /// [before] - Id of a message in this conversation; returns only older messages.
+  @GET('/conversations/{conversationId}/messages')
+  Future<MessagePage> listMessages({
+    @Path('conversationId') required String conversationId,
+    @Query('size') int? size = 50,
+    @Query('before') String? before,
+  });
+
+  /// Send a message.
+  ///
+  /// Callable by the coach or the client of the relationship while it is ACTIVE or PAUSED (the chat stays open while paused). In an ENDED conversation the person can still read it, so sending is 409 CONVERSATION_ENDED rather than 404. Everyone else, ADMIN included, gets 404 CONVERSATION_NOT_FOUND. The body is trimmed, then must be 1 to 2000 Unicode code points (blank is `REQUIRED`, longer is `TOO_LONG`, on field `body`). Limited to 30 messages per minute per user. Messages cannot be edited or deleted. After the commit, a STOMP `MESSAGE` event is pushed to both people on `/user/queue/chat`.
+  @POST('/conversations/{conversationId}/messages')
+  Future<Message> sendMessage({
+    @Path('conversationId') required String conversationId,
+    @Body() required SendMessageRequest body,
+  });
+
+  /// Mark the other person's messages as read.
+  ///
+  /// Sets `readAt` on every unread message from the other person, also in an ENDED conversation. Callable by the coach or the client of the relationship; everyone else, ADMIN included, gets 404 CONVERSATION_NOT_FOUND. Idempotent. When at least one message changed, a STOMP `READ` event is pushed to the other person on `/user/queue/chat`.
+  @POST('/conversations/{conversationId}/read')
+  Future<void> markConversationRead({
+    @Path('conversationId') required String conversationId,
   });
 }

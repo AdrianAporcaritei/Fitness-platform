@@ -10,12 +10,17 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/pending_email_banner.dart';
 import '../coach/shell/coach_shell.dart';
+import '../messages/chat_session.dart';
+import '../messages/messages_repository.dart';
+import '../messages/unread_badge.dart';
 
 /// Below this width the navigation is a bottom bar, from it a side rail.
 const clientShellBreakpoint = coachSidebarBreakpoint;
 
-/// Layout of the client's pages: Home, Workouts, Meals, Progress and Profile navigation, the
-/// email-confirmation banner for an unverified client, and [child].
+/// Layout of the client's pages: Home, Workouts, Meals, Progress, Messages
+/// (with its unread badge) and Profile navigation, the email-confirmation
+/// banner for an unverified client, and [child]. Keeps the live chat
+/// connection open while the client is signed in.
 class ClientShell extends ConsumerWidget {
   const ClientShell({super.key, required this.location, required this.child});
 
@@ -28,6 +33,7 @@ class ClientShell extends ConsumerWidget {
     Routes.workouts,
     Routes.meals,
     Routes.progress,
+    Routes.messages,
     Routes.profile,
   ];
 
@@ -35,7 +41,8 @@ class ClientShell extends ConsumerWidget {
     if (location.startsWith(Routes.workouts)) return 1;
     if (location.startsWith(Routes.meals)) return 2;
     if (location.startsWith(Routes.progress)) return 3;
-    if (location.startsWith(Routes.profile)) return 4;
+    if (location.startsWith(Routes.messages)) return 4;
+    if (location.startsWith(Routes.profile)) return 5;
     return 0;
   }
 
@@ -44,6 +51,9 @@ class ClientShell extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final auth = ref.watch(authControllerProvider);
     final user = auth is SignedIn ? auth.user : null;
+    ref.watch(chatSessionProvider);
+    final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
+    final messagesIcon = _MessagesIcon(unread);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -103,6 +113,10 @@ class ClientShell extends ConsumerWidget {
                       label: Text(l.clientNavProgress),
                     ),
                     NavigationRailDestination(
+                      icon: messagesIcon,
+                      label: Text(l.clientNavMessages),
+                    ),
+                    NavigationRailDestination(
                       icon: const Icon(Icons.person_outline),
                       selectedIcon: const Icon(Icons.person),
                       label: Text(l.clientNavProfile),
@@ -146,6 +160,10 @@ class ClientShell extends ConsumerWidget {
                 label: l.clientNavProgress,
               ),
               NavigationDestination(
+                icon: messagesIcon,
+                label: l.clientNavMessages,
+              ),
+              NavigationDestination(
                 icon: const Icon(Icons.person_outline),
                 selectedIcon: const Icon(Icons.person),
                 label: l.clientNavProfile,
@@ -154,6 +172,30 @@ class ClientShell extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The Messages destination's icon, with the unread count over its corner.
+class _MessagesIcon extends StatelessWidget {
+  const _MessagesIcon(this.unread);
+
+  final int unread;
+
+  @override
+  Widget build(BuildContext context) {
+    const icon = Icon(Icons.chat_bubble_outline);
+    if (unread <= 0) return icon;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        icon,
+        Positioned(
+          left: 14,
+          top: -8,
+          child: UnreadBadge(unread, key: const ValueKey('nav-messages-badge')),
+        ),
+      ],
     );
   }
 }

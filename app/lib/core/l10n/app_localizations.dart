@@ -632,17 +632,11 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load the foods.'**
   String get foodsLoadError;
 
-  /// No description provided for @navChat.
+  /// No description provided for @navMessages.
   ///
   /// In en, this message translates to:
-  /// **'Chat'**
-  String get navChat;
-
-  /// No description provided for @navComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get navComingSoon;
+  /// **'Messages'**
+  String get navMessages;
 
   /// No description provided for @clientNavHome.
   ///
@@ -961,6 +955,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get clientNavProfile;
+
+  /// No description provided for @clientNavMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get clientNavMessages;
 
   /// No description provided for @openMenu.
   ///
@@ -5497,6 +5497,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Feedback not found.'**
   String get error_NUTRITION_DAY_REVIEW_NOT_FOUND;
+
+  /// No description provided for @chatLoadOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Load older'**
+  String get chatLoadOlder;
+
+  /// No description provided for @chatSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get chatSeen;
+
+  /// No description provided for @chatToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get chatToday;
+
+  /// No description provided for @chatYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get chatYesterday;
+
+  /// No description provided for @chatComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get chatComposerHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation has ended.'**
+  String get chatEnded;
+
+  /// No description provided for @chatPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get chatPaused;
+
+  /// No description provided for @chatEndedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get chatEndedBadge;
+
+  /// No description provided for @chatReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get chatReconnecting;
+
+  /// No description provided for @chatEmptyThread.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hello!'**
+  String get chatEmptyThread;
+
+  /// No description provided for @error_CONVERSATION_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation not found.'**
+  String get error_CONVERSATION_NOT_FOUND;
+
+  /// No description provided for @error_CONVERSATION_ENDED.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation has ended.'**
+  String get error_CONVERSATION_ENDED;
+
+  /// No description provided for @error_MESSAGE_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Message not found.'**
+  String get error_MESSAGE_NOT_FOUND;
+
+  /// No description provided for @messagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messagesTitle;
+
+  /// No description provided for @messagesEmptyCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet.'**
+  String get messagesEmptyCoach;
+
+  /// No description provided for @messagesYouPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'You: '**
+  String get messagesYouPrefix;
+
+  /// No description provided for @messagesSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a conversation'**
+  String get messagesSelectHint;
+
+  /// No description provided for @clientMessageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get clientMessageButton;
+
+  /// No description provided for @messagesUnreadBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} unread message} other{{count} unread messages}}'**
+  String messagesUnreadBadge(int count);
+
+  /// No description provided for @messagesPastLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Past conversations'**
+  String get messagesPastLink;
+
+  /// No description provided for @messagesEndedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String messagesEndedOn(String date);
+
+  /// No description provided for @messagesEmptyClient.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have a coach to message yet.'**
+  String get messagesEmptyClient;
 }
 
 class _AppLocalizationsDelegate

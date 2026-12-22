@@ -35,6 +35,8 @@ class SecurityConfig {
 			post(API + "/auth/register/**", API + "/auth/login", API + "/auth/refresh", API + "/auth/logout",
 					API + "/auth/verify-email", API + "/auth/password-reset/**"),
 			path(HttpMethod.GET, API + "/invites/*"),
+			// The STOMP upgrade: the token travels in the CONNECT frame and is checked by StompAuthInterceptor.
+			path(HttpMethod.GET, "/ws"),
 			path(null, "/openapi.yaml", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/swagger-config",
 					"/actuator/health"));
 
@@ -88,6 +90,9 @@ class SecurityConfig {
 						.requestMatchers(HttpMethod.GET, API + "/clients/*/nutrition-targets").hasAnyRole("COACH", "CLIENT")
 						.requestMatchers(HttpMethod.POST, API + "/clients/*/nutrition-targets",
 								API + "/clients/*/nutrition-targets/preview").hasRole("COACH")
+						// Only the list endpoints: on a single conversation everyone but its two people gets 404.
+						.requestMatchers(API + "/conversations", API + "/conversations/unread-count")
+								.hasAnyRole("COACH", "CLIENT")
 						.anyRequest().authenticated())
 				.exceptionHandling(e -> e.authenticationEntryPoint(entryPoint).accessDeniedHandler(accessDeniedHandler))
 				.oauth2ResourceServer(o -> o.authenticationEntryPoint(entryPoint)

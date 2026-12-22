@@ -104,6 +104,9 @@ const knownErrorCodes = <String>[
   'DAY_IN_FUTURE',
   'DAY_BEFORE_RELATIONSHIP',
   'NUTRITION_DAY_REVIEW_NOT_FOUND',
+  'CONVERSATION_NOT_FOUND',
+  'CONVERSATION_ENDED',
+  'MESSAGE_NOT_FOUND',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -221,6 +224,9 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'DAY_IN_FUTURE' => l.error_DAY_IN_FUTURE,
   'DAY_BEFORE_RELATIONSHIP' => l.error_DAY_BEFORE_RELATIONSHIP,
   'NUTRITION_DAY_REVIEW_NOT_FOUND' => l.error_NUTRITION_DAY_REVIEW_NOT_FOUND,
+  'CONVERSATION_NOT_FOUND' => l.error_CONVERSATION_NOT_FOUND,
+  'CONVERSATION_ENDED' => l.error_CONVERSATION_ENDED,
+  'MESSAGE_NOT_FOUND' => l.error_MESSAGE_NOT_FOUND,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

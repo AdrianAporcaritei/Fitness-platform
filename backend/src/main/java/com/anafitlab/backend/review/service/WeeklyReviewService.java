@@ -23,6 +23,7 @@ import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.ConstraintViolations;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.common.validation.TrimmedText;
 import com.anafitlab.backend.profile.dto.AuthorResponse;
 import com.anafitlab.backend.profile.service.AuthorLookup;
 import com.anafitlab.backend.profile.service.ClientToday;
@@ -82,7 +83,7 @@ public class WeeklyReviewService {
 	@Transactional
 	public WeeklyReviewResponse create(CurrentUser current, UUID clientId, CreateWeeklyReviewRequest request) {
 		requireCoachWriteAccess(current, clientId);
-		String message = ReviewMessages.required(request.message());
+		String message = TrimmedText.required(request.message(), "message");
 		ZoneId zone = clientToday.zoneOf(clientId);
 		LocalDate first = firstWeekStart(clientId, zone);
 		// Writes always have a current ACTIVE relationship; a missing start date leaves no lower bound.
@@ -116,7 +117,7 @@ public class WeeklyReviewService {
 			UpdateWeeklyReviewRequest request) {
 		requireCoachWriteAccess(current, clientId);
 		WeeklyReview review = findOwn(current, clientId, id);
-		String message = ReviewMessages.required(request.message());
+		String message = TrimmedText.required(request.message(), "message");
 		review.setRating(request.rating().shortValue());
 		review.setMessage(message);
 		return respond(reviews.saveAndFlush(review));

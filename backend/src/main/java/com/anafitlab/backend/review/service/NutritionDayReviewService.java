@@ -21,6 +21,7 @@ import com.anafitlab.backend.client.service.ClientAccessPolicy;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.ConstraintViolations;
 import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.common.validation.TrimmedText;
 import com.anafitlab.backend.profile.dto.AuthorResponse;
 import com.anafitlab.backend.profile.service.AuthorLookup;
 import com.anafitlab.backend.profile.service.ClientToday;
@@ -81,7 +82,7 @@ public class NutritionDayReviewService {
 	public NutritionDayReviewResponse set(CurrentUser current, UUID clientId, LocalDate day,
 			SetNutritionDayReviewRequest request) {
 		requireCoachWriteAccess(current, clientId);
-		String message = ReviewMessages.optional(request.message());
+		String message = TrimmedText.optional(request.message(), "message");
 		checkDay(clientId, day);
 		NutritionDayReview saved;
 		try {

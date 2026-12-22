@@ -294,10 +294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodsLoadError => 'Couldn\'t load the foods.';
 
   @override
-  String get navChat => 'Chat';
-
-  @override
-  String get navComingSoon => 'Coming soon';
+  String get navMessages => 'Messages';
 
   @override
   String get clientNavHome => 'Home';
@@ -467,6 +464,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientNavProfile => 'Profile';
+
+  @override
+  String get clientNavMessages => 'Messages';
 
   @override
   String get openMenu => 'Open menu';
@@ -3048,4 +3048,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_NUTRITION_DAY_REVIEW_NOT_FOUND => 'Feedback not found.';
+
+  @override
+  String get chatLoadOlder => 'Load older';
+
+  @override
+  String get chatSeen => 'Seen';
+
+  @override
+  String get chatToday => 'Today';
+
+  @override
+  String get chatYesterday => 'Yesterday';
+
+  @override
+  String get chatComposerHint => 'Write a message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatEnded => 'This conversation has ended.';
+
+  @override
+  String get chatPaused => 'Paused';
+
+  @override
+  String get chatEndedBadge => 'Ended';
+
+  @override
+  String get chatReconnecting => 'Reconnecting…';
+
+  @override
+  String get chatEmptyThread => 'No messages yet. Say hello!';
+
+  @override
+  String get error_CONVERSATION_NOT_FOUND => 'Conversation not found.';
+
+  @override
+  String get error_CONVERSATION_ENDED => 'This conversation has ended.';
+
+  @override
+  String get error_MESSAGE_NOT_FOUND => 'Message not found.';
+
+  @override
+  String get messagesTitle => 'Messages';
+
+  @override
+  String get messagesEmptyCoach => 'No conversations yet.';
+
+  @override
+  String get messagesYouPrefix => 'You: ';
+
+  @override
+  String get messagesSelectHint => 'Select a conversation';
+
+  @override
+  String get clientMessageButton => 'Message';
+
+  @override
+  String messagesUnreadBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '$count unread message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messagesPastLink => 'Past conversations';
+
+  @override
+  String messagesEndedOn(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get messagesEmptyClient => 'You don\'t have a coach to message yet.';
 }
