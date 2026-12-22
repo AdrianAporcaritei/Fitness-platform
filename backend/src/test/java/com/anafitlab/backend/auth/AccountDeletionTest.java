@@ -2,6 +2,9 @@ package com.anafitlab.backend.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -33,6 +36,7 @@ import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.RecordingEmailSender;
 import com.anafitlab.backend.support.TestFixtures;
 import com.anafitlab.backend.support.TestSupportConfig;
+import com.jayway.jsonpath.JsonPath;
 
 @RecordApplicationEvents
 class AccountDeletionTest extends IntegrationTestBase {
@@ -201,6 +205,39 @@ class AccountDeletionTest extends IntegrationTestBase {
 		assertThat(auditRow(asActor)).isEqualTo("null|" + coach.getId() + "|null");
 		assertThat(auditRow(asSubject)).isEqualTo(coach.getId() + "|null|null");
 		assertThat(auditRow(unrelated)).isEqualTo(coach.getId() + "|" + coach.getId() + "|10.0.0.1");
+	}
+
+	@Test
+	void staleAccessTokenIs401() throws Exception {
+		AppUser client = client("c@x.test");
+		String bearer = fixtures.bearer(client);
+		deleteMe(client, TestFixtures.PASSWORD).andExpect(status().isNoContent());
+
+		mockMvc.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, bearer))
+			.andExpect(status().isUnauthorized());
+		mockMvc.perform(patch("/api/v1/me").header(HttpHeaders.AUTHORIZATION, bearer)
+				.contentType(MediaType.APPLICATION_JSON).content("{\"firstName\":\"Ana\"}"))
+			.andExpect(status().isUnauthorized());
+		// A list read would answer 200 and empty if the token were still accepted.
+		mockMvc.perform(get("/api/v1/conversations").header(HttpHeaders.AUTHORIZATION, bearer))
+			.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void staleRefreshTokenFails() throws Exception {
+		AppUser client = client("c@x.test");
+		String body = mockMvc
+			.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+					.content("{\"email\":\"c@x.test\",\"password\":\"" + TestFixtures.PASSWORD + "\"}"))
+			.andExpect(status().isOk())
+			.andReturn().getResponse().getContentAsString();
+		String refreshToken = JsonPath.read(body, "$.refreshToken");
+		deleteMe(client, TestFixtures.PASSWORD).andExpect(status().isNoContent());
+
+		mockMvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"refreshToken\":\"" + refreshToken + "\"}"))
+			.andExpect(status().isUnauthorized())
+			.andExpect(jsonPath("$.code").value("INVALID_REFRESH_TOKEN"));
 	}
 
 	private UUID audit(UUID actor, UUID subject) {

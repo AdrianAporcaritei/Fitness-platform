@@ -81,7 +81,7 @@ class StompAuthInterceptor implements ChannelInterceptor {
 			throw reject(message, "Unauthorized");
 		}
 		accessor.setUser(new ChatPrincipal(userId.toString()));
-		expiry.register(accessor.getSessionId(), expiresAt);
+		expiry.register(accessor.getSessionId(), expiresAt, userId);
 	}
 
 	private void subscribe(Message<?> message, StompHeaderAccessor accessor) {

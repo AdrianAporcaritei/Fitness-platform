@@ -9,11 +9,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import com.anafitlab.backend.auth.service.AccountDeleted;
 import com.anafitlab.backend.messaging.dto.ChatEventPayload;
 import com.anafitlab.backend.messaging.dto.MessageResponse;
 
 /**
- * Pushes chat events to the relationship's two users after the transaction commits (nothing on rollback).
+ * Pushes chat events to the users of a relationship after the transaction commits (nothing on rollback).
  * A failed push is logged and swallowed: the data is committed and the REST call must still succeed.
  */
 @Component
@@ -40,6 +41,13 @@ class ChatEvents {
 	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
 	void onMessagesRead(MessagesRead event) {
 		push(event.otherId(), new ChatEventPayload.ReadEvent(event.conversationId(), event.readAt()));
+	}
+
+	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+	void onAccountDeleted(AccountDeleted event) {
+		if (event.coachId() != null) {
+			push(event.coachId(), new ChatEventPayload.ConversationDeletedEvent(event.conversationId()));
+		}
 	}
 
 	private void push(UUID userId, ChatEventPayload payload) {

@@ -28,4 +28,13 @@ public sealed interface ChatEventPayload {
 
 	}
 
+	/** The conversation no longer exists because the client deleted their account; sent to the coach. */
+	record ConversationDeletedEvent(String type, UUID conversationId) implements ChatEventPayload {
+
+		public ConversationDeletedEvent(UUID conversationId) {
+			this("CONVERSATION_DELETED", conversationId);
+		}
+
+	}
+
 }

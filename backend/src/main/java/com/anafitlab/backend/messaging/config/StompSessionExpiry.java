@@ -3,6 +3,7 @@ package com.anafitlab.backend.messaging.config;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
@@ -16,11 +17,16 @@ import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
+import com.anafitlab.backend.auth.service.AccountDeleted;
+
 /**
- * Remembers each STOMP session's access-token expiry and closes sessions past it: an ERROR frame
- * ("Token expired") is sent, after which Spring closes the WebSocket. The app reconnects with a refreshed token.
+ * Remembers each STOMP session's user and access-token expiry, and closes sessions: an ERROR frame is sent, after
+ * which Spring closes the WebSocket. Expired sessions get "Token expired" (the app reconnects with a refreshed token);
+ * the sessions of a deleted account get "Account deleted".
  */
 @Component
 public class StompSessionExpiry {
@@ -29,7 +35,9 @@ public class StompSessionExpiry {
 
 	static final String EXPIRED_MESSAGE = "Token expired";
 
-	private final Map<String, Instant> expiries = new ConcurrentHashMap<>();
+	static final String ACCOUNT_DELETED_MESSAGE = "Account deleted";
+
+	private final Map<String, Session> sessions = new ConcurrentHashMap<>();
 	private final MessageChannel clientOutboundChannel;
 	private final Clock clock;
 
@@ -39,37 +47,54 @@ public class StompSessionExpiry {
 		this.clock = clock;
 	}
 
-	void register(String sessionId, Instant expiresAt) {
-		expiries.put(sessionId, expiresAt);
+	void register(String sessionId, Instant expiresAt, UUID userId) {
+		sessions.put(sessionId, new Session(expiresAt, userId));
 	}
 
 	@EventListener
 	void forget(SessionDisconnectEvent event) {
-		expiries.remove(event.getSessionId());
+		sessions.remove(event.getSessionId());
 	}
 
 	/** Closes every session whose token has expired (expiry at or before now). */
 	@Scheduled(fixedDelay = 30_000)
 	public void closeExpired() {
 		Instant now = clock.instant();
-		expiries.forEach((sessionId, expiresAt) -> {
-			if (!expiresAt.isAfter(now) && expiries.remove(sessionId, expiresAt)) {
-				close(sessionId);
+		sessions.forEach((sessionId, session) -> {
+			if (!session.expiresAt().isAfter(now) && sessions.remove(sessionId, session)) {
+				close(sessionId, EXPIRED_MESSAGE);
 			}
 		});
 	}
 
-	private void close(String sessionId) {
+	/** Closes every open session of the user. */
+	public void closeForUser(UUID userId) {
+		sessions.forEach((sessionId, session) -> {
+			if (session.userId().equals(userId) && sessions.remove(sessionId, session)) {
+				close(sessionId, ACCOUNT_DELETED_MESSAGE);
+			}
+		});
+	}
+
+	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+	void onAccountDeleted(AccountDeleted event) {
+		closeForUser(event.userId());
+	}
+
+	private void close(String sessionId, String message) {
 		StompHeaderAccessor error = StompHeaderAccessor.create(StompCommand.ERROR);
 		error.setSessionId(sessionId);
-		error.setMessage(EXPIRED_MESSAGE);
+		error.setMessage(message);
 		error.setLeaveMutable(true);
 		try {
 			clientOutboundChannel.send(MessageBuilder.createMessage(new byte[0], error.getMessageHeaders()));
 		}
 		catch (RuntimeException ex) {
-			log.warn("Could not close expired STOMP session {}", sessionId, ex);
+			log.warn("Could not close STOMP session {}", sessionId, ex);
 		}
+	}
+
+	private record Session(Instant expiresAt, UUID userId) {
 	}
 
 }

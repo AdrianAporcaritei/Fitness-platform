@@ -24,6 +24,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.messaging.converter.CompositeMessageConverter;
 import org.springframework.messaging.converter.JacksonJsonMessageConverter;
@@ -360,6 +361,50 @@ class ChatSocketTest extends IntegrationTestBase {
 
 		assertThat(expectErrorAndClosed(c).getFirst("message")).isEqualTo("Token expired");
 		assertThat(c.session.isConnected()).isFalse();
+	}
+
+	// --- account deletion ---
+
+	private int deleteAccount(String authorization) {
+		return rest.method(HttpMethod.DELETE)
+			.uri("/me")
+			.header(HttpHeaders.AUTHORIZATION, authorization)
+			.contentType(MediaType.APPLICATION_JSON)
+			.body("{\"password\":\"" + TestFixtures.PASSWORD + "\"}")
+			.exchange((request, response) -> response.getStatusCode().value());
+	}
+
+	@Test
+	void deletingClientClosesTheirSessionAndNotifiesCoach() throws Exception {
+		AppUser coach = user(Role.COACH, "coach@example.com");
+		AppUser client = user(Role.CLIENT, "client@example.com");
+		CoachClient link = fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		Client coachSocket = subscribed(coach);
+		Client clientSocket = subscribed(client);
+		String token = fixtures.bearer(client);
+
+		assertThat(deleteAccount(token)).isEqualTo(204);
+
+		assertThat(expectErrorAndClosed(clientSocket).getFirst("message")).isEqualTo("Account deleted");
+		assertThat(coachSocket.events.poll(WAIT_SECONDS, TimeUnit.SECONDS))
+			.containsEntry("type", "CONVERSATION_DELETED")
+			.containsEntry("conversationId", link.getId().toString());
+		assertThat(coachSocket.session.isConnected()).isTrue();
+		assertThat(coachSocket.errors).isEmpty();
+		expectRejectedConnect(token);
+	}
+
+	@Test
+	void noCoachNoEvent() throws Exception {
+		AppUser coach = user(Role.COACH, "coach@example.com");
+		AppUser client = user(Role.CLIENT, "client@example.com");
+		fixtures.link(coach, client, RelationshipStatus.ENDED);
+		Client coachSocket = subscribed(coach);
+
+		assertThat(deleteAccount(fixtures.bearer(client))).isEqualTo(204);
+
+		assertThat(coachSocket.events.poll(QUIET_MILLIS, TimeUnit.MILLISECONDS)).isNull();
+		assertThat(coachSocket.errors).isEmpty();
 	}
 
 	/** Records session-level ERROR frames, the transport closing, and chat events (probes kept apart). */

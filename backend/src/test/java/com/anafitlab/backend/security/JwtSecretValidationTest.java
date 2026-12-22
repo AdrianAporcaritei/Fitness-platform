@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
+import com.anafitlab.backend.common.security.DeletedUsers;
 import com.anafitlab.backend.common.security.JwtConfig;
 import com.anafitlab.backend.common.security.JwtProperties;
 
@@ -50,7 +51,7 @@ class JwtSecretValidationTest {
 
 	@Configuration(proxyBeanMethods = false)
 	@EnableConfigurationProperties(JwtProperties.class)
-	@Import(JwtConfig.class)
+	@Import({JwtConfig.class, DeletedUsers.class})
 	static class TestConfig {
 
 		@Bean
