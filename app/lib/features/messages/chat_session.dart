@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../core/routing/router.dart';
 import 'chat_socket.dart';
 import 'messages_repository.dart';
 
@@ -101,6 +102,20 @@ class ChatSession {
           return;
         }
         _ref.read(threadProvider(conversationId).notifier).onRead(readAt);
+      case ChatConversationDeletedEvent(:final conversationId):
+        _refreshList();
+        _ref.invalidate(threadProvider(conversationId));
+        _leave(conversationId);
+    }
+  }
+
+  /// Back to the list if [conversationId] is the one on screen.
+  void _leave(String conversationId) {
+    final router = _ref.read(routerProvider);
+    final location = router.routerDelegate.currentConfiguration.uri.toString();
+    if (location == Routes.coachMessage(conversationId) ||
+        location == Routes.coachMessagesSelected(conversationId)) {
+      router.go(Routes.coachMessages);
     }
   }
 

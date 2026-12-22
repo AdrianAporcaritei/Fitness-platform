@@ -30,6 +30,12 @@ final class ChatReadEvent extends ChatEvent {
   final DateTime readAt;
 }
 
+/// The client of [conversationId] deleted their account: the conversation is
+/// gone (only the coach gets this).
+final class ChatConversationDeletedEvent extends ChatEvent {
+  const ChatConversationDeletedEvent(super.conversationId);
+}
+
 /// The receive-only chat connection. Everything still works without it
 /// (REST); it only makes new messages and read receipts appear live.
 abstract interface class ChatSocket {
@@ -73,6 +79,8 @@ ChatEvent? parseChatEvent(String? body) {
           conversationId,
           DateTime.parse(json['readAt'] as String),
         );
+      case 'CONVERSATION_DELETED':
+        return ChatConversationDeletedEvent(conversationId);
     }
   } catch (_) {
     // Malformed frame: ignore it, the next reload catches up.

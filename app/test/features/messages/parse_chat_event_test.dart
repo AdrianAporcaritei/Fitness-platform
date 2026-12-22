@@ -38,6 +38,14 @@ void main() {
     expect(event.readAt, DateTime.utc(2026, 1, 15, 10, 1, 0, 654, 321));
   });
 
+  test('conversationDeleted', () {
+    final event = parseChatEvent(
+      '{"type":"CONVERSATION_DELETED","conversationId":"c1"}',
+    );
+    expect(event, isA<ChatConversationDeletedEvent>());
+    expect(event!.conversationId, 'c1');
+  });
+
   test('unknownTypeIgnored', () {
     expect(
       parseChatEvent('{"type":"PROBE","conversationId":"$_conv"}'),

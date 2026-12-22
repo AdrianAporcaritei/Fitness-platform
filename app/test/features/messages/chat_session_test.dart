@@ -1,5 +1,6 @@
 import 'package:ana_fit_lab/core/api/generated/export.dart';
 import 'package:ana_fit_lab/core/auth/auth_controller.dart';
+import 'package:ana_fit_lab/core/routing/router.dart';
 import 'package:ana_fit_lab/features/messages/chat_session.dart';
 import 'package:ana_fit_lab/features/messages/chat_socket.dart';
 import 'package:ana_fit_lab/features/messages/messages_repository.dart';
@@ -14,6 +15,8 @@ import '../../support/app_container.dart';
 import '../../support/fake_api.dart';
 import '../../support/fake_chat_socket.dart';
 import '../../support/fixtures.dart';
+import '../../support/test_app.dart';
+import '../coach/coach_test_support.dart';
 
 const _messages = '/conversations/conv1/messages';
 const _read = '/conversations/conv1/read';
@@ -230,6 +233,71 @@ void main() {
     expect(api.count('GET', '/conversations/unread-count'), 3);
     expect(api.count('GET', _messages), 3);
   });
+
+  test('deletedConversationRefreshesListAndBadge', () async {
+    await signIn('COACH');
+    container.listen(conversationsProvider, (_, _) {});
+    await container.read(conversationsProvider.future);
+    container.listen(unreadMessageCountProvider, (_, _) {});
+    await container.read(unreadMessageCountProvider.future);
+
+    socket.emit(const ChatConversationDeletedEvent('conv1'));
+    await pumpEventQueue();
+
+    expect(api.count('GET', '/conversations'), 2);
+    expect(api.count('GET', '/conversations/unread-count'), 2);
+  });
+
+  /// The coach app opened at [location], then `conv1` deleted by its client:
+  /// returns where the coach ends up.
+  Future<String> locationAfterDeletion(
+    WidgetTester t,
+    String location, {
+    Size? size,
+  }) async {
+    final socket = FakeChatSocket();
+    await pumpCoach(
+      t,
+      location: location,
+      size: size,
+      chatSocket: socket,
+      setup: (api) {
+        api.on('GET', '/conversations', (_) => FakeResponse.json(200, []));
+        api.on(
+          'GET',
+          '/conversations/unread-count',
+          (_) => FakeResponse.json(200, {'count': 0}),
+        );
+      },
+    );
+    expect(currentLocation(t), location);
+
+    socket.emit(const ChatConversationDeletedEvent('conv1'));
+    await t.pumpAndSettle();
+    return currentLocation(t);
+  }
+
+  for (final (name, size, location) in [
+    ('Narrow', const Size(390, 800), Routes.coachMessage('conv1')),
+    ('Wide', null, Routes.coachMessagesSelected('conv1')),
+  ]) {
+    testWidgets('deletedOpenConversationNavigatesToList$name', (t) async {
+      expect(
+        await locationAfterDeletion(t, location, size: size),
+        Routes.coachMessages,
+      );
+    });
+  }
+
+  for (final (name, size, location) in [
+    ('Narrow', const Size(390, 800), Routes.coachMessage('conv2')),
+    ('Wide', null, Routes.coachMessagesSelected('conv2')),
+    ('OtherPage', null, Routes.coachDashboard),
+  ]) {
+    testWidgets('deletedConversationNotOpenStays$name', (t) async {
+      expect(await locationAfterDeletion(t, location, size: size), location);
+    });
+  }
 
   test('unreadCountResetsOnUserSwitch', () async {
     var count = 3;
