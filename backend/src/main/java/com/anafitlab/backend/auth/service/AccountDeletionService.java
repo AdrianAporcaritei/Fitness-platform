@@ -65,6 +65,7 @@ public class AccountDeletionService {
 		entityManager.detach(user);
 		queries.deleteInvitesUsedBy(deleted.userId());
 		queries.clearAuditIps(deleted.userId());
+		queries.clearAuditEntityIds(deleted.userId());
 		queries.deleteUser(deleted.userId());
 		events.publishEvent(deleted);
 	}

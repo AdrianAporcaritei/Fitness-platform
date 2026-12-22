@@ -191,8 +191,13 @@ class AccountDeletionTest extends IntegrationTestBase {
 		UUID asSubject = audit(coach.getId(), client.getId());
 		UUID unrelated = audit(coach.getId(), coach.getId());
 
+		jdbc.update("UPDATE audit_log SET entity_id = ? WHERE id = ?", client.getId(), asSubject);
+		jdbc.update("UPDATE audit_log SET entity_id = ? WHERE id = ?", coach.getId(), unrelated);
+
 		deleteMe(client, TestFixtures.PASSWORD).andExpect(status().isNoContent());
 
+		assertThat(entityId(asSubject)).isNull();
+		assertThat(entityId(unrelated)).isEqualTo(coach.getId());
 		assertThat(auditRow(asActor)).isEqualTo("null|" + coach.getId() + "|null");
 		assertThat(auditRow(asSubject)).isEqualTo(coach.getId() + "|null|null");
 		assertThat(auditRow(unrelated)).isEqualTo(coach.getId() + "|" + coach.getId() + "|10.0.0.1");
@@ -204,6 +209,10 @@ class AccountDeletionTest extends IntegrationTestBase {
 				INSERT INTO audit_log (id, actor_user_id, action, entity_type, subject_user_id, ip_address, occurred_at)
 				VALUES (?, ?, 'UPDATE', 'app_user', ?, '10.0.0.1', now())""", id, actor, subject);
 		return id;
+	}
+
+	private UUID entityId(UUID auditId) {
+		return jdbc.queryForObject("SELECT entity_id FROM audit_log WHERE id = ?", UUID.class, auditId);
 	}
 
 	/** actor|subject|ip */

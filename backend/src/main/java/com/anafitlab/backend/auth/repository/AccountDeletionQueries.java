@@ -29,6 +29,11 @@ public class AccountDeletionQueries {
 				userId);
 	}
 
+	/** entity_id has no foreign key, so no cascade removes the user's id from it. */
+	public void clearAuditEntityIds(UUID userId) {
+		jdbc.update("UPDATE audit_log SET entity_id = NULL WHERE entity_id = ?", userId);
+	}
+
 	public void deleteUser(UUID userId) {
 		jdbc.update("DELETE FROM app_user WHERE id = ?", userId);
 	}
