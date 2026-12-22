@@ -9,8 +9,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +38,7 @@ import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.common.mail.OutgoingEmail;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.RecordingEmailSender;
+import com.anafitlab.backend.support.RowLockRace;
 import com.anafitlab.backend.support.TestFixtures;
 import com.anafitlab.backend.support.TestSupportConfig;
 import com.jayway.jsonpath.JsonPath;
@@ -58,6 +63,9 @@ class AccountDeletionTest extends IntegrationTestBase {
 
 	@Autowired
 	ApplicationEvents events;
+
+	@Autowired
+	DataSource dataSource;
 
 	private ResultActions deleteMe(AppUser user, String password) throws Exception {
 		return mockMvc.perform(delete("/api/v1/me").header(HttpHeaders.AUTHORIZATION, fixtures.bearer(user))
@@ -238,6 +246,48 @@ class AccountDeletionTest extends IntegrationTestBase {
 				.content("{\"refreshToken\":\"" + refreshToken + "\"}"))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("INVALID_REFRESH_TOKEN"));
+	}
+
+	@Test
+	void concurrentDeletionsDeleteOnceAndSendOneEmail() throws Exception {
+		AppUser client = client("c@x.test");
+		List<Integer> statuses = new CopyOnWriteArrayList<>();
+		Runnable deletion = () -> statuses.add(statusOfDelete(client));
+
+		List<Throwable> outcomes = RowLockRace.runAll(dataSource, "SELECT id FROM app_user WHERE id = ? FOR UPDATE",
+				client.getId(), deletion, deletion);
+
+		assertThat(outcomes).containsOnlyNulls();
+		assertThat(statuses).containsExactlyInAnyOrder(204, 401);
+		assertThat(emails.sent()).filteredOn(email -> email.to().equals("c@x.test")).hasSize(1);
+	}
+
+	/**
+	 * A login committing while the deletion runs holds the key-share lock of its audit row's foreign key. The
+	 * deletion must wait for it before clearing the audit trail, or that row keeps the client's IP and id.
+	 */
+	@Test
+	void auditRowCommittedDuringDeletionIsAnonymised() throws Exception {
+		AppUser client = client("c@x.test");
+
+		Throwable failure = RowLockRace.run(dataSource, "SELECT id FROM app_user WHERE id = ? FOR KEY SHARE", """
+				INSERT INTO audit_log (id, actor_user_id, action, entity_type, entity_id, ip_address, occurred_at)
+				SELECT gen_random_uuid(), id, 'UPDATE', 'app_user', id, '10.0.0.1', now()
+				FROM app_user WHERE id = ?""", client.getId(), () -> statusOfDelete(client));
+
+		assertThat(failure).isNull();
+		assertThat(exists(client)).isFalse();
+		assertThat(count("SELECT count(*) FROM audit_log WHERE ip_address IS NOT NULL OR entity_id = ?",
+				client.getId())).isZero();
+	}
+
+	private int statusOfDelete(AppUser user) {
+		try {
+			return deleteMe(user, TestFixtures.PASSWORD).andReturn().getResponse().getStatus();
+		}
+		catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	private UUID audit(UUID actor, UUID subject) {

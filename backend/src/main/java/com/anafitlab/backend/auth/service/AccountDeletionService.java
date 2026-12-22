@@ -49,6 +49,8 @@ public class AccountDeletionService {
 
 	@Transactional
 	public void deleteClient(CurrentUser current, DeleteAccountRequest request) {
+		// Lock before reading, so a deletion that waited here finds the user gone and answers 401.
+		queries.lockUser(current.id());
 		AppUser user = accounts.require(current);
 		if (user.getRole() != Role.CLIENT) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DELETION_NOT_ALLOWED");
