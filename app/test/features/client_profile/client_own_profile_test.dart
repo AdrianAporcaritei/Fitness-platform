@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:ana_fit_lab/core/widgets/form_error_banner.dart';
+import 'package:ana_fit_lab/features/client_profile/delete_account_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -97,6 +98,18 @@ void main() {
       find.descendant(of: dialog, matching: find.text('BMR formula')),
       findsNothing,
     );
+  });
+
+  testWidgets('the profile offers to delete the account', (t) async {
+    await _openOwn(t, goals: []);
+    t.view.physicalSize = const Size(1280, 3000);
+    await t.pumpAndSettle();
+
+    await t.tap(find.widgetWithText(OutlinedButton, 'Delete account'));
+    await t.pumpAndSettle();
+
+    expect(find.byType(DeleteAccountDialog), findsOneWidget);
+    expect(find.text("This can't be undone."), findsOneWidget);
   });
 
   testWidgets('wording speaks to the client', (t) async {

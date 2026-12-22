@@ -204,6 +204,11 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  /// Signs out after `DELETE /me`. No `/auth/logout`: the server already
+  /// dropped the account and its tokens.
+  Future<void> endAfterAccountDeletion() =>
+      _endLocally(SignedOutReason.accountDeleted);
+
   Future<void> _endLocally(SignedOutReason? reason) async {
     _session = null;
     await _store.clear();

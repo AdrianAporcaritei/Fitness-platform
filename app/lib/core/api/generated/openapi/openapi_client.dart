@@ -35,6 +35,7 @@ import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
 import '../models/conversation.dart';
 import '../models/create_weekly_review_request.dart';
+import '../models/delete_account_request.dart';
 import '../models/diary_day.dart';
 import '../models/diary_entry_patch_request.dart';
 import '../models/diary_entry_request.dart';
@@ -133,6 +134,14 @@ abstract class OpenapiClient {
   @PATCH('/me')
   Future<UserResponse> updateMe({
     @Body() required UpdateMeRequest body,
+  });
+
+  /// Delete the authenticated client's account.
+  ///
+  /// Permanently deletes the client's account and all their data (domain model §8.2). The access token stops working at once.
+  @DELETE('/me')
+  Future<void> deleteMe({
+    @Body() required DeleteAccountRequest body,
   });
 
   /// Change the password of the authenticated user.

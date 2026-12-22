@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
 import 'package:ana_fit_lab/core/auth/auth_controller.dart';
+import 'package:ana_fit_lab/core/widgets/notice_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -164,6 +165,21 @@ void main() {
         .logout(reason: SignedOutReason.suspended);
     await t.pumpAndSettle();
     expect(find.text('Your account is suspended.'), findsOneWidget);
+  });
+
+  testWidgets('shows the account deleted notice', (t) async {
+    await pumpApp(t, initialLocation: '/login');
+    await appContainer(t)
+        .read(authControllerProvider.notifier)
+        .endAfterAccountDeletion();
+    await t.pumpAndSettle();
+    expect(
+      find.widgetWithText(
+        NoticeBanner,
+        'Your account and all your data were deleted.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('button shows a spinner while the request is pending', (t) async {

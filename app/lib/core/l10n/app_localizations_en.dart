@@ -3127,4 +3127,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messagesEmptyClient => 'You don\'t have a coach to message yet.';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountIntro =>
+      'Permanently delete your account and all your data.';
+
+  @override
+  String get deleteAccountListIntro => 'This deletes:';
+
+  @override
+  String get deleteAccountListItems =>
+      'your profile and health notes\nmeasurements\nworkouts and plans\nmeal plans and food diary\nreviews from your coach\nyour chat with your coach, which also disappears for them';
+
+  @override
+  String get deleteAccountIrreversible => 'This can\'t be undone.';
+
+  @override
+  String get deleteAccountConfirmCheckbox =>
+      'I understand this can\'t be undone';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Your password';
+
+  @override
+  String get deleteAccountConfirmButton => 'Delete permanently';
+
+  @override
+  String get accountDeletedNotice =>
+      'Your account and all your data were deleted.';
+
+  @override
+  String get error_INVALID_CURRENT_PASSWORD =>
+      'The current password is incorrect.';
+
+  @override
+  String get error_ACCOUNT_DELETION_NOT_ALLOWED =>
+      'Only client accounts can be deleted for now.';
 }

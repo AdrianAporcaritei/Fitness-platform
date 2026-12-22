@@ -4,7 +4,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/generated/export.dart';
 import '../../core/errors/api_error.dart';
 
-/// A client's profile, health notes and goals. Failures are thrown as
+/// A client's profile, health notes, goals and account deletion. Failures are thrown as
 /// [ApiError].
 class ClientProfileRepository {
   ClientProfileRepository(this._api);
@@ -83,6 +83,11 @@ class ClientProfileRepository {
           body: CloseGoalRequest(status: status),
         ),
       );
+
+  /// Permanently deletes the signed-in client's account and all their data.
+  Future<void> deleteAccount(String password) => apiCall(
+    () => _api.openapi.deleteMe(body: DeleteAccountRequest(password: password)),
+  );
 }
 
 final clientProfileRepositoryProvider = Provider<ClientProfileRepository>(

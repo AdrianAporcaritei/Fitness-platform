@@ -10,6 +10,7 @@ export 'models/logout_request.dart';
 export 'models/verify_email_request.dart';
 export 'models/password_reset_request.dart';
 export 'models/password_reset_confirm_request.dart';
+export 'models/delete_account_request.dart';
 export 'models/change_password_request.dart';
 export 'models/add_client_request.dart';
 export 'models/invitation_link_response.dart';

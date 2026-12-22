@@ -1,6 +1,6 @@
 import '../api/generated/export.dart';
 
-enum SignedOutReason { sessionEnded, suspended }
+enum SignedOutReason { sessionEnded, suspended, accountDeleted }
 
 /// What the router listens to. Value equality, so re-applying the same user
 /// (e.g. after a token refresh) does not notify listeners.

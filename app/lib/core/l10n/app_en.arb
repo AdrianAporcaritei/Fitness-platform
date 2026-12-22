@@ -1174,5 +1174,16 @@
   "messagesPastLink": "Past conversations",
   "messagesEndedOn": "Ended {date}",
   "@messagesEndedOn": {"placeholders": {"date": {"type": "String"}}},
-  "messagesEmptyClient": "You don't have a coach to message yet."
+  "messagesEmptyClient": "You don't have a coach to message yet.",
+  "deleteAccountTitle": "Delete account",
+  "deleteAccountIntro": "Permanently delete your account and all your data.",
+  "deleteAccountListIntro": "This deletes:",
+  "deleteAccountListItems": "your profile and health notes\nmeasurements\nworkouts and plans\nmeal plans and food diary\nreviews from your coach\nyour chat with your coach, which also disappears for them",
+  "deleteAccountIrreversible": "This can't be undone.",
+  "deleteAccountConfirmCheckbox": "I understand this can't be undone",
+  "deleteAccountPasswordLabel": "Your password",
+  "deleteAccountConfirmButton": "Delete permanently",
+  "accountDeletedNotice": "Your account and all your data were deleted.",
+  "error_INVALID_CURRENT_PASSWORD": "The current password is incorrect.",
+  "error_ACCOUNT_DELETION_NOT_ALLOWED": "Only client accounts can be deleted for now."
 }

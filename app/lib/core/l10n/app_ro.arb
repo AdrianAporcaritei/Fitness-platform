@@ -1080,5 +1080,16 @@
   "messagesUnreadBadge": "{count, plural, =1{{count} mesaj necitit} few{{count} mesaje necitite} other{{count} de mesaje necitite}}",
   "messagesPastLink": "Conversații anterioare",
   "messagesEndedOn": "Încheiată pe {date}",
-  "messagesEmptyClient": "Nu ai încă un coach căruia să-i scrii."
+  "messagesEmptyClient": "Nu ai încă un coach căruia să-i scrii.",
+  "deleteAccountTitle": "Șterge contul",
+  "deleteAccountIntro": "Șterge definitiv contul și toate datele tale.",
+  "deleteAccountListIntro": "Se șterg:",
+  "deleteAccountListItems": "profilul și notele de sănătate\nmăsurătorile\nantrenamentele și planurile\nplanurile alimentare și jurnalul\nreview-urile de la coach\nconversația cu coach-ul, care dispare și pentru el",
+  "deleteAccountIrreversible": "Acțiunea nu poate fi anulată.",
+  "deleteAccountConfirmCheckbox": "Înțeleg că acțiunea nu poate fi anulată",
+  "deleteAccountPasswordLabel": "Parola ta",
+  "deleteAccountConfirmButton": "Șterge definitiv",
+  "accountDeletedNotice": "Contul și toate datele tale au fost șterse.",
+  "error_INVALID_CURRENT_PASSWORD": "Parola curentă este incorectă.",
+  "error_ACCOUNT_DELETION_NOT_ALLOWED": "Deocamdată se pot șterge doar conturile de client."
 }

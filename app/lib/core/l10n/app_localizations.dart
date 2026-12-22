@@ -5635,6 +5635,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You don\'t have a coach to message yet.'**
   String get messagesEmptyClient;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your account and all your data.'**
+  String get deleteAccountIntro;
+
+  /// No description provided for @deleteAccountListIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes:'**
+  String get deleteAccountListIntro;
+
+  /// No description provided for @deleteAccountListItems.
+  ///
+  /// In en, this message translates to:
+  /// **'your profile and health notes\nmeasurements\nworkouts and plans\nmeal plans and food diary\nreviews from your coach\nyour chat with your coach, which also disappears for them'**
+  String get deleteAccountListItems;
+
+  /// No description provided for @deleteAccountIrreversible.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get deleteAccountIrreversible;
+
+  /// No description provided for @deleteAccountConfirmCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand this can\'t be undone'**
+  String get deleteAccountConfirmCheckbox;
+
+  /// No description provided for @deleteAccountPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get deleteAccountPasswordLabel;
+
+  /// No description provided for @deleteAccountConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deleteAccountConfirmButton;
+
+  /// No description provided for @accountDeletedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and all your data were deleted.'**
+  String get accountDeletedNotice;
+
+  /// No description provided for @error_INVALID_CURRENT_PASSWORD.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is incorrect.'**
+  String get error_INVALID_CURRENT_PASSWORD;
+
+  /// No description provided for @error_ACCOUNT_DELETION_NOT_ALLOWED.
+  ///
+  /// In en, this message translates to:
+  /// **'Only client accounts can be deleted for now.'**
+  String get error_ACCOUNT_DELETION_NOT_ALLOWED;
 }
 
 class _AppLocalizationsDelegate

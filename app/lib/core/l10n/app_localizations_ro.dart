@@ -3177,4 +3177,42 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get messagesEmptyClient => 'Nu ai încă un coach căruia să-i scrii.';
+
+  @override
+  String get deleteAccountTitle => 'Șterge contul';
+
+  @override
+  String get deleteAccountIntro =>
+      'Șterge definitiv contul și toate datele tale.';
+
+  @override
+  String get deleteAccountListIntro => 'Se șterg:';
+
+  @override
+  String get deleteAccountListItems =>
+      'profilul și notele de sănătate\nmăsurătorile\nantrenamentele și planurile\nplanurile alimentare și jurnalul\nreview-urile de la coach\nconversația cu coach-ul, care dispare și pentru el';
+
+  @override
+  String get deleteAccountIrreversible => 'Acțiunea nu poate fi anulată.';
+
+  @override
+  String get deleteAccountConfirmCheckbox =>
+      'Înțeleg că acțiunea nu poate fi anulată';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Parola ta';
+
+  @override
+  String get deleteAccountConfirmButton => 'Șterge definitiv';
+
+  @override
+  String get accountDeletedNotice =>
+      'Contul și toate datele tale au fost șterse.';
+
+  @override
+  String get error_INVALID_CURRENT_PASSWORD => 'Parola curentă este incorectă.';
+
+  @override
+  String get error_ACCOUNT_DELETION_NOT_ALLOWED =>
+      'Deocamdată se pot șterge doar conturile de client.';
 }

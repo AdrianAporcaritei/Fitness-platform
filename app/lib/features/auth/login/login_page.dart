@@ -87,6 +87,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 NoticeBanner(l.sessionEndedNotice),
                 const SizedBox(height: 16),
               ],
+              if (reason == SignedOutReason.accountDeleted) ...[
+                NoticeBanner(l.accountDeletedNotice),
+                const SizedBox(height: 16),
+              ],
               if (reason == SignedOutReason.suspended) ...[
                 FormErrorBanner(l.accountSuspendedNotice),
                 const SizedBox(height: 16),

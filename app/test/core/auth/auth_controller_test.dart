@@ -265,6 +265,26 @@ void main() {
     expect(c.read(authControllerProvider), isA<SignedIn>());
   });
 
+  group('endAfterAccountDeletion', () {
+    test('signs out locally without calling logout', () async {
+      final api = FakeApi();
+      final store = MemoryTokenStore();
+      final c = await makeContainer(api: api, store: store);
+      await _auth(c).applySession(_token());
+
+      await _auth(c).endAfterAccountDeletion();
+
+      expect(
+        c.read(authControllerProvider),
+        const SignedOut(reason: SignedOutReason.accountDeleted),
+      );
+      expect(_auth(c).session, isNull);
+      expect(await store.read(), isNull);
+      expect(api.count('POST', '/auth/logout'), 0);
+      expect(api.requests, isEmpty);
+    });
+  });
+
   group('logout', () {
     test('posts the refresh token, clears store and session', () async {
       Object? sent;
