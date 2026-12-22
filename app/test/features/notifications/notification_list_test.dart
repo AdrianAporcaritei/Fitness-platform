@@ -1,4 +1,7 @@
-import 'package:ana_fit_lab/core/api/generated/export.dart';
+import 'dart:async';
+
+import 'package:ana_fit_lab/core/api/generated/export.dart'
+    hide UnreadNotificationCount;
 import 'package:ana_fit_lab/core/auth/auth_controller.dart';
 import 'package:ana_fit_lab/features/notifications/notifications_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +17,7 @@ void main() {
   late FakeApi api;
   late ProviderContainer container;
   late List<Map<String, Object?>> server;
+  late ProviderSubscription<Object?> listSubscription;
 
   setUp(() async {
     api = FakeApi();
@@ -39,7 +43,7 @@ void main() {
             ),
           ),
         );
-    container.listen(notificationListProvider, (_, _) {});
+    listSubscription = container.listen(notificationListProvider, (_, _) {});
     await container.read(notificationListProvider.future);
   });
 
@@ -110,5 +114,62 @@ void main() {
     expect(api.count('POST', '/notifications/read-all'), 1);
     expect(list().items, hasLength(25));
     expect(list().items.every((n) => n.readAt == testNow), isTrue);
+  });
+
+  group('badge without a socket push', () {
+    late int unread;
+
+    setUp(() async {
+      unread = 3;
+      api.on(
+        'GET',
+        '/notifications/unread-count',
+        (_) => FakeResponse.json(200, {'count': unread}),
+      );
+      container.listen(unreadNotificationCountProvider, (_, _) {});
+      expect(await container.read(unreadNotificationCountProvider.future), 3);
+    });
+
+    /// Answers [path] with 204 after the server's count became [after].
+    void onRead(String path, int after) => api.on('POST', path, (_) {
+      unread = after;
+      return FakeResponse.empty(204);
+    });
+
+    test('markRead re-reads the unread count', () async {
+      onRead('/notifications/n1/read', 2);
+
+      await controller().markRead('n1');
+
+      expect(await container.read(unreadNotificationCountProvider.future), 2);
+    });
+
+    test('markAllRead re-reads the unread count', () async {
+      onRead('/notifications/read-all', 0);
+
+      await controller().markAllRead();
+
+      expect(await container.read(unreadNotificationCountProvider.future), 0);
+    });
+
+    // A tap marks the row read and leaves the page at once.
+    test('the count is re-read when the list is left mid-request', () async {
+      final response = Completer<FakeResponse>();
+      api.on('POST', '/notifications/n1/read', (_) => response.future);
+      // Only the page's own subscription keeps the list alive.
+      listSubscription.close();
+      final page = container.listen(notificationListProvider, (_, _) {});
+      final request = container
+          .read(notificationListProvider.notifier)
+          .markRead('n1');
+      page.close();
+      await pumpEventQueue();
+
+      unread = 2;
+      response.complete(FakeResponse.empty(204));
+      await request;
+
+      expect(await container.read(unreadNotificationCountProvider.future), 2);
+    });
   });
 }

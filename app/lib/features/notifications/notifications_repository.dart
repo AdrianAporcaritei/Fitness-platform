@@ -150,22 +150,32 @@ class NotificationList extends AsyncNotifier<NotificationListState> {
     );
   }
 
-  Future<void> markRead(String id) async {
-    await _repo.markRead(id);
-    _setRead({id});
-  }
+  Future<void> markRead(String id) => _read({id}, () => _repo.markRead(id));
 
-  Future<void> markAllRead() async {
+  Future<void> markAllRead() {
     // Rows arriving during the request may not be covered by it.
     final ids = {
       for (final n in state.value?.items ?? const <AppNotification>[]) n.id,
     };
-    await _repo.markAllRead();
-    _setRead(ids);
+    return _read(ids, _repo.markAllRead);
+  }
+
+  /// Sends a read request, then marks [ids] read and re-reads the badge (the
+  /// socket may be down, so no push can be counted on).
+  Future<void> _read(Set<String> ids, Future<void> Function() request) async {
+    // A tap leaves the page at once: stay alive until the badge is refreshed.
+    final link = ref.keepAlive();
+    try {
+      await request();
+      if (!ref.mounted) return;
+      ref.invalidate(unreadNotificationCountProvider);
+      _setRead(ids);
+    } finally {
+      link.close();
+    }
   }
 
   void _setRead(Set<String> ids) {
-    if (!ref.mounted) return;
     final current = state.value;
     if (state.isLoading || current == null) return;
     final now = ref.read(nowProvider)().toUtc();
