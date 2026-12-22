@@ -117,83 +117,87 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final banner = _server.banner;
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l.deleteAccountTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              if (banner != null) ...[
-                FormErrorBanner(banner),
+    return PopScope(
+      // Browser back or Escape must not hide a deletion that is still running.
+      canPop: !_submitting,
+      child: Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l.deleteAccountTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 16),
-              ],
-              Text(l.deleteAccountListIntro),
-              const SizedBox(height: 8),
-              for (final item in l.deleteAccountListItems.split('\n'))
-                Text('• $item'),
-              const SizedBox(height: 8),
-              Text(
-                l.deleteAccountIrreversible,
-                style: const TextStyle(color: AppTokens.errorText),
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                label: l.deleteAccountPasswordLabel,
-                controller: _password,
-                obscure: true,
-                autofillHints: const [AutofillHints.password],
-                errorText: _wrongPassword ?? _server.field(l, 'password'),
-                onChanged: (_) => setState(_clearErrors),
-                onSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 8),
-              CheckboxListTile(
-                value: _understood,
-                onChanged: _submitting
-                    ? null
-                    : (v) => setState(() => _understood = v ?? false),
-                title: Text(l.deleteAccountConfirmCheckbox),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-              ),
-              const SizedBox(height: 16),
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                overflowAlignment: OverflowBarAlignment.end,
-                spacing: 8,
-                overflowSpacing: 8,
-                children: [
-                  TextButton(
-                    onPressed: _submitting
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppTokens.textMuted,
-                    ),
-                    child: Text(l.cancel),
-                  ),
-                  FilledButton(
-                    onPressed: _canSubmit ? _submit : null,
-                    style: _dangerStyle(),
-                    child: _submitting
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l.deleteAccountConfirmButton),
-                  ),
+                if (banner != null) ...[
+                  FormErrorBanner(banner),
+                  const SizedBox(height: 16),
                 ],
-              ),
-            ],
+                Text(l.deleteAccountListIntro),
+                const SizedBox(height: 8),
+                for (final item in l.deleteAccountListItems.split('\n'))
+                  Text('• $item'),
+                const SizedBox(height: 8),
+                Text(
+                  l.deleteAccountIrreversible,
+                  style: const TextStyle(color: AppTokens.errorText),
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  label: l.deleteAccountPasswordLabel,
+                  controller: _password,
+                  obscure: true,
+                  autofillHints: const [AutofillHints.password],
+                  errorText: _wrongPassword ?? _server.field(l, 'password'),
+                  onChanged: (_) => setState(_clearErrors),
+                  onSubmitted: (_) => _submit(),
+                ),
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  value: _understood,
+                  onChanged: _submitting
+                      ? null
+                      : (v) => setState(() => _understood = v ?? false),
+                  title: Text(l.deleteAccountConfirmCheckbox),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                const SizedBox(height: 16),
+                OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  spacing: 8,
+                  overflowSpacing: 8,
+                  children: [
+                    TextButton(
+                      onPressed: _submitting
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppTokens.textMuted,
+                      ),
+                      child: Text(l.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: _canSubmit ? _submit : null,
+                      style: _dangerStyle(),
+                      child: _submitting
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l.deleteAccountConfirmButton),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

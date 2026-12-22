@@ -6,6 +6,7 @@ import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:ana_fit_lab/core/widgets/form_error_banner.dart';
 import 'package:ana_fit_lab/features/client_profile/delete_account_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_container.dart';
@@ -115,6 +116,28 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(DeleteAccountDialog), findsNothing);
     expect(api.count('DELETE', '/me'), 0);
+  });
+
+  testWidgets('back and escape cannot close it while deleting', (t) async {
+    final gate = Completer<FakeResponse>();
+    await _openDialog(t, delete: (_) => gate.future);
+    await _type(t, 'secret');
+    await _tick(t);
+    await t.tap(_confirm);
+    await t.pump();
+
+    await t.binding.handlePopRoute();
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    // Two frames: the first only starts an exit animation.
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(DeleteAccountDialog), findsOneWidget);
+
+    gate.complete(FakeResponse.problem(400, 'INVALID_CURRENT_PASSWORD'));
+    await t.pumpAndSettle();
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byType(DeleteAccountDialog), findsNothing);
   });
 
   testWidgets('a wrong password is shown under the field', (t) async {
