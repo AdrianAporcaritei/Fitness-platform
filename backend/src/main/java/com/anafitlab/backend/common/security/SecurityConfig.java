@@ -93,6 +93,7 @@ class SecurityConfig {
 						// Only the list endpoints: on a single conversation everyone but its two people gets 404.
 						.requestMatchers(API + "/conversations", API + "/conversations/unread-count")
 								.hasAnyRole("COACH", "CLIENT")
+						.requestMatchers(API + "/notifications", API + "/notifications/**").hasAnyRole("COACH", "CLIENT")
 						.anyRequest().authenticated())
 				.exceptionHandling(e -> e.authenticationEntryPoint(entryPoint).accessDeniedHandler(accessDeniedHandler))
 				.oauth2ResourceServer(o -> o.authenticationEntryPoint(entryPoint)
