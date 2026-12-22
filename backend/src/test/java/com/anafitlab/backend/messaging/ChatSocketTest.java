@@ -1,19 +1,18 @@
 package com.anafitlab.backend.messaging;
 
+import static com.anafitlab.backend.support.StompTestClient.ORIGIN;
+import static com.anafitlab.backend.support.StompTestClient.QUIET_MILLIS;
+import static com.anafitlab.backend.support.StompTestClient.WAIT_SECONDS;
+import static com.anafitlab.backend.support.StompTestClient.expectErrorAndClosed;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.lang.reflect.Type;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
@@ -26,19 +25,11 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.messaging.converter.CompositeMessageConverter;
-import org.springframework.messaging.converter.JacksonJsonMessageConverter;
-import org.springframework.messaging.converter.StringMessageConverter;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.messaging.simp.stomp.StompFrameHandler;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
-import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.socket.WebSocketHttpHeaders;
-import org.springframework.web.socket.client.standard.StandardWebSocketClient;
-import org.springframework.web.socket.messaging.WebSocketStompClient;
 
 import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
@@ -50,6 +41,8 @@ import com.anafitlab.backend.messaging.entity.Message;
 import com.anafitlab.backend.messaging.service.MessageSent;
 import com.anafitlab.backend.support.IntegrationTestBase;
 import com.anafitlab.backend.support.MutableClock;
+import com.anafitlab.backend.support.StompTestClient;
+import com.anafitlab.backend.support.StompTestClient.Client;
 import com.anafitlab.backend.support.TestFixtures;
 
 /**
@@ -59,10 +52,7 @@ import com.anafitlab.backend.support.TestFixtures;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ChatSocketTest extends IntegrationTestBase {
 
-	private static final String ORIGIN = "http://app.test";
-	private static final String CHAT = "/user/queue/chat";
-	private static final long WAIT_SECONDS = 5;
-	private static final long QUIET_MILLIS = 1000;
+	private static final String CHAT_QUEUE = "/queue/chat";
 
 	@LocalServerPort
 	int port;
@@ -85,26 +75,18 @@ class ChatSocketTest extends IntegrationTestBase {
 	@Autowired
 	TransactionTemplate transactions;
 
-	private WebSocketStompClient stompClient;
+	private StompTestClient stomp;
 	private RestClient rest;
-	private final List<Client> clients = new ArrayList<>();
 
 	@BeforeEach
 	void setUp() {
-		stompClient = new WebSocketStompClient(new StandardWebSocketClient());
-		stompClient.setMessageConverter(
-				new CompositeMessageConverter(List.of(new StringMessageConverter(), new JacksonJsonMessageConverter())));
+		stomp = new StompTestClient(port, messaging);
 		rest = RestClient.create("http://localhost:" + port + "/api/v1");
 	}
 
 	@AfterEach
 	void tearDown() {
-		for (Client c : clients) {
-			if (c.session != null && c.session.isConnected()) {
-				c.session.disconnect();
-			}
-		}
-		stompClient.stop();
+		stomp.close();
 	}
 
 	// --- helpers ---
@@ -113,62 +95,24 @@ class ChatSocketTest extends IntegrationTestBase {
 		return fixtures.user(role, UserStatus.ACTIVE, email, "Test", email);
 	}
 
-	private Client newClient() {
-		Client c = new Client();
-		clients.add(c);
-		return c;
-	}
-
-	private CompletableFuture<StompSession> connectAsync(Client c, String authorization, String origin) {
-		WebSocketHttpHeaders http = new WebSocketHttpHeaders();
-		http.add(HttpHeaders.ORIGIN, origin);
-		StompHeaders stomp = new StompHeaders();
-		if (authorization != null) {
-			stomp.add(HttpHeaders.AUTHORIZATION, authorization);
-		}
-		return stompClient.connectAsync("ws://localhost:" + port + "/ws", http, stomp, c);
-	}
-
 	private Client connect(AppUser user) throws Exception {
-		Client c = newClient();
-		c.session = connectAsync(c, fixtures.bearer(user), ORIGIN).get(WAIT_SECONDS, TimeUnit.SECONDS);
-		return c;
+		return stomp.connect(fixtures.bearer(user));
 	}
 
 	/** Connects, subscribes to the chat queue and waits until a probe pushed to the user arrives. */
 	private Client subscribed(AppUser user) throws Exception {
 		Client c = connect(user);
-		c.session.subscribe(CHAT, c.frames());
-		awaitLive(c, user);
+		stomp.subscribe(c, user.getId(), CHAT_QUEUE);
 		return c;
 	}
 
-	/** Proves the broker delivers to the user's chat queue right now (a probe round trip). */
-	private void awaitLive(Client c, AppUser user) throws InterruptedException {
-		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS);
-		while (System.nanoTime() < deadline) {
-			messaging.convertAndSendToUser(user.getId().toString(), "/queue/chat", Map.of("type", "PROBE"));
-			if (c.probes.poll(100, TimeUnit.MILLISECONDS) != null) {
-				return;
-			}
-		}
-		throw new AssertionError("subscription for " + user.getEmail() + " never became live");
-	}
-
 	private void expectRejectedConnect(String authorization) throws Exception {
-		Client c = newClient();
-		CompletableFuture<StompSession> future = connectAsync(c, authorization, ORIGIN);
+		Client c = stomp.newClient();
+		CompletableFuture<StompSession> future = stomp.connectAsync(c, authorization, ORIGIN);
 		assertThatThrownBy(() -> future.get(WAIT_SECONDS, TimeUnit.SECONDS)).isInstanceOf(ExecutionException.class);
 		StompHeaders error = c.errors.poll(WAIT_SECONDS, TimeUnit.SECONDS);
 		assertThat(error).as("ERROR frame for %s", authorization).isNotNull();
 		assertThat(error.getFirst("message")).isEqualTo("Unauthorized");
-	}
-
-	private StompHeaders expectErrorAndClosed(Client c) throws InterruptedException {
-		StompHeaders error = c.errors.poll(WAIT_SECONDS, TimeUnit.SECONDS);
-		assertThat(error).as("ERROR frame").isNotNull();
-		assertThat(c.closed.await(WAIT_SECONDS, TimeUnit.SECONDS)).as("session closed").isTrue();
-		return error;
 	}
 
 	private int sendMessage(AppUser actor, UUID conversationId, String body) {
@@ -214,8 +158,8 @@ class ChatSocketTest extends IntegrationTestBase {
 
 	@Test
 	void foreignOriginRejected() throws Exception {
-		Client c = newClient();
-		CompletableFuture<StompSession> future = connectAsync(c,
+		Client c = stomp.newClient();
+		CompletableFuture<StompSession> future = stomp.connectAsync(c,
 				fixtures.bearer(user(Role.COACH, "coach@example.com")), "http://evil.test");
 		assertThatThrownBy(() -> future.get(WAIT_SECONDS, TimeUnit.SECONDS)).isInstanceOf(ExecutionException.class);
 	}
@@ -353,7 +297,7 @@ class ChatSocketTest extends IntegrationTestBase {
 		Client c = subscribed(coach);
 
 		expiry.closeExpired();
-		awaitLive(c, coach);
+		stomp.awaitLive(c, coach.getId(), CHAT_QUEUE);
 		assertThat(c.session.isConnected()).isTrue();
 
 		clock.advance(Duration.ofMinutes(15).plusSeconds(1));
@@ -405,48 +349,6 @@ class ChatSocketTest extends IntegrationTestBase {
 
 		assertThat(coachSocket.events.poll(QUIET_MILLIS, TimeUnit.MILLISECONDS)).isNull();
 		assertThat(coachSocket.errors).isEmpty();
-	}
-
-	/** Records session-level ERROR frames, the transport closing, and chat events (probes kept apart). */
-	static final class Client extends StompSessionHandlerAdapter {
-
-		final BlockingQueue<Map<String, Object>> events = new LinkedBlockingQueue<>();
-		final BlockingQueue<Map<String, Object>> probes = new LinkedBlockingQueue<>();
-		final BlockingQueue<StompHeaders> errors = new LinkedBlockingQueue<>();
-		final CountDownLatch closed = new CountDownLatch(1);
-		volatile StompSession session;
-
-		@Override
-		public Type getPayloadType(StompHeaders headers) {
-			return String.class;
-		}
-
-		@Override
-		public void handleFrame(StompHeaders headers, Object payload) {
-			errors.add(headers);
-		}
-
-		@Override
-		public void handleTransportError(StompSession session, Throwable exception) {
-			closed.countDown();
-		}
-
-		StompFrameHandler frames() {
-			return new StompFrameHandler() {
-				@Override
-				public Type getPayloadType(StompHeaders headers) {
-					return Map.class;
-				}
-
-				@Override
-				@SuppressWarnings("unchecked")
-				public void handleFrame(StompHeaders headers, Object payload) {
-					Map<String, Object> event = (Map<String, Object>) payload;
-					("PROBE".equals(event.get("type")) ? probes : events).add(event);
-				}
-			};
-		}
-
 	}
 
 }

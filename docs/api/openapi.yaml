@@ -9,8 +9,9 @@ info:
     Live chat (tag `messages`) uses STOMP over a plain WebSocket at `/ws` (no SockJS). The app sends the access
     token as an `Authorization: Bearer <access token>` header of the STOMP `CONNECT` frame (never in the URL); a
     missing, invalid or expired token, or an ADMIN, is rejected, and the server closes the session when the token
-    expires. The only allowed subscription is `/user/queue/chat`; clients never send frames. Events are pushed after
-    the database commit, only to the two people of the relationship, as JSON. `{"type": "MESSAGE", "conversationId":
+    expires. The only allowed subscriptions are `/user/queue/chat` and `/user/queue/notifications` (see the
+    `notifications` tag); clients never send frames. Chat events are pushed on `/user/queue/chat` after the database
+    commit, only to the two people of the relationship, as JSON. `{"type": "MESSAGE", "conversationId":
     <uuid>, "message": <Message>}` goes to both people (`mine` is computed per recipient) when a message is sent.
     `{"type": "READ", "conversationId": <uuid>, "readAt": <date-time>}` goes to the person whose messages were read.
     `{"type": "CONVERSATION_DELETED", "conversationId": <uuid>}` goes to the coach when their client deletes their

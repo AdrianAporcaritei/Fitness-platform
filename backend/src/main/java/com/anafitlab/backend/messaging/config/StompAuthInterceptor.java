@@ -20,15 +20,19 @@ import org.springframework.stereotype.Component;
 
 /**
  * Guards every inbound STOMP frame. CONNECT needs {@code Authorization: Bearer <access token>} of a COACH or CLIENT
- * (the session principal's name becomes the user id); SUBSCRIBE is allowed only to {@value #CHAT_DESTINATION};
- * SEND and every other command are refused. A thrown exception makes Spring answer with an ERROR frame and close.
+ * (the session principal's name becomes the user id); SUBSCRIBE is allowed only to {@value #CHAT_DESTINATION}
+ * and {@value #NOTIFICATIONS_DESTINATION}; SEND and every other command are refused. A thrown exception makes Spring
+ * answer with an ERROR frame and close.
  */
 @Component
 class StompAuthInterceptor implements ChannelInterceptor {
 
 	static final String CHAT_DESTINATION = "/user/queue/chat";
 
+	static final String NOTIFICATIONS_DESTINATION = "/user/queue/notifications";
+
 	private static final String BEARER = "Bearer ";
+	private static final Set<String> ALLOWED_DESTINATIONS = Set.of(CHAT_DESTINATION, NOTIFICATIONS_DESTINATION);
 	private static final Set<String> ALLOWED_ROLES = Set.of("COACH", "CLIENT");
 
 	private final JwtDecoder jwtDecoder;
@@ -88,7 +92,8 @@ class StompAuthInterceptor implements ChannelInterceptor {
 		if (accessor.getUser() == null) {
 			throw reject(message, "Unauthorized");
 		}
-		if (!CHAT_DESTINATION.equals(accessor.getDestination())) {
+		String destination = accessor.getDestination();
+		if (destination == null || !ALLOWED_DESTINATIONS.contains(destination)) {
 			throw reject(message, "Destination not allowed");
 		}
 	}
