@@ -1,0 +1,13 @@
+package com.anafitlab.backend.notification.dto;
+
+public enum NotificationType {
+
+	WORKOUT_COMPLETED,
+	WORKOUT_SKIPPED,
+	RECIPE_CUSTOMIZED,
+	WORKOUT_ASSIGNED,
+	MEAL_PLAN_ASSIGNED,
+	WEEKLY_REVIEW_POSTED,
+	NUTRITION_DAY_REVIEWED
+
+}

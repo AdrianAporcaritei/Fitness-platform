@@ -196,6 +196,25 @@ class AccountDeletionTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void deletingClientRemovesNotificationsOnBothSides() throws Exception {
+		AppUser coach = fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach@x.test");
+		AppUser client = client("c@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		AppUser otherCoach = fixtures.user(Role.COACH, UserStatus.ACTIVE, "other@x.test");
+		AppUser otherClient = client("d@x.test");
+		notification(client, coach);
+		notification(coach, client);
+		notification(otherCoach, otherClient);
+
+		deleteMe(client, TestFixtures.PASSWORD).andExpect(status().isNoContent());
+
+		assertThat(count("SELECT count(*) FROM notification WHERE user_id = ? OR related_user_id = ?", client.getId(),
+				client.getId())).isZero();
+		assertThat(jdbc.queryForList("SELECT user_id FROM notification", UUID.class))
+			.containsExactly(otherCoach.getId());
+	}
+
+	@Test
 	void auditRowsAnonymised() throws Exception {
 		AppUser coach = fixtures.user(Role.COACH, UserStatus.ACTIVE, "coach@x.test");
 		AppUser client = client("c@x.test");
@@ -288,6 +307,12 @@ class AccountDeletionTest extends IntegrationTestBase {
 		catch (Exception e) {
 			throw new IllegalStateException(e);
 		}
+	}
+
+	private void notification(AppUser recipient, AppUser related) {
+		jdbc.update("""
+				INSERT INTO notification (user_id, related_user_id, type, payload)
+				VALUES (?, ?, 'RECIPE_CUSTOMIZED', '{}')""", recipient.getId(), related.getId());
 	}
 
 	private UUID audit(UUID actor, UUID subject) {
