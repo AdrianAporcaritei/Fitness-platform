@@ -102,6 +102,9 @@ import '../models/scheduled_workout_request.dart';
 import '../models/send_message_request.dart';
 import '../models/set_nutrition_day_review_request.dart';
 import '../models/skip_workout_request.dart';
+import '../models/task.dart';
+import '../models/task_page.dart';
+import '../models/task_request.dart';
 import '../models/token_response.dart';
 import '../models/unread_message_count.dart';
 import '../models/unread_notification_count.dart';
@@ -1436,4 +1439,70 @@ abstract class OpenapiClient {
   /// Callable by COACH and CLIENT; ADMIN gets 403.
   @POST('/notifications/read-all')
   Future<void> markAllNotificationsRead();
+
+  /// The client's open tasks.
+  ///
+  /// Callable by the client or a coach with an ACTIVE or PAUSED relationship (ADMIN 403, everyone else 404). Every open task of the client from any coach (at most 50): those with a due day first, earliest first; then those without, newest first.
+  @GET('/clients/{clientId}/tasks')
+  Future<List<Task>> listOpenTasks({
+    @Path('clientId') required String clientId,
+  });
+
+  /// Give the client a task.
+  ///
+  /// Callable only by a coach with an ACTIVE relationship, who becomes the author. A due day cannot be before the client's today in their time zone. At most 50 OPEN tasks per client.
+  @POST('/clients/{clientId}/tasks')
+  Future<Task> createTask({
+    @Path('clientId') required String clientId,
+    @Body() required TaskRequest body,
+  });
+
+  /// The client's done and cancelled tasks, paged.
+  ///
+  /// Same access as the open list. Newest first by `completedAt`, or by the time of cancellation.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/clients/{clientId}/tasks/history')
+  Future<TaskPage> listTaskHistory({
+    @Path('clientId') required String clientId,
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+  });
+
+  /// Replace an open task's title, description and due day (author only).
+  ///
+  /// Callable only by the task's author while their relationship with the client is ACTIVE. An unchanged due day may be in the past; a changed one cannot be before the client's today.
+  @PUT('/clients/{clientId}/tasks/{id}')
+  Future<Task> updateTask({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+    @Body() required TaskRequest body,
+  });
+
+  /// Cancel an open task (author only).
+  ///
+  /// `OPEN` to `CANCELLED`, which is final. Same access rules as updating.
+  @POST('/clients/{clientId}/tasks/{id}/cancel')
+  Future<Task> cancelTask({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// Tick a task (client only).
+  ///
+  /// `OPEN` to `DONE`, setting `completedAt`; ticking a done task changes nothing. Callable only by the client while their relationship with the task's coach is ACTIVE.
+  @PUT('/clients/{clientId}/tasks/{id}/done')
+  Future<Task> completeTask({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// Undo a tick (client only).
+  ///
+  /// `DONE` to `OPEN`, clearing `completedAt`; undoing an open task changes nothing. Same access rules as ticking.
+  @DELETE('/clients/{clientId}/tasks/{id}/done')
+  Future<Task> reopenTask({
+    @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
 }

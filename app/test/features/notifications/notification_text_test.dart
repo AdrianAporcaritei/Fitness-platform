@@ -63,6 +63,14 @@ void main() {
       text('NUTRITION_DAY_REVIEWED', {'date': '2026-10-09'}),
       'Ion Pop gave feedback on your meals for Fri, Oct 9',
     );
+    expect(
+      text('TASK_ASSIGNED', {'taskId': 't1', 'title': 'Walk'}),
+      'Ion Pop gave you a task: Walk',
+    );
+    expect(
+      text('TASK_COMPLETED', {'taskId': 't1', 'title': 'Walk'}),
+      'Ion Pop completed Walk',
+    );
   });
 
   test('a date in another year than the notification shows the year', () {
@@ -80,6 +88,22 @@ void main() {
         _n('WORKOUT_SKIPPED', {'workoutName': 'Picioare'}),
       ),
       'Ion Pop a omis Picioare',
+    );
+    expect(
+      notificationText(
+        lookupAppLocalizations(ro),
+        ro,
+        _n('TASK_ASSIGNED', {'title': 'Plimbare'}),
+      ),
+      'Ion Pop ți-a dat o sarcină: Plimbare',
+    );
+    expect(
+      notificationText(
+        lookupAppLocalizations(ro),
+        ro,
+        _n('TASK_COMPLETED', {'title': 'Plimbare'}),
+      ),
+      'Ion Pop a finalizat Plimbare',
     );
   });
 

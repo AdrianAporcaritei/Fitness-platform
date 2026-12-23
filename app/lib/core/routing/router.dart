@@ -71,6 +71,7 @@ abstract final class Routes {
   static const workouts = '/workouts';
   static const progress = '/progress';
   static const reviews = '/reviews';
+  static const tasks = '/tasks';
   static const meals = '/meals';
   static const myFoods = '/meals/foods';
   static String mealsOn(DateTime date) => '$meals?date=${isoDate(date)}';
@@ -149,6 +150,8 @@ abstract final class Routes {
       '${coachClient(clientId)}/progress';
   static String coachClientReviews(String clientId) =>
       '${coachClient(clientId)}/reviews';
+  static String coachClientTasks(String clientId) =>
+      '${coachClient(clientId)}/tasks';
   static String coachClientMeals(String clientId, {DateTime? date}) =>
       date == null
       ? '${coachClient(clientId)}/meals'

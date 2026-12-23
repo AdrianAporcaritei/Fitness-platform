@@ -11,6 +11,7 @@ String notificationText(AppLocalizations l, Locale locale, AppNotification n) {
   final name = '${n.relatedUser.firstName} ${n.relatedUser.lastName}';
   final workout = p.workoutName ?? '';
   final plan = p.planName ?? '';
+  final title = p.title ?? '';
 
   // Like a chat day separator, with the year only when it is not the one the
   // notification was made in. The payload's dates are calendar days.
@@ -52,6 +53,8 @@ String notificationText(AppLocalizations l, Locale locale, AppNotification n) {
       name,
       date(p.date),
     ),
+    NotificationType.taskAssigned => l.notificationTaskAssigned(name, title),
+    NotificationType.taskCompleted => l.notificationTaskCompleted(name, title),
     // A type from a newer server.
     NotificationType.$unknown => l.notificationsTitle,
   };

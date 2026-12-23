@@ -1348,3 +1348,39 @@ Map<String, Object?> notificationPageJson(
   'totalItems': all.length,
   'totalPages': (all.length / size).ceil(),
 };
+
+/// A `Task` body, by the coach of [notificationJson].
+Map<String, Object?> taskJson({
+  String id = 't1',
+  String title = 'Book a blood test',
+  String? description,
+  String? dueDate,
+  String status = 'OPEN',
+  bool overdue = false,
+  String? completedAt,
+  bool editable = true,
+}) => {
+  'id': id,
+  'title': title,
+  'description': description,
+  'dueDate': dueDate,
+  'status': status,
+  'overdue': overdue,
+  'completedAt': completedAt,
+  'createdAt': '2026-10-11T10:00:00Z',
+  'coach': {'id': 'u2', 'firstName': 'Ion', 'lastName': 'Pop', 'role': 'COACH'},
+  'editable': editable,
+};
+
+/// A `TaskPage` body holding page [page] of [all].
+Map<String, Object?> taskPageJson(
+  List<Map<String, Object?>> all, {
+  int page = 0,
+  int size = 20,
+}) => {
+  'items': all.skip(page * size).take(size).toList(),
+  'page': page,
+  'size': size,
+  'totalItems': all.length,
+  'totalPages': (all.length / size).ceil(),
+};

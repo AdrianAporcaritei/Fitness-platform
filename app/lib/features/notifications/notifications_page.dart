@@ -218,6 +218,8 @@ class _NotificationTile extends StatelessWidget {
     NotificationType.mealPlanAssigned => Icons.restaurant,
     NotificationType.weeklyReviewPosted => Icons.rate_review_outlined,
     NotificationType.nutritionDayReviewed => Icons.fact_check_outlined,
+    NotificationType.taskAssigned => Icons.checklist,
+    NotificationType.taskCompleted => Icons.task_alt,
     NotificationType.$unknown => Icons.notifications_outlined,
   };
 }

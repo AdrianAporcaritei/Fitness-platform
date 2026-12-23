@@ -5802,6 +5802,18 @@ abstract class AppLocalizations {
   /// **'{name} gave feedback on your meals for {date}'**
   String notificationNutritionDayReviewed(String name, String date);
 
+  /// No description provided for @notificationTaskAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} gave you a task: {title}'**
+  String notificationTaskAssigned(String name, String title);
+
+  /// No description provided for @notificationTaskCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} completed {title}'**
+  String notificationTaskCompleted(String name, String title);
+
   /// No description provided for @timeJustNow.
   ///
   /// In en, this message translates to:

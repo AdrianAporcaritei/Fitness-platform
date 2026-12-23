@@ -3250,6 +3250,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notificationTaskAssigned(String name, String title) {
+    return '$name gave you a task: $title';
+  }
+
+  @override
+  String notificationTaskCompleted(String name, String title) {
+    return '$name completed $title';
+  }
+
+  @override
   String get timeJustNow => 'Just now';
 
   @override

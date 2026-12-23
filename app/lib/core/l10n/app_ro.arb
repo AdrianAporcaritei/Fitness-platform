@@ -1108,6 +1108,8 @@
   "notificationMealPlanAssigned": "{name} ți-a atribuit planul alimentar {plan}, din {date}",
   "notificationWeeklyReviewPosted": "{name} ți-a scris review-ul pentru săptămâna din {date}",
   "notificationNutritionDayReviewed": "{name} ți-a dat feedback pe mesele din {date}",
+  "notificationTaskAssigned": "{name} ți-a dat o sarcină: {title}",
+  "notificationTaskCompleted": "{name} a finalizat {title}",
   "timeJustNow": "Acum",
   "timeMinutesAgo": "acum {count} min",
   "timeHoursAgo": "acum {count} h"

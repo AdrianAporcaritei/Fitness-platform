@@ -3299,6 +3299,16 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String notificationTaskAssigned(String name, String title) {
+    return '$name ți-a dat o sarcină: $title';
+  }
+
+  @override
+  String notificationTaskCompleted(String name, String title) {
+    return '$name a finalizat $title';
+  }
+
+  @override
   String get timeJustNow => 'Acum';
 
   @override
