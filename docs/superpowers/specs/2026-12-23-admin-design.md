@@ -1,6 +1,6 @@
 # Admin area — design
 
-Status: approved 2026-12-23. Branch `feature/admin`, based on `feature/privacy-consent` (which must be merged first or together). To be recorded as domain model decision #61.
+Status: approved 2026-12-23, built on branch `feature/admin`, not released. Based on `feature/privacy-consent` (which must be merged first or together). Recorded as domain model decision #61.
 
 ## Goal
 

@@ -51,9 +51,20 @@ After the first release:
 2. Sign up as a coach, verify the email, invite a test client, send a chat message, reset a password.
 3. Point an uptime monitor at `https://app.example.com/actuator/health`.
 4. Empty `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
-5. When the real coach has an account, set `COACH_SIGNUP_ENABLED=false`. Apply `.env` changes with `./up.sh`.
+5. When the real coach has an account, turn off **Coach signup** in the admin area (Overview). `COACH_SIGNUP_ENABLED` in `.env` is only the starting value: once the switch has been used, the stored setting wins.
 
-## 5. Operations (on the server, in `/opt/anafitlab`)
+## 5. Create the admin (once)
+
+The admin area (`/admin`) is for one account that owns nothing: no clients, invitations or content. Do not use the coach account that invited the test client.
+
+1. After releasing a version with the admin area, sign up as a coach in the app and verify the email. Skip this if the account already exists. If coach signup is closed, set `COACH_SIGNUP_ENABLED=true` in `.env` and run `./up.sh` first.
+2. Take a backup, on the server: `docker compose --env-file .env --env-file version.env exec backup backup.sh`
+3. From your machine: `deploy/make-admin.sh deploy@SERVER owner@example.com`
+4. Sign in again. The password is unchanged.
+
+The script changes nothing and says why if the email has no account, the account is not a coach (or is already the admin), or it still has data.
+
+## 6. Operations (on the server, in `/opt/anafitlab`)
 
 Shorthand: `alias dc='docker compose --env-file .env --env-file version.env'`
 
@@ -65,12 +76,12 @@ Shorthand: `alias dc='docker compose --env-file .env --env-file version.env'`
 | List versions | `docker images anafitlab-backend` |
 | Roll back | `./up.sh <version>` |
 | Database console | `dc exec postgres psql -U anafitlab` |
-| Suspend a user | `UPDATE app_user SET status = 'SUSPENDED' WHERE email = '…';` (existing sessions end within 15 minutes) |
+| Suspend or reactivate a user | In the app, signed in as the admin: open the account under Coaches or Clients. Access ends at once. |
 | Remove old images | `docker image rm anafitlab-backend:<version> anafitlab-web:<version> anafitlab-backup:<version>` |
 
 **Roll back** only swaps the code, not the database. If the newer version added a migration, the older one may not work with it: take a backup before such a release, and restore it when rolling back.
 
-## 6. Backups
+## 7. Backups
 
 Nightly at 02:30 UTC: an encrypted `pg_dump` in the bucket, kept for 14 days. A failure only shows in `dc logs backup`, so set `BACKUP_PING_URL` (e.g. healthchecks.io) to be alerted when one is missing.
 
@@ -87,7 +98,7 @@ A client who deletes their account stays in the backups for up to 14 days; say s
 
 On a new server: do steps 1–4 with the same `.env`, then restore.
 
-## 7. Rehearse locally
+## 8. Rehearse locally
 
 ```bash
 deploy/release.sh app.localhost --build-only          # prints the version
