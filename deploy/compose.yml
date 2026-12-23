@@ -1,0 +1,103 @@
+# Production stack. Start it with up.sh (release.sh calls it).
+name: anafitlab
+
+services:
+  web:
+    image: anafitlab-web:${APP_VERSION:?}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?}
+      CADDY_GLOBAL_OPTIONS: ${CADDY_GLOBAL_OPTIONS:-}
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [front]
+    depends_on:
+      backend:
+        condition: service_healthy
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+
+  # Never publish this port: the backend trusts X-Forwarded-For from private addresses.
+  backend:
+    image: anafitlab-backend:${APP_VERSION:?}
+    restart: unless-stopped
+    mem_limit: 1536m
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/anafitlab
+      DB_USERNAME: anafitlab
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      MAIL_HOST: ${MAIL_HOST:?}
+      MAIL_PORT: ${MAIL_PORT:?}
+      MAIL_USERNAME: ${MAIL_USERNAME:?}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?}
+      MAIL_FROM: ${MAIL_FROM:?}
+      APP_BASE_URL: https://${APP_DOMAIN:?}
+      CORS_ALLOWED_ORIGINS: https://${APP_DOMAIN:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      COACH_SIGNUP_ENABLED: ${COACH_SIGNUP_ENABLED:?}
+    networks: [front, db]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+    logging: *logging
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: anafitlab
+      POSTGRES_USER: anafitlab
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [db]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U anafitlab -d anafitlab"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging: *logging
+
+  backup:
+    image: anafitlab-backup:${APP_VERSION:?}
+    restart: unless-stopped
+    init: true
+    environment:
+      PGHOST: postgres
+      PGDATABASE: anafitlab
+      PGUSER: anafitlab
+      PGPASSWORD: ${DB_PASSWORD:?}
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:?}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:?}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET:-}
+      BACKUP_PING_URL: ${BACKUP_PING_URL:-}
+    networks: [db]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *logging
+
+networks:
+  front:
+  db:
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

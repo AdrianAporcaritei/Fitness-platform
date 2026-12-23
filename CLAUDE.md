@@ -19,7 +19,8 @@ Web first (Flutter web), then iOS and Android from the same Flutter codebase.
 ```
 backend/   Spring Boot app (package by feature: auth, client, workout, nutrition, calendar, messaging, admin)
 app/       Flutter app (organized by feature, not by layer)
-docs/      domain-model.md, api/openapi.yaml
+docs/      domain-model.md, api/openapi.yaml, deployment.md
+deploy/    production images, compose file, backups, release script
 ```
 
 Inside each backend feature package, classes are grouped by layer:
@@ -72,6 +73,7 @@ Inside each backend feature package, classes are grouped by layer:
 - Run Flutter web: `cd app && flutter run -d web-server --web-port 5173` (open http://localhost:5173 in the Windows browser; optional `--dart-define=API_BASE_URL=…`, default http://localhost:8080/api/v1)
 - Regenerate API client (after changing `docs/api/openapi.yaml`): `cd app && dart run swagger_parser && dart run build_runner build -d`
 - Flutter tests: `cd app && flutter test`
+- Deploy, rollback, backups, local rehearsal of the production stack: `docs/deployment.md`
 
 ## How I want you to work
 - For any non-trivial task, propose a short plan first and wait for my approval before writing code.
