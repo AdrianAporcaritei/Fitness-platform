@@ -218,13 +218,20 @@ public class TaskService {
 		return task;
 	}
 
-	/** Locks the row. A coach, another client or no ACTIVE relationship with the author: 404. Cancelled: 409. */
+	/**
+	 * Locks the current relationship, then the task (the order workout actions use), so a concurrent pause or end
+	 * cannot slip past. A coach, another client or no ACTIVE relationship with the author: 404. Cancelled: 409.
+	 */
 	private Task loadTickable(CurrentUser current, UUID clientId, UUID id) {
 		if (current.role() != Role.CLIENT || !current.id().equals(clientId)) {
 			throw new ApiException(HttpStatus.NOT_FOUND, "TASK_NOT_FOUND");
 		}
+		UUID activeCoachId = relationships.findCurrentByClientIdForUpdate(clientId)
+			.filter(link -> link.getStatus() == RelationshipStatus.ACTIVE)
+			.map(CoachClient::getCoachId)
+			.orElse(null);
 		Task task = tasks.findByIdAndClientIdForUpdate(id, clientId)
-			.filter(found -> found.getCoachId().equals(actingCoachId(current, clientId)))
+			.filter(found -> found.getCoachId().equals(activeCoachId))
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "TASK_NOT_FOUND"));
 		if (task.getStatus() == TaskStatus.CANCELLED) {
 			throw new ApiException(HttpStatus.CONFLICT, "TASK_NOT_OPEN");

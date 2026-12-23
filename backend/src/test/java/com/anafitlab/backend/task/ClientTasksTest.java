@@ -132,6 +132,46 @@ class ClientTasksTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void tickWaitingForConcurrentPauseIs404() throws Exception {
+		UUID task = create("Raced", null);
+		List<Integer> statuses = new CopyOnWriteArrayList<>();
+
+		RowLockRace.run(dataSource, "SELECT id FROM coach_client WHERE id = ? FOR UPDATE",
+				"UPDATE coach_client SET status = 'PAUSED' WHERE id = ?", link.getId(), () -> {
+					try {
+						statuses.add(tick(client, client, task).andReturn().getResponse().getStatus());
+					}
+					catch (Exception e) {
+						throw new IllegalStateException(e);
+					}
+				});
+
+		assertThat(statuses).containsExactly(404);
+		assertThat(row(task).get("status")).isEqualTo("OPEN");
+		assertThat(notifications.forUser(coach.getId())).isEmpty();
+	}
+
+	@Test
+	void undoWaitingForConcurrentPauseIs404() throws Exception {
+		UUID task = create("Raced", null);
+		tick(client, client, task).andExpect(status().isOk());
+		List<Integer> statuses = new CopyOnWriteArrayList<>();
+
+		RowLockRace.run(dataSource, "SELECT id FROM coach_client WHERE id = ? FOR UPDATE",
+				"UPDATE coach_client SET status = 'PAUSED' WHERE id = ?", link.getId(), () -> {
+					try {
+						statuses.add(undo(client, client, task).andReturn().getResponse().getStatus());
+					}
+					catch (Exception e) {
+						throw new IllegalStateException(e);
+					}
+				});
+
+		assertThat(statuses).containsExactly(404);
+		assertThat(row(task).get("status")).isEqualTo("DONE");
+	}
+
+	@Test
 	void undoOpenIsNoOp() throws Exception {
 		UUID task = create("Measure", null);
 
