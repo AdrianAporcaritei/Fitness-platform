@@ -19,7 +19,7 @@ if [[ -n $(git status --porcelain) ]]; then
 fi
 
 out=deploy/build
-rm -rf "$out"
+rm -rf "$out/backend" "$out/web"
 mkdir -p "$out/backend" "$out/web"
 
 (cd backend && ./mvnw -q -DskipTests package)
