@@ -102,6 +102,7 @@
       }
     }
   },
+  "error_COACH_SIGNUP_CLOSED": "New coach accounts are closed at the moment. If you are a client, use the invite link from your coach.",
   "error_EMAIL_TAKEN": "An account with this email already exists.",
   "error_ALREADY_HAS_COACH": "This account already has a coach.",
   "error_REQUIRED": "Required",
