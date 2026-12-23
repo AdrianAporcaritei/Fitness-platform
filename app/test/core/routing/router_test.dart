@@ -369,6 +369,11 @@ void main() {
           ),
         ),
       );
+      api.on(
+        'GET',
+        '/admin/users/u1',
+        (_) => FakeResponse.json(200, adminUserJson()),
+      );
       await pumpApp(t, api: api, initialLocation: '/admin/users/u1');
       expect(currentLocation(t), '/login?from=%2Fadmin%2Fusers%2Fu1');
 

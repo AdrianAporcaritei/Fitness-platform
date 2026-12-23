@@ -12,6 +12,7 @@ import '../../core/widgets/language_switch.dart';
 import '../../core/widgets/pending_email_banner.dart';
 import '../../core/widgets/sidebar_nav_item.dart';
 import '../coach/shell/coach_shell.dart' show coachSidebarBreakpoint;
+import 'admin_repository.dart';
 
 /// Layout of every admin page: sidebar navigation (Overview, Coaches,
 /// Clients; a drawer on narrow screens), the email-confirmation banner for an
@@ -87,6 +88,13 @@ class _Sidebar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    // An account page belongs to the list of its role, once that is known.
+    final segments = Uri.parse(location).pathSegments;
+    final role = location.startsWith(Routes.adminUser(''))
+        ? ref.watch(
+            adminUserProvider(segments.last).select((a) => a.value?.role),
+          )
+        : null;
 
     void go(String path) {
       if (inDrawer) Navigator.of(context).pop();
@@ -119,13 +127,17 @@ class _Sidebar extends ConsumerWidget {
               SidebarNavItem(
                 icon: Icons.sports_outlined,
                 label: l.adminCoaches,
-                selected: location.startsWith(Routes.adminCoaches),
+                selected:
+                    location.startsWith(Routes.adminCoaches) ||
+                    role == AdminUserRole.coach,
                 onTap: () => go(Routes.adminCoaches),
               ),
               SidebarNavItem(
                 icon: Icons.people_outline,
                 label: l.adminClients,
-                selected: location.startsWith(Routes.adminClients),
+                selected:
+                    location.startsWith(Routes.adminClients) ||
+                    role == AdminUserRole.client,
                 onTap: () => go(Routes.adminClients),
               ),
               const Spacer(),

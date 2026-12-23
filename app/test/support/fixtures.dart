@@ -1445,3 +1445,31 @@ Map<String, dynamic> adminUserJson({
   'clientCount': clientCount,
   'currentCoach': currentCoach,
 };
+
+Map<String, dynamic> adminUserPageJson({
+  List<Map<String, dynamic>> items = const [],
+  int page = 0,
+  int size = 20,
+  int? totalItems,
+}) {
+  final total = totalItems ?? items.length;
+  return {
+    'items': items,
+    'page': page,
+    'size': size,
+    'totalItems': total,
+    'totalPages': (total / size).ceil(),
+  };
+}
+
+Map<String, dynamic> adminCurrentCoachJson({
+  String id = 'k1',
+  String firstName = 'Ion',
+  String lastName = 'Marin',
+  String relationshipStatus = 'ACTIVE',
+}) => {
+  'id': id,
+  'firstName': firstName,
+  'lastName': lastName,
+  'relationshipStatus': relationshipStatus,
+};

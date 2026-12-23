@@ -39,6 +39,12 @@ Future<FakeApi> pumpAdmin(
     '/admin/overview',
     overview ?? (_) => FakeResponse.json(200, adminOverviewJson()),
   );
+  // Both lists are empty unless a test says otherwise.
+  api.on(
+    'GET',
+    '/admin/users',
+    (_) => FakeResponse.json(200, adminUserPageJson()),
+  );
   setup?.call(api);
   await pumpApp(
     t,

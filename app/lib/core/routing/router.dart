@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/admin/admin_overview_page.dart';
 import '../../features/admin/admin_shell.dart';
+import '../../features/admin/admin_user_page.dart';
+import '../../features/admin/admin_user_query.dart';
+import '../../features/admin/admin_users_page.dart';
 import '../../features/auth/join/join_page.dart';
 import '../../features/auth/login/login_page.dart';
 import '../../features/auth/password_reset/forgot_password_page.dart';
@@ -389,14 +392,6 @@ class _AuthRefresh extends ChangeNotifier {
   void notify() => notifyListeners();
 }
 
-/// Stands in for the admin lists and the account page until they are built.
-class _AdminPlaceholder extends StatelessWidget {
-  const _AdminPlaceholder();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.expand();
-}
-
 /// Created once; auth changes re-run the redirect via `refreshListenable`.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh();
@@ -553,15 +548,25 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.adminCoaches,
-            builder: (_, _) => const _AdminPlaceholder(),
+            builder: (_, s) => AdminUsersPage(
+              role: AdminUserRole.coach,
+              query: AdminUserQuery.fromUri(s.uri),
+            ),
           ),
           GoRoute(
             path: Routes.adminClients,
-            builder: (_, _) => const _AdminPlaceholder(),
+            builder: (_, s) => AdminUsersPage(
+              role: AdminUserRole.client,
+              query: AdminUserQuery.fromUri(s.uri),
+            ),
           ),
           GoRoute(
             path: '/admin/users/:id',
-            builder: (_, _) => const _AdminPlaceholder(),
+            builder: (_, s) {
+              final id = s.pathParameters['id']!;
+              // Keyed: moving to another account must not keep this one's state.
+              return AdminAccountPage(key: ValueKey(id), id: id);
+            },
           ),
         ],
       ),

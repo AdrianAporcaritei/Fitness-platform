@@ -3470,4 +3470,85 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_USER_NOT_PENDING =>
       'This email address is already confirmed or the account is suspended.';
+
+  @override
+  String get adminStatusPending => 'Email not confirmed';
+
+  @override
+  String get adminStatusActive => 'Active';
+
+  @override
+  String get adminStatusSuspended => 'Suspended';
+
+  @override
+  String get adminSignedUp => 'Signed up';
+
+  @override
+  String get adminLastActive => 'Last active';
+
+  @override
+  String get adminNoCoach => 'No coach';
+
+  @override
+  String get adminCurrentCoach => 'Current coach';
+
+  @override
+  String get adminRole => 'Role';
+
+  @override
+  String get adminLanguage => 'Language';
+
+  @override
+  String get adminLanguageRo => 'Romanian';
+
+  @override
+  String get adminLanguageEn => 'English';
+
+  @override
+  String get adminNotConfirmed => 'Not confirmed';
+
+  @override
+  String get adminCoachesEmpty => 'No coaches yet';
+
+  @override
+  String get adminClientsEmpty => 'No clients yet';
+
+  @override
+  String get adminCoachesNoMatch => 'No coaches match these filters';
+
+  @override
+  String get adminUsersLoadError => 'Couldn\'t load the accounts.';
+
+  @override
+  String get adminSuspend => 'Suspend';
+
+  @override
+  String get adminReactivate => 'Reactivate';
+
+  @override
+  String adminSuspendTitle(String name) {
+    return 'Suspend $name?';
+  }
+
+  @override
+  String get adminSuspendBody =>
+      'They are signed out at once and cannot sign in until you reactivate the account. No data is deleted.';
+
+  @override
+  String get adminSuspendCoachBody =>
+      'They are signed out at once and cannot sign in until you reactivate the account. Their clients keep their accounts, plans and history, but the coach\'s invitations stop working.';
+
+  @override
+  String adminReactivateTitle(String name) {
+    return 'Reactivate $name?';
+  }
+
+  @override
+  String get adminReactivateBody => 'They will be able to sign in again.';
+
+  @override
+  String get adminResend => 'Resend confirmation email';
+
+  @override
+  String get adminResent => 'Email sent';
 }

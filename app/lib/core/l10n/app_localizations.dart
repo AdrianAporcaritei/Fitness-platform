@@ -6179,6 +6179,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This email address is already confirmed or the account is suspended.'**
   String get error_USER_NOT_PENDING;
+
+  /// No description provided for @adminStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not confirmed'**
+  String get adminStatusPending;
+
+  /// No description provided for @adminStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminStatusActive;
+
+  /// No description provided for @adminStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get adminStatusSuspended;
+
+  /// No description provided for @adminSignedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up'**
+  String get adminSignedUp;
+
+  /// No description provided for @adminLastActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Last active'**
+  String get adminLastActive;
+
+  /// No description provided for @adminNoCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'No coach'**
+  String get adminNoCoach;
+
+  /// No description provided for @adminCurrentCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Current coach'**
+  String get adminCurrentCoach;
+
+  /// No description provided for @adminRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get adminRole;
+
+  /// No description provided for @adminLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get adminLanguage;
+
+  /// No description provided for @adminLanguageRo.
+  ///
+  /// In en, this message translates to:
+  /// **'Romanian'**
+  String get adminLanguageRo;
+
+  /// No description provided for @adminLanguageEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get adminLanguageEn;
+
+  /// No description provided for @adminNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed'**
+  String get adminNotConfirmed;
+
+  /// No description provided for @adminCoachesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No coaches yet'**
+  String get adminCoachesEmpty;
+
+  /// No description provided for @adminClientsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients yet'**
+  String get adminClientsEmpty;
+
+  /// No description provided for @adminCoachesNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No coaches match these filters'**
+  String get adminCoachesNoMatch;
+
+  /// No description provided for @adminUsersLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the accounts.'**
+  String get adminUsersLoadError;
+
+  /// No description provided for @adminSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend'**
+  String get adminSuspend;
+
+  /// No description provided for @adminReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get adminReactivate;
+
+  /// No description provided for @adminSuspendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend {name}?'**
+  String adminSuspendTitle(String name);
+
+  /// No description provided for @adminSuspendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They are signed out at once and cannot sign in until you reactivate the account. No data is deleted.'**
+  String get adminSuspendBody;
+
+  /// No description provided for @adminSuspendCoachBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They are signed out at once and cannot sign in until you reactivate the account. Their clients keep their accounts, plans and history, but the coach\'s invitations stop working.'**
+  String get adminSuspendCoachBody;
+
+  /// No description provided for @adminReactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate {name}?'**
+  String adminReactivateTitle(String name);
+
+  /// No description provided for @adminReactivateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be able to sign in again.'**
+  String get adminReactivateBody;
+
+  /// No description provided for @adminResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend confirmation email'**
+  String get adminResend;
+
+  /// No description provided for @adminResent.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent'**
+  String get adminResent;
 }
 
 class _AppLocalizationsDelegate

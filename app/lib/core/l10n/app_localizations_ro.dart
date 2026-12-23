@@ -3519,4 +3519,85 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get error_USER_NOT_PENDING =>
       'Adresa de email este deja confirmată sau contul este suspendat.';
+
+  @override
+  String get adminStatusPending => 'Email neconfirmat';
+
+  @override
+  String get adminStatusActive => 'Activ';
+
+  @override
+  String get adminStatusSuspended => 'Suspendat';
+
+  @override
+  String get adminSignedUp => 'Înregistrat';
+
+  @override
+  String get adminLastActive => 'Ultima activitate';
+
+  @override
+  String get adminNoCoach => 'Fără coach';
+
+  @override
+  String get adminCurrentCoach => 'Coach actual';
+
+  @override
+  String get adminRole => 'Rol';
+
+  @override
+  String get adminLanguage => 'Limba';
+
+  @override
+  String get adminLanguageRo => 'Română';
+
+  @override
+  String get adminLanguageEn => 'Engleză';
+
+  @override
+  String get adminNotConfirmed => 'Neconfirmat';
+
+  @override
+  String get adminCoachesEmpty => 'Încă nu există coachi';
+
+  @override
+  String get adminClientsEmpty => 'Încă nu există clienți';
+
+  @override
+  String get adminCoachesNoMatch => 'Niciun coach nu corespunde filtrelor';
+
+  @override
+  String get adminUsersLoadError => 'Nu am putut încărca conturile.';
+
+  @override
+  String get adminSuspend => 'Suspendă';
+
+  @override
+  String get adminReactivate => 'Reactivează';
+
+  @override
+  String adminSuspendTitle(String name) {
+    return 'Suspenzi contul $name?';
+  }
+
+  @override
+  String get adminSuspendBody =>
+      'Este deconectat imediat și nu se mai poate autentifica până nu reactivezi contul. Nu se șterg date.';
+
+  @override
+  String get adminSuspendCoachBody =>
+      'Este deconectat imediat și nu se mai poate autentifica până nu reactivezi contul. Clienții își păstrează conturile, planurile și istoricul, dar invitațiile coach-ului nu mai funcționează.';
+
+  @override
+  String adminReactivateTitle(String name) {
+    return 'Reactivezi contul $name?';
+  }
+
+  @override
+  String get adminReactivateBody => 'Se va putea autentifica din nou.';
+
+  @override
+  String get adminResend => 'Retrimite emailul de confirmare';
+
+  @override
+  String get adminResent => 'Email trimis';
 }

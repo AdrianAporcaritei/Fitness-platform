@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/generated/export.dart';
 import '../../core/errors/api_error.dart';
+import 'admin_user_query.dart';
 
 /// The admin area: account data and the coach signup switch, never anyone's
 /// content. Failures are thrown as [ApiError].
@@ -65,3 +66,37 @@ final adminOverviewProvider = FutureProvider.autoDispose<AdminOverview>(
   (ref) => ref.watch(adminRepositoryProvider).overview(),
   retry: (_, _) => null,
 );
+
+/// One page of the coach or client list. No automatic retry: the page shows
+/// the error and a Retry button instead.
+final adminUsersProvider = FutureProvider.autoDispose
+    .family<AdminUserPage, (AdminUserRole, AdminUserQuery)>((ref, key) {
+      final (role, query) = key;
+      return ref
+          .watch(adminRepositoryProvider)
+          .users(
+            role,
+            search: query.search,
+            status: query.status,
+            page: query.page,
+          );
+    }, retry: (_, _) => null);
+
+/// One account. Shared by the account page and the sidebar highlight.
+class AdminAccount extends AsyncNotifier<AdminUser> {
+  AdminAccount(this.id);
+
+  final String id;
+
+  @override
+  Future<AdminUser> build() => ref.watch(adminRepositoryProvider).user(id);
+
+  /// Shows the account an action returned, without loading it again.
+  void replace(AdminUser user) => state = AsyncData(user);
+}
+
+final adminUserProvider = AsyncNotifierProvider.autoDispose
+    .family<AdminAccount, AdminUser, String>(
+      AdminAccount.new,
+      retry: (_, _) => null,
+    );
