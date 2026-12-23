@@ -500,6 +500,12 @@ abstract class AppLocalizations {
   /// **'Too many attempts. Try again in {minutes} min.'**
   String error_RATE_LIMITED(int minutes);
 
+  /// No description provided for @error_COACH_SIGNUP_CLOSED.
+  ///
+  /// In en, this message translates to:
+  /// **'New coach accounts are closed at the moment. If you are a client, use the invite link from your coach.'**
+  String get error_COACH_SIGNUP_CLOSED;
+
   /// No description provided for @error_EMAIL_TAKEN.
   ///
   /// In en, this message translates to:

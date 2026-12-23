@@ -1,0 +1,30 @@
+{
+	{$CADDY_GLOBAL_OPTIONS}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		# Email links carry one-time tokens in the URL
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# /actuator/health is for the uptime monitor; nothing else under /actuator is reachable
+	@backend path /api/* /ws /actuator/health
+	handle @backend {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		root * /srv
+		# Flutter's file names carry no hash: always revalidate, or users keep an old version
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

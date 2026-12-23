@@ -185,6 +185,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '403':
+          description: COACH_SIGNUP_CLOSED (coach signup is turned off on this server).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '409':
           description: EMAIL_TAKEN.
           content:

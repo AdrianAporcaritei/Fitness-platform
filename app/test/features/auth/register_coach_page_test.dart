@@ -137,6 +137,24 @@ void main() {
     expect(find.text('Use 10–64 characters'), findsOneWidget);
   });
 
+  testWidgets('403 COACH_SIGNUP_CLOSED shows in the banner', (t) async {
+    final api = FakeApi();
+    api.on(
+      'POST',
+      '/auth/register/coach',
+      (_) => FakeResponse.problem(403, 'COACH_SIGNUP_CLOSED'),
+    );
+    await pumpApp(t, api: api, initialLocation: '/register');
+    await _fill(t);
+    await _submit(t);
+    expect(
+      find.text(
+        'New coach accounts are closed at the moment. If you are a client, use the invite link from your coach.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('409 EMAIL_TAKEN shows under the email field', (t) async {
     final api = FakeApi();
     api.on(

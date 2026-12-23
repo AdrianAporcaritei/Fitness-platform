@@ -227,6 +227,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get error_COACH_SIGNUP_CLOSED =>
+      'New coach accounts are closed at the moment. If you are a client, use the invite link from your coach.';
+
+  @override
   String get error_EMAIL_TAKEN => 'An account with this email already exists.';
 
   @override

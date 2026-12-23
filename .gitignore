@@ -1,3 +1,7 @@
 *:Zone.Identifier
 *:Zone.Identifier
 .idea/
+
+# Production secrets and build output
+/deploy/.env
+/deploy/build/

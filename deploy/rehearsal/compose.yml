@@ -1,0 +1,37 @@
+# Local rehearsal on top of ../compose.yml: Mailpit instead of Brevo, a local S3 server instead of the bucket.
+# Started by run.sh.
+services:
+  backend:
+    environment:
+      # Mailpit's certificate is self-signed
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_TRUST: mailpit
+    depends_on:
+      mailpit:
+        condition: service_started
+
+  mailpit:
+    image: axllent/mailpit:v1.31.4
+    environment:
+      MP_SMTP_TLS_CERT: /tls/cert.pem
+      MP_SMTP_TLS_KEY: /tls/key.pem
+      MP_SMTP_REQUIRE_STARTTLS: "true"
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+    ports:
+      - "127.0.0.1:8026:8025"
+    volumes:
+      - ./build/rehearsal:/tls:ro
+    networks: [front]
+
+  s3:
+    image: rclone/rclone:1
+    # The bucket has to exist, as with a real provider
+    entrypoint: ["sh", "-c", "mkdir -p /data/backups && exec rclone serve s3 --addr :9000 --auth-key \"$$S3_KEY,$$S3_SECRET\" /data"]
+    environment:
+      S3_KEY: ${BACKUP_S3_KEY_ID}
+      S3_SECRET: ${BACKUP_S3_SECRET}
+    volumes:
+      - s3-data:/data
+    networks: [db]
+
+volumes:
+  s3-data:

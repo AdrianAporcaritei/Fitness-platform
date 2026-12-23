@@ -229,6 +229,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get error_COACH_SIGNUP_CLOSED =>
+      'Momentan nu se pot crea conturi noi de coach. Dacă ești client, folosește linkul de invitație de la coach-ul tău.';
+
+  @override
   String get error_EMAIL_TAKEN => 'Există deja un cont cu acest email.';
 
   @override
