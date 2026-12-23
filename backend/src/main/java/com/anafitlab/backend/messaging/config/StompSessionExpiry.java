@@ -54,9 +54,13 @@ public class StompSessionExpiry {
 		sessions.put(sessionId, new Session(expiresAt, userId));
 	}
 
+	void unregister(String sessionId) {
+		sessions.remove(sessionId);
+	}
+
 	@EventListener
 	void forget(SessionDisconnectEvent event) {
-		sessions.remove(event.getSessionId());
+		unregister(event.getSessionId());
 	}
 
 	/** Closes every session whose token has expired (expiry at or before now). */

@@ -76,13 +76,8 @@ class StompAuthInterceptor implements ChannelInterceptor {
 		if (header == null || !header.startsWith(BEARER)) {
 			throw reject(message, "Unauthorized");
 		}
-		Jwt jwt;
-		try {
-			jwt = jwtDecoder.decode(header.substring(BEARER.length()).trim());
-		}
-		catch (JwtException ex) {
-			throw reject(message, "Unauthorized");
-		}
+		String token = header.substring(BEARER.length()).trim();
+		Jwt jwt = decode(message, token);
 		String role = jwt.getClaimAsString("role");
 		Instant expiresAt = jwt.getExpiresAt();
 		UUID userId = parseUuid(jwt.getSubject());
@@ -92,8 +87,26 @@ class StompAuthInterceptor implements ChannelInterceptor {
 		if (consents.isMissing(userId, Role.valueOf(role))) {
 			throw reject(message, "Consent required");
 		}
-		accessor.setUser(new ChatPrincipal(userId.toString()));
+		// Register first, then check the token again: an account suspended or deleted since the first check is seen
+		// either here or by the AFTER_COMMIT close, which only finds registered sessions.
 		expiry.register(accessor.getSessionId(), expiresAt, userId);
+		try {
+			decode(message, token);
+		}
+		catch (MessageDeliveryException ex) {
+			expiry.unregister(accessor.getSessionId());
+			throw ex;
+		}
+		accessor.setUser(new ChatPrincipal(userId.toString()));
+	}
+
+	private Jwt decode(Message<?> message, String token) {
+		try {
+			return jwtDecoder.decode(token);
+		}
+		catch (JwtException ex) {
+			throw reject(message, "Unauthorized");
+		}
 	}
 
 	private void subscribe(Message<?> message, StompHeaderAccessor accessor) {
