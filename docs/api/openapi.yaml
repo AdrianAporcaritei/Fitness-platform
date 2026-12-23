@@ -33,6 +33,9 @@ tags:
     description: >
       One-off to-dos a coach gives a client, with an optional due day. COACH and CLIENT only (ADMIN gets 403). The
       coach creates, edits and cancels; the client ticks and undoes. Not audited.
+  - name: Admin
+    description: >
+      The admin area. ADMIN only (COACH and CLIENT get 403). It never exposes client data.
 paths:
   /me:
     get:
@@ -7779,6 +7782,48 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /admin/settings/coach-signup:
+    put:
+      tags: [Admin]
+      operationId: setCoachSignup
+      summary: Open or close signup for new coaches. ADMIN only.
+      description: >
+        Takes effect at once. The first change is stored and from then on wins over the server's environment setting.
+        Client signup by invite is not affected. Setting the value that already applies changes nothing; a real change
+        is audited.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoachSignupSetting'
+      responses:
+        '200':
+          description: The value that now applies.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoachSignupSetting'
+        '400':
+          description: Validation failed (`errors[]`, REQUIRED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -11410,3 +11455,10 @@ components:
         count:
           type: integer
           format: int64
+    CoachSignupSetting:
+      type: object
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+          description: Whether anyone may sign up as a coach.

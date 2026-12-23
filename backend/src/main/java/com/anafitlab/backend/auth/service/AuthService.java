@@ -12,7 +12,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.anafitlab.backend.auth.config.SignupProperties;
 import com.anafitlab.backend.auth.dto.LoginRequest;
 import com.anafitlab.backend.auth.dto.LogoutRequest;
 import com.anafitlab.backend.auth.dto.RefreshRequest;
@@ -45,7 +44,7 @@ public class AuthService {
 
 	private final RateLimiter rateLimiter;
 	private final RateLimitProperties limits;
-	private final SignupProperties signup;
+	private final CoachSignup coachSignup;
 	private final UserRegistrar registrar;
 	private final CoachProfileRepository coachProfiles;
 	private final ActionTokenService actionTokens;
@@ -62,14 +61,14 @@ public class AuthService {
 	/** Verified against when the email is unknown, so both failures cost the same time. */
 	private final String dummyHash;
 
-	AuthService(RateLimiter rateLimiter, RateLimitProperties limits, SignupProperties signup,
+	AuthService(RateLimiter rateLimiter, RateLimitProperties limits, CoachSignup coachSignup,
 			UserRegistrar registrar, CoachProfileRepository coachProfiles,
 			ActionTokenService actionTokens, AccountEmails emails, SessionFactory sessions, AppUserRepository users,
 			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, Clock clock, AuditLog audit,
 			ConsentService consents, PlatformTransactionManager transactionManager) {
 		this.rateLimiter = rateLimiter;
 		this.limits = limits;
-		this.signup = signup;
+		this.coachSignup = coachSignup;
 		this.registrar = registrar;
 		this.coachProfiles = coachProfiles;
 		this.actionTokens = actionTokens;
@@ -87,7 +86,7 @@ public class AuthService {
 
 	@Transactional
 	public TokenResponse registerCoach(RegisterCoachRequest request, String ip) {
-		if (!signup.coachEnabled()) {
+		if (!coachSignup.isEnabled()) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "COACH_SIGNUP_CLOSED");
 		}
 		rateLimiter.hit("signup-ip", ip, limits.signupIp().limit());

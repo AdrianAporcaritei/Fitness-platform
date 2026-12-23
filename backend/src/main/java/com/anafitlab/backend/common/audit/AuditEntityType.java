@@ -4,7 +4,8 @@ package com.anafitlab.backend.common.audit;
 public enum AuditEntityType {
 
 	APP_USER("app_user"), CLIENT_PROFILE("client_profile"), MEDICAL_INFO("medical_info"), GOAL("goal"),
-	PROGRESS_MEASUREMENT("progress_measurement"), COACH_CLIENT("coach_client");
+	PROGRESS_MEASUREMENT("progress_measurement"), COACH_CLIENT("coach_client"),
+	APP_SETTING("app_setting");
 
 	private final String table;
 
