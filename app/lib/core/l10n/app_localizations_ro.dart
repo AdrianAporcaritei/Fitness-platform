@@ -3364,6 +3364,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskCancelled => 'Anulată';
 
   @override
+  String taskCancelledBy(String name) {
+    return 'Anulată de $name';
+  }
+
+  @override
   String taskFromCoach(String name) {
     return 'De la $name';
   }

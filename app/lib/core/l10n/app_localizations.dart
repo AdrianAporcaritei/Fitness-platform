@@ -5904,6 +5904,12 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get taskCancelled;
 
+  /// No description provided for @taskCancelledBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by {name}'**
+  String taskCancelledBy(String name);
+
   /// No description provided for @taskFromCoach.
   ///
   /// In en, this message translates to:

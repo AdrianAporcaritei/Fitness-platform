@@ -58,6 +58,28 @@ void main() {
     expect(find.text('Cancelled'), findsOneWidget);
   });
 
+  testWidgets('client sees who cancelled a task', (t) async {
+    await openAsClient(
+      t,
+      '/tasks',
+      history: () => [taskJson(status: 'CANCELLED', editable: false)],
+    );
+    // The default has no current coach, so "From" would show on other rows.
+    expect(find.text('Cancelled by Ion Pop'), findsOneWidget);
+    expect(find.text('Cancelled'), findsNothing);
+    expect(find.text('From Ion Pop'), findsNothing);
+  });
+
+  testWidgets('coach sees Cancelled, plus From for a former coach', (t) async {
+    await openCoachTasks(
+      t,
+      history: () => [taskJson(status: 'CANCELLED', editable: false)],
+    );
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('From Ion Pop'), findsOneWidget);
+    expect(find.textContaining('Cancelled by'), findsNothing);
+  });
+
   testWidgets('overdue row shows Overdue in the error colour', (t) async {
     await openCoachTasks(
       t,

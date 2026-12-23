@@ -67,6 +67,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       key: ValueKey(task.id),
       task: task,
       ownCoach: ownCoach,
+      isCoach: isCoach,
       leading: isCoach || task.status == TaskStatus.cancelled
           ? null
           : TaskCheckbox(clientId: clientId, task: task),

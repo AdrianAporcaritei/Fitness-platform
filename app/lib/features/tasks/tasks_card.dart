@@ -66,6 +66,7 @@ class TasksCard extends ConsumerWidget {
               key: ValueKey(task.id),
               task: task,
               ownCoach: ownCoach,
+              isCoach: isCoach,
               leading: isCoach
                   ? null
                   : TaskCheckbox(clientId: clientId, task: task),

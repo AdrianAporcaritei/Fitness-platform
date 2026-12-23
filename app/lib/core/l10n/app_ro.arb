@@ -1125,6 +1125,7 @@
   "taskOverdue": "Întârziată",
   "taskDoneOn": "Finalizată pe {date}",
   "taskCancelled": "Anulată",
+  "taskCancelledBy": "Anulată de {name}",
   "taskFromCoach": "De la {name}",
   "taskMarkedDone": "Marcată ca finalizată",
   "taskUndo": "Anulează",

@@ -1236,6 +1236,8 @@
   "taskDoneOn": "Done on {date}",
   "@taskDoneOn": {"placeholders": {"date": {"type": "String"}}},
   "taskCancelled": "Cancelled",
+  "taskCancelledBy": "Cancelled by {name}",
+  "@taskCancelledBy": {"placeholders": {"name": {"type": "String"}}},
   "taskFromCoach": "From {name}",
   "@taskFromCoach": {"placeholders": {"name": {"type": "String"}}},
   "taskMarkedDone": "Marked as done",

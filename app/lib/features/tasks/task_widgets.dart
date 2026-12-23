@@ -156,12 +156,16 @@ class TaskRow extends ConsumerWidget {
     super.key,
     required this.task,
     required this.ownCoach,
+    required this.isCoach,
     this.leading,
     this.onTap,
   });
 
   final Task task;
   final ({bool known, String? id}) ownCoach;
+
+  /// The viewer: the client is told who cancelled a task.
+  final bool isCoach;
 
   /// The status icon when null.
   final Widget? leading;
@@ -178,6 +182,9 @@ class TaskRow extends ConsumerWidget {
     final due = task.dueDate;
     final completed = task.completedAt;
     final description = task.description;
+    final coachName = '${task.coach.firstName} ${task.coach.lastName}';
+    // Only the author cancels, so this also says whose task it was.
+    final cancelledByCoach = !isCoach && task.status == TaskStatus.cancelled;
     final details = <Widget>[
       if (task.status == TaskStatus.open && due != null)
         Text(l.taskDue(taskDayLabel(due, locale, now: now)), style: muted),
@@ -192,12 +199,12 @@ class TaskRow extends ConsumerWidget {
           style: muted,
         ),
       if (task.status == TaskStatus.cancelled)
-        Text(l.taskCancelled, style: muted),
-      if (ownCoach.known && task.coach.id != ownCoach.id)
         Text(
-          l.taskFromCoach('${task.coach.firstName} ${task.coach.lastName}'),
+          cancelledByCoach ? l.taskCancelledBy(coachName) : l.taskCancelled,
           style: muted,
         ),
+      if (!cancelledByCoach && ownCoach.known && task.coach.id != ownCoach.id)
+        Text(l.taskFromCoach(coachName), style: muted),
     ];
 
     return InkWell(
