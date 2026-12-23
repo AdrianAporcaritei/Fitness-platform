@@ -7,11 +7,9 @@ library;
 /// is asked again.
 const legalVersion = '2026-12-23';
 
-// deploy/release.sh refuses to publish while any of these is a TODO.
-const _operator = 'TODO_OPERATOR';
-const _contact = 'TODO_CONTACT_EMAIL';
-const _hosting = 'TODO_HOSTING_COMPANY_AND_COUNTRY';
-const _backups = 'TODO_BACKUP_PROVIDER_AND_REGION';
+// deploy/release.sh refuses to publish while this file contains a TODO marker.
+const _operator = 'Adrian Aporcaritei';
+const _contact = 'privacy@fitlabprogress.com';
 
 enum LegalDocument { terms, privacy }
 
@@ -52,7 +50,7 @@ const _privacyEn = [
   LegalSection('Who can see it', [
     '- Your current coach sees your profile, health data, plans, results and diary. If you change coach, the new coach sees this history too, but not your messages with the former coach. A former coach keeps access only to your conversation.',
     '- The people who run the platform can reach the data only as far as needed to operate and repair it.',
-    '- Companies that work for us: $_hosting (server), $_backups (encrypted backups) and Brevo, France (account emails such as confirmation and password reset; it receives your email address and name).',
+    '- Companies that work for us: Contabo, Germany (server in the European Union), Cloudflare, USA (encrypted backups stored in the European Union; it cannot read them) and Brevo, France (account emails such as confirmation and password reset; it receives your email address and name).',
     'We do not sell your data.',
   ]),
   LegalSection('How long we keep it', [
@@ -93,7 +91,7 @@ const _privacyRo = [
   LegalSection('Cine le poate vedea', [
     '- Coach-ul tău actual vede profilul, datele de sănătate, planurile, rezultatele și jurnalul. Dacă schimbi coach-ul, cel nou vede și acest istoric, dar nu și mesajele cu fostul coach. Fostul coach păstrează acces doar la conversația voastră.',
     '- Persoanele care administrează platforma pot ajunge la date doar cât e necesar ca să o întrețină și să o repare.',
-    '- Companii care lucrează pentru noi: $_hosting (server), $_backups (copii de siguranță criptate) și Brevo, Franța (emailuri de cont, cum ar fi confirmarea și resetarea parolei; primește adresa ta de email și numele).',
+    '- Companii care lucrează pentru noi: Contabo, Germania (server în Uniunea Europeană), Cloudflare, SUA (copii de siguranță criptate, păstrate în Uniunea Europeană; nu le poate citi) și Brevo, Franța (emailuri de cont, cum ar fi confirmarea și resetarea parolei; primește adresa ta de email și numele).',
     'Nu îți vindem datele.',
   ]),
   LegalSection('Cât timp le păstrăm', [
