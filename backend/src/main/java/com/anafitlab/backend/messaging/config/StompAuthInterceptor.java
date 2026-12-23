@@ -18,8 +18,11 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Component;
 
+import com.anafitlab.backend.auth.entity.Role;
+import com.anafitlab.backend.auth.service.ConsentService;
+
 /**
- * Guards every inbound STOMP frame. CONNECT needs {@code Authorization: Bearer <access token>} of a COACH or CLIENT
+ * Guards every inbound STOMP frame. CONNECT needs {@code Authorization: Bearer <access token>} of a COACH or CLIENT who has accepted the legal texts
  * (the session principal's name becomes the user id); SUBSCRIBE is allowed only to {@value #CHAT_DESTINATION}
  * and {@value #NOTIFICATIONS_DESTINATION}; SEND and every other command are refused. A thrown exception makes Spring
  * answer with an ERROR frame and close.
@@ -37,10 +40,12 @@ class StompAuthInterceptor implements ChannelInterceptor {
 
 	private final JwtDecoder jwtDecoder;
 	private final StompSessionExpiry expiry;
+	private final ConsentService consents;
 
-	StompAuthInterceptor(JwtDecoder jwtDecoder, StompSessionExpiry expiry) {
+	StompAuthInterceptor(JwtDecoder jwtDecoder, StompSessionExpiry expiry, ConsentService consents) {
 		this.jwtDecoder = jwtDecoder;
 		this.expiry = expiry;
+		this.consents = consents;
 	}
 
 	@Override
@@ -83,6 +88,9 @@ class StompAuthInterceptor implements ChannelInterceptor {
 		UUID userId = parseUuid(jwt.getSubject());
 		if (userId == null || expiresAt == null || role == null || !ALLOWED_ROLES.contains(role)) {
 			throw reject(message, "Unauthorized");
+		}
+		if (consents.isMissing(userId, Role.valueOf(role))) {
+			throw reject(message, "Consent required");
 		}
 		accessor.setUser(new ChatPrincipal(userId.toString()));
 		expiry.register(accessor.getSessionId(), expiresAt, userId);

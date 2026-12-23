@@ -107,12 +107,16 @@ class ChatSocketTest extends IntegrationTestBase {
 	}
 
 	private void expectRejectedConnect(String authorization) throws Exception {
+		expectRejectedConnect(authorization, "Unauthorized");
+	}
+
+	private void expectRejectedConnect(String authorization, String reason) throws Exception {
 		Client c = stomp.newClient();
 		CompletableFuture<StompSession> future = stomp.connectAsync(c, authorization, ORIGIN);
 		assertThatThrownBy(() -> future.get(WAIT_SECONDS, TimeUnit.SECONDS)).isInstanceOf(ExecutionException.class);
 		StompHeaders error = c.errors.poll(WAIT_SECONDS, TimeUnit.SECONDS);
 		assertThat(error).as("ERROR frame for %s", authorization).isNotNull();
-		assertThat(error.getFirst("message")).isEqualTo("Unauthorized");
+		assertThat(error.getFirst("message")).isEqualTo(reason);
 	}
 
 	private int sendMessage(AppUser actor, UUID conversationId, String body) {
@@ -154,6 +158,12 @@ class ChatSocketTest extends IntegrationTestBase {
 	@Test
 	void adminRejected() throws Exception {
 		expectRejectedConnect(fixtures.bearer(user(Role.ADMIN, "admin@example.com")));
+	}
+
+	@Test
+	void userWithoutConsentRejected() throws Exception {
+		expectRejectedConnect(fixtures.bearer(fixtures.userWithoutConsent(Role.CLIENT, UserStatus.ACTIVE,
+				"old@example.com", "Old", "User")), "Consent required");
 	}
 
 	@Test

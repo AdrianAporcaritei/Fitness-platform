@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.anafitlab.backend.auth.dto.ChangePasswordRequest;
 import com.anafitlab.backend.auth.dto.TokenResponse;
+import com.anafitlab.backend.auth.dto.LegalConsentRequest;
 import com.anafitlab.backend.auth.dto.UpdateMeRequest;
 import com.anafitlab.backend.auth.dto.UserResponse;
 import com.anafitlab.backend.auth.entity.ActionTokenPurpose;
@@ -40,11 +41,12 @@ public class AccountService {
 	private final SessionFactory sessions;
 	private final Clock clock;
 	private final AuditLog audit;
+	private final ConsentService consents;
 
 	AccountService(CurrentUserAccounts accounts, ActionTokenService actionTokens, AppUserRepository users,
 			AccountEmails emails, RateLimiter rateLimiter, RateLimitProperties limits,
 			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, SessionFactory sessions, Clock clock,
-			AuditLog audit) {
+			AuditLog audit, ConsentService consents) {
 		this.accounts = accounts;
 		this.actionTokens = actionTokens;
 		this.users = users;
@@ -56,11 +58,12 @@ public class AccountService {
 		this.sessions = sessions;
 		this.clock = clock;
 		this.audit = audit;
+		this.consents = consents;
 	}
 
 	@Transactional(readOnly = true)
 	public UserResponse me(CurrentUser current) {
-		return UserResponse.from(accounts.require(current));
+		return response(accounts.require(current));
 	}
 
 	@Transactional
@@ -78,7 +81,18 @@ public class AccountService {
 		if (request.timezone() != null) {
 			user.setTimezone(request.timezone());
 		}
-		return UserResponse.from(users.save(user));
+		return response(users.save(user));
+	}
+
+	@Transactional
+	public UserResponse acceptConsents(CurrentUser current, LegalConsentRequest request) {
+		AppUser user = accounts.require(current);
+		consents.accept(user, request);
+		return response(user);
+	}
+
+	private UserResponse response(AppUser user) {
+		return UserResponse.from(user, consents.isMissing(user.getId(), user.getRole()));
 	}
 
 	/** PENDING becomes ACTIVE; SUSPENDED stays SUSPENDED but is marked verified. */

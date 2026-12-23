@@ -71,7 +71,8 @@ class ClientSignupTest extends IntegrationTestBase {
 
 	private ResultActions signup(String code, String email) throws Exception {
 		String body = json.writeValueAsString(Map.of("code", code, "email", email, "password", TestFixtures.PASSWORD,
-				"firstName", "Ana", "lastName", "Client", "locale", "en", "timezone", "Europe/Bucharest"));
+				"firstName", "Ana", "lastName", "Client", "locale", "en", "timezone", "Europe/Bucharest", "consent",
+						TestFixtures.CONSENT));
 		return mockMvc.perform(post("/api/v1/auth/register/client").contentType(MediaType.APPLICATION_JSON).content(body));
 	}
 

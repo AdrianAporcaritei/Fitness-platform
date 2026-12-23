@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.anafitlab.backend.auth.dto.ChangePasswordRequest;
 import com.anafitlab.backend.auth.dto.DeleteAccountRequest;
+import com.anafitlab.backend.auth.dto.LegalConsentRequest;
 import com.anafitlab.backend.auth.dto.UpdateMeRequest;
 import com.anafitlab.backend.auth.dto.UserResponse;
 import com.anafitlab.backend.auth.service.AccountDeletionService;
@@ -45,6 +46,11 @@ class AccountController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void delete(CurrentUser current, @Valid @RequestBody DeleteAccountRequest request) {
 		deletion.deleteClient(current, request);
+	}
+
+	@PostMapping("/me/consents")
+	UserResponse acceptConsents(CurrentUser current, @Valid @RequestBody LegalConsentRequest request) {
+		return accounts.acceptConsents(current, request);
 	}
 
 	@PostMapping("/me/password")

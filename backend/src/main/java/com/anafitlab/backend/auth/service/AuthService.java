@@ -56,6 +56,7 @@ public class AuthService {
 	private final RefreshTokenService refreshTokens;
 	private final Clock clock;
 	private final AuditLog audit;
+	private final ConsentService consents;
 	private final TransactionTemplate transaction;
 
 	/** Verified against when the email is unknown, so both failures cost the same time. */
@@ -65,7 +66,7 @@ public class AuthService {
 			UserRegistrar registrar, CoachProfileRepository coachProfiles,
 			ActionTokenService actionTokens, AccountEmails emails, SessionFactory sessions, AppUserRepository users,
 			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, Clock clock, AuditLog audit,
-			PlatformTransactionManager transactionManager) {
+			ConsentService consents, PlatformTransactionManager transactionManager) {
 		this.rateLimiter = rateLimiter;
 		this.limits = limits;
 		this.signup = signup;
@@ -79,6 +80,7 @@ public class AuthService {
 		this.refreshTokens = refreshTokens;
 		this.clock = clock;
 		this.audit = audit;
+		this.consents = consents;
 		this.transaction = new TransactionTemplate(transactionManager);
 		this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
 	}
@@ -90,6 +92,7 @@ public class AuthService {
 		}
 		rateLimiter.hit("signup-ip", ip, limits.signupIp().limit());
 		AppUser user = registrar.register(Role.COACH, request.toNewUser());
+		consents.accept(user, request.consent());
 		CoachProfile profile = new CoachProfile();
 		profile.setUserId(user.getId());
 		profile.setSpecializations(List.of());

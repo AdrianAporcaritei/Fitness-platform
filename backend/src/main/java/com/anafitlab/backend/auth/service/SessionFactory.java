@@ -13,10 +13,12 @@ public class SessionFactory {
 
 	private final AccessTokenIssuer accessTokens;
 	private final RefreshTokenService refreshTokens;
+	private final ConsentService consents;
 
-	SessionFactory(AccessTokenIssuer accessTokens, RefreshTokenService refreshTokens) {
+	SessionFactory(AccessTokenIssuer accessTokens, RefreshTokenService refreshTokens, ConsentService consents) {
 		this.accessTokens = accessTokens;
 		this.refreshTokens = refreshTokens;
+		this.consents = consents;
 	}
 
 	@Transactional
@@ -24,7 +26,7 @@ public class SessionFactory {
 		IssuedAccessToken access = accessTokens.issue(user);
 		IssuedRefreshToken refresh = refreshTokens.startFamily(user);
 		return new TokenResponse(access.token(), access.expiresAt(), refresh.raw(), refresh.expiresAt(),
-				UserResponse.from(user));
+				UserResponse.from(user, consents.isMissing(user.getId(), user.getRole())));
 	}
 
 	/** Continues an existing session after rotation: same family, new refresh token. */
@@ -32,7 +34,8 @@ public class SessionFactory {
 		IssuedAccessToken access = accessTokens.issue(rotation.user());
 		IssuedRefreshToken refresh = rotation.next();
 		return new TokenResponse(access.token(), access.expiresAt(), refresh.raw(), refresh.expiresAt(),
-				UserResponse.from(rotation.user()));
+				UserResponse.from(rotation.user(),
+						consents.isMissing(rotation.user().getId(), rotation.user().getRole())));
 	}
 
 }

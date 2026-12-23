@@ -72,7 +72,8 @@ class CoachSignupAndLoginTest extends IntegrationTestBase {
 					return r;
 				})
 				.content(json.writeValueAsString(Map.of("email", email, "password", password, "firstName", "Ana",
-						"lastName", "Pop", "locale", locale, "timezone", timezone)));
+						"lastName", "Pop", "locale", locale, "timezone", timezone, "consent",
+						TestFixtures.CONSENT)));
 	}
 
 	private MockHttpServletRequestBuilder signup(String email) throws Exception {

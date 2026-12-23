@@ -9,6 +9,7 @@ import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.service.AccountEmails;
 import com.anafitlab.backend.auth.service.ActionTokenService;
+import com.anafitlab.backend.auth.service.ConsentService;
 import com.anafitlab.backend.auth.service.SessionFactory;
 import com.anafitlab.backend.auth.service.UserRegistrar;
 import com.anafitlab.backend.client.dto.RegisterClientRequest;
@@ -27,10 +28,11 @@ public class ClientRegistrationService {
 	private final ActionTokenService actionTokens;
 	private final AccountEmails emails;
 	private final SessionFactory sessions;
+	private final ConsentService consents;
 
 	ClientRegistrationService(RateLimiter rateLimiter, RateLimitProperties limits, InviteService invites,
 			UserRegistrar registrar, CoachLinkService coachLinks, ActionTokenService actionTokens,
-			AccountEmails emails, SessionFactory sessions) {
+			AccountEmails emails, SessionFactory sessions, ConsentService consents) {
 		this.rateLimiter = rateLimiter;
 		this.limits = limits;
 		this.invites = invites;
@@ -39,6 +41,7 @@ public class ClientRegistrationService {
 		this.actionTokens = actionTokens;
 		this.emails = emails;
 		this.sessions = sessions;
+		this.consents = consents;
 	}
 
 	/** One transaction: any failure leaves the invite PENDING and creates no account. */
@@ -47,6 +50,7 @@ public class ClientRegistrationService {
 		rateLimiter.hit("signup-ip", ip, limits.signupIp().limit());
 		CoachInvite invite = invites.claim(request.code());
 		AppUser user = registrar.register(Role.CLIENT, request.toNewUser());
+		consents.accept(user, request.consent());
 		coachLinks.link(invite, user.getId());
 		String rawToken = actionTokens.issue(user, ActionTokenPurpose.EMAIL_VERIFICATION);
 		emails.sendVerification(user, rawToken);

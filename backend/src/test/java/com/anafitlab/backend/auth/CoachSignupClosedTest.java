@@ -28,7 +28,7 @@ class CoachSignupClosedTest extends IntegrationTestBase {
 		mockMvc.perform(post("/api/v1/auth/register/coach").contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{"email":"closed@x.test","password":"correct-horse-1","firstName":"A","lastName":"B",
-						"locale":"en","timezone":"Europe/Bucharest"}"""))
+						"locale":"en","timezone":"Europe/Bucharest","consent":{"version":"2026-12-23","terms":true,"healthData":false}}"""))
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.code").value("COACH_SIGNUP_CLOSED"));
 

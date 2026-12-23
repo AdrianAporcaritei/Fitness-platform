@@ -76,6 +76,11 @@ class AccountDeletionWipeTest extends IntegrationTestBase {
 		Library library = seedLibrary(coachRows, coach);
 		Rows xRows = seedClient(x, coach, formerCoach, library);
 		Rows yRows = seedClient(y, coach, formerCoach, library);
+		for (var entry : Map.of(x, xRows, y, yRows).entrySet()) {
+			// Recorded by the fixture
+			jdbc.queryForList("SELECT id FROM user_consent WHERE user_id = ?", UUID.class, entry.getKey().getId())
+				.forEach(id -> entry.getValue().add("user_consent", id));
+		}
 		assertThat(rowsReferencing(x.getId())).isNotEmpty();
 		List<UUID> xAuditRows = xRows.byTable.get("audit_log");
 		Map<String, Integer> before = tableCounts();

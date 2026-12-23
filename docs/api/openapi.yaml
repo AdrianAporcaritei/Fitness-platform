@@ -161,6 +161,47 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /me/consents:
+    post:
+      operationId: acceptConsents
+      summary: Accept the current terms and, for a client, the processing of health data.
+      description: >
+        For accounts whose `consentRequired` is true (created before consents existed, or the legal texts changed).
+        Until then every endpoint except `/me`, `/me/password`, `/me/consents`, `/auth/**` and `/invites/**` answers
+        403 `CONSENT_REQUIRED` to a COACH or CLIENT, and the socket refuses the connection. Repeating it changes nothing.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LegalConsent'
+      responses:
+        '200':
+          description: Recorded; the user with `consentRequired` false.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: CONSENT_REQUIRED (a consent the role needs is not given), or validation failed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: CONSENT_OUTDATED (the texts changed since the page was loaded).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /auth/register/coach:
     post:
       operationId: registerCoach
@@ -180,7 +221,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/TokenResponse'
         '400':
-          description: Validation failed (codes in `errors[]`, e.g. REQUIRED, INVALID_EMAIL, TOO_LONG, PASSWORD_POLICY, INVALID_LOCALE, INVALID_TIMEZONE).
+          description: Validation failed (codes in `errors[]`, e.g. REQUIRED, INVALID_EMAIL, TOO_LONG, PASSWORD_POLICY, INVALID_LOCALE, INVALID_TIMEZONE). Also CONSENT_REQUIRED.
           content:
             application/problem+json:
               schema:
@@ -192,7 +233,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: EMAIL_TAKEN.
+          description: CONSENT_OUTDATED (the legal texts changed; reload), or EMAIL_TAKEN.
           content:
             application/problem+json:
               schema:
@@ -225,7 +266,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/TokenResponse'
         '400':
-          description: Validation failed (codes in `errors[]`, plus REQUIRED for code).
+          description: Validation failed (codes in `errors[]`, plus REQUIRED for code). Also CONSENT_REQUIRED.
           content:
             application/problem+json:
               schema:
@@ -237,7 +278,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: EMAIL_TAKEN, ALREADY_HAS_COACH, or COACH_UNAVAILABLE (the inviting coach is not ACTIVE, e.g. suspended).
+          description: CONSENT_OUTDATED (the legal texts changed; reload), or EMAIL_TAKEN, ALREADY_HAS_COACH, or COACH_UNAVAILABLE (the inviting coach is not ACTIVE, e.g. suspended).
           content:
             application/problem+json:
               schema:
@@ -10555,7 +10596,7 @@ components:
           description: Present for WEEKLY_REVIEW_EXISTS (409), the id of the review that already exists.
     UserResponse:
       type: object
-      required: [id, email, role, status, firstName, lastName, locale, timezone]
+      required: [id, email, role, status, firstName, lastName, locale, timezone, consentRequired]
       properties:
         id:
           type: string
@@ -10579,9 +10620,25 @@ components:
         timezone:
           type: string
           description: IANA time zone name.
+        consentRequired:
+          type: boolean
+          description: The current legal texts are not accepted yet; see POST /me/consents. Always false for an ADMIN.
+    LegalConsent:
+      type: object
+      required: [version, terms, healthData]
+      properties:
+        version:
+          type: string
+          description: Version (a date) of the terms and privacy policy the user was shown.
+        terms:
+          type: boolean
+          description: Accepts the terms, has read the privacy policy and is at least 18. Must be true.
+        healthData:
+          type: boolean
+          description: Explicit consent to the processing of health data. Must be true for a CLIENT; ignored for a COACH.
     RegisterCoachRequest:
       type: object
-      required: [email, password, firstName, lastName, locale, timezone]
+      required: [email, password, firstName, lastName, locale, timezone, consent]
       properties:
         email:
           type: string
@@ -10604,9 +10661,11 @@ components:
         timezone:
           type: string
           description: IANA time zone name.
+        consent:
+          $ref: '#/components/schemas/LegalConsent'
     RegisterClientRequest:
       type: object
-      required: [code, email, password, firstName, lastName, locale, timezone]
+      required: [code, email, password, firstName, lastName, locale, timezone, consent]
       properties:
         code:
           type: string
@@ -10632,6 +10691,8 @@ components:
         timezone:
           type: string
           description: IANA time zone name.
+        consent:
+          $ref: '#/components/schemas/LegalConsent'
     CoachLinkRequest:
       type: object
       required: [code]

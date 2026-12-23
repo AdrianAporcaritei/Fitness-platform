@@ -69,7 +69,8 @@ class EmailVerificationTest extends IntegrationTestBase {
 	private String signup() throws Exception {
 		String body = mockMvc.perform(post("/api/v1/auth/register/coach").contentType(MediaType.APPLICATION_JSON)
 				.content(json.writeValueAsString(Map.of("email", EMAIL, "password", TestFixtures.PASSWORD,
-						"firstName", "Ana", "lastName", "Pop", "locale", "en", "timezone", "Europe/Bucharest"))))
+						"firstName", "Ana", "lastName", "Pop", "locale", "en", "timezone", "Europe/Bucharest", "consent",
+						TestFixtures.CONSENT))))
 				.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
 		return json.readTree(body).get("accessToken").asString();
 	}

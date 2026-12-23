@@ -21,7 +21,7 @@ class RateLimitOverrideTest extends IntegrationTestBase {
 		mockMvc.perform(post("/api/v1/auth/register/coach").contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{"email":"%s","password":"correct-horse-1","firstName":"A","lastName":"B",
-						"locale":"en","timezone":"Europe/Bucharest"}""".formatted(email)))
+						"locale":"en","timezone":"Europe/Bucharest","consent":{"version":"2026-12-23","terms":true,"healthData":false}}""".formatted(email)))
 				.andExpect(status().is(expected));
 	}
 
