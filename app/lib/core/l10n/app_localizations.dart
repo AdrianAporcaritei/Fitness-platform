@@ -5831,6 +5831,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} h ago'**
   String timeHoursAgo(int count);
+
+  /// No description provided for @tasksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasksTitle;
+
+  /// No description provided for @tasksOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get tasksOpen;
+
+  /// No description provided for @tasksHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get tasksHistory;
+
+  /// No description provided for @tasksAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add task'**
+  String get tasksAdd;
+
+  /// No description provided for @tasksSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all ({count})'**
+  String tasksSeeAll(int count);
+
+  /// No description provided for @tasksEmptyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No open tasks'**
+  String get tasksEmptyOpen;
+
+  /// No description provided for @tasksEmptyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get tasksEmptyHistory;
+
+  /// No description provided for @tasksLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get tasksLoadMore;
+
+  /// No description provided for @taskDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String taskDue(String date);
+
+  /// No description provided for @taskOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get taskOverdue;
+
+  /// No description provided for @taskDoneOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Done on {date}'**
+  String taskDoneOn(String date);
+
+  /// No description provided for @taskCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get taskCancelled;
+
+  /// No description provided for @taskFromCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String taskFromCoach(String name);
+
+  /// No description provided for @taskMarkedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as done'**
+  String get taskMarkedDone;
+
+  /// No description provided for @taskUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get taskUndo;
+
+  /// No description provided for @taskReadOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can tick tasks while your coach relationship is active.'**
+  String get taskReadOnlyNote;
+
+  /// No description provided for @tasksPausedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'The relationship with this client is paused; tasks are read-only.'**
+  String get tasksPausedBanner;
+
+  /// No description provided for @taskDialogNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get taskDialogNewTitle;
+
+  /// No description provided for @taskDialogEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get taskDialogEditTitle;
+
+  /// No description provided for @taskFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get taskFieldTitle;
+
+  /// No description provided for @taskFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get taskFieldDescription;
+
+  /// No description provided for @taskFieldDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due day (optional)'**
+  String get taskFieldDue;
+
+  /// No description provided for @taskCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel task'**
+  String get taskCancelAction;
+
+  /// No description provided for @taskCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this task? The client will see it as cancelled.'**
+  String get taskCancelConfirm;
+
+  /// No description provided for @taskCancelConfirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel task'**
+  String get taskCancelConfirmYes;
+
+  /// No description provided for @taskCancelConfirmNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get taskCancelConfirmNo;
+
+  /// No description provided for @error_TOO_MANY_OPEN_TASKS.
+  ///
+  /// In en, this message translates to:
+  /// **'This client already has 50 open tasks.'**
+  String get error_TOO_MANY_OPEN_TASKS;
+
+  /// No description provided for @error_TASK_NOT_OPEN.
+  ///
+  /// In en, this message translates to:
+  /// **'This task is no longer open.'**
+  String get error_TASK_NOT_OPEN;
+
+  /// No description provided for @error_DUE_DATE_IN_PAST.
+  ///
+  /// In en, this message translates to:
+  /// **'The due day can\'t be in the past.'**
+  String get error_DUE_DATE_IN_PAST;
 }
 
 class _AppLocalizationsDelegate

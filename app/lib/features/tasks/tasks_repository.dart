@@ -45,6 +45,17 @@ final tasksRepositoryProvider = Provider<TasksRepository>(
   (ref) => TasksRepository(ref.watch(apiProvider)),
 );
 
+/// The signed-in client's current coach, null when they have none.
+final myCoachIdProvider = FutureProvider.autoDispose<String?>((ref) async {
+  final api = ref.watch(apiProvider);
+  try {
+    return (await apiCall(() => api.openapi.getMyCoach())).coachId;
+  } on ApiError catch (e) {
+    if (e.status == 404) return null;
+    rethrow;
+  }
+}, retry: (_, _) => null);
+
 /// The open tasks of a client. No automatic retry. Writes through
 /// [TaskActions] refresh it.
 final openTasksProvider = FutureProvider.autoDispose.family<List<Task>, String>(

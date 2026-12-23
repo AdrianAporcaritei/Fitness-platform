@@ -109,6 +109,9 @@ const knownErrorCodes = <String>[
   'CONVERSATION_NOT_FOUND',
   'CONVERSATION_ENDED',
   'MESSAGE_NOT_FOUND',
+  'TOO_MANY_OPEN_TASKS',
+  'TASK_NOT_OPEN',
+  'DUE_DATE_IN_PAST',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -231,6 +234,10 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'CONVERSATION_NOT_FOUND' => l.error_CONVERSATION_NOT_FOUND,
   'CONVERSATION_ENDED' => l.error_CONVERSATION_ENDED,
   'MESSAGE_NOT_FOUND' => l.error_MESSAGE_NOT_FOUND,
+  'TOO_MANY_OPEN_TASKS' => l.error_TOO_MANY_OPEN_TASKS,
+  // A task that is gone reads the same as one that was closed.
+  'TASK_NOT_OPEN' || 'TASK_NOT_FOUND' => l.error_TASK_NOT_OPEN,
+  'DUE_DATE_IN_PAST' => l.error_DUE_DATE_IN_PAST,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

@@ -40,6 +40,12 @@ void clientRoutes(
     '/clients/c1/weekly-reviews',
     (_) => FakeResponse.json(200, weeklyReviewPageJson()),
   );
+  api.on('GET', '/clients/c1/tasks', (_) => FakeResponse.json(200, <Object>[]));
+  api.on(
+    'GET',
+    '/clients/c1/tasks/history',
+    (_) => FakeResponse.json(200, taskPageJson([])),
+  );
   api.on(
     'GET',
     '/clients/c1/measurements',

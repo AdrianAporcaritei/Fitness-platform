@@ -12,11 +12,13 @@ void showAppSnack(
   String text, {
   SnackKind kind = SnackKind.info,
   SnackBarAction? action,
+  bool? persist,
 }) => showAppSnackOn(
   ScaffoldMessenger.of(context),
   text,
   kind: kind,
   action: action,
+  persist: persist,
 );
 
 /// Like [showAppSnack] but on a messenger captured earlier, so the message
@@ -26,6 +28,7 @@ void showAppSnackOn(
   String text, {
   SnackKind kind = SnackKind.info,
   SnackBarAction? action,
+  bool? persist,
 }) {
   final l10n = AppLocalizations.of(messenger.context);
   final (color, icon, label) = switch (kind) {
@@ -46,6 +49,9 @@ void showAppSnackOn(
     ..showSnackBar(
       SnackBar(
         action: action,
+        // Flutter keeps a snackbar with an action until dismissed; pass false
+        // to let it time out.
+        persist: persist,
         content: Row(
           children: [
             Container(width: 3, height: 24, color: color),

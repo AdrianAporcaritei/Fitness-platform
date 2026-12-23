@@ -77,6 +77,7 @@ void main() {
     );
     expect(find.byKey(const Key('nutritionTargetRow')), findsNWidgets(5));
     await t.ensureVisible(find.text('Show all'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Show all'));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('nutritionTargetRow')), findsNWidgets(6));

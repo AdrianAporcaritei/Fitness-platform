@@ -1359,6 +1359,7 @@ Map<String, Object?> taskJson({
   bool overdue = false,
   String? completedAt,
   bool editable = true,
+  Map<String, Object?>? coach,
 }) => {
   'id': id,
   'title': title,
@@ -1368,7 +1369,9 @@ Map<String, Object?> taskJson({
   'overdue': overdue,
   'completedAt': completedAt,
   'createdAt': '2026-10-11T10:00:00Z',
-  'coach': {'id': 'u2', 'firstName': 'Ion', 'lastName': 'Pop', 'role': 'COACH'},
+  'coach':
+      coach ??
+      {'id': 'u2', 'firstName': 'Ion', 'lastName': 'Pop', 'role': 'COACH'},
   'editable': editable,
 };
 
@@ -1383,4 +1386,14 @@ Map<String, Object?> taskPageJson(
   'size': size,
   'totalItems': all.length,
   'totalPages': (all.length / size).ceil(),
+};
+
+/// A `MyCoachResponse` body (`GET /me/coach`).
+Map<String, Object?> myCoachJson({String coachId = 'u2'}) => {
+  'coachId': coachId,
+  'firstName': 'Ion',
+  'lastName': 'Pop',
+  'specializations': <Object>[],
+  'status': 'ACTIVE',
+  'startedAt': '2026-10-01T09:00:00Z',
 };

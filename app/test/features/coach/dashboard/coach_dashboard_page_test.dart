@@ -205,6 +205,7 @@ void main() {
             'nutrition-targets',
             'meal-plans',
             'weekly-reviews',
+            'tasks',
           ]) {
             api.on(
               'GET',

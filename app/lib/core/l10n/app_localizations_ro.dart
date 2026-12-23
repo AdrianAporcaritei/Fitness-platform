@@ -3320,4 +3320,103 @@ class AppLocalizationsRo extends AppLocalizations {
   String timeHoursAgo(int count) {
     return 'acum $count h';
   }
+
+  @override
+  String get tasksTitle => 'Sarcini';
+
+  @override
+  String get tasksOpen => 'Deschise';
+
+  @override
+  String get tasksHistory => 'Istoric';
+
+  @override
+  String get tasksAdd => 'Adaugă o sarcină';
+
+  @override
+  String tasksSeeAll(int count) {
+    return 'Vezi toate ($count)';
+  }
+
+  @override
+  String get tasksEmptyOpen => 'Nicio sarcină deschisă';
+
+  @override
+  String get tasksEmptyHistory => 'Nimic deocamdată';
+
+  @override
+  String get tasksLoadMore => 'Încarcă mai multe';
+
+  @override
+  String taskDue(String date) {
+    return 'Termen $date';
+  }
+
+  @override
+  String get taskOverdue => 'Întârziată';
+
+  @override
+  String taskDoneOn(String date) {
+    return 'Finalizată pe $date';
+  }
+
+  @override
+  String get taskCancelled => 'Anulată';
+
+  @override
+  String taskFromCoach(String name) {
+    return 'De la $name';
+  }
+
+  @override
+  String get taskMarkedDone => 'Marcată ca finalizată';
+
+  @override
+  String get taskUndo => 'Anulează';
+
+  @override
+  String get taskReadOnlyNote =>
+      'Poți bifa sarcinile cât timp relația cu coach-ul este activă.';
+
+  @override
+  String get tasksPausedBanner =>
+      'Relația cu acest client este în pauză; sarcinile pot fi doar citite.';
+
+  @override
+  String get taskDialogNewTitle => 'Sarcină nouă';
+
+  @override
+  String get taskDialogEditTitle => 'Editează sarcina';
+
+  @override
+  String get taskFieldTitle => 'Titlu';
+
+  @override
+  String get taskFieldDescription => 'Descriere (opțional)';
+
+  @override
+  String get taskFieldDue => 'Termen (opțional)';
+
+  @override
+  String get taskCancelAction => 'Anulează sarcina';
+
+  @override
+  String get taskCancelConfirm =>
+      'Anulezi sarcina? Clientul o va vedea ca anulată.';
+
+  @override
+  String get taskCancelConfirmYes => 'Anulează sarcina';
+
+  @override
+  String get taskCancelConfirmNo => 'Păstrează';
+
+  @override
+  String get error_TOO_MANY_OPEN_TASKS =>
+      'Clientul are deja 50 de sarcini deschise.';
+
+  @override
+  String get error_TASK_NOT_OPEN => 'Sarcina nu mai este deschisă.';
+
+  @override
+  String get error_DUE_DATE_IN_PAST => 'Termenul nu poate fi în trecut.';
 }
