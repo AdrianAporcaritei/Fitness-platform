@@ -129,11 +129,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetButton => 'Set new password';
 
   @override
-  String homeGreeting(String firstName) {
-    return 'Hello, $firstName';
-  }
-
-  @override
   String get roleCoach => 'Coach';
 
   @override
@@ -3427,4 +3422,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_DUE_DATE_IN_PAST => 'The due day can\'t be in the past.';
+
+  @override
+  String get adminOverview => 'Overview';
+
+  @override
+  String get adminCoaches => 'Coaches';
+
+  @override
+  String get adminClients => 'Clients';
+
+  @override
+  String get adminSignups7 => 'New in the last 7 days';
+
+  @override
+  String get adminSignups30 => 'New in the last 30 days';
+
+  @override
+  String get adminPending => 'Email not confirmed';
+
+  @override
+  String get adminSuspended => 'Suspended';
+
+  @override
+  String get adminSignupTitle => 'Coach signup';
+
+  @override
+  String get adminSignupBody =>
+      'When off, nobody can create a new coach account. Clients can still join by invitation.';
+
+  @override
+  String get adminSignupOffConfirm => 'Close coach signup?';
+
+  @override
+  String get adminSignupOnConfirm =>
+      'Open coach signup? Anyone will be able to create a coach account.';
+
+  @override
+  String get adminSignupOffAction => 'Close signup';
+
+  @override
+  String get adminSignupOnAction => 'Open signup';
+
+  @override
+  String get error_USER_NOT_FOUND => 'This account no longer exists.';
+
+  @override
+  String get error_USER_NOT_PENDING =>
+      'This email address is already confirmed or the account is suspended.';
 }

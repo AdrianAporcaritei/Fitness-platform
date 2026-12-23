@@ -130,11 +130,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get resetButton => 'Setează parola nouă';
 
   @override
-  String homeGreeting(String firstName) {
-    return 'Salut, $firstName';
-  }
-
-  @override
   String get roleCoach => 'Antrenor';
 
   @override
@@ -3476,4 +3471,52 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get error_DUE_DATE_IN_PAST => 'Termenul nu poate fi în trecut.';
+
+  @override
+  String get adminOverview => 'Prezentare generală';
+
+  @override
+  String get adminCoaches => 'Coachi';
+
+  @override
+  String get adminClients => 'Clienți';
+
+  @override
+  String get adminSignups7 => 'Noi în ultimele 7 zile';
+
+  @override
+  String get adminSignups30 => 'Noi în ultimele 30 de zile';
+
+  @override
+  String get adminPending => 'Email neconfirmat';
+
+  @override
+  String get adminSuspended => 'Suspendate';
+
+  @override
+  String get adminSignupTitle => 'Înregistrarea coachilor';
+
+  @override
+  String get adminSignupBody =>
+      'Când e oprită, nimeni nu poate crea un cont nou de coach. Clienții se pot înscrie în continuare pe bază de invitație.';
+
+  @override
+  String get adminSignupOffConfirm => 'Oprești înregistrarea coachilor?';
+
+  @override
+  String get adminSignupOnConfirm =>
+      'Pornești înregistrarea coachilor? Oricine va putea crea un cont de coach.';
+
+  @override
+  String get adminSignupOffAction => 'Oprește înregistrarea';
+
+  @override
+  String get adminSignupOnAction => 'Pornește înregistrarea';
+
+  @override
+  String get error_USER_NOT_FOUND => 'Acest cont nu mai există.';
+
+  @override
+  String get error_USER_NOT_PENDING =>
+      'Adresa de email este deja confirmată sau contul este suspendat.';
 }

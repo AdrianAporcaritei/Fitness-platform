@@ -43,6 +43,17 @@ void main() {
     );
   });
 
+  test('admin account codes', () {
+    expect(
+      errorMessage(en, const ApiError(code: 'USER_NOT_FOUND')),
+      'This account no longer exists.',
+    );
+    expect(
+      errorMessage(ro, const ApiError(code: 'USER_NOT_PENDING')),
+      'Adresa de email este deja confirmată sau contul este suspendat.',
+    );
+  });
+
   test('field errors', () {
     expect(fieldErrorMessage(en, 'PASSWORD_POLICY'), 'Use 10–64 characters');
     expect(fieldErrorMessage(en, 'NOPE'), en.error_UNKNOWN);

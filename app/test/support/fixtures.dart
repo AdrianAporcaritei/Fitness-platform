@@ -1399,3 +1399,49 @@ Map<String, Object?> myCoachJson({String coachId = 'u2'}) => {
   'status': 'ACTIVE',
   'startedAt': '2026-10-01T09:00:00Z',
 };
+
+Map<String, dynamic> adminOverviewJson({
+  int coaches = 3,
+  int clients = 12,
+  int signupsLast7Days = 2,
+  int signupsLast30Days = 5,
+  int pending = 4,
+  int suspended = 1,
+  bool coachSignupEnabled = true,
+}) => {
+  'coaches': coaches,
+  'clients': clients,
+  'signupsLast7Days': signupsLast7Days,
+  'signupsLast30Days': signupsLast30Days,
+  'pending': pending,
+  'suspended': suspended,
+  'coachSignupEnabled': coachSignupEnabled,
+};
+
+Map<String, dynamic> adminUserJson({
+  String id = 'u1',
+  String email = 'maria@example.ro',
+  String firstName = 'Maria',
+  String lastName = 'Pavel',
+  String role = 'COACH',
+  String status = 'ACTIVE',
+  String locale = 'ro',
+  String createdAt = '2026-10-01T09:00:00Z',
+  String? emailVerifiedAt = '2026-10-01T10:00:00Z',
+  String? lastActiveAt = '2026-10-10T08:00:00Z',
+  int? clientCount = 2,
+  Map<String, dynamic>? currentCoach,
+}) => {
+  'id': id,
+  'email': email,
+  'firstName': firstName,
+  'lastName': lastName,
+  'role': role,
+  'status': status,
+  'locale': locale,
+  'createdAt': createdAt,
+  'emailVerifiedAt': emailVerifiedAt,
+  'lastActiveAt': lastActiveAt,
+  'clientCount': clientCount,
+  'currentCoach': currentCoach,
+};

@@ -115,6 +115,8 @@ const knownErrorCodes = <String>[
   'TOO_MANY_OPEN_TASKS',
   'TASK_NOT_OPEN',
   'DUE_DATE_IN_PAST',
+  'USER_NOT_FOUND',
+  'USER_NOT_PENDING',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -244,6 +246,8 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   // A task that is gone reads the same as one that was closed.
   'TASK_NOT_OPEN' || 'TASK_NOT_FOUND' => l.error_TASK_NOT_OPEN,
   'DUE_DATE_IN_PAST' => l.error_DUE_DATE_IN_PAST,
+  'USER_NOT_FOUND' => l.error_USER_NOT_FOUND,
+  'USER_NOT_PENDING' => l.error_USER_NOT_PENDING,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

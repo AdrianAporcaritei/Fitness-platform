@@ -1,0 +1,180 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_api.dart';
+import '../../support/fixtures.dart';
+import 'admin_test_support.dart';
+
+const _switchPath = '/admin/settings/coach-signup';
+
+Switch _switch(WidgetTester t) => t.widget<Switch>(find.byType(Switch));
+
+/// The count shown in the card labelled [label].
+Finder _count(String label, int value) => find.descendant(
+  of: find.ancestor(of: find.text(label).last, matching: find.byType(Card)),
+  matching: find.text('$value'),
+);
+
+/// The body the switch sent last.
+Object? _sent(FakeApi api) =>
+    api.requests.lastWhere((r) => r.path.endsWith(_switchPath)).data;
+
+void _answerSwitch(FakeApi api, FakeHandler handler) =>
+    api.on('PUT', _switchPath, handler);
+
+Future<void> _tapSwitch(WidgetTester t) async {
+  await t.tap(find.byType(Switch));
+  await t.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('loading, then every count', (t) async {
+    final gate = Completer<FakeResponse>();
+    // The spinner never settles, so the page is opened from another one and
+    // pumped by hand.
+    await pumpAdmin(t, at: '/admin/coaches', overview: (_) => gate.future);
+    await t.tap(find.text('Overview'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    gate.complete(FakeResponse.json(200, adminOverviewJson()));
+    await t.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(_count('Coaches', 3), findsOneWidget);
+    expect(_count('Clients', 12), findsOneWidget);
+    expect(_count('New in the last 7 days', 2), findsOneWidget);
+    expect(_count('New in the last 30 days', 5), findsOneWidget);
+    expect(_count('Email not confirmed', 4), findsOneWidget);
+    expect(_count('Suspended', 1), findsOneWidget);
+    expect(find.text('Coach signup'), findsOneWidget);
+    expect(_switch(t).value, isTrue);
+  });
+
+  testWidgets('error shows Retry, which reloads', (t) async {
+    var fail = true;
+    await pumpAdmin(
+      t,
+      overview: (_) => fail
+          ? FakeResponse.problem(500, 'INTERNAL_ERROR')
+          : FakeResponse.json(200, adminOverviewJson()),
+    );
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.byType(Switch), findsNothing);
+    fail = false;
+    await t.tap(find.text('Retry'));
+    await t.pumpAndSettle();
+    expect(find.text('Retry'), findsNothing);
+    expect(_count('Clients', 12), findsOneWidget);
+  });
+
+  testWidgets(
+    'switching signup off asks first; Cancel changes nothing and sends nothing',
+    (t) async {
+      final api = await pumpAdmin(t);
+      await _tapSwitch(t);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Close coach signup?'), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await t.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(_switch(t).value, isTrue);
+      expect(api.count('PUT', _switchPath), 0);
+    },
+  );
+
+  testWidgets('confirming sends enabled:false and shows the new position', (
+    t,
+  ) async {
+    final api = await pumpAdmin(
+      t,
+      setup: (api) =>
+          _answerSwitch(api, (_) => FakeResponse.json(200, {'enabled': false})),
+    );
+    await _tapSwitch(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Close signup'));
+    await t.pumpAndSettle();
+    expect(_sent(api), {'enabled': false});
+    expect(_switch(t).value, isFalse);
+    expect(_switch(t).onChanged, isNotNull);
+  });
+
+  testWidgets('switching on asks first and sends enabled:true', (t) async {
+    final api = await pumpAdmin(
+      t,
+      overview: (_) =>
+          FakeResponse.json(200, adminOverviewJson(coachSignupEnabled: false)),
+      setup: (api) =>
+          _answerSwitch(api, (_) => FakeResponse.json(200, {'enabled': true})),
+    );
+    await _tapSwitch(t);
+    expect(
+      find.text(
+        'Open coach signup? Anyone will be able to create a coach account.',
+      ),
+      findsOneWidget,
+    );
+    await t.tap(find.widgetWithText(FilledButton, 'Open signup'));
+    await t.pumpAndSettle();
+    expect(_sent(api), {'enabled': true});
+    expect(_switch(t).value, isTrue);
+  });
+
+  testWidgets('a failed switch returns to the old position and shows the '
+      'error', (t) async {
+    await pumpAdmin(
+      t,
+      setup: (api) => _answerSwitch(
+        api,
+        (_) => FakeResponse.problem(500, 'INTERNAL_ERROR'),
+      ),
+    );
+    await _tapSwitch(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Close signup'));
+    await t.pumpAndSettle();
+    expect(_switch(t).value, isTrue);
+    expect(_switch(t).onChanged, isNotNull);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(
+      find.text('Something went wrong on our side. Please try again later.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the switch is disabled while the request runs', (t) async {
+    final gate = Completer<FakeResponse>();
+    final api = await pumpAdmin(
+      t,
+      setup: (api) => _answerSwitch(api, (_) => gate.future),
+    );
+    await _tapSwitch(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Close signup'));
+    await t.pumpAndSettle();
+    expect(_switch(t).onChanged, isNull);
+    expect(_switch(t).value, isTrue);
+
+    gate.complete(FakeResponse.json(200, {'enabled': false}));
+    await t.pumpAndSettle();
+    expect(_switch(t).onChanged, isNotNull);
+    expect(_switch(t).value, isFalse);
+    expect(api.count('PUT', _switchPath), 1);
+  });
+
+  testWidgets('Romanian', (t) async {
+    await pumpAdmin(t, locale: 'ro');
+    for (final text in [
+      'Prezentare generală',
+      'Coachi',
+      'Clienți',
+      'Noi în ultimele 7 zile',
+      'Noi în ultimele 30 de zile',
+      'Email neconfirmat',
+      'Suspendate',
+      'Înregistrarea coachilor',
+    ]) {
+      expect(find.text(text), findsWidgets, reason: text);
+    }
+  });
+}

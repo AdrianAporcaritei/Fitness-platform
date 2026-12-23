@@ -326,12 +326,6 @@ abstract class AppLocalizations {
   /// **'Set new password'**
   String get resetButton;
 
-  /// No description provided for @homeGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello, {firstName}'**
-  String homeGreeting(String firstName);
-
   /// No description provided for @roleCoach.
   ///
   /// In en, this message translates to:
@@ -6095,6 +6089,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The due day can\'t be in the past.'**
   String get error_DUE_DATE_IN_PAST;
+
+  /// No description provided for @adminOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get adminOverview;
+
+  /// No description provided for @adminCoaches.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaches'**
+  String get adminCoaches;
+
+  /// No description provided for @adminClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get adminClients;
+
+  /// No description provided for @adminSignups7.
+  ///
+  /// In en, this message translates to:
+  /// **'New in the last 7 days'**
+  String get adminSignups7;
+
+  /// No description provided for @adminSignups30.
+  ///
+  /// In en, this message translates to:
+  /// **'New in the last 30 days'**
+  String get adminSignups30;
+
+  /// No description provided for @adminPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not confirmed'**
+  String get adminPending;
+
+  /// No description provided for @adminSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get adminSuspended;
+
+  /// No description provided for @adminSignupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach signup'**
+  String get adminSignupTitle;
+
+  /// No description provided for @adminSignupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, nobody can create a new coach account. Clients can still join by invitation.'**
+  String get adminSignupBody;
+
+  /// No description provided for @adminSignupOffConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Close coach signup?'**
+  String get adminSignupOffConfirm;
+
+  /// No description provided for @adminSignupOnConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open coach signup? Anyone will be able to create a coach account.'**
+  String get adminSignupOnConfirm;
+
+  /// No description provided for @adminSignupOffAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close signup'**
+  String get adminSignupOffAction;
+
+  /// No description provided for @adminSignupOnAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open signup'**
+  String get adminSignupOnAction;
+
+  /// No description provided for @error_USER_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This account no longer exists.'**
+  String get error_USER_NOT_FOUND;
+
+  /// No description provided for @error_USER_NOT_PENDING.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address is already confirmed or the account is suspended.'**
+  String get error_USER_NOT_PENDING;
 }
 
 class _AppLocalizationsDelegate

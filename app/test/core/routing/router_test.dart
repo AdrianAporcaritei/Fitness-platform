@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ana_fit_lab/core/api/generated/export.dart' show UserResponse;
 import 'package:ana_fit_lab/core/auth/auth_controller.dart';
 import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:ana_fit_lab/core/routing/router.dart';
@@ -10,7 +11,7 @@ import 'package:ana_fit_lab/features/coach/workouts/library/workout_editor_page.
 import 'package:ana_fit_lab/features/auth/login/login_page.dart';
 import 'package:ana_fit_lab/features/client/client_shell.dart';
 import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
-import 'package:ana_fit_lab/features/home/home_page.dart';
+import 'package:ana_fit_lab/features/admin/admin_shell.dart';
 import 'package:ana_fit_lab/features/nutrition/coach/coach_client_meals_page.dart';
 import 'package:ana_fit_lab/features/tasks/tasks_page.dart';
 import 'package:flutter/material.dart';
@@ -121,6 +122,11 @@ Future<FakeApi> _pumpSignedIn(
   );
   api.on('GET', '/recipes', (_) => FakeResponse.json(200, recipePageJson([])));
   api.on('GET', '/recipes/r1', (_) => FakeResponse.json(200, recipeJson()));
+  api.on(
+    'GET',
+    '/admin/overview',
+    (_) => FakeResponse.json(200, adminOverviewJson()),
+  );
   setup?.call(api);
   await pumpApp(
     t,
@@ -261,6 +267,120 @@ void main() {
     });
   });
 
+  group('admin area', () {
+    AuthState signedIn(String role) =>
+        SignedIn(UserResponse.fromJson(userJson(role: role)));
+    String? go(String role, String path) =>
+        authRedirect(signedIn(role), Uri.parse(path));
+
+    const adminPaths = [
+      '/admin',
+      '/admin/coaches',
+      '/admin/clients',
+      '/admin/users/u1',
+    ];
+
+    test('ADMIN at /home, / and every coach or client page -> /admin', () {
+      for (final path in [
+        '/home',
+        '/profile',
+        '/workouts',
+        '/workouts/w1',
+        '/progress',
+        '/reviews',
+        '/tasks',
+        '/meals',
+        '/meals/foods',
+        '/messages',
+        '/messages/past',
+        '/messages/x',
+        '/notifications',
+        '/coach/notifications',
+        '/coach/dashboard',
+        '/coach/clients',
+        '/coach/clients/c1',
+        '/coach/clients/c1/meals',
+        '/coach/workouts',
+        '/coach/workouts/library/new',
+        '/coach/workouts/calendar',
+        '/coach/workouts/plans/p1',
+        '/coach/workouts/exercises',
+        '/coach/nutrition',
+        '/coach/nutrition/foods',
+        '/coach/nutrition/recipes/r1',
+        '/coach/nutrition/meal-plans',
+        '/coach/messages',
+        '/coach/messages/x',
+      ]) {
+        expect(go('ADMIN', path), '/admin', reason: path);
+      }
+      expect(go('ADMIN', '/'), '/home'); // and from there to /admin
+      expect(go('ADMIN', '/consent'), '/home');
+    });
+
+    test('ADMIN stays on admin and public pages', () {
+      for (final path in [
+        ...adminPaths,
+        '/terms',
+        '/privacy',
+        '/join/abc',
+        '/verify-email',
+        '/reset-password',
+      ]) {
+        expect(go('ADMIN', path), isNull, reason: path);
+      }
+    });
+
+    test('COACH at an admin page -> /coach/dashboard', () {
+      for (final path in adminPaths) {
+        expect(go('COACH', path), '/coach/dashboard', reason: path);
+      }
+    });
+
+    test('CLIENT at an admin page -> /home', () {
+      for (final path in adminPaths) {
+        expect(go('CLIENT', path), '/home', reason: path);
+      }
+    });
+
+    testWidgets('ADMIN at / ends on /admin, inside the shell', (t) async {
+      await _pumpSignedIn(t, '/', role: 'ADMIN');
+      expect(currentLocation(t), '/admin');
+      expect(find.byType(AdminShell), findsOneWidget);
+      expect(find.byType(ClientShell), findsNothing);
+    });
+
+    testWidgets('/admin/unknown -> /admin for an admin', (t) async {
+      await _pumpSignedIn(t, '/admin/unknown', role: 'ADMIN');
+      expect(currentLocation(t), '/admin');
+    });
+
+    testWidgets('signed out at /admin/users/u1 -> login, and back there '
+        'after signing in', (t) async {
+      final api = FakeApi();
+      api.on(
+        'POST',
+        '/auth/login',
+        (_) => FakeResponse.json(
+          200,
+          tokenJson(
+            now: testNow,
+            user: userJson(role: 'ADMIN', status: 'ACTIVE'),
+          ),
+        ),
+      );
+      await pumpApp(t, api: api, initialLocation: '/admin/users/u1');
+      expect(currentLocation(t), '/login?from=%2Fadmin%2Fusers%2Fu1');
+
+      await t.enterText(find.byType(TextFormField).at(0), 'ana@example.ro');
+      await t.enterText(find.byType(TextFormField).at(1), 'secret-password');
+      await t.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await t.pumpAndSettle();
+      expect(currentLocation(t), '/admin/users/u1');
+      expect(find.byType(AdminShell), findsOneWidget);
+    });
+  });
+
   group('client area', () {
     testWidgets('clientHomeInShell', (t) async {
       await _pumpSignedIn(t, '/home');
@@ -317,18 +437,12 @@ void main() {
       expect(currentLocation(t), '/home');
     });
 
-    testWidgets('adminKeepsPlaceholderHome', (t) async {
-      await _pumpSignedIn(t, '/home', role: 'ADMIN');
-      expect(find.byType(HomePage), findsOneWidget);
-      expect(find.byType(ClientShell), findsNothing);
-    });
-
     for (final role in ['COACH', 'ADMIN']) {
       testWidgets('coachRedirectedFromWorkouts ($role)', (t) async {
         await _pumpSignedIn(t, '/workouts', role: role);
         expect(
           currentLocation(t),
-          role == 'COACH' ? '/coach/dashboard' : '/home',
+          role == 'COACH' ? '/coach/dashboard' : '/admin',
         );
       });
 
@@ -336,7 +450,7 @@ void main() {
         await _pumpSignedIn(t, '/workouts/w1', role: role);
         expect(
           currentLocation(t),
-          role == 'COACH' ? '/coach/dashboard' : '/home',
+          role == 'COACH' ? '/coach/dashboard' : '/admin',
         );
       });
     }
@@ -510,15 +624,15 @@ void main() {
     });
 
     for (final role in ['CLIENT', 'ADMIN']) {
-      testWidgets('$role at /coach/clients -> /home', (t) async {
+      testWidgets('$role at /coach/clients leaves for their home', (t) async {
         final api = await _pumpSignedIn(t, '/coach/clients', role: role);
-        expect(currentLocation(t), '/home');
+        expect(currentLocation(t), role == 'CLIENT' ? '/home' : '/admin');
         expect(api.count('GET', '/coach/clients'), 0);
       });
 
-      testWidgets('$role at /coach/dashboard -> /home', (t) async {
+      testWidgets('$role at /coach/dashboard leaves for their home', (t) async {
         final api = await _pumpSignedIn(t, '/coach/dashboard', role: role);
-        expect(currentLocation(t), '/home');
+        expect(currentLocation(t), role == 'CLIENT' ? '/home' : '/admin');
         expect(api.count('GET', '/coach/dashboard'), 0);
       });
     }
@@ -531,9 +645,11 @@ void main() {
 
   group('coach client page', () {
     for (final role in ['CLIENT', 'ADMIN']) {
-      testWidgets('$role at /coach/clients/c1 -> /home', (t) async {
+      testWidgets('$role at /coach/clients/c1 leaves for their home', (
+        t,
+      ) async {
         await _pumpSignedIn(t, '/coach/clients/c1', role: role);
-        expect(currentLocation(t), '/home');
+        expect(currentLocation(t), role == 'CLIENT' ? '/home' : '/admin');
       });
     }
 
@@ -627,9 +743,9 @@ void main() {
         expect(currentLocation(t), '/coach/dashboard');
       });
 
-      testWidgets('ADMIN at $path -> /home', (t) async {
+      testWidgets('ADMIN at $path -> /admin', (t) async {
         await _pumpSignedIn(t, path, role: 'ADMIN');
-        expect(currentLocation(t), '/home');
+        expect(currentLocation(t), '/admin');
       });
 
       testWidgets('signed out at $path -> login with from', (t) async {
@@ -657,9 +773,9 @@ void main() {
       expect(currentLocation(t), '/coach/dashboard');
     });
 
-    testWidgets('ADMIN at /tasks -> /home', (t) async {
+    testWidgets('ADMIN at /tasks -> /admin', (t) async {
       await _pumpSignedIn(t, '/tasks', role: 'ADMIN');
-      expect(currentLocation(t), '/home');
+      expect(currentLocation(t), '/admin');
     });
 
     testWidgets('signed out at /tasks -> login with from', (t) async {
@@ -693,9 +809,9 @@ void main() {
       expect(currentLocation(t), '/coach/notifications');
     });
 
-    testWidgets('ADMIN at /notifications -> /home', (t) async {
+    testWidgets('ADMIN at /notifications -> /admin', (t) async {
       await _pumpSignedIn(t, '/notifications', role: 'ADMIN');
-      expect(currentLocation(t), '/home');
+      expect(currentLocation(t), '/admin');
     });
 
     testWidgets('COACH stays on /coach/notifications', (t) async {
@@ -722,9 +838,9 @@ void main() {
       expect(currentLocation(t), '/coach/dashboard');
     });
 
-    testWidgets('admin at /profile -> /home', (t) async {
+    testWidgets('admin at /profile -> /admin', (t) async {
       await _pumpSignedIn(t, '/profile', role: 'ADMIN');
-      expect(currentLocation(t), '/home');
+      expect(currentLocation(t), '/admin');
     });
 
     testWidgets('signed out at /profile -> login with from', (t) async {

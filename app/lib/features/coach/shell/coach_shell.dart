@@ -11,6 +11,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/language_switch.dart';
 import '../../../core/widgets/pending_email_banner.dart';
+import '../../../core/widgets/sidebar_nav_item.dart';
 import '../../messages/chat_session.dart';
 import '../../messages/messages_repository.dart';
 import '../../messages/unread_badge.dart';
@@ -153,36 +154,39 @@ class _Sidebar extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              _NavItem(
+              SidebarNavItem(
                 icon: Icons.space_dashboard_outlined,
                 label: l.navDashboard,
                 selected: location.startsWith(Routes.coachDashboard),
                 onTap: () => go(Routes.coachDashboard),
               ),
-              _NavItem(
+              SidebarNavItem(
                 icon: Icons.people_outline,
                 label: l.navClients,
                 selected: location.startsWith(Routes.coachClients),
                 onTap: () => go(Routes.coachClients),
               ),
-              _NavItem(
+              SidebarNavItem(
                 icon: Icons.fitness_center,
                 label: l.navWorkouts,
                 selected: location.startsWith(Routes.coachWorkouts),
                 onTap: () => go(Routes.coachWorkoutLibrary),
               ),
-              _NavItem(
+              SidebarNavItem(
                 icon: Icons.restaurant_menu,
                 label: l.navNutrition,
                 selected: location.startsWith(Routes.coachNutrition),
                 onTap: () => go(Routes.coachFoods),
               ),
-              _NavItem(
+              SidebarNavItem(
                 key: const ValueKey('nav-messages'),
                 icon: Icons.chat_bubble_outline,
                 label: l.navMessages,
                 selected: location.startsWith(Routes.coachMessages),
-                badge: ref.watch(unreadMessageCountProvider).value ?? 0,
+                trailing: switch (ref.watch(unreadMessageCountProvider).value) {
+                  final count? when count > 0 => UnreadBadge(count),
+                  _ => null,
+                },
                 onTap: () => go(Routes.coachMessages),
               ),
               const Spacer(),
@@ -202,64 +206,6 @@ class _Sidebar extends ConsumerWidget {
                 ],
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A sidebar entry; [badge] > 0 shows an unread count.
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.selected = false,
-    this.badge = 0,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final int badge;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = selected ? AppTokens.text : AppTokens.textMuted;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Material(
-        color: selected ? AppTokens.surface3 : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color: selected ? AppTokens.accent : color,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    label,
-                    style:
-                        (selected
-                                ? Theme.of(context).textTheme.labelLarge
-                                : Theme.of(context).textTheme.bodyMedium)
-                            ?.copyWith(color: color),
-                  ),
-                ),
-                if (badge > 0) UnreadBadge(badge),
-              ],
-            ),
           ),
         ),
       ),

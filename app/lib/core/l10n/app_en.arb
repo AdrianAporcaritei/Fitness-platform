@@ -52,14 +52,6 @@
   "forgotSent": "If an account exists for that email, we've sent a link to reset the password.",
   "resetTitle": "Set a new password",
   "resetButton": "Set new password",
-  "homeGreeting": "Hello, {firstName}",
-  "@homeGreeting": {
-    "placeholders": {
-      "firstName": {
-        "type": "String"
-      }
-    }
-  },
   "roleCoach": "Coach",
   "roleClient": "Client",
   "roleAdmin": "Admin",
@@ -1276,5 +1268,20 @@
   "taskCancelConfirmNo": "Keep",
   "error_TOO_MANY_OPEN_TASKS": "This client already has 50 open tasks.",
   "error_TASK_NOT_OPEN": "This task is no longer open.",
-  "error_DUE_DATE_IN_PAST": "The due day can't be in the past."
+  "error_DUE_DATE_IN_PAST": "The due day can't be in the past.",
+  "adminOverview": "Overview",
+  "adminCoaches": "Coaches",
+  "adminClients": "Clients",
+  "adminSignups7": "New in the last 7 days",
+  "adminSignups30": "New in the last 30 days",
+  "adminPending": "Email not confirmed",
+  "adminSuspended": "Suspended",
+  "adminSignupTitle": "Coach signup",
+  "adminSignupBody": "When off, nobody can create a new coach account. Clients can still join by invitation.",
+  "adminSignupOffConfirm": "Close coach signup?",
+  "adminSignupOnConfirm": "Open coach signup? Anyone will be able to create a coach account.",
+  "adminSignupOffAction": "Close signup",
+  "adminSignupOnAction": "Open signup",
+  "error_USER_NOT_FOUND": "This account no longer exists.",
+  "error_USER_NOT_PENDING": "This email address is already confirmed or the account is suspended."
 }

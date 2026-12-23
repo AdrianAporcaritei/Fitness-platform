@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/admin/admin_overview_page.dart';
+import '../../features/admin/admin_shell.dart';
 import '../../features/auth/join/join_page.dart';
 import '../../features/auth/login/login_page.dart';
 import '../../features/auth/password_reset/forgot_password_page.dart';
@@ -33,7 +35,6 @@ import '../../features/coach/workouts/library/workouts_page.dart';
 import '../../features/coach/workouts/plans/plan_list_query.dart';
 import '../../features/coach/workouts/plans/plan_page.dart';
 import '../../features/coach/workouts/plans/plans_page.dart';
-import '../../features/home/home_page.dart';
 import '../../features/legal/consent_page.dart';
 import '../../features/legal/legal_page.dart';
 import '../../features/legal/legal_texts.dart';
@@ -90,6 +91,10 @@ abstract final class Routes {
   static String message(String conversationId) => '$messages/$conversationId';
   static String workout(String id) => '$workouts/$id';
   static const workoutsHistory = '/workouts?tab=history';
+  static const admin = '/admin';
+  static const adminCoaches = '/admin/coaches';
+  static const adminClients = '/admin/clients';
+  static String adminUser(String id) => '/admin/users/$id';
   static const coachDashboard = '/coach/dashboard';
   static const coachClients = '/coach/clients';
   static const coachWorkouts = '/coach/workouts';
@@ -224,6 +229,10 @@ const _known = {
   Routes.coachMessages,
 };
 
+/// The admin area: signed-in ADMINs only.
+const _adminPages = {Routes.admin, Routes.adminCoaches, Routes.adminClients};
+final _adminUserPath = RegExp(r'^/admin/users/[^/]+$');
+
 /// Open to a signed-in user who still has to accept the legal texts.
 const _withoutConsent = {
   Routes.terms,
@@ -280,12 +289,15 @@ String? authRedirect(AuthState auth, Uri uri) {
       _messagesPath.hasMatch(path) ||
       _recipePath.hasMatch(path) ||
       _mealPlanPath.hasMatch(path);
+  final isAdminPage =
+      _adminPages.contains(path) || _adminUserPath.hasMatch(path);
   final known =
       _known.contains(path) ||
       _joinPath.hasMatch(path) ||
       isClientPage ||
       isClientDetail ||
-      isExercisePage;
+      isExercisePage ||
+      isAdminPage;
   if (!known) return Routes.root;
 
   if (auth is AuthUnknown) {
@@ -327,34 +339,37 @@ String? authRedirect(AuthState auth, Uri uri) {
       return safeFrom(uri.queryParameters['from']) ?? Routes.home;
   }
   if (signedIn && _signedOutOnly.contains(path)) return Routes.home;
+  // Signed-in pages of the coach and client areas (`/home` included).
+  final isMemberPage =
+      _signedInOnly.contains(path) ||
+      isClientPage ||
+      isClientDetail ||
+      isExercisePage;
+  if (!signedIn && (isMemberPage || isAdminPage)) {
+    return Routes.loginFrom(uri.toString());
+  }
+  // Admins only have the admin area; every sign-in goes through `/home`.
+  if (auth is SignedIn && auth.user.role == UserResponseRole.admin) {
+    return isMemberPage ? Routes.admin : null;
+  }
   if (path == Routes.coachWorkouts && signedIn) {
     return Routes.coachWorkoutLibrary;
   }
   if (path == Routes.coachNutrition && signedIn) return Routes.coachFoods;
-  if (!signedIn &&
-      (_signedInOnly.contains(path) ||
-          isClientPage ||
-          isClientDetail ||
-          isExercisePage)) {
-    return Routes.loginFrom(uri.toString());
-  }
   if (auth is SignedIn) {
-    // Coaches work in the coach area; everyone else stays out of it.
+    // Coaches work in the coach area; clients stay out of it.
     final isCoach = auth.user.role == UserResponseRole.coach;
+    if (isAdminPage) return isCoach ? Routes.coachDashboard : Routes.home;
     if (isCoach && (path == Routes.home || path == Routes.profile)) {
       return Routes.coachDashboard;
     }
-    // One bell link per role; admins have no notifications page.
-    if (path == Routes.notifications) {
-      if (isCoach) return Routes.coachNotifications;
-      if (auth.user.role == UserResponseRole.admin) return Routes.home;
-    }
-    if (auth.user.role == UserResponseRole.admin && path == Routes.profile) {
-      return Routes.home;
+    // One bell link per role.
+    if (isCoach && path == Routes.notifications) {
+      return Routes.coachNotifications;
     }
     if (!isCoach && path.startsWith('/coach/')) return Routes.home;
-    // The client's own workouts: coaches go to their area, admins home.
-    if (auth.user.role != UserResponseRole.client &&
+    // The client's own workouts: coaches go to their area.
+    if (isCoach &&
         (path == Routes.workouts ||
             path == Routes.progress ||
             path == Routes.reviews ||
@@ -363,7 +378,7 @@ String? authRedirect(AuthState auth, Uri uri) {
             path == Routes.myFoods ||
             path == Routes.messages ||
             isClientDetail)) {
-      return isCoach ? Routes.coachDashboard : Routes.home;
+      return Routes.coachDashboard;
     }
   }
   return null;
@@ -372,6 +387,14 @@ String? authRedirect(AuthState auth, Uri uri) {
 /// Notifies the router whenever the auth state changes.
 class _AuthRefresh extends ChangeNotifier {
   void notify() => notifyListeners();
+}
+
+/// Stands in for the admin lists and the account page until they are built.
+class _AdminPlaceholder extends StatelessWidget {
+  const _AdminPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
 }
 
 /// Created once; auth changes re-run the redirect via `refreshListenable`.
@@ -422,9 +445,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) =>
             ResetPasswordPage(token: s.uri.queryParameters['token']),
       ),
-      // The client's pages share one shell. The guard keeps coaches off
-      // `/profile` and `/workouts`, so only clients and the admin's `/home`
-      // get here; the admin's home has no shell.
+      // The client's pages share one shell. The guard sends coaches and admins
+      // away from them; the check covers the moment of signing out.
       ShellRoute(
         builder: (context, s, child) {
           final auth = ref.read(authControllerProvider);
@@ -440,7 +462,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               final auth = ref.read(authControllerProvider);
               final isClient =
                   auth is SignedIn && auth.user.role == UserResponseRole.client;
-              return isClient ? const ClientHomePage() : const HomePage();
+              return isClient
+                  ? const ClientHomePage()
+                  : const SizedBox.shrink();
             },
           ),
           GoRoute(
@@ -516,6 +540,28 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: Routes.profile,
             builder: (_, _) => const ClientOwnProfilePage(),
+          ),
+        ],
+      ),
+      ShellRoute(
+        builder: (_, s, child) =>
+            AdminShell(location: s.uri.path, child: child),
+        routes: [
+          GoRoute(
+            path: Routes.admin,
+            builder: (_, _) => const AdminOverviewPage(),
+          ),
+          GoRoute(
+            path: Routes.adminCoaches,
+            builder: (_, _) => const _AdminPlaceholder(),
+          ),
+          GoRoute(
+            path: Routes.adminClients,
+            builder: (_, _) => const _AdminPlaceholder(),
+          ),
+          GoRoute(
+            path: '/admin/users/:id',
+            builder: (_, _) => const _AdminPlaceholder(),
           ),
         ],
       ),

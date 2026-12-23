@@ -7,6 +7,11 @@ import 'package:retrofit/retrofit.dart';
 
 import '../models/add_client_request.dart';
 import '../models/add_plan_workout_request.dart';
+import '../models/admin_overview.dart';
+import '../models/admin_user.dart';
+import '../models/admin_user_page.dart';
+import '../models/admin_user_role.dart';
+import '../models/admin_user_status.dart';
 import '../models/assign_meal_plan_request.dart';
 import '../models/assign_workout_plan_request.dart';
 import '../models/book_workout_request.dart';
@@ -33,6 +38,7 @@ import '../models/coach_dashboard.dart';
 import '../models/coach_link_request.dart';
 import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
+import '../models/coach_signup_setting.dart';
 import '../models/conversation.dart';
 import '../models/create_weekly_review_request.dart';
 import '../models/delete_account_request.dart';
@@ -1512,6 +1518,64 @@ abstract class OpenapiClient {
   @DELETE('/clients/{clientId}/tasks/{id}/done')
   Future<Task> reopenTask({
     @Path('clientId') required String clientId,
+    @Path('id') required String id,
+  });
+
+  /// Open or close signup for new coaches. ADMIN only.
+  ///
+  /// Takes effect at once. The first change is stored and from then on wins over the server's environment setting. Client signup by invite is not affected. Setting the value that already applies changes nothing; a real change is audited.
+  @PUT('/admin/settings/coach-signup')
+  Future<CoachSignupSetting> setCoachSignup({
+    @Body() required CoachSignupSetting body,
+  });
+
+  /// Account counts and the coach signup switch. ADMIN only.
+  ///
+  /// Counts coach and client accounts, never ADMIN ones. `pending`, `suspended` and the signup counts cover coaches and clients together. The signup windows are rolling (the last 7 and 30 times 24 hours).
+  @GET('/admin/overview')
+  Future<AdminOverview> getAdminOverview();
+
+  /// Coach or client accounts, paginated, newest signup first. ADMIN only.
+  ///
+  /// [q] - Case-insensitive substring of the name or email.
+  ///
+  /// [page] - Zero-based page index.
+  @GET('/admin/users')
+  Future<AdminUserPage> listAdminUsers({
+    @Query('role') required AdminUserRole role,
+    @Query('page') int? page = 0,
+    @Query('size') int? size = 20,
+    @Query('q') String? q,
+    @Query('status') AdminUserStatus? status,
+  });
+
+  /// One coach or client account. ADMIN only.
+  @GET('/admin/users/{id}')
+  Future<AdminUser> getAdminUser({
+    @Path('id') required String id,
+  });
+
+  /// Suspend a coach or client account. ADMIN only.
+  ///
+  /// Takes effect at once: every session is revoked, issued access tokens stop working and open chat sockets are closed. A coach's clients keep their relationships, plans, history and chat; the coach's invites answer 409 COACH_UNAVAILABLE meanwhile. No email is sent. Suspending a suspended account changes nothing; a real change is audited.
+  @PUT('/admin/users/{id}/suspension')
+  Future<AdminUser> suspendUser({
+    @Path('id') required String id,
+  });
+
+  /// Lift the suspension of an account. ADMIN only.
+  ///
+  /// A SUSPENDED account becomes ACTIVE if its email address was confirmed, else PENDING; the user signs in again. Any other account is left unchanged. A real change is audited.
+  @DELETE('/admin/users/{id}/suspension')
+  Future<AdminUser> reactivateUser({
+    @Path('id') required String id,
+  });
+
+  /// Send a new verification email to a PENDING account. ADMIN only.
+  ///
+  /// Invalidates earlier verification tokens. Shares the user's own limit of 3 per account per hour. Audited.
+  @POST('/admin/users/{id}/verification-email')
+  Future<void> resendUserVerification({
     @Path('id') required String id,
   });
 }

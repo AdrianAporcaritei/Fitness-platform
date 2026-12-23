@@ -52,14 +52,6 @@
   "forgotSent": "Dacă există un cont pentru acest email, am trimis un link pentru resetarea parolei.",
   "resetTitle": "Setează o parolă nouă",
   "resetButton": "Setează parola nouă",
-  "homeGreeting": "Salut, {firstName}",
-  "@homeGreeting": {
-    "placeholders": {
-      "firstName": {
-        "type": "String"
-      }
-    }
-  },
   "roleCoach": "Antrenor",
   "roleClient": "Client",
   "roleAdmin": "Administrator",
@@ -1156,5 +1148,20 @@
   "taskCancelConfirmNo": "Păstrează",
   "error_TOO_MANY_OPEN_TASKS": "Clientul are deja 50 de sarcini deschise.",
   "error_TASK_NOT_OPEN": "Sarcina nu mai este deschisă.",
-  "error_DUE_DATE_IN_PAST": "Termenul nu poate fi în trecut."
+  "error_DUE_DATE_IN_PAST": "Termenul nu poate fi în trecut.",
+  "adminOverview": "Prezentare generală",
+  "adminCoaches": "Coachi",
+  "adminClients": "Clienți",
+  "adminSignups7": "Noi în ultimele 7 zile",
+  "adminSignups30": "Noi în ultimele 30 de zile",
+  "adminPending": "Email neconfirmat",
+  "adminSuspended": "Suspendate",
+  "adminSignupTitle": "Înregistrarea coachilor",
+  "adminSignupBody": "Când e oprită, nimeni nu poate crea un cont nou de coach. Clienții se pot înscrie în continuare pe bază de invitație.",
+  "adminSignupOffConfirm": "Oprești înregistrarea coachilor?",
+  "adminSignupOnConfirm": "Pornești înregistrarea coachilor? Oricine va putea crea un cont de coach.",
+  "adminSignupOffAction": "Oprește înregistrarea",
+  "adminSignupOnAction": "Pornește înregistrarea",
+  "error_USER_NOT_FOUND": "Acest cont nu mai există.",
+  "error_USER_NOT_PENDING": "Adresa de email este deja confirmată sau contul este suspendat."
 }
