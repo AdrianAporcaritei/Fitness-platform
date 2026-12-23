@@ -105,6 +105,16 @@ void main() {
     expect(boxes.map((b) => b.onChanged), [null, null]);
   });
 
+  testWidgets("a former coach's done task brings no note", (t) async {
+    await openAsClient(
+      t,
+      '/tasks',
+      open: () => [taskJson()],
+      history: () => [_done('d1', 'Closed')],
+    );
+    expect(find.text(_note), findsNothing);
+  });
+
   testWidgets('a cancelled task alone brings no note', (t) async {
     await openAsClient(
       t,

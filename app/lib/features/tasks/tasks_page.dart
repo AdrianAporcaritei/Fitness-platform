@@ -55,13 +55,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
         : null;
     final today = canWrite == true ? watchClientToday(ref, clientId) : null;
     final ownCoach = watchOwnCoach(ref, isCoach: isCoach);
-    // Cancelled tasks are never tickable, so they say nothing about access.
-    final locked =
-        !isCoach &&
-        [
-          ...?open.value,
-          ...?history.value?.items,
-        ].any((t) => t.status != TaskStatus.cancelled && !t.editable);
+    // Only open tasks say something about access: a former coach's closed ones
+    // are never tickable.
+    final locked = !isCoach && (open.value?.any((t) => !t.editable) ?? false);
 
     Widget row(Task task) => TaskRow(
       key: ValueKey(task.id),
