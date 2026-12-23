@@ -20,7 +20,7 @@ Out (possible later slices): audit log viewer and system page; sending password 
 4. **Last active** = the later of `last_login_at` and the newest `refresh_token.created_at`. Signup signs the user in without setting `last_login_at`, and sessions renew for weeks without a login, so `last_login_at` alone misleads. Null when neither exists.
 5. **Suspend:** `PENDING | ACTIVE → SUSPENDED`; idempotent. Revokes all refresh tokens, and access ends at once (see "Immediate suspension"). No email is sent.
 6. **Reactivate:** `SUSPENDED → ACTIVE` when `email_verified_at` is set, else `→ PENDING`; idempotent on a non-suspended account. The user signs in again.
-7. **Suspending a coach** changes nothing for their clients: relationships, plans, history and chat stay. New invitations cannot be created (the coach has no access), and existing ones cannot be used: the invitation answers as revoked (410 `INVITE_REVOKED`) while the coach is suspended, and works again after reactivation if it has not expired.
+7. **Suspending a coach** changes nothing for their clients: relationships, plans, history and chat stay. New invitations cannot be created (the coach has no access), and existing ones cannot be used: they answer 409 `COACH_UNAVAILABLE`, as already built, and work again after reactivation if not expired.
 8. **Resend verification** only for `PENDING` accounts (409 `USER_NOT_PENDING` otherwise). It shares the user's own limit: 3 per hour per account, then 429.
 9. **ADMIN accounts are outside the area:** never listed or counted, and any `/admin/users/{id}` call on one is 404 `USER_NOT_FOUND`. An admin therefore cannot lock themselves out.
 10. **Coach signup switch** is stored in `app_setting`. Until it is first changed there is no row and `COACH_SIGNUP_ENABLED` applies; afterwards the row wins and the environment value is ignored.
@@ -62,7 +62,7 @@ Defined in `docs/api/openapi.yaml` before implementation. All need ADMIN: 401 wi
 | `POST /admin/users/{id}/verification-email` | 204; 409 `USER_NOT_PENDING`; 429 |
 | `PUT /admin/settings/coach-signup` | body `{enabled}` (required); returns `{enabled}` |
 
-List rows and the single account share one shape, `AdminUser`: `id, email, firstName, lastName, role, status, locale, createdAt, emailVerifiedAt?, lastActiveAt?, clientCount?` (coach only)`, currentCoach? {id, firstName, lastName, relationshipStatus}` (client only).
+List rows and the single account share one shape, `AdminUser`: `id, email, firstName, lastName, role, status, locale, createdAt, emailVerifiedAt?, lastActiveAt?, clientCount?` (coach only), `currentCoach? {id, firstName, lastName, relationshipStatus}` (client only).
 
 ## Backend
 
@@ -112,7 +112,7 @@ Backend (Testcontainers):
 - responses contain exactly the `AdminUser` fields;
 - suspend: an access token issued before is refused on the next request, refresh and login are 403, an open socket is closed and cannot reconnect; repeating it writes no second audit entry;
 - reactivate to `ACTIVE` and to `PENDING`; ADMIN targets are 404;
-- a suspended coach's invitation is 410 on lookup, signup and linking, and works after reactivation;
+- a suspended coach's invitation cannot be used (409 `COACH_UNAVAILABLE`) and works after reactivation;
 - a login that loaded the user before a suspension does not undo it;
 - resend: sent, 409, 429;
 - switch: environment default without a row, the row wins, signup answers `COACH_SIGNUP_CLOSED` at once;
