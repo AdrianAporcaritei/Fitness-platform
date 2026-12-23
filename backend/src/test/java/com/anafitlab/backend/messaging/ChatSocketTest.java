@@ -25,6 +25,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
@@ -34,6 +35,7 @@ import org.springframework.web.client.RestClient;
 import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
+import com.anafitlab.backend.auth.service.AccountSuspended;
 import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.messaging.config.StompSessionExpiry;
@@ -74,6 +76,9 @@ class ChatSocketTest extends IntegrationTestBase {
 
 	@Autowired
 	TransactionTemplate transactions;
+
+	@Autowired
+	JdbcTemplate jdbc;
 
 	private StompTestClient stomp;
 	private RestClient rest;
@@ -315,6 +320,24 @@ class ChatSocketTest extends IntegrationTestBase {
 
 		assertThat(expectErrorAndClosed(c).getFirst("message")).isEqualTo("Token expired");
 		assertThat(c.session.isConnected()).isFalse();
+	}
+
+	// --- suspension ---
+
+	@Test
+	void suspendingClosesTheSocketAndRefusesReconnect() throws Exception {
+		AppUser coach = user(Role.COACH, "coach@example.com");
+		String bearer = fixtures.bearer(coach);
+		Client c = subscribed(coach);
+
+		transactions.executeWithoutResult(status -> {
+			jdbc.update("UPDATE app_user SET status = 'SUSPENDED' WHERE id = ?", coach.getId());
+			publisher.publishEvent(new AccountSuspended(coach.getId()));
+		});
+
+		assertThat(expectErrorAndClosed(c).getFirst("message")).isEqualTo("Account suspended");
+		assertThat(c.session.isConnected()).isFalse();
+		expectRejectedConnect(bearer);
 	}
 
 	// --- account deletion ---

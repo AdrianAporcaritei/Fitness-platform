@@ -1,6 +1,7 @@
 package com.anafitlab.backend.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import java.time.Clock;
 
@@ -14,6 +15,7 @@ import org.springframework.context.annotation.Import;
 import com.anafitlab.backend.common.security.DeletedUsers;
 import com.anafitlab.backend.common.security.JwtConfig;
 import com.anafitlab.backend.common.security.JwtProperties;
+import com.anafitlab.backend.common.security.SuspendedUsers;
 
 class JwtSecretValidationTest {
 
@@ -57,6 +59,11 @@ class JwtSecretValidationTest {
 		@Bean
 		Clock clock() {
 			return Clock.systemUTC();
+		}
+
+		@Bean
+		SuspendedUsers suspendedUsers() {
+			return mock(SuspendedUsers.class);
 		}
 
 	}

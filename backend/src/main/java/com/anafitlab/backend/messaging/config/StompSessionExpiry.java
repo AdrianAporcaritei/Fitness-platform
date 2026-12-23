@@ -22,11 +22,12 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import com.anafitlab.backend.auth.service.AccountDeleted;
+import com.anafitlab.backend.auth.service.AccountSuspended;
 
 /**
  * Remembers each STOMP session's user and access-token expiry, and closes sessions: an ERROR frame is sent, after
  * which Spring closes the WebSocket. Expired sessions get "Token expired" (the app reconnects with a refreshed token);
- * the sessions of a deleted account get "Account deleted".
+ * the sessions of a deleted account get "Account deleted", those of a suspended one "Account suspended".
  */
 @Component
 public class StompSessionExpiry {
@@ -36,6 +37,8 @@ public class StompSessionExpiry {
 	static final String EXPIRED_MESSAGE = "Token expired";
 
 	static final String ACCOUNT_DELETED_MESSAGE = "Account deleted";
+
+	static final String ACCOUNT_SUSPENDED_MESSAGE = "Account suspended";
 
 	private final Map<String, Session> sessions = new ConcurrentHashMap<>();
 	private final MessageChannel clientOutboundChannel;
@@ -67,18 +70,23 @@ public class StompSessionExpiry {
 		});
 	}
 
-	/** Closes every open session of the user. */
-	public void closeForUser(UUID userId) {
+	/** Closes every open session of the user, giving them the message. */
+	public void closeForUser(UUID userId, String message) {
 		sessions.forEach((sessionId, session) -> {
 			if (session.userId().equals(userId) && sessions.remove(sessionId, session)) {
-				close(sessionId, ACCOUNT_DELETED_MESSAGE);
+				close(sessionId, message);
 			}
 		});
 	}
 
 	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
 	void onAccountDeleted(AccountDeleted event) {
-		closeForUser(event.userId());
+		closeForUser(event.userId(), ACCOUNT_DELETED_MESSAGE);
+	}
+
+	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+	void onAccountSuspended(AccountSuspended event) {
+		closeForUser(event.userId(), ACCOUNT_SUSPENDED_MESSAGE);
 	}
 
 	private void close(String sessionId, String message) {

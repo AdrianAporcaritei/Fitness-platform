@@ -28,13 +28,13 @@ class StompSessionExpiryTest {
 		expiry.register("b", NOW.plusSeconds(60), gone);
 		expiry.register("c", NOW.plusSeconds(60), UUID.randomUUID());
 
-		expiry.closeForUser(gone);
+		expiry.closeForUser(gone, "Some reason");
 
 		assertThat(sent).extracting(m -> StompHeaderAccessor.wrap(m).getSessionId()).containsExactlyInAnyOrder("a", "b");
-		assertThat(sent).extracting(m -> StompHeaderAccessor.wrap(m).getMessage()).containsOnly("Account deleted");
+		assertThat(sent).extracting(m -> StompHeaderAccessor.wrap(m).getMessage()).containsOnly("Some reason");
 
 		sent.clear();
-		expiry.closeForUser(gone);
+		expiry.closeForUser(gone, "Some reason");
 		assertThat(sent).isEmpty();
 	}
 

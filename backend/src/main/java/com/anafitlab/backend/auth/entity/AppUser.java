@@ -11,8 +11,11 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.UpdateTimestamp;
 
+// Updates write only the changed columns, so saving a user (login, profile edit) keeps a concurrent status change.
+@DynamicUpdate
 @Entity
 @Table(name = "app_user")
 public class AppUser {

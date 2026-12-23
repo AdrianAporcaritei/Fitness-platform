@@ -47,7 +47,8 @@ public class ActionTokenService {
 
 	/**
 	 * Marks a token used and returns its user. Unknown, wrong-purpose, used and expired tokens are
-	 * indistinguishable (400 INVALID_TOKEN). The token row is locked so concurrent consumers cannot both succeed.
+	 * indistinguishable (400 INVALID_TOKEN). The token row is locked so concurrent consumers cannot both succeed,
+	 * and the user row so the caller decides on a status that cannot change before it commits.
 	 */
 	@Transactional
 	public AppUser consume(String raw, ActionTokenPurpose purpose) {
@@ -55,7 +56,7 @@ public class ActionTokenService {
 		UserActionToken token = tokens.lockByTokenHashAndPurpose(TokenHasher.sha256(raw), purpose)
 				.filter(t -> t.getUsedAt() == null && now.isBefore(t.getExpiresAt()))
 				.orElseThrow(ActionTokenService::invalid);
-		AppUser user = users.findById(token.getUserId()).orElseThrow(ActionTokenService::invalid);
+		AppUser user = users.findForUpdateById(token.getUserId()).orElseThrow(ActionTokenService::invalid);
 		token.setUsedAt(now);
 		tokens.save(token);
 		return user;

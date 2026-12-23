@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -36,32 +37,39 @@ public class JwtConfig {
 	}
 
 	@Bean
-	JwtDecoder jwtDecoder(JwtProperties properties, Clock clock, DeletedUsers deletedUsers) {
+	JwtDecoder jwtDecoder(JwtProperties properties, Clock clock, DeletedUsers deletedUsers,
+			SuspendedUsers suspendedUsers) {
 		NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(secretKey(properties))
 				.macAlgorithm(MacAlgorithm.HS256).build();
 		JwtTimestampValidator timestamps = new JwtTimestampValidator(Duration.ZERO);
 		timestamps.setClock(clock);
 		timestamps.setAllowEmptyExpiryClaim(false);
-		decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(timestamps, notDeleted(deletedUsers)));
+		decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(timestamps,
+				refuse(deletedUsers::isDeleted, "Account deleted"),
+				refuse(suspendedUsers::isSuspended, "Account suspended")));
 		return decoder;
 	}
 
-	private static OAuth2TokenValidator<Jwt> notDeleted(DeletedUsers deletedUsers) {
-		return jwt -> isDeletedSubject(jwt.getSubject(), deletedUsers)
-				? OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Account deleted", null))
-				: OAuth2TokenValidatorResult.success();
+	/** Refuses the tokens of users matching {@code refused}, with {@code reason} as the error description. */
+	private static OAuth2TokenValidator<Jwt> refuse(Predicate<UUID> refused, String reason) {
+		return jwt -> {
+			UUID userId = userId(jwt.getSubject());
+			return userId != null && refused.test(userId)
+					? OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", reason, null))
+					: OAuth2TokenValidatorResult.success();
+		};
 	}
 
-	/** A missing or non-UUID subject names no deleted account; the consumers of the token reject it themselves. */
-	private static boolean isDeletedSubject(String subject, DeletedUsers deletedUsers) {
+	/** Null for a missing or non-UUID subject: it names no account, and the consumers of the token reject it. */
+	private static UUID userId(String subject) {
 		if (subject == null) {
-			return false;
+			return null;
 		}
 		try {
-			return deletedUsers.isDeleted(UUID.fromString(subject));
+			return UUID.fromString(subject);
 		}
 		catch (IllegalArgumentException ex) {
-			return false;
+			return null;
 		}
 	}
 
