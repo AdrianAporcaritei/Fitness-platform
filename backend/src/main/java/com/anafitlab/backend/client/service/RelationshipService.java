@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,14 +35,16 @@ public class RelationshipService {
 	private final Clock clock;
 
 	private final AuditLog audit;
+	private final ApplicationEventPublisher events;
 
 	RelationshipService(CoachClientRepository links, AppUserRepository users, CoachProfileRepository profiles,
-			Clock clock, AuditLog audit) {
+			Clock clock, AuditLog audit, ApplicationEventPublisher events) {
 		this.links = links;
 		this.users = users;
 		this.profiles = profiles;
 		this.clock = clock;
 		this.audit = audit;
+		this.events = events;
 	}
 
 	@Transactional
@@ -94,6 +97,7 @@ public class RelationshipService {
 		link.setStatus(target);
 		if (target == RelationshipStatus.ENDED) {
 			link.setEndedAt(clock.instant());
+			events.publishEvent(new RelationshipEnded(link.getCoachId(), link.getClientId()));
 		}
 	}
 

@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,7 @@ import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.client.service.ClientAccessPolicy;
+import com.anafitlab.backend.client.service.RelationshipEnded;
 import com.anafitlab.backend.common.error.ApiException;
 import com.anafitlab.backend.common.error.FieldValidationException;
 import com.anafitlab.backend.common.security.CurrentUser;
@@ -39,7 +41,8 @@ import com.anafitlab.backend.task.repository.TaskRepository;
 /**
  * One-off to-dos a coach gives a client. Everyone with read access sees every task of the client; only the author,
  * as a coach with an ACTIVE relationship, edits or cancels it, and only while it is OPEN. The client only ticks and
- * undoes, while their relationship with the author is ACTIVE. Not audited.
+ * undoes, while their relationship with the author is ACTIVE. Ending a relationship cancels that coach's open
+ * tasks. Not audited.
  */
 @Service
 public class TaskService {
@@ -157,6 +160,15 @@ public class TaskService {
 			task = tasks.saveAndFlush(task);
 		}
 		return respond(current, task, clientToday.of(clientId));
+	}
+
+	/**
+	 * Nobody could close a former coach's open task, so it is cancelled with the relationship, in the same
+	 * transaction (the caller holds the relationship lock). Notifies nobody.
+	 */
+	@EventListener
+	void cancelOpenTasks(RelationshipEnded ended) {
+		tasks.cancelOpen(ended.coachId(), ended.clientId(), clock.instant());
 	}
 
 	TaskResponse respond(CurrentUser caller, Task task, LocalDate clientToday) {

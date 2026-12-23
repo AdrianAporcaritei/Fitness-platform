@@ -1,6 +1,7 @@
 package com.anafitlab.backend.task.repository;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -26,6 +28,11 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 	Page<Task> findClosed(@Param("clientId") UUID clientId, Pageable pageable);
 
 	long countByClientIdAndStatus(UUID clientId, TaskStatus status);
+
+	/** Cancels every open task one coach gave one client. Bypasses the entity, so it sets updatedAt itself. */
+	@Modifying
+	@Query("UPDATE Task t SET t.status = com.anafitlab.backend.task.entity.TaskStatus.CANCELLED, t.updatedAt = :now WHERE t.coachId = :coachId AND t.clientId = :clientId AND t.status = com.anafitlab.backend.task.entity.TaskStatus.OPEN")
+	void cancelOpen(@Param("coachId") UUID coachId, @Param("clientId") UUID clientId, @Param("now") Instant now);
 
 	/** Locks the row, so two status changes cannot overwrite each other. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
