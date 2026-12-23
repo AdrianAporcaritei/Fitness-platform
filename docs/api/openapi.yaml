@@ -7824,6 +7824,146 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /admin/overview:
+    get:
+      tags: [Admin]
+      operationId: getAdminOverview
+      summary: Account counts and the coach signup switch. ADMIN only.
+      description: >-
+        Counts coach and client accounts, never ADMIN ones. `pending`, `suspended` and the signup counts cover coaches
+        and clients together. The signup windows are rolling (the last 7 and 30 times 24 hours).
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The counts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOverview'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /admin/users:
+    get:
+      tags: [Admin]
+      operationId: listAdminUsers
+      summary: Coach or client accounts, paginated, newest signup first. ADMIN only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: role
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/AdminUserRole'
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive substring of the name or email.
+          schema:
+            type: string
+            maxLength: 100
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/AdminUserStatus'
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page index.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: One page of accounts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserPage'
+        '400':
+          description: Validation failed (TOO_LONG for q, MIN or MAX for page and size) or MALFORMED_REQUEST (missing or unknown role, unknown status, non-numeric page or size).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /admin/users/{id}:
+    get:
+      tags: [Admin]
+      operationId: getAdminUser
+      summary: One coach or client account. ADMIN only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          description: MALFORMED_REQUEST (the id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: USER_NOT_FOUND (unknown id, or an ADMIN account).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -11462,3 +11602,107 @@ components:
         enabled:
           type: boolean
           description: Whether anyone may sign up as a coach.
+    AdminUserRole:
+      type: string
+      enum: [COACH, CLIENT]
+    AdminUserStatus:
+      type: string
+      enum: [PENDING, ACTIVE, SUSPENDED]
+    AdminRelationshipStatus:
+      type: string
+      enum: [ACTIVE, PAUSED]
+    AdminCurrentCoach:
+      type: object
+      required: [id, firstName, lastName, relationshipStatus]
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        relationshipStatus:
+          $ref: '#/components/schemas/AdminRelationshipStatus'
+    AdminUser:
+      type: object
+      description: Account data only. It never holds health data or content.
+      required: [id, email, firstName, lastName, role, status, locale, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          $ref: '#/components/schemas/AdminUserRole'
+        status:
+          $ref: '#/components/schemas/AdminUserStatus'
+        locale:
+          type: string
+          description: ro or en.
+        createdAt:
+          type: string
+          format: date-time
+          description: When the account signed up.
+        emailVerifiedAt:
+          type: [string, 'null']
+          format: date-time
+        lastActiveAt:
+          type: [string, 'null']
+          format: date-time
+          description: The later of the last login and the last session renewal.
+        clientCount:
+          type: [integer, 'null']
+          description: Coach accounts only; the number of ACTIVE and PAUSED clients.
+        currentCoach:
+          description: Client accounts only; null without an ACTIVE or PAUSED relationship.
+          oneOf:
+            - $ref: '#/components/schemas/AdminCurrentCoach'
+            - type: 'null'
+    AdminUserPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    AdminOverview:
+      type: object
+      required: [coaches, clients, signupsLast7Days, signupsLast30Days, pending, suspended, coachSignupEnabled]
+      properties:
+        coaches:
+          type: integer
+          format: int64
+        clients:
+          type: integer
+          format: int64
+        signupsLast7Days:
+          type: integer
+          format: int64
+        signupsLast30Days:
+          type: integer
+          format: int64
+        pending:
+          type: integer
+          format: int64
+        suspended:
+          type: integer
+          format: int64
+        coachSignupEnabled:
+          type: boolean
