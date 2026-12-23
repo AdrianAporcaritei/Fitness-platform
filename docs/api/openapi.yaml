@@ -29,6 +29,10 @@ tags:
       "NOTIFICATIONS_READ", "unreadCount": <integer>}` after `markNotificationRead` or `markAllNotificationsRead`, so
       the user's other sessions update. The REST operations remain the source of truth; the app re-reads the unread
       count after every reconnect.
+  - name: tasks
+    description: >
+      One-off to-dos a coach gives a client, with an optional due day. COACH and CLIENT only (ADMIN gets 403). The
+      coach creates, edits and cancels; the client ticks and undoes. Not audited.
 paths:
   /me:
     get:
@@ -7311,6 +7315,423 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/tasks:
+    get:
+      operationId: listOpenTasks
+      tags: [tasks]
+      summary: The client's open tasks.
+      description: >
+        Callable by the client or a coach with an ACTIVE or PAUSED relationship (ADMIN 403, everyone else 404). Every
+        open task of the client from any coach (at most 50): those with a due day first, earliest first; then those
+        without, newest first.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The open tasks.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no read access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Give the client a task.
+      description: >
+        Callable only by a coach with an ACTIVE relationship, who becomes the author. A due day cannot be before the
+        client's today in their time zone. At most 50 OPEN tasks per client.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskRequest'
+      responses:
+        '201':
+          description: The task was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: VALIDATION_FAILED (REQUIRED on a blank `title`; TOO_LONG on `title` over 200 or `description` over 2000 characters; DUE_DATE_IN_PAST on `dueDate`) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: TOO_MANY_OPEN_TASKS (the client already has 50 open tasks).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/tasks/history:
+    get:
+      operationId: listTaskHistory
+      tags: [tasks]
+      summary: The client's done and cancelled tasks, paged.
+      description: >
+        Same access as the open list. Newest first by `completedAt`, or by the time of cancellation.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          required: false
+          description: Zero-based page index.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: One page of closed tasks.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskPage'
+        '400':
+          description: MALFORMED_REQUEST (clientId is not a UUID, or page/size is not a number) or VALIDATION_FAILED (page or size out of range).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no read access).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/tasks/{id}:
+    put:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Replace an open task's title, description and due day (author only).
+      description: >
+        Callable only by the task's author while their relationship with the client is ACTIVE. An unchanged due day may
+        be in the past; a changed one cannot be before the client's today.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskRequest'
+      responses:
+        '200':
+          description: The updated task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: VALIDATION_FAILED (REQUIRED on a blank `title`; TOO_LONG on `title` over 200 or `description` over 2000 characters; DUE_DATE_IN_PAST on `dueDate`) or MALFORMED_REQUEST.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach) or TASK_NOT_FOUND (unknown id, another client's task, or another coach's task).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: TASK_NOT_OPEN (the task is done or cancelled).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/tasks/{id}/cancel:
+    post:
+      operationId: cancelTask
+      tags: [tasks]
+      summary: Cancel an open task (author only).
+      description: >
+        `OPEN` to `CANCELLED`, which is final. Same access rules as updating.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The cancelled task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (no write access, or the caller is not a coach) or TASK_NOT_FOUND (unknown id, another client's task, or another coach's task).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: TASK_NOT_OPEN (the task is done or cancelled).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /clients/{clientId}/tasks/{id}/done:
+    put:
+      operationId: completeTask
+      tags: [tasks]
+      summary: Tick a task (client only).
+      description: >
+        `OPEN` to `DONE`, setting `completedAt`; ticking a done task changes nothing. Callable only by the client while
+        their relationship with the task's coach is ACTIVE.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The done task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (not the caller's own id) or TASK_NOT_FOUND (unknown id, another client's task, or no ACTIVE relationship with the task's coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: TASK_NOT_OPEN (the task is cancelled).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: reopenTask
+      tags: [tasks]
+      summary: Undo a tick (client only).
+      description: >
+        `DONE` to `OPEN`, clearing `completedAt`; undoing an open task changes nothing. Same access rules as
+        ticking.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The open task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: MALFORMED_REQUEST (an id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: CLIENT_NOT_FOUND (not the caller's own id) or TASK_NOT_FOUND (unknown id, another client's task, or no ACTIVE relationship with the task's coach).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: TASK_NOT_OPEN (the task is cancelled).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -10407,6 +10828,77 @@ components:
           minLength: 1
           maxLength: 2000
           description: Trimmed; 1-2000 characters after trimming.
+    TaskStatus:
+      type: string
+      enum: [OPEN, DONE, CANCELLED]
+    Task:
+      type: object
+      description: A one-off to-do a coach gave a client.
+      required: [id, title, description, dueDate, status, overdue, completedAt, createdAt, coach, editable]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: [string, 'null']
+        dueDate:
+          type: [string, 'null']
+          format: date
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        overdue:
+          type: boolean
+          description: OPEN and the due day is before the client's today in their time zone.
+        completedAt:
+          type: [string, 'null']
+          format: date-time
+          description: Set only while DONE.
+        createdAt:
+          type: string
+          format: date-time
+        coach:
+          $ref: '#/components/schemas/Author'
+        editable:
+          type: boolean
+          description: >
+            For a coach, their own OPEN task with an ACTIVE relationship (may edit and cancel). For the client, may
+            tick or undo now.
+    TaskPage:
+      type: object
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    TaskRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Trimmed; 1-200 characters after trimming.
+        description:
+          type: [string, 'null']
+          maxLength: 2000
+          description: Trimmed; empty means none.
+        dueDate:
+          type: [string, 'null']
+          format: date
+          description: When set or changed, not before the client's today in their time zone.
     NutritionVerdict:
       type: string
       enum: [ON_TRACK, PARTLY, OFF_TRACK]
