@@ -321,6 +321,37 @@ class NotificationsApiTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void taskAssignedUnavailableWhenTaskGone() throws Exception {
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		UUID task = task();
+		UUID assigned = send(coach, client, NotificationType.TASK_ASSIGNED,
+				NotificationPayload.taskAssigned(task, "Measure", MONDAY));
+		assertThat(available(client, assigned)).isTrue();
+
+		jdbc.sql("DELETE FROM task").update();
+
+		assertThat(available(client, assigned)).isFalse();
+	}
+
+	@Test
+	void taskCompletedFollowsRelationship() throws Exception {
+		CoachClient link = fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		UUID completed = send(client, coach, NotificationType.TASK_COMPLETED,
+				NotificationPayload.taskCompleted(task(), "Measure"));
+		assertThat(available(coach, completed)).isTrue();
+
+		setStatus(link, RelationshipStatus.PAUSED);
+		assertThat(available(coach, completed)).isTrue();
+
+		setStatus(link, RelationshipStatus.ENDED);
+		assertThat(available(coach, completed)).isFalse();
+
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		jdbc.sql("DELETE FROM task").update();
+		assertThat(available(coach, completed)).isFalse();
+	}
+
+	@Test
 	void readEventsPublishedOnlyOnChange() throws Exception {
 		UUID id = dayReviewed();
 
@@ -335,6 +366,13 @@ class NotificationsApiTest extends IntegrationTestBase {
 		dayReviewed();
 		submit(client, "/notifications/read-all").andExpect(status().isNoContent());
 		assertThat(events.stream(NotificationsRead.class)).hasSize(2);
+	}
+
+	private UUID task() {
+		return jdbc.sql("""
+				INSERT INTO task (client_id, coach_id, title, status, created_at, updated_at)
+				VALUES (?, ?, 'Measure', 'OPEN', now(), now()) RETURNING id
+				""").params(client.getId(), coach.getId()).query(UUID.class).single();
 	}
 
 	private UUID booking() {

@@ -11230,7 +11230,7 @@ components:
           maxLength: 2000
     NotificationType:
       type: string
-      enum: [WORKOUT_COMPLETED, WORKOUT_SKIPPED, RECIPE_CUSTOMIZED, WORKOUT_ASSIGNED, MEAL_PLAN_ASSIGNED, WEEKLY_REVIEW_POSTED, NUTRITION_DAY_REVIEWED]
+      enum: [WORKOUT_COMPLETED, WORKOUT_SKIPPED, RECIPE_CUSTOMIZED, WORKOUT_ASSIGNED, MEAL_PLAN_ASSIGNED, WEEKLY_REVIEW_POSTED, NUTRITION_DAY_REVIEWED, TASK_ASSIGNED, TASK_COMPLETED]
     NotificationAssignmentKind:
       type: string
       enum: [PLAN, BOOKING]
@@ -11241,7 +11241,8 @@ components:
         WORKOUT_COMPLETED: workoutId, workoutName, stars (if given). WORKOUT_SKIPPED: workoutId, workoutName.
         RECIPE_CUSTOMIZED and NUTRITION_DAY_REVIEWED: date. WORKOUT_ASSIGNED: kind, then planId, planName, startDate
         (PLAN) or workoutId, workoutName, date (BOOKING). MEAL_PLAN_ASSIGNED: planId, planName, startDate.
-        WEEKLY_REVIEW_POSTED: reviewId, weekStart.
+        WEEKLY_REVIEW_POSTED: reviewId, weekStart. TASK_ASSIGNED: taskId, title, dueDate (if set).
+        TASK_COMPLETED: taskId, title.
       properties:
         kind:
           $ref: '#/components/schemas/NotificationAssignmentKind'
@@ -11270,6 +11271,14 @@ components:
         reviewId:
           type: string
           format: uuid
+        taskId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        dueDate:
+          type: string
+          format: date
     NotificationRelatedUser:
       type: object
       description: The other party, the client for a coach and the coach for a client.
