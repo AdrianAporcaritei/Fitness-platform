@@ -58,6 +58,16 @@ void main() {
       {'date': '2026-10-09'},
       '/meals?date=2026-10-09',
     ),
+    'assigned task': (
+      'TASK_ASSIGNED',
+      {'taskId': 't1', 'title': 'Walk'},
+      '/tasks',
+    ),
+    'completed task': (
+      'TASK_COMPLETED',
+      {'taskId': 't1', 'title': 'Walk'},
+      '/coach/clients/u2/tasks',
+    ),
   };
 
   for (final MapEntry(key: name, value: (type, payload, target))

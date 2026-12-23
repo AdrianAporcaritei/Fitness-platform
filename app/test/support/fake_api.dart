@@ -103,6 +103,14 @@ class FakeApi implements HttpClientAdapter {
           200,
           nutritionDayReviewsJson(date: '${r.queryParameters['date']}'),
         );
+    // ... and the client's own tasks card (no open tasks), history and, for
+    // the "From {coach}" line, their current coach (none).
+    _handlers['GET /clients/11111111-1111-1111-1111-111111111111/tasks'] = (
+      _,
+    ) => FakeResponse.json(200, <Object>[]);
+    _handlers['GET /clients/11111111-1111-1111-1111-111111111111/tasks/history'] =
+        (_) => FakeResponse.json(200, taskPageJson([]));
+    _handlers['GET /me/coach'] = (_) => FakeResponse.problem(404, 'NO_COACH');
     // A coach lands on the dashboard (no clients yet); tests that care
     // register their own handler.
     _handlers['GET /coach/dashboard'] = (_) =>

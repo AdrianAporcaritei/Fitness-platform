@@ -330,6 +330,11 @@ void main() {
           );
           api.on(
             'GET',
+            '/clients/$id/tasks',
+            (_) => FakeResponse.json(200, <Object>[]),
+          );
+          api.on(
+            'GET',
             '/clients/$id/weekly-reviews',
             (_) => FakeResponse.json(200, weeklyReviewPageJson()),
           );

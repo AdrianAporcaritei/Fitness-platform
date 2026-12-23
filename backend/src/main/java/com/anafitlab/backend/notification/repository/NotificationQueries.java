@@ -46,6 +46,10 @@ public class NotificationQueries {
 			           SELECT 1 FROM meal_plan m WHERE m.id = CAST(n.payload ->> 'planId' AS uuid))
 			         WHEN n.type = 'WEEKLY_REVIEW_POSTED' THEN EXISTS (
 			           SELECT 1 FROM weekly_review r WHERE r.id = CAST(n.payload ->> 'reviewId' AS uuid))
+			         WHEN n.type = 'TASK_ASSIGNED' THEN EXISTS (
+			           SELECT 1 FROM task t WHERE t.id = CAST(n.payload ->> 'taskId' AS uuid))
+			         WHEN n.type = 'TASK_COMPLETED' THEN link.current AND EXISTS (
+			           SELECT 1 FROM task t WHERE t.id = CAST(n.payload ->> 'taskId' AS uuid))
 			         ELSE true
 			       END AS available
 			FROM notification n

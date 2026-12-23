@@ -312,6 +312,8 @@ class AccountDeletionWipeTest extends IntegrationTestBase {
 				"Good week");
 		insert(rows, "nutrition_day_review", "client_id, coach_id, day, verdict", id, coach.getId(), MONDAY,
 				"ON_TRACK");
+		insert(rows, "task", "client_id, coach_id, title, status", id, coach.getId(), "Book a blood test", "OPEN");
+		insert(rows, "task", "client_id, coach_id, title, status", id, formerCoach.getId(), "Send photos", "CANCELLED");
 		UUID ended = rows.add("coach_client", fixtures.link(formerCoach, client, RelationshipStatus.ENDED).getId());
 		UUID active = rows.add("coach_client", fixtures.link(coach, client, RelationshipStatus.ACTIVE).getId());
 		insert(rows, "message", "coach_client_id, sender_id, body", ended, id, "Bye");

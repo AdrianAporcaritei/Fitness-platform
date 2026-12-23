@@ -12,6 +12,7 @@ import 'package:ana_fit_lab/features/client/client_shell.dart';
 import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
 import 'package:ana_fit_lab/features/home/home_page.dart';
 import 'package:ana_fit_lab/features/nutrition/coach/coach_client_meals_page.dart';
+import 'package:ana_fit_lab/features/tasks/tasks_page.dart';
 import 'package:flutter/material.dart';
 
 import '../../features/nutrition/diary_day_support.dart';
@@ -644,6 +645,44 @@ void main() {
   });
 
   group('notifications', () {
+    testWidgets('CLIENT stays on /tasks', (t) async {
+      await _pumpSignedIn(t, '/tasks');
+      expect(currentLocation(t), '/tasks');
+      expect(find.byType(TasksPage), findsOneWidget);
+      expect(find.byType(ClientShell), findsOneWidget);
+    });
+
+    testWidgets('COACH at /tasks -> /coach/dashboard', (t) async {
+      await _pumpSignedIn(t, '/tasks', role: 'COACH');
+      expect(currentLocation(t), '/coach/dashboard');
+    });
+
+    testWidgets('ADMIN at /tasks -> /home', (t) async {
+      await _pumpSignedIn(t, '/tasks', role: 'ADMIN');
+      expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('signed out at /tasks -> login with from', (t) async {
+      await pumpApp(t, initialLocation: '/tasks');
+      expect(currentLocation(t), '/login?from=%2Ftasks');
+    });
+
+    testWidgets('COACH stays on /coach/clients/c1/tasks', (t) async {
+      await _pumpSignedIn(
+        t,
+        '/coach/clients/c1/tasks',
+        role: 'COACH',
+        setup: clientRoutes,
+      );
+      expect(currentLocation(t), '/coach/clients/c1/tasks');
+      expect(find.byType(TasksPage), findsOneWidget);
+    });
+
+    testWidgets('CLIENT at /coach/clients/c1/tasks -> /home', (t) async {
+      await _pumpSignedIn(t, '/coach/clients/c1/tasks');
+      expect(currentLocation(t), '/home');
+    });
+
     testWidgets('CLIENT stays on /notifications', (t) async {
       await _pumpSignedIn(t, '/notifications');
       expect(currentLocation(t), '/notifications');

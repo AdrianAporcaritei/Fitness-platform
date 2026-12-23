@@ -26,6 +26,11 @@ _NotificationPayload _$NotificationPayloadFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['weekStart'] as String),
       reviewId: json['reviewId'] as String?,
+      taskId: json['taskId'] as String?,
+      title: json['title'] as String?,
+      dueDate: json['dueDate'] == null
+          ? null
+          : DateTime.parse(json['dueDate'] as String),
     );
 
 Map<String, dynamic> _$NotificationPayloadToJson(
@@ -41,4 +46,7 @@ Map<String, dynamic> _$NotificationPayloadToJson(
   'date': instance.date?.toIso8601String(),
   'weekStart': instance.weekStart?.toIso8601String(),
   'reviewId': instance.reviewId,
+  'taskId': instance.taskId,
+  'title': instance.title,
+  'dueDate': instance.dueDate?.toIso8601String(),
 };

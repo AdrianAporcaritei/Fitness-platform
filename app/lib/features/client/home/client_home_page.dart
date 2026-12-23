@@ -14,6 +14,7 @@ import '../../coach/workouts/list_page_parts.dart';
 import '../../overview/overview_repository.dart';
 import '../../overview/overview_view.dart';
 import '../../reviews/weekly_reviews_card.dart';
+import '../../tasks/tasks_card.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../client_workouts_repository.dart';
 import 'profile_entry.dart';
@@ -174,6 +175,7 @@ class _ClientHomePageState extends ConsumerState<ClientHomePage> {
                 isCoach: false,
                 canWrite: false,
               ),
+              TasksCard(clientId: userId, isCoach: false),
             ],
           ],
         );

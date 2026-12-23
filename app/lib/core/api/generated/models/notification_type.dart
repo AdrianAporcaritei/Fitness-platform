@@ -20,6 +20,10 @@ enum NotificationType {
   weeklyReviewPosted('WEEKLY_REVIEW_POSTED'),
   @JsonValue('NUTRITION_DAY_REVIEWED')
   nutritionDayReviewed('NUTRITION_DAY_REVIEWED'),
+  @JsonValue('TASK_ASSIGNED')
+  taskAssigned('TASK_ASSIGNED'),
+  @JsonValue('TASK_COMPLETED')
+  taskCompleted('TASK_COMPLETED'),
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
 

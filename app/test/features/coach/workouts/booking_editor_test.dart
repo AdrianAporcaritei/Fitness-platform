@@ -104,6 +104,7 @@ Future<FakeApi> _pump(
         'nutrition-targets',
         'meal-plans',
         'weekly-reviews',
+        'tasks',
       ]) {
         api.on('GET', '/clients/c1/$tail', (_) => FakeResponse.json(500, {}));
       }

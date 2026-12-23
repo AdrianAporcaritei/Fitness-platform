@@ -27,9 +27,13 @@ class DatePickerFormField extends StatelessWidget {
   final String? errorText;
 
   Future<void> _pick(BuildContext context) async {
+    final current = value;
     final picked = await showDatePicker(
       context: context,
-      initialDate: value ?? initialPickerDate,
+      // A saved day before [firstDate] (e.g. overdue) cannot preselect.
+      initialDate: current == null || current.isBefore(firstDate)
+          ? initialPickerDate
+          : current,
       firstDate: firstDate,
       lastDate: lastDate,
     );

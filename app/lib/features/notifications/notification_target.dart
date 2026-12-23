@@ -22,6 +22,8 @@ String? notificationTarget(AppNotification n) {
     NotificationType.mealPlanAssigned => _with(p.startDate, Routes.mealsOn),
     NotificationType.weeklyReviewPosted => Routes.reviews,
     NotificationType.nutritionDayReviewed => _with(p.date, Routes.mealsOn),
+    NotificationType.taskAssigned => Routes.tasks,
+    NotificationType.taskCompleted => Routes.coachClientTasks(other),
     NotificationType.$unknown => null,
   };
 }

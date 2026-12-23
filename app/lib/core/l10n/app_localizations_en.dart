@@ -3250,6 +3250,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notificationTaskAssigned(String name, String title) {
+    return '$name gave you a task: $title';
+  }
+
+  @override
+  String notificationTaskCompleted(String name, String title) {
+    return '$name completed $title';
+  }
+
+  @override
   String get timeJustNow => 'Just now';
 
   @override
@@ -3261,4 +3271,108 @@ class AppLocalizationsEn extends AppLocalizations {
   String timeHoursAgo(int count) {
     return '$count h ago';
   }
+
+  @override
+  String get tasksTitle => 'Tasks';
+
+  @override
+  String get tasksOpen => 'Open';
+
+  @override
+  String get tasksHistory => 'History';
+
+  @override
+  String get tasksAdd => 'Add task';
+
+  @override
+  String tasksSeeAll(int count) {
+    return 'See all ($count)';
+  }
+
+  @override
+  String get tasksEmptyOpen => 'No open tasks';
+
+  @override
+  String get tasksEmptyHistory => 'Nothing here yet';
+
+  @override
+  String get tasksLoadMore => 'Load more';
+
+  @override
+  String taskDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get taskOverdue => 'Overdue';
+
+  @override
+  String taskDoneOn(String date) {
+    return 'Done on $date';
+  }
+
+  @override
+  String get taskCancelled => 'Cancelled';
+
+  @override
+  String taskCancelledBy(String name) {
+    return 'Cancelled by $name';
+  }
+
+  @override
+  String taskFromCoach(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get taskMarkedDone => 'Marked as done';
+
+  @override
+  String get taskUndo => 'Undo';
+
+  @override
+  String get taskReadOnlyNote =>
+      'You can tick tasks while your coach relationship is active.';
+
+  @override
+  String get tasksPausedBanner =>
+      'The relationship with this client is paused; tasks are read-only.';
+
+  @override
+  String get taskDialogNewTitle => 'New task';
+
+  @override
+  String get taskDialogEditTitle => 'Edit task';
+
+  @override
+  String get taskFieldTitle => 'Title';
+
+  @override
+  String get taskFieldDescription => 'Description (optional)';
+
+  @override
+  String get taskFieldDue => 'Due day (optional)';
+
+  @override
+  String get taskCancelAction => 'Cancel task';
+
+  @override
+  String get taskCancelConfirm =>
+      'Cancel this task? The client will see it as cancelled.';
+
+  @override
+  String get taskCancelConfirmYes => 'Cancel task';
+
+  @override
+  String get taskCancelConfirmNo => 'Keep';
+
+  @override
+  String get error_TOO_MANY_OPEN_TASKS =>
+      'This client already has 50 open tasks.';
+
+  @override
+  String get error_TASK_NOT_OPEN => 'This task is no longer open.';
+
+  @override
+  String get error_DUE_DATE_IN_PAST => 'The due day can\'t be in the past.';
 }

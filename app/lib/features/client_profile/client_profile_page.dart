@@ -18,6 +18,7 @@ import '../nutrition/targets/nutrition_target_card.dart';
 import '../overview/overview_view.dart';
 import '../progress/progress_card.dart';
 import '../reviews/weekly_reviews_card.dart';
+import '../tasks/tasks_card.dart';
 import 'client_profile_repository.dart';
 import 'goals_section.dart';
 import 'health_notes_section.dart';
@@ -103,6 +104,7 @@ class ClientProfilePage extends ConsumerWidget {
                     isCoach: true,
                     canWrite: value.canWrite,
                   ),
+                  TasksCard(clientId: clientId, isCoach: true),
                 ],
                 ProfileSection(
                   clientId: clientId,
