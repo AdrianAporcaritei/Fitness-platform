@@ -1,6 +1,6 @@
 # Coach tasks — design
 
-Status: approved in conversation, awaiting spec review. Becomes domain model decision #59 and the `task` entity update (§8).
+Status: implemented on `feature/coach-tasks`. Recorded as domain model decision #59 and the `task` entity update (§8). Where this text and "Planning deviations" differ, the latter is what was built.
 
 ## Goal
 
@@ -81,3 +81,9 @@ App (flutter_test): dialog validation; overdue label; tick with Undo; Home card 
 ## Docs
 
 `docs/domain-model.md`: the `task` entity above, decision #59, the §11 item 8 note. This spec.
+
+## Planning deviations
+
+1. A client tick or undo without permission answers 404 `TASK_NOT_FOUND` (the text above says "read-only" without a code; 404 follows the project's access rule and #51).
+2. The coach's Tasks entry on the client profile page is a `TasksCard` with a "See all" link, the way Reviews, Progress and Meals are reached. The same card (client variant) is the client's Home card.
+3. The `?state=OPEN|CLOSED` query parameter became two paths, `GET …/tasks` (open) and `GET …/tasks/history` (closed, paged), so each operation has one response type in the contract and the generated client; same data and order.
