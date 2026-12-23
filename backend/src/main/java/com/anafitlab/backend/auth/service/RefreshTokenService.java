@@ -49,9 +49,10 @@ public class RefreshTokenService {
 
 	/**
 	 * Exchanges a refresh token for the next one in the same family. A token that was already rotated is
-	 * reuse (likely theft): its whole family is revoked. Revocations must commit even though a 401/403 is
-	 * returned, hence noRollbackFor. Revoke calls clear the persistence context, so nothing is modified
-	 * after them.
+	 * reuse (likely theft): its whole family is revoked. A suspended account is told so even though the
+	 * suspension already revoked its tokens: the app signs out with that message. Revocations must commit
+	 * even though a 401/403 is returned, hence noRollbackFor. Revoke calls clear the persistence context, so
+	 * nothing is modified after them.
 	 */
 	@Transactional(noRollbackFor = ApiException.class)
 	public RotationResult rotate(String raw) {
@@ -62,14 +63,14 @@ public class RefreshTokenService {
 			tokens.revokeFamily(current.getFamilyId(), now);
 			throw new ApiException(HttpStatus.UNAUTHORIZED, "REFRESH_TOKEN_REUSED");
 		}
-		if (current.getRevokedAt() != null || !now.isBefore(current.getExpiresAt())) {
-			throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN");
-		}
 		AppUser user = users.findById(current.getUserId())
 				.orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN"));
 		if (user.getStatus() == UserStatus.SUSPENDED) {
 			tokens.revokeFamily(current.getFamilyId(), now);
 			throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_SUSPENDED");
+		}
+		if (current.getRevokedAt() != null || !now.isBefore(current.getExpiresAt())) {
+			throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN");
 		}
 		String nextRaw = SecureTokens.generate();
 		Instant expiresAt = now.plus(TTL);

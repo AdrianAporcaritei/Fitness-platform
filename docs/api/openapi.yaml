@@ -7964,6 +7964,158 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /admin/users/{id}/suspension:
+    put:
+      tags: [Admin]
+      operationId: suspendUser
+      summary: Suspend a coach or client account. ADMIN only.
+      description: >
+        Takes effect at once: every session is revoked, issued access tokens stop working and open chat sockets are
+        closed. A coach's clients keep their relationships, plans, history and chat; the coach's invites answer 409
+        COACH_UNAVAILABLE meanwhile. No email is sent. Suspending a suspended account changes nothing; a real change
+        is audited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The account as it is now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          description: MALFORMED_REQUEST (the id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: USER_NOT_FOUND (unknown id, or an ADMIN account).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      tags: [Admin]
+      operationId: reactivateUser
+      summary: Lift the suspension of an account. ADMIN only.
+      description: >
+        A SUSPENDED account becomes ACTIVE if its email address was confirmed, else PENDING; the user signs in again.
+        Any other account is left unchanged. A real change is audited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The account as it is now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          description: MALFORMED_REQUEST (the id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: USER_NOT_FOUND (unknown id, or an ADMIN account).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /admin/users/{id}/verification-email:
+    post:
+      tags: [Admin]
+      operationId: resendUserVerification
+      summary: Send a new verification email to a PENDING account. ADMIN only.
+      description: >
+        Invalidates earlier verification tokens. Shares the user's own limit of 3 per account per hour. Audited.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Email sent.
+        '400':
+          description: MALFORMED_REQUEST (the id is not a UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: USER_NOT_FOUND (unknown id, or an ADMIN account).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: USER_NOT_PENDING (the email address is already confirmed, or the account is suspended).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: RATE_LIMITED (3 verification emails per account per hour); see Retry-After.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:

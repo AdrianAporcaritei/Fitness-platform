@@ -2,17 +2,24 @@ package com.anafitlab.backend.admin.controller;
 
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.anafitlab.backend.admin.dto.AdminOverview;
 import com.anafitlab.backend.admin.dto.AdminUser;
 import com.anafitlab.backend.admin.dto.AdminUserPage;
 import com.anafitlab.backend.admin.dto.AdminUserRole;
+import com.anafitlab.backend.admin.service.AccountModerationService;
 import com.anafitlab.backend.admin.service.AdminUserService;
 import com.anafitlab.backend.auth.entity.UserStatus;
+import com.anafitlab.backend.common.security.CurrentUser;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -24,8 +31,11 @@ class AdminController {
 
 	private final AdminUserService users;
 
-	AdminController(AdminUserService users) {
+	private final AccountModerationService moderation;
+
+	AdminController(AdminUserService users, AccountModerationService moderation) {
 		this.users = users;
+		this.moderation = moderation;
 	}
 
 	@GetMapping("/admin/overview")
@@ -45,6 +55,22 @@ class AdminController {
 	@GetMapping("/admin/users/{id}")
 	AdminUser get(@PathVariable UUID id) {
 		return users.get(id);
+	}
+
+	@PutMapping("/admin/users/{id}/suspension")
+	AdminUser suspend(CurrentUser current, @PathVariable UUID id) {
+		return moderation.suspend(current, id);
+	}
+
+	@DeleteMapping("/admin/users/{id}/suspension")
+	AdminUser reactivate(CurrentUser current, @PathVariable UUID id) {
+		return moderation.reactivate(current, id);
+	}
+
+	@PostMapping("/admin/users/{id}/verification-email")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void resendVerification(CurrentUser current, @PathVariable UUID id) {
+		moderation.resendVerification(current, id);
 	}
 
 }

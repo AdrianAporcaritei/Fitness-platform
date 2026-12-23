@@ -3,6 +3,7 @@ package com.anafitlab.backend.auth.service;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -111,11 +112,29 @@ public class AccountService {
 	/** Counts against the limit even for users who are not PENDING (a 204 no-op). */
 	@Transactional
 	public void resendVerification(CurrentUser current) {
-		rateLimiter.hit("verify-resend", current.id().toString(), limits.verifyResend().limit());
+		hitResendLimit(current.id());
 		AppUser user = accounts.require(current);
 		if (user.getStatus() != UserStatus.PENDING) {
 			return;
 		}
+		issueVerification(user);
+	}
+
+	/**
+	 * A verification email sent on someone else's behalf, counted against the user's own resend limit. The caller
+	 * checks that the user is PENDING.
+	 */
+	@Transactional
+	public void sendVerification(AppUser user) {
+		hitResendLimit(user.getId());
+		issueVerification(user);
+	}
+
+	private void hitResendLimit(UUID userId) {
+		rateLimiter.hit("verify-resend", userId.toString(), limits.verifyResend().limit());
+	}
+
+	private void issueVerification(AppUser user) {
 		String raw = actionTokens.issue(user, ActionTokenPurpose.EMAIL_VERIFICATION);
 		emails.sendVerification(user, raw);
 	}
