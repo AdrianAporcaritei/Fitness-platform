@@ -70,6 +70,10 @@ class TaskHistory extends AsyncNotifier<TaskHistoryState> {
 
   bool _loadingMore = false;
 
+  /// Counted apart from the rows: dropped duplicates leave fewer rows than the
+  /// pages fetched.
+  int _nextPage = 1;
+
   /// Bumped by every [build]: an older page request is dropped.
   int _generation = 0;
 
@@ -77,6 +81,7 @@ class TaskHistory extends AsyncNotifier<TaskHistoryState> {
   Future<TaskHistoryState> build() async {
     _generation++;
     _loadingMore = false;
+    _nextPage = 1;
     final page = await ref
         .watch(tasksRepositoryProvider)
         .history(clientId, 0, size: _size);
@@ -98,8 +103,9 @@ class TaskHistory extends AsyncNotifier<TaskHistoryState> {
     try {
       final page = await ref
           .read(tasksRepositoryProvider)
-          .history(clientId, current.items.length ~/ _size, size: _size);
+          .history(clientId, _nextPage, size: _size);
       if (!ref.mounted || generation != _generation) return;
+      _nextPage = page.page + 1;
       // A task closed in the meantime pushes older ones down a page.
       final known = {for (final t in current.items) t.id};
       state = AsyncData(

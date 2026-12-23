@@ -139,6 +139,37 @@ void main() {
       expect(api.count('GET', history), 2);
     });
 
+    test(
+      'loadMore moves past a page that overlapped the loaded rows',
+      () async {
+        final all = [
+          for (var i = 0; i < 45; i++) taskJson(id: 'h$i', status: 'DONE'),
+        ];
+        api.on(
+          'GET',
+          history,
+          (r) => FakeResponse.json(
+            200,
+            taskPageJson(all, page: r.queryParameters['page'] as int),
+          ),
+        );
+        await load();
+        // Closed by the other side: every older task moves down one place.
+        all.insert(0, taskJson(id: 'new', status: 'DONE'));
+
+        await container.read(provider.notifier).loadMore();
+        expect(state().items, hasLength(39));
+        await container.read(provider.notifier).loadMore();
+
+        expect(api.requests.last.queryParameters['page'], 2);
+        expect(
+          [for (final t in state().items) t.id],
+          [for (var i = 0; i < 45; i++) 'h$i'],
+        );
+        expect(state().hasMore, isFalse);
+      },
+    );
+
     test('a single page has no more', () async {
       expect((await load()).hasMore, isFalse);
     });
