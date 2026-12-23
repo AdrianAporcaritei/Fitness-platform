@@ -9,6 +9,11 @@ domain=${1:?usage: release.sh <domain> <user@server | --build-only>}
 target=${2:?usage: release.sh <domain> <user@server | --build-only>}
 remote_dir=/opt/anafitlab
 
+if [[ $target != --build-only ]] && grep -q 'TODO_' app/lib/features/legal/legal_texts.dart; then
+	echo "Fill in the TODO_ values in app/lib/features/legal/legal_texts.dart first." >&2
+	exit 1
+fi
+
 version=$(git rev-parse --short=12 HEAD)
 if [[ -n $(git status --porcelain) ]]; then
 	if [[ $target != --build-only ]]; then

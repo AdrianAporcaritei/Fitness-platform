@@ -34,17 +34,19 @@ public class UserConsentQueries {
 				.update();
 	}
 
-	public boolean hasAll(UUID userId, Collection<ConsentType> types, String version) {
-		int found = jdbc.sql("""
-				SELECT count(*) FROM user_consent
-				WHERE user_id = :userId AND version = :version AND type IN (:types)
+	/** False for a user who does not exist: that is an authentication problem, not a missing consent. */
+	public boolean isMissingAny(UUID userId, Collection<ConsentType> types, String version) {
+		return jdbc.sql("""
+				SELECT EXISTS (SELECT 1 FROM app_user u WHERE u.id = :userId AND :required > (
+					SELECT count(*) FROM user_consent c
+					WHERE c.user_id = u.id AND c.version = :version AND c.type IN (:types)))
 				""")
 				.param("userId", userId)
+				.param("required", types.size())
 				.param("version", version)
 				.param("types", types.stream().map(Enum::name).toList())
-				.query(Integer.class)
+				.query(Boolean.class)
 				.single();
-		return found == types.size();
 	}
 
 }

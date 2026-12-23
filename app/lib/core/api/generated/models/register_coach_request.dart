@@ -4,6 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'legal_consent.dart';
 import 'register_coach_request_locale.dart';
 
 part 'register_coach_request.freezed.dart';
@@ -22,6 +23,7 @@ abstract class RegisterCoachRequest with _$RegisterCoachRequest {
 
     /// IANA time zone name.
     required String timezone,
+    required LegalConsent consent,
   }) = _RegisterCoachRequest;
   
   factory RegisterCoachRequest.fromJson(Map<String, Object?> json) => _$RegisterCoachRequestFromJson(json);

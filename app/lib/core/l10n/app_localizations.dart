@@ -506,6 +506,84 @@ abstract class AppLocalizations {
   /// **'New coach accounts are closed at the moment. If you are a client, use the invite link from your coach.'**
   String get error_COACH_SIGNUP_CLOSED;
 
+  /// No description provided for @legalTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get legalPrivacy;
+
+  /// No description provided for @legalVersionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Version of {version}'**
+  String legalVersionLine(String version);
+
+  /// No description provided for @consentTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept the terms of use, I have read the privacy policy, and I am at least 18.'**
+  String get consentTerms;
+
+  /// No description provided for @consentHealthData.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree that my health data (such as weight, measurements and injuries) is processed and shared with my coach.'**
+  String get consentHealthData;
+
+  /// No description provided for @consentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the box to continue. Every box shown is needed to use the app.'**
+  String get consentMissing;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you continue'**
+  String get consentTitle;
+
+  /// No description provided for @consentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read our terms and privacy policy and confirm that you agree.'**
+  String get consentIntro;
+
+  /// No description provided for @consentContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get consentContinue;
+
+  /// No description provided for @legalSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and consent'**
+  String get legalSectionTitle;
+
+  /// No description provided for @legalSectionText.
+  ///
+  /// In en, this message translates to:
+  /// **'You can withdraw your consent for health data at any time. The app can\'t work without this data, so withdrawing means deleting your account below.'**
+  String get legalSectionText;
+
+  /// No description provided for @error_CONSENT_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the terms and the required consents to continue.'**
+  String get error_CONSENT_REQUIRED;
+
+  /// No description provided for @error_CONSENT_OUTDATED.
+  ///
+  /// In en, this message translates to:
+  /// **'The terms have changed. Reload the page and read the new version.'**
+  String get error_CONSENT_OUTDATED;
+
   /// No description provided for @error_EMAIL_TAKEN.
   ///
   /// In en, this message translates to:

@@ -103,6 +103,26 @@
     }
   },
   "error_COACH_SIGNUP_CLOSED": "New coach accounts are closed at the moment. If you are a client, use the invite link from your coach.",
+  "legalTerms": "Terms of use",
+  "legalPrivacy": "Privacy policy",
+  "legalVersionLine": "Version of {version}",
+  "@legalVersionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "consentTerms": "I accept the terms of use, I have read the privacy policy, and I am at least 18.",
+  "consentHealthData": "I agree that my health data (such as weight, measurements and injuries) is processed and shared with my coach.",
+  "consentMissing": "Tick the box to continue. Every box shown is needed to use the app.",
+  "consentTitle": "Before you continue",
+  "consentIntro": "Please read our terms and privacy policy and confirm that you agree.",
+  "consentContinue": "Continue",
+  "legalSectionTitle": "Privacy and consent",
+  "legalSectionText": "You can withdraw your consent for health data at any time. The app can't work without this data, so withdrawing means deleting your account below.",
+  "error_CONSENT_REQUIRED": "Accept the terms and the required consents to continue.",
+  "error_CONSENT_OUTDATED": "The terms have changed. Reload the page and read the new version.",
   "error_EMAIL_TAKEN": "An account with this email already exists.",
   "error_ALREADY_HAS_COACH": "This account already has a coach.",
   "error_REQUIRED": "Required",

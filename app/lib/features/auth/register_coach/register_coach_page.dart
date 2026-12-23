@@ -30,6 +30,7 @@ class RegisterCoachPage extends ConsumerWidget {
             lastName: data.lastName,
             locale: locale,
             timezone: browserTimeZone(),
+            consent: data.consent,
           ),
         );
   }
@@ -45,6 +46,7 @@ class RegisterCoachPage extends ConsumerWidget {
         children: [
           SignupForm(
             submitLabel: l.registerButton,
+            forClient: false,
             onSubmit: (data) => _register(ref, data),
           ),
           const SizedBox(height: 20),

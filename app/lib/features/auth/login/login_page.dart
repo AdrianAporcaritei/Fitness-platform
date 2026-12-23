@@ -13,6 +13,7 @@ import '../../../core/widgets/auth_scaffold.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import '../../../core/widgets/notice_banner.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../legal/legal_page.dart';
 
 /// Sign-in form. [from]: where to go after sign-in; the router's guard does
 /// the navigation (validated by `safeFrom`), so this page never navigates
@@ -147,6 +148,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                 ],
               ),
+              const LegalLinks(),
             ],
           ),
         ),

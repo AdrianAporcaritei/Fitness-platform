@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/api/generated/export.dart' show LegalConsent;
 import '../../core/errors/api_error.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -7,6 +8,7 @@ import '../../core/validation/validators.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/form_error_banner.dart';
 import '../../core/widgets/primary_button.dart';
+import '../legal/consent_fields.dart';
 
 /// Values entered in the [SignupForm]; everything but [password] is trimmed.
 class SignupData {
@@ -15,23 +17,27 @@ class SignupData {
     required this.lastName,
     required this.email,
     required this.password,
+    required this.consent,
   });
 
   final String firstName, lastName, email, password;
+  final LegalConsent consent;
 }
 
-/// First name, last name, email and password fields with submit button and
-/// error banner. [onSubmit] throws an [ApiError] on failure; field errors
+/// First name, last name, email and password fields, the consent boxes (the
+/// health data one only [forClient]), submit button and error banner. [onSubmit] throws an [ApiError] on failure; field errors
 /// (and `EMAIL_TAKEN`) are shown under their field, anything else in the
 /// banner. The caller builds the request and handles success.
 class SignupForm extends StatefulWidget {
   const SignupForm({
     super.key,
     required this.submitLabel,
+    required this.forClient,
     required this.onSubmit,
   });
 
   final String submitLabel;
+  final bool forClient;
   final Future<void> Function(SignupData) onSubmit;
 
   @override
@@ -55,6 +61,8 @@ class _SignupFormState extends State<SignupForm> {
   final Map<String, String> _serverCodes = {};
   final Map<String, String> _textAtError = {};
   ApiError? _bannerError;
+  ConsentChoice _consent = const ConsentChoice();
+  bool _submitted = false;
   bool _loading = false;
 
   @override
@@ -85,8 +93,12 @@ class _SignupFormState extends State<SignupForm> {
     setState(() {
       _serverCodes.clear();
       _bannerError = null;
+      _submitted = true;
     });
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate() ||
+        !_consent.isComplete(forClient: widget.forClient)) {
+      return;
+    }
     setState(() => _loading = true);
     ApiError? error;
     try {
@@ -96,6 +108,7 @@ class _SignupFormState extends State<SignupForm> {
           lastName: _last.text.trim(),
           email: _email.text.trim(),
           password: _password.text,
+          consent: _consent.toRequest(),
         ),
       );
     } on ApiError catch (e) {
@@ -198,7 +211,14 @@ class _SignupFormState extends State<SignupForm> {
               validator: validateNewPassword,
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            ConsentFields(
+              forClient: widget.forClient,
+              value: _consent,
+              showMissing: _submitted,
+              onChanged: _loading ? null : (v) => setState(() => _consent = v),
+            ),
+            const SizedBox(height: 16),
             PrimaryButton(
               label: widget.submitLabel,
               loading: _loading,

@@ -16,6 +16,7 @@ _UserResponse _$UserResponseFromJson(Map<String, dynamic> json) =>
       lastName: json['lastName'] as String,
       locale: UserResponseLocale.fromJson(json['locale'] as String),
       timezone: json['timezone'] as String,
+      consentRequired: json['consentRequired'] as bool,
     );
 
 Map<String, dynamic> _$UserResponseToJson(_UserResponse instance) =>
@@ -28,4 +29,5 @@ Map<String, dynamic> _$UserResponseToJson(_UserResponse instance) =>
       'lastName': instance.lastName,
       'locale': instance.locale.toJson(),
       'timezone': instance.timezone,
+      'consentRequired': instance.consentRequired,
     };

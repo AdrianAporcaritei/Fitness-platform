@@ -117,6 +117,7 @@ class _JoinPageState extends ConsumerState<JoinPage> {
               lastName: data.lastName,
               locale: locale,
               timezone: browserTimeZone(),
+              consent: data.consent,
             ),
           );
       succeeded = true;
@@ -199,7 +200,11 @@ class _JoinPageState extends ConsumerState<JoinPage> {
         title: l.joinTitle(
           '${preview.coachFirstName} ${preview.coachLastName}',
         ),
-        child: SignupForm(submitLabel: l.joinButton, onSubmit: _register),
+        child: SignupForm(
+          submitLabel: l.joinButton,
+          forClient: true,
+          onSubmit: _register,
+        ),
       );
     }
 

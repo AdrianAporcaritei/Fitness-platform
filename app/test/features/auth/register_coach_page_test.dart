@@ -1,4 +1,5 @@
 import 'package:ana_fit_lab/core/locale/browser_time_zone.dart';
+import 'package:ana_fit_lab/features/legal/legal_texts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,10 +19,13 @@ Future<void> _fill(
   await t.enterText(find.byType(TextFormField).at(1), last);
   await t.enterText(find.byType(TextFormField).at(2), email);
   await t.enterText(find.byType(TextFormField).at(3), password);
+  await tickConsents(t);
 }
 
 Future<void> _submit(WidgetTester t) async {
-  await t.tap(find.widgetWithText(FilledButton, 'Create account'));
+  final button = find.widgetWithText(FilledButton, 'Create account');
+  await t.ensureVisible(button);
+  await t.tap(button);
   await t.pumpAndSettle();
 }
 
@@ -64,12 +68,37 @@ void main() {
     expect(api.count('POST', '/auth/register/coach'), 0);
   });
 
+  testWidgets('without the consent nothing is sent', (t) async {
+    final api = FakeApi();
+    await pumpApp(t, api: api, initialLocation: '/register');
+    // A coach is not asked about health data.
+    expect(find.byType(CheckboxListTile), findsOneWidget);
+    await _fill(t);
+    await t.tap(find.byType(CheckboxListTile)); // untick
+    await _submit(t);
+    expect(find.textContaining('Tick the box to continue'), findsOneWidget);
+    expect(api.count('POST', '/auth/register/coach'), 0);
+  });
+
+  testWidgets('reading the terms keeps the form', (t) async {
+    await pumpApp(t, initialLocation: '/register');
+    await _fill(t);
+    await t.ensureVisible(find.text('Terms of use'));
+    await t.tap(find.text('Terms of use'));
+    await t.pumpAndSettle();
+    expect(find.text('Not medical advice'), findsOneWidget);
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    expect(find.text('ana@example.ro'), findsOneWidget);
+  });
+
   testWidgets('sends trimmed values with RO locale and time zone', (t) async {
     final api = _apiOk();
     await pumpApp(t, api: api, initialLocation: '/register');
     await t.tap(find.text('RO'));
     await t.pumpAndSettle();
     await _fill(t, first: ' Ana ', last: ' Pop ', email: '  ana@example.ro ');
+    await t.ensureVisible(find.byType(FilledButton));
     await t.tap(find.byType(FilledButton));
     await t.pumpAndSettle();
     final body =
@@ -84,6 +113,7 @@ void main() {
       'lastName': 'Pop',
       'locale': 'ro',
       'timezone': browserTimeZone(),
+      'consent': {'version': legalVersion, 'terms': true, 'healthData': false},
     });
   });
 

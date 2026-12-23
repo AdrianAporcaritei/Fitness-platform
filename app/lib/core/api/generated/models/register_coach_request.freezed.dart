@@ -18,7 +18,7 @@ mixin _$RegisterCoachRequest {
 
  String get email;/// 10-64 characters and at most 72 UTF-8 bytes.
  String get password; String get firstName; String get lastName; RegisterCoachRequestLocale get locale;/// IANA time zone name.
- String get timezone;
+ String get timezone; LegalConsent get consent;
 /// Create a copy of RegisterCoachRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +32,20 @@ $RegisterCoachRequestCopyWith<RegisterCoachRequest> get copyWith => _$RegisterCo
 @override
 bool operator ==(Object other) {
   final _this = this as RegisterCoachRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegisterCoachRequest&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegisterCoachRequest&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.consent, _this.consent) || other.consent == _this.consent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RegisterCoachRequest;
-  return Object.hash(runtimeType,_this.email,_this.password,_this.firstName,_this.lastName,_this.locale,_this.timezone);
+  return Object.hash(runtimeType,_this.email,_this.password,_this.firstName,_this.lastName,_this.locale,_this.timezone,_this.consent);
 }
 
 @override
 String toString() {
   final _this = this as RegisterCoachRequest;
-  return 'RegisterCoachRequest(email: ${_this.email}, password: ${_this.password}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, locale: ${_this.locale}, timezone: ${_this.timezone})';
+  return 'RegisterCoachRequest(email: ${_this.email}, password: ${_this.password}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, locale: ${_this.locale}, timezone: ${_this.timezone}, consent: ${_this.consent})';
 }
 
 
@@ -56,11 +56,11 @@ abstract mixin class $RegisterCoachRequestCopyWith<$Res>  {
   factory $RegisterCoachRequestCopyWith(RegisterCoachRequest value, $Res Function(RegisterCoachRequest) _then) = _$RegisterCoachRequestCopyWithImpl;
 @useResult
 $Res call({
- String email, String password, String firstName, String lastName, RegisterCoachRequestLocale locale, String timezone
+ String email, String password, String firstName, String lastName, RegisterCoachRequestLocale locale, String timezone, LegalConsent consent
 });
 
 
-
+$LegalConsentCopyWith<$Res> get consent;
 
 }
 /// @nodoc
@@ -73,7 +73,7 @@ class _$RegisterCoachRequestCopyWithImpl<$Res>
 
 /// Create a copy of RegisterCoachRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? email = null,Object? password = null,Object? firstName = null,Object? lastName = null,Object? locale = null,Object? timezone = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? email = null,Object? password = null,Object? firstName = null,Object? lastName = null,Object? locale = null,Object? timezone = null,Object? consent = null,}) {
   return _then(RegisterCoachRequest(
 email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
@@ -81,10 +81,20 @@ as String,firstName: null == firstName ? _self.firstName : firstName // ignore: 
 as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as RegisterCoachRequestLocale,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
-as String,
+as String,consent: null == consent ? _self.consent : consent // ignore: cast_nullable_to_non_nullable
+as LegalConsent,
   ));
 }
-
+/// Create a copy of RegisterCoachRequest
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$LegalConsentCopyWith<$Res> get consent {
+  
+  return $LegalConsentCopyWith<$Res>(_self.consent, (value) {
+    return _then(_self.copyWith(consent: value));
+  });
+}
 }
 
 
@@ -166,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String email,  String password,  String firstName,  String lastName,  RegisterCoachRequestLocale locale,  String timezone)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String email,  String password,  String firstName,  String lastName,  RegisterCoachRequestLocale locale,  String timezone,  LegalConsent consent)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RegisterCoachRequest() when $default != null:
-return $default(_that.email,_that.password,_that.firstName,_that.lastName,_that.locale,_that.timezone);case _:
+return $default(_that.email,_that.password,_that.firstName,_that.lastName,_that.locale,_that.timezone,_that.consent);case _:
   return orElse();
 
 }
@@ -187,10 +197,10 @@ return $default(_that.email,_that.password,_that.firstName,_that.lastName,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String email,  String password,  String firstName,  String lastName,  RegisterCoachRequestLocale locale,  String timezone)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String email,  String password,  String firstName,  String lastName,  RegisterCoachRequestLocale locale,  String timezone,  LegalConsent consent)  $default,) {final _that = this;
 switch (_that) {
 case _RegisterCoachRequest():
-return $default(_that.email,_that.password,_that.firstName,_that.lastName,_that.locale,_that.timezone);case _:
+return $default(_that.email,_that.password,_that.firstName,_that.lastName,_that.locale,_that.timezone,_that.consent);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +217,10 @@ return $default(_that.email,_that.password,_that.firstName,_that.lastName,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String email,  String password,  String firstName,  String lastName,  RegisterCoachRequestLocale locale,  String timezone)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String email,  String password,  String firstName,  String lastName,  RegisterCoachRequestLocale locale,  String timezone,  LegalConsent consent)?  $default,) {final _that = this;
 switch (_that) {
 case _RegisterCoachRequest() when $default != null:
-return $default(_that.email,_that.password,_that.firstName,_that.lastName,_that.locale,_that.timezone);case _:
+return $default(_that.email,_that.password,_that.firstName,_that.lastName,_that.locale,_that.timezone,_that.consent);case _:
   return null;
 
 }
@@ -222,7 +232,7 @@ return $default(_that.email,_that.password,_that.firstName,_that.lastName,_that.
 @JsonSerializable()
 
 class _RegisterCoachRequest implements RegisterCoachRequest {
-  const _RegisterCoachRequest({required this.email, required this.password, required this.firstName, required this.lastName, required this.locale, required this.timezone});
+  const _RegisterCoachRequest({required this.email, required this.password, required this.firstName, required this.lastName, required this.locale, required this.timezone, required this.consent});
   factory _RegisterCoachRequest.fromJson(Map<String, dynamic> json) => _$RegisterCoachRequestFromJson(json);
 
 @override final  String email;
@@ -233,6 +243,7 @@ class _RegisterCoachRequest implements RegisterCoachRequest {
 @override final  RegisterCoachRequestLocale locale;
 /// IANA time zone name.
 @override final  String timezone;
+@override final  LegalConsent consent;
 
 /// Create a copy of RegisterCoachRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +258,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegisterCoachRequest&&(identical(other.email, email) || other.email == email)&&(identical(other.password, password) || other.password == password)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.timezone, timezone) || other.timezone == timezone));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegisterCoachRequest&&(identical(other.email, email) || other.email == email)&&(identical(other.password, password) || other.password == password)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.consent, consent) || other.consent == consent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,email,password,firstName,lastName,locale,timezone);
+    return Object.hash(runtimeType,email,password,firstName,lastName,locale,timezone,consent);
 }
 
 @override
 String toString() {
-    return 'RegisterCoachRequest(email: $email, password: $password, firstName: $firstName, lastName: $lastName, locale: $locale, timezone: $timezone)';
+    return 'RegisterCoachRequest(email: $email, password: $password, firstName: $firstName, lastName: $lastName, locale: $locale, timezone: $timezone, consent: $consent)';
 }
 
 
@@ -269,11 +280,11 @@ abstract mixin class _$RegisterCoachRequestCopyWith<$Res> implements $RegisterCo
   factory _$RegisterCoachRequestCopyWith(_RegisterCoachRequest value, $Res Function(_RegisterCoachRequest) _then) = __$RegisterCoachRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String email, String password, String firstName, String lastName, RegisterCoachRequestLocale locale, String timezone
+ String email, String password, String firstName, String lastName, RegisterCoachRequestLocale locale, String timezone, LegalConsent consent
 });
 
 
-
+@override $LegalConsentCopyWith<$Res> get consent;
 
 }
 /// @nodoc
@@ -286,7 +297,7 @@ class __$RegisterCoachRequestCopyWithImpl<$Res>
 
 /// Create a copy of RegisterCoachRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? email = null,Object? password = null,Object? firstName = null,Object? lastName = null,Object? locale = null,Object? timezone = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? email = null,Object? password = null,Object? firstName = null,Object? lastName = null,Object? locale = null,Object? timezone = null,Object? consent = null,}) {
   return _then(_RegisterCoachRequest(
 email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
@@ -294,11 +305,21 @@ as String,firstName: null == firstName ? _self.firstName : firstName // ignore: 
 as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as RegisterCoachRequestLocale,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
-as String,
+as String,consent: null == consent ? _self.consent : consent // ignore: cast_nullable_to_non_nullable
+as LegalConsent,
   ));
 }
 
-
+/// Create a copy of RegisterCoachRequest
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$LegalConsentCopyWith<$Res> get consent {
+  
+  return $LegalConsentCopyWith<$Res>(_self.consent, (value) {
+    return _then(_self.copyWith(consent: value));
+  });
+}
 }
 
 // dart format on

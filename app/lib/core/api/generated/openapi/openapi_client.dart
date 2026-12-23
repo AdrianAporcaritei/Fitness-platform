@@ -55,6 +55,7 @@ import '../models/goal.dart';
 import '../models/health_note.dart';
 import '../models/invitation_link_response.dart';
 import '../models/invite_preview_response.dart';
+import '../models/legal_consent.dart';
 import '../models/log_set_request.dart';
 import '../models/login_request.dart';
 import '../models/logout_request.dart';
@@ -155,6 +156,14 @@ abstract class OpenapiClient {
   @POST('/me/password')
   Future<void> changePassword({
     @Body() required ChangePasswordRequest body,
+  });
+
+  /// Accept the current terms and, for a client, the processing of health data.
+  ///
+  /// For accounts whose `consentRequired` is true (created before consents existed, or the legal texts changed). Until then every endpoint except `/me`, `/me/password`, `/me/consents`, `/auth/**` and `/invites/**` answers 403 `CONSENT_REQUIRED` to a COACH or CLIENT, and the socket refuses the connection. Repeating it changes nothing.
+  @POST('/me/consents')
+  Future<UserResponse> acceptConsents({
+    @Body() required LegalConsent body,
   });
 
   /// Sign up as a coach. Creates a PENDING account, sends a verification email and returns a session.

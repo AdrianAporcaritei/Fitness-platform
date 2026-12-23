@@ -152,6 +152,7 @@ export 'models/overview_next_workout.dart';
 export 'models/overview_weight.dart';
 export 'models/problem.dart';
 export 'models/user_response.dart';
+export 'models/legal_consent.dart';
 export 'models/register_coach_request.dart';
 export 'models/register_client_request.dart';
 export 'models/coach_link_request.dart';

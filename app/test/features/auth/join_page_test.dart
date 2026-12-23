@@ -1,6 +1,7 @@
 import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
 import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:ana_fit_lab/core/locale/browser_time_zone.dart';
+import 'package:ana_fit_lab/features/legal/legal_texts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,7 +39,10 @@ Future<void> _fillAndSubmit(WidgetTester t) async {
   await t.enterText(find.byType(TextFormField).at(1), 'Vasile');
   await t.enterText(find.byType(TextFormField).at(2), 'ion@example.ro');
   await t.enterText(find.byType(TextFormField).at(3), 'secret-password');
-  await t.tap(find.widgetWithText(FilledButton, 'Create account and join'));
+  await tickConsents(t);
+  final button = find.widgetWithText(FilledButton, 'Create account and join');
+  await t.ensureVisible(button);
+  await t.tap(button);
   await t.pumpAndSettle();
 }
 
@@ -55,6 +59,23 @@ Future<FakeApi> _pumpSignedIn(WidgetTester t, FakeApi api, String loc) async {
 }
 
 void main() {
+  testWidgets('needs the separate consent for health data', (t) async {
+    final api = _apiWithPreview();
+    await pumpApp(t, api: api, initialLocation: '/join/abc');
+    expect(find.byType(CheckboxListTile), findsNWidgets(2));
+    await t.enterText(find.byType(TextFormField).at(0), 'Ion');
+    await t.enterText(find.byType(TextFormField).at(1), 'Vasile');
+    await t.enterText(find.byType(TextFormField).at(2), 'ion@example.ro');
+    await t.enterText(find.byType(TextFormField).at(3), 'secret-password');
+    await t.ensureVisible(find.byType(CheckboxListTile).first);
+    await t.tap(find.byType(CheckboxListTile).first);
+    await t.ensureVisible(find.byType(FilledButton));
+    await t.tap(find.byType(FilledButton));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Tick the box to continue'), findsOneWidget);
+    expect(api.count('POST', '/auth/register/client'), 0);
+  });
+
   testWidgets('shows the coach name and the form', (t) async {
     await pumpApp(t, api: _apiWithPreview(), initialLocation: '/join/abc');
     expect(
@@ -184,11 +205,17 @@ void main() {
     await t.enterText(find.byType(TextFormField).at(1), 'Vasile');
     await t.enterText(find.byType(TextFormField).at(2), 'ion@example.ro');
     await t.enterText(find.byType(TextFormField).at(3), 'secret-password');
+    await tickConsents(t);
+    await t.ensureVisible(find.byType(FilledButton));
     await t.tap(find.byType(FilledButton));
     await t.pumpAndSettle();
     final body = api.requests.lastWhere((r) => r.method == 'POST').data as Map;
     expect(body['locale'], 'ro');
     expect(body['timezone'], browserTimeZone());
+    final consent = (body['consent'] as dynamic);
+    expect(consent['version'], legalVersion);
+    expect(consent['terms'], true);
+    expect(consent['healthData'], true);
   });
 
   testWidgets('success lands on home as a client', (t) async {

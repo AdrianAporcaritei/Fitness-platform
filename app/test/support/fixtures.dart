@@ -4,6 +4,7 @@ Map<String, dynamic> userJson({
   String locale = 'en',
   String email = 'ana@example.ro',
   String firstName = 'Ana',
+  bool consentRequired = false,
 }) => {
   'id': '11111111-1111-1111-1111-111111111111',
   'email': email,
@@ -13,6 +14,7 @@ Map<String, dynamic> userJson({
   'lastName': 'Popescu',
   'locale': locale,
   'timezone': 'Europe/Bucharest',
+  'consentRequired': consentRequired,
 };
 
 Map<String, dynamic> tokenJson({

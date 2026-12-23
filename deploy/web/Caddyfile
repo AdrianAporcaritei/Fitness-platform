@@ -20,6 +20,21 @@
 		reverse_proxy backend:8080
 	}
 
+	# Fonts for characters ours lack (web/flutter_bootstrap.js): fetched here so Google never sees the visitor
+	handle_path /fallback-fonts/* {
+		rewrite * /s{uri}
+		reverse_proxy https://fonts.gstatic.com {
+			header_up Host fonts.gstatic.com
+			header_up -X-Forwarded-For
+			header_up -X-Forwarded-Host
+			header_up -Referer
+			header_up -Origin
+			header_up -User-Agent
+			header_up -Accept-Language
+			header_up -Cookie
+		}
+	}
+
 	handle {
 		root * /srv
 		# Flutter's file names carry no hash: always revalidate, or users keep an old version

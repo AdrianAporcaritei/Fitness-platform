@@ -247,6 +247,7 @@ void main() {
         lastName: 'Popescu',
         locale: RegisterCoachRequestLocale.en,
         timezone: 'Europe/Bucharest',
+        consent: LegalConsent(version: 'v1', terms: true, healthData: false),
       ),
     );
     expect(c.read(authControllerProvider), isA<SignedIn>());

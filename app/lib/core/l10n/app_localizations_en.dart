@@ -231,6 +231,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'New coach accounts are closed at the moment. If you are a client, use the invite link from your coach.';
 
   @override
+  String get legalTerms => 'Terms of use';
+
+  @override
+  String get legalPrivacy => 'Privacy policy';
+
+  @override
+  String legalVersionLine(String version) {
+    return 'Version of $version';
+  }
+
+  @override
+  String get consentTerms =>
+      'I accept the terms of use, I have read the privacy policy, and I am at least 18.';
+
+  @override
+  String get consentHealthData =>
+      'I agree that my health data (such as weight, measurements and injuries) is processed and shared with my coach.';
+
+  @override
+  String get consentMissing =>
+      'Tick the box to continue. Every box shown is needed to use the app.';
+
+  @override
+  String get consentTitle => 'Before you continue';
+
+  @override
+  String get consentIntro =>
+      'Please read our terms and privacy policy and confirm that you agree.';
+
+  @override
+  String get consentContinue => 'Continue';
+
+  @override
+  String get legalSectionTitle => 'Privacy and consent';
+
+  @override
+  String get legalSectionText =>
+      'You can withdraw your consent for health data at any time. The app can\'t work without this data, so withdrawing means deleting your account below.';
+
+  @override
+  String get error_CONSENT_REQUIRED =>
+      'Accept the terms and the required consents to continue.';
+
+  @override
+  String get error_CONSENT_OUTDATED =>
+      'The terms have changed. Reload the page and read the new version.';
+
+  @override
   String get error_EMAIL_TAKEN => 'An account with this email already exists.';
 
   @override

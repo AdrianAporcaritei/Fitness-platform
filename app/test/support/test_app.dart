@@ -1,10 +1,9 @@
-import 'dart:ui';
 
 import 'package:ana_fit_lab/app.dart';
 import 'package:ana_fit_lab/core/auth/auth_controller.dart';
 import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:ana_fit_lab/core/routing/router.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,3 +71,13 @@ String currentLocation(WidgetTester t) =>
         .currentConfiguration
         .uri
         .toString();
+
+/// Ticks every consent box on the page.
+Future<void> tickConsents(WidgetTester t) async {
+  final boxes = find.byType(CheckboxListTile);
+  for (var i = 0; i < boxes.evaluate().length; i++) {
+    await t.ensureVisible(boxes.at(i));
+    await t.tap(boxes.at(i));
+    await t.pump();
+  }
+}

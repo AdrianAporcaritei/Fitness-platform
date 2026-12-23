@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$UserResponse {
 
  String get id; String get email; UserResponseRole get role; UserResponseStatus get status; String get firstName; String get lastName; UserResponseLocale get locale;/// IANA time zone name.
- String get timezone;
+ String get timezone;/// The current legal texts are not accepted yet; see POST /me/consents. Always false for an ADMIN.
+ bool get consentRequired;
 /// Create a copy of UserResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $UserResponseCopyWith<UserResponse> get copyWith => _$UserResponseCopyWithImpl<U
 @override
 bool operator ==(Object other) {
   final _this = this as UserResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.consentRequired, _this.consentRequired) || other.consentRequired == _this.consentRequired));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UserResponse;
-  return Object.hash(runtimeType,_this.id,_this.email,_this.role,_this.status,_this.firstName,_this.lastName,_this.locale,_this.timezone);
+  return Object.hash(runtimeType,_this.id,_this.email,_this.role,_this.status,_this.firstName,_this.lastName,_this.locale,_this.timezone,_this.consentRequired);
 }
 
 @override
 String toString() {
   final _this = this as UserResponse;
-  return 'UserResponse(id: ${_this.id}, email: ${_this.email}, role: ${_this.role}, status: ${_this.status}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, locale: ${_this.locale}, timezone: ${_this.timezone})';
+  return 'UserResponse(id: ${_this.id}, email: ${_this.email}, role: ${_this.role}, status: ${_this.status}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, locale: ${_this.locale}, timezone: ${_this.timezone}, consentRequired: ${_this.consentRequired})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $UserResponseCopyWith<$Res>  {
   factory $UserResponseCopyWith(UserResponse value, $Res Function(UserResponse) _then) = _$UserResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String email, UserResponseRole role, UserResponseStatus status, String firstName, String lastName, UserResponseLocale locale, String timezone
+ String id, String email, UserResponseRole role, UserResponseStatus status, String firstName, String lastName, UserResponseLocale locale, String timezone, bool consentRequired
 });
 
 
@@ -72,7 +73,7 @@ class _$UserResponseCopyWithImpl<$Res>
 
 /// Create a copy of UserResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? role = null,Object? status = null,Object? firstName = null,Object? lastName = null,Object? locale = null,Object? timezone = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? role = null,Object? status = null,Object? firstName = null,Object? lastName = null,Object? locale = null,Object? timezone = null,Object? consentRequired = null,}) {
   return _then(UserResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -82,7 +83,8 @@ as UserResponseStatus,firstName: null == firstName ? _self.firstName : firstName
 as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as UserResponseLocale,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
-as String,
+as String,consentRequired: null == consentRequired ? _self.consentRequired : consentRequired // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -167,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email,  UserResponseRole role,  UserResponseStatus status,  String firstName,  String lastName,  UserResponseLocale locale,  String timezone)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email,  UserResponseRole role,  UserResponseStatus status,  String firstName,  String lastName,  UserResponseLocale locale,  String timezone,  bool consentRequired)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserResponse() when $default != null:
-return $default(_that.id,_that.email,_that.role,_that.status,_that.firstName,_that.lastName,_that.locale,_that.timezone);case _:
+return $default(_that.id,_that.email,_that.role,_that.status,_that.firstName,_that.lastName,_that.locale,_that.timezone,_that.consentRequired);case _:
   return orElse();
 
 }
@@ -188,10 +190,10 @@ return $default(_that.id,_that.email,_that.role,_that.status,_that.firstName,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email,  UserResponseRole role,  UserResponseStatus status,  String firstName,  String lastName,  UserResponseLocale locale,  String timezone)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email,  UserResponseRole role,  UserResponseStatus status,  String firstName,  String lastName,  UserResponseLocale locale,  String timezone,  bool consentRequired)  $default,) {final _that = this;
 switch (_that) {
 case _UserResponse():
-return $default(_that.id,_that.email,_that.role,_that.status,_that.firstName,_that.lastName,_that.locale,_that.timezone);case _:
+return $default(_that.id,_that.email,_that.role,_that.status,_that.firstName,_that.lastName,_that.locale,_that.timezone,_that.consentRequired);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +210,10 @@ return $default(_that.id,_that.email,_that.role,_that.status,_that.firstName,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email,  UserResponseRole role,  UserResponseStatus status,  String firstName,  String lastName,  UserResponseLocale locale,  String timezone)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email,  UserResponseRole role,  UserResponseStatus status,  String firstName,  String lastName,  UserResponseLocale locale,  String timezone,  bool consentRequired)?  $default,) {final _that = this;
 switch (_that) {
 case _UserResponse() when $default != null:
-return $default(_that.id,_that.email,_that.role,_that.status,_that.firstName,_that.lastName,_that.locale,_that.timezone);case _:
+return $default(_that.id,_that.email,_that.role,_that.status,_that.firstName,_that.lastName,_that.locale,_that.timezone,_that.consentRequired);case _:
   return null;
 
 }
@@ -223,7 +225,7 @@ return $default(_that.id,_that.email,_that.role,_that.status,_that.firstName,_th
 @JsonSerializable()
 
 class _UserResponse implements UserResponse {
-  const _UserResponse({required this.id, required this.email, required this.role, required this.status, required this.firstName, required this.lastName, required this.locale, required this.timezone});
+  const _UserResponse({required this.id, required this.email, required this.role, required this.status, required this.firstName, required this.lastName, required this.locale, required this.timezone, required this.consentRequired});
   factory _UserResponse.fromJson(Map<String, dynamic> json) => _$UserResponseFromJson(json);
 
 @override final  String id;
@@ -235,6 +237,8 @@ class _UserResponse implements UserResponse {
 @override final  UserResponseLocale locale;
 /// IANA time zone name.
 @override final  String timezone;
+/// The current legal texts are not accepted yet; see POST /me/consents. Always false for an ADMIN.
+@override final  bool consentRequired;
 
 /// Create a copy of UserResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.role, role) || other.role == role)&&(identical(other.status, status) || other.status == status)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.timezone, timezone) || other.timezone == timezone));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.role, role) || other.role == role)&&(identical(other.status, status) || other.status == status)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.consentRequired, consentRequired) || other.consentRequired == consentRequired));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,email,role,status,firstName,lastName,locale,timezone);
+    return Object.hash(runtimeType,id,email,role,status,firstName,lastName,locale,timezone,consentRequired);
 }
 
 @override
 String toString() {
-    return 'UserResponse(id: $id, email: $email, role: $role, status: $status, firstName: $firstName, lastName: $lastName, locale: $locale, timezone: $timezone)';
+    return 'UserResponse(id: $id, email: $email, role: $role, status: $status, firstName: $firstName, lastName: $lastName, locale: $locale, timezone: $timezone, consentRequired: $consentRequired)';
 }
 
 
@@ -271,7 +275,7 @@ abstract mixin class _$UserResponseCopyWith<$Res> implements $UserResponseCopyWi
   factory _$UserResponseCopyWith(_UserResponse value, $Res Function(_UserResponse) _then) = __$UserResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String email, UserResponseRole role, UserResponseStatus status, String firstName, String lastName, UserResponseLocale locale, String timezone
+ String id, String email, UserResponseRole role, UserResponseStatus status, String firstName, String lastName, UserResponseLocale locale, String timezone, bool consentRequired
 });
 
 
@@ -288,7 +292,7 @@ class __$UserResponseCopyWithImpl<$Res>
 
 /// Create a copy of UserResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? role = null,Object? status = null,Object? firstName = null,Object? lastName = null,Object? locale = null,Object? timezone = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? role = null,Object? status = null,Object? firstName = null,Object? lastName = null,Object? locale = null,Object? timezone = null,Object? consentRequired = null,}) {
   return _then(_UserResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -298,7 +302,8 @@ as UserResponseStatus,firstName: null == firstName ? _self.firstName : firstName
 as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as UserResponseLocale,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
-as String,
+as String,consentRequired: null == consentRequired ? _self.consentRequired : consentRequired // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

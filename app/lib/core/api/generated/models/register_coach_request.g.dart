@@ -15,6 +15,7 @@ _RegisterCoachRequest _$RegisterCoachRequestFromJson(
   lastName: json['lastName'] as String,
   locale: RegisterCoachRequestLocale.fromJson(json['locale'] as String),
   timezone: json['timezone'] as String,
+  consent: LegalConsent.fromJson(json['consent'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$RegisterCoachRequestToJson(
@@ -26,4 +27,5 @@ Map<String, dynamic> _$RegisterCoachRequestToJson(
   'lastName': instance.lastName,
   'locale': instance.locale.toJson(),
   'timezone': instance.timezone,
+  'consent': instance.consent.toJson(),
 };

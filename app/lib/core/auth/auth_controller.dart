@@ -181,8 +181,14 @@ class AuthController extends Notifier<AuthState> {
   }
 
   /// `GET /me` and replace the user (e.g. after email verification).
-  Future<void> reloadUser() async {
-    final user = await apiCall(() => _api.getMe());
+  Future<void> reloadUser() async =>
+      _replaceUser(await apiCall(() => _api.getMe()));
+
+  /// Records the accepted legal texts; the router then leaves `/consent`.
+  Future<void> acceptConsents(LegalConsent consent) async =>
+      _replaceUser(await apiCall(() => _api.acceptConsents(body: consent)));
+
+  void _replaceUser(UserResponse user) {
     final current = _session;
     if (current == null) return;
     _session = current.withUser(user);

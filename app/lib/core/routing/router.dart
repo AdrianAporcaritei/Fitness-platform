@@ -34,6 +34,9 @@ import '../../features/coach/workouts/plans/plan_list_query.dart';
 import '../../features/coach/workouts/plans/plan_page.dart';
 import '../../features/coach/workouts/plans/plans_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/legal/consent_page.dart';
+import '../../features/legal/legal_page.dart';
+import '../../features/legal/legal_texts.dart';
 import '../../features/messages/client_messages_page.dart';
 import '../../features/messages/coach_messages_page.dart';
 import '../../features/messages/past_conversations_page.dart';
@@ -67,6 +70,9 @@ abstract final class Routes {
   static const verifyEmail = '/verify-email';
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
+  static const terms = '/terms';
+  static const privacy = '/privacy';
+  static const consent = '/consent';
   static const home = '/home';
   static const profile = '/profile';
   static const workouts = '/workouts';
@@ -165,6 +171,7 @@ abstract final class Routes {
 
 const _signedOutOnly = {Routes.login, Routes.register, Routes.forgotPassword};
 const _signedInOnly = {
+  Routes.consent,
   Routes.home,
   Routes.profile,
   Routes.workouts,
@@ -186,6 +193,9 @@ const _signedInOnly = {
   Routes.coachMessages,
 };
 const _known = {
+  Routes.terms,
+  Routes.privacy,
+  Routes.consent,
   Routes.root,
   Routes.loading,
   Routes.login,
@@ -212,6 +222,14 @@ const _known = {
   Routes.coachRecipes,
   Routes.coachMealPlans,
   Routes.coachMessages,
+};
+
+/// Open to a signed-in user who still has to accept the legal texts.
+const _withoutConsent = {
+  Routes.terms,
+  Routes.privacy,
+  Routes.verifyEmail,
+  Routes.resetPassword,
 };
 final _clientWorkoutPath = RegExp(r'^/workouts/[^/]+$');
 final _clientMessagesPath = RegExp(r'^/messages/[^/]+$');
@@ -279,6 +297,23 @@ String? authRedirect(AuthState auth, Uri uri) {
   }
 
   final signedIn = auth is SignedIn;
+  if (auth is SignedIn) {
+    if (path == Routes.consent) {
+      if (auth.user.consentRequired) return null;
+      return safeFrom(uri.queryParameters['from']) ?? Routes.home;
+    }
+    if (auth.user.consentRequired &&
+        path != Routes.loading &&
+        !_withoutConsent.contains(path) &&
+        !_joinPath.hasMatch(path)) {
+      // Keep only real destinations; the rest would lead back to a start page.
+      final keep = path != Routes.root && !_signedOutOnly.contains(path);
+      return Uri(
+        path: Routes.consent,
+        queryParameters: keep ? {'from': uri.toString()} : null,
+      ).toString();
+    }
+  }
   switch (path) {
     case Routes.loading:
       final to = safeFrom(uri.queryParameters['to']);
@@ -369,6 +404,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) =>
             VerifyEmailPage(token: s.uri.queryParameters['token']),
       ),
+      GoRoute(
+        path: Routes.terms,
+        builder: (_, _) => const LegalPage(document: LegalDocument.terms),
+      ),
+      GoRoute(
+        path: Routes.privacy,
+        builder: (_, _) => const LegalPage(document: LegalDocument.privacy),
+      ),
+      GoRoute(path: Routes.consent, builder: (_, _) => const ConsentPage()),
       GoRoute(
         path: Routes.forgotPassword,
         builder: (_, _) => const ForgotPasswordPage(),

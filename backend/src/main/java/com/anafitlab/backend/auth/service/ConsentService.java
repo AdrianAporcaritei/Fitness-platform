@@ -36,7 +36,7 @@ public class ConsentService {
 
 	public boolean isMissing(UUID userId, Role role) {
 		Set<ConsentType> required = requiredFor(role);
-		return !required.isEmpty() && !consents.hasAll(userId, required, CURRENT_VERSION);
+		return !required.isEmpty() && consents.isMissingAny(userId, required, CURRENT_VERSION);
 	}
 
 	/** Refuses the whole request unless every consent the role needs is given for the current texts. */

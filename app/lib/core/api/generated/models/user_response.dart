@@ -24,6 +24,9 @@ abstract class UserResponse with _$UserResponse {
 
     /// IANA time zone name.
     required String timezone,
+
+    /// The current legal texts are not accepted yet; see POST /me/consents. Always false for an ADMIN.
+    required bool consentRequired,
   }) = _UserResponse;
   
   factory UserResponse.fromJson(Map<String, Object?> json) => _$UserResponseFromJson(json);

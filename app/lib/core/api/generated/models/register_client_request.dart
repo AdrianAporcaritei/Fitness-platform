@@ -4,6 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'legal_consent.dart';
 import 'register_client_request_locale.dart';
 
 part 'register_client_request.freezed.dart';
@@ -24,6 +25,7 @@ abstract class RegisterClientRequest with _$RegisterClientRequest {
 
     /// IANA time zone name.
     required String timezone,
+    required LegalConsent consent,
   }) = _RegisterClientRequest;
   
   factory RegisterClientRequest.fromJson(Map<String, Object?> json) => _$RegisterClientRequestFromJson(json);

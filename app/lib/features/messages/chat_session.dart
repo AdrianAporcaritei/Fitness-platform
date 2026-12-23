@@ -49,6 +49,7 @@ class ChatSession {
     final user = auth is SignedIn ? auth.user : null;
     final chatUser =
         user != null &&
+            !user.consentRequired &&
             (user.role == UserResponseRole.coach ||
                 user.role == UserResponseRole.client)
         ? user.id

@@ -233,6 +233,54 @@ class AppLocalizationsRo extends AppLocalizations {
       'Momentan nu se pot crea conturi noi de coach. Dacă ești client, folosește linkul de invitație de la coach-ul tău.';
 
   @override
+  String get legalTerms => 'Termeni de utilizare';
+
+  @override
+  String get legalPrivacy => 'Politica de confidențialitate';
+
+  @override
+  String legalVersionLine(String version) {
+    return 'Versiunea din $version';
+  }
+
+  @override
+  String get consentTerms =>
+      'Accept termenii de utilizare, am citit politica de confidențialitate și am cel puțin 18 ani.';
+
+  @override
+  String get consentHealthData =>
+      'Sunt de acord ca datele mele de sănătate (de exemplu greutate, măsurători și accidentări) să fie prelucrate și văzute de coach-ul meu.';
+
+  @override
+  String get consentMissing =>
+      'Bifează căsuța pentru a continua. Toate căsuțele afișate sunt necesare ca să folosești aplicația.';
+
+  @override
+  String get consentTitle => 'Înainte să continui';
+
+  @override
+  String get consentIntro =>
+      'Te rugăm să citești termenii și politica de confidențialitate și să confirmi că ești de acord.';
+
+  @override
+  String get consentContinue => 'Continuă';
+
+  @override
+  String get legalSectionTitle => 'Confidențialitate și acord';
+
+  @override
+  String get legalSectionText =>
+      'Îți poți retrage oricând acordul pentru datele de sănătate. Aplicația nu poate funcționa fără aceste date, deci retragerea înseamnă ștergerea contului, mai jos.';
+
+  @override
+  String get error_CONSENT_REQUIRED =>
+      'Acceptă termenii și acordurile necesare pentru a continua.';
+
+  @override
+  String get error_CONSENT_OUTDATED =>
+      'Termenii s-au schimbat. Reîncarcă pagina și citește versiunea nouă.';
+
+  @override
   String get error_EMAIL_TAKEN => 'Există deja un cont cu acest email.';
 
   @override

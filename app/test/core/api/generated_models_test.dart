@@ -50,6 +50,7 @@ void main() {
       lastName: 'P',
       locale: RegisterCoachRequestLocale.en,
       timezone: 'Europe/Bucharest',
+      consent: LegalConsent(version: 'v1', terms: true, healthData: false),
     ).toJson();
     expect(json.keys.toSet(), {
       'email',
@@ -58,6 +59,7 @@ void main() {
       'lastName',
       'locale',
       'timezone',
+      'consent',
     });
     expect(json['locale'], 'en');
   });

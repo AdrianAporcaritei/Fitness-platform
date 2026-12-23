@@ -16,6 +16,7 @@ _RegisterClientRequest _$RegisterClientRequestFromJson(
   lastName: json['lastName'] as String,
   locale: RegisterClientRequestLocale.fromJson(json['locale'] as String),
   timezone: json['timezone'] as String,
+  consent: LegalConsent.fromJson(json['consent'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$RegisterClientRequestToJson(
@@ -28,4 +29,5 @@ Map<String, dynamic> _$RegisterClientRequestToJson(
   'lastName': instance.lastName,
   'locale': instance.locale.toJson(),
   'timezone': instance.timezone,
+  'consent': instance.consent.toJson(),
 };
