@@ -1,7 +1,6 @@
 package com.anafitlab.backend.auth.service;
 
 import java.util.Map;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,9 +41,10 @@ public class CoachSignup {
 			return;
 		}
 		SettingKey key = SettingKey.COACH_SIGNUP_ENABLED;
-		UUID settingId = settings.setBoolean(key, enabled, admin.id());
-		audit.record(admin.id(), AuditEvent.of(AuditAction.UPDATE, AuditEntityType.APP_SETTING, settingId, null,
-				Map.of("key", key.name(), "enabled", enabled)));
+		// Empty when an overlapping request stored the same value first; that one audits the change.
+		settings.setBoolean(key, enabled, admin.id())
+			.ifPresent(settingId -> audit.record(admin.id(), AuditEvent.of(AuditAction.UPDATE,
+					AuditEntityType.APP_SETTING, settingId, null, Map.of("key", key.name(), "enabled", enabled))));
 	}
 
 }

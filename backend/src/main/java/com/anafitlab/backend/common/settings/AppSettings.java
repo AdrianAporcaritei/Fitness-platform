@@ -30,19 +30,23 @@ public class AppSettings {
 			.map(Boolean::parseBoolean);
 	}
 
-	/** Inserts or overwrites the setting in one statement and returns the row's id. */
-	public UUID setBoolean(SettingKey key, boolean value, UUID updatedBy) {
-		return jdbc.queryForObject("""
+	/**
+	 * Inserts or overwrites the setting in one statement. Returns the row's id, or empty when the row already held
+	 * the value, also when a concurrent transaction stored it first: nothing is written then.
+	 */
+	public Optional<UUID> setBoolean(SettingKey key, boolean value, UUID updatedBy) {
+		return jdbc.queryForList("""
 				INSERT INTO app_setting (setting_key, value, updated_by, created_at, updated_at)
 				VALUES (:key, :value, :updatedBy, :now, :now)
 				ON CONFLICT (setting_key) DO UPDATE
 				SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = EXCLUDED.updated_at
+				WHERE app_setting.value IS DISTINCT FROM EXCLUDED.value
 				RETURNING id
 				""",
 				new MapSqlParameterSource("key", key.name()).addValue("value", Boolean.toString(value))
 					.addValue("updatedBy", updatedBy)
 					.addValue("now", Timestamp.from(clock.instant())),
-				UUID.class);
+				UUID.class).stream().findFirst();
 	}
 
 }

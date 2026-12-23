@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.sql.DataSource;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -21,8 +23,13 @@ import org.springframework.test.web.servlet.ResultActions;
 import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
+import com.anafitlab.backend.auth.service.CoachSignup;
+import com.anafitlab.backend.common.security.CurrentUser;
+import com.anafitlab.backend.common.settings.AppSettings;
+import com.anafitlab.backend.common.settings.SettingKey;
 import com.anafitlab.backend.support.AuditRows;
 import com.anafitlab.backend.support.IntegrationTestBase;
+import com.anafitlab.backend.support.RowLockRace;
 import com.anafitlab.backend.support.TestFixtures;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -43,6 +50,15 @@ class CoachSignupSwitchTest extends IntegrationTestBase {
 
 	@Autowired
 	AuditRows audit;
+
+	@Autowired
+	CoachSignup coachSignup;
+
+	@Autowired
+	DataSource dataSource;
+
+	@Autowired
+	AppSettings settings;
 
 	private AppUser admin() {
 		return fixtures.user(Role.ADMIN, UserStatus.ACTIVE, "admin@x.test");
@@ -155,6 +171,31 @@ class CoachSignupSwitchTest extends IntegrationTestBase {
 
 		assertThat(settingRows()).isZero();
 		assertThat(settingAudit()).isEmpty();
+	}
+
+	@Test
+	void storingTheHeldValueAgainReturnsEmpty() {
+		assertThat(settings.setBoolean(SettingKey.COACH_SIGNUP_ENABLED, false, null)).isPresent();
+
+		assertThat(settings.setBoolean(SettingKey.COACH_SIGNUP_ENABLED, false, null)).isEmpty();
+	}
+
+	/**
+	 * Both requests read "no row, so open" while another transaction's insert of that same value is still
+	 * uncommitted, then write one after the other.
+	 */
+	@Test
+	void overlappingSwitchesAreAuditedOnce() throws Exception {
+		CurrentUser admin = new CurrentUser(admin().getId(), Role.ADMIN);
+		Runnable close = () -> coachSignup.setEnabled(admin, false);
+
+		List<Throwable> outcomes = RowLockRace.runAll(dataSource,
+				"INSERT INTO app_setting (setting_key, value) VALUES (?, 'true')", "COACH_SIGNUP_ENABLED", close,
+				close);
+
+		assertThat(outcomes).containsOnlyNulls();
+		assertThat(settingAudit()).hasSize(1);
+		assertThat(coachSignup.isEnabled()).isFalse();
 	}
 
 }
