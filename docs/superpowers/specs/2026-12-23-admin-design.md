@@ -122,3 +122,18 @@ Backend (Testcontainers):
 App: routing per role; overview, lists and account in every state; confirmations; failed switch; both languages.
 
 Finally: a browser check on the local production rehearsal before release.
+
+## Verification notes (2026-12-24)
+
+Tests: backend 1270 passed (at 460e2a5; no backend change since), app 1559 passed, analyzer clean (at bebd957).
+
+Production images on a local stack, headless Chromium:
+
+- **Upgrade and conversion:** started the previous version (V28) without an ADMIN, created accounts, upgraded (V29 applied), ran a backup, then `make-admin.sh` over a local stand-in for ssh. Refused: unknown email, client, unverified coach, coach with clients. Converted an empty coach; its open tab was signed out on reload and the same password then opened `/admin`.
+- **Suspension:** an open chat lost its connection at once and could not reconnect; the page itself stays until the next request, then shows sign-in with "Your account is suspended." Sign-in is refused. A suspended coach's invitation page says the coach is unavailable and works again after reactivation; their client can still sign in.
+- **Database paused while signed in:** the admin stayed signed in and the page loaded again afterwards.
+- **Coach signup:** off survived a backend restart. **Resend:** three sent, the fourth 429. **Search:** `_` and `%` are literal; Back restores the search.
+- **Routing:** `/admin` pages send a coach and a client to their home and a visitor to sign-in, without calling the admin API.
+- **Layout:** Romanian and English at 360 and 1280 px, English also at 700, 900, 1100 and 1160 px.
+- **Fixed after this check:** the list table cut off "Email not confirmed" below about 1160 px (cards are now used there), and a refused sign-in showed the suspended message twice.
+- **Known, not new:** the EN / RO switch lasts until the page is reloaded; the language saved at signup then applies again, for every role.
