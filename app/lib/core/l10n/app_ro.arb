@@ -1214,6 +1214,7 @@
   "adminTwoFactorOff": "Oprită",
   "adminTwoFactorCodesLeft": "{count, plural, =0{Nu mai ai coduri de rezervă} =1{A mai rămas 1 cod de rezervă} few{Au mai rămas {count} coduri de rezervă} other{Au mai rămas {count} de coduri de rezervă}}",
   "@adminTwoFactorCodesLeft": {"placeholders": {"count": {"type": "int"}}},
+  "adminTwoFactorNoCodes": "Nu le ai? Creează altele noi.",
   "adminTwoFactorFewCodes": "Creează coduri de rezervă noi: fără telefon, te poți autentifica doar cu un astfel de cod.",
   "adminTwoFactorTurnOn": "Pornește",
   "adminTwoFactorTurnOff": "Oprește",

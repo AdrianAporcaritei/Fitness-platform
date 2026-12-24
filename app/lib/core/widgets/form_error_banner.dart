@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// A form-level (non-field) error.
+/// A form-level (non-field) error; screen readers announce it when it appears.
 class FormErrorBanner extends StatelessWidget {
   const FormErrorBanner(this.message, {super.key});
 
@@ -28,10 +28,14 @@ class FormErrorBanner extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                message,
-                style: Theme.of(context).textTheme.bodyMedium!
-                    .copyWith(color: AppTokens.errorText),
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodyMedium!
+                      .copyWith(color: AppTokens.errorText),
+                ),
               ),
             ),
           ],

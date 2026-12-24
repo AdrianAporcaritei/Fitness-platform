@@ -29,6 +29,7 @@ class _AdminTwoFactorActionDialogState
     extends State<AdminTwoFactorActionDialog> {
   final _password = TextEditingController();
   final _code = TextEditingController();
+  final _codeFocus = FocusNode();
   bool _backup = false;
   bool _sending = false;
   ApiError? _error;
@@ -44,6 +45,7 @@ class _AdminTwoFactorActionDialogState
   void dispose() {
     _password.dispose();
     _code.dispose();
+    _codeFocus.dispose();
     super.dispose();
   }
 
@@ -57,6 +59,8 @@ class _AdminTwoFactorActionDialogState
     });
     final container = ProviderScope.containerOf(context, listen: false);
     final repository = container.read(adminRepositoryProvider);
+    final userId = container.read(signedInUserIdProvider);
+    final unseen = container.read(backupCodesUnseenProvider.notifier);
     try {
       List<String>? newCodes;
       if (_turnOff) {
@@ -67,9 +71,7 @@ class _AdminTwoFactorActionDialogState
           code: code,
         );
       }
-      container
-          .read(backupCodesUnseenProvider.notifier)
-          .set(newCodes != null && !mounted);
+      unseen.set(userId, newCodes != null && !mounted);
       container.invalidate(adminTwoFactorProvider);
       if (!mounted) return;
       if (newCodes == null) return Navigator.of(context).pop();
@@ -82,11 +84,10 @@ class _AdminTwoFactorActionDialogState
       final error = asApiError(e);
       // The answer may be lost after the change was made.
       final mayHaveReplaced = !_turnOff && mayHaveApplied(error);
-      final unseen = container.read(backupCodesUnseenProvider.notifier);
-      if (mayHaveReplaced) unseen.set(true);
-      final on = await reloadTwoFactor(container);
+      if (mayHaveReplaced) unseen.set(userId, true);
+      final on = await reloadTwoFactor(container, userId);
       final off = on == false || error.code == 'TWO_FACTOR_OFF';
-      if (off) unseen.set(false);
+      if (off) unseen.set(userId, false);
       if (!mounted) return;
       final l = AppLocalizations.of(context);
       setState(() {
@@ -98,11 +99,13 @@ class _AdminTwoFactorActionDialogState
           if (mayHaveReplaced) _mayHaveReplaced = true;
         }
       });
+      if (!off && !isPasswordError(error)) refocusCode(_codeFocus);
     }
   }
 
   void _switchKind() {
     _code.clear();
+    _codeFocus.unfocus();
     setState(() {
       _backup = !_backup;
       _error = null;
@@ -152,6 +155,7 @@ class _AdminTwoFactorActionDialogState
     const SizedBox(height: 12),
     TwoFactorCodeField(
       controller: _code,
+      focusNode: _codeFocus,
       backup: _backup,
       enabled: !_sending,
       onSubmitted: (_) => _submit(),

@@ -21,18 +21,29 @@ String? twoFactorCode(String typed, {required bool backup}) {
   return _appCode.hasMatch(code) ? code : null;
 }
 
+/// Focuses the code field again after an error: sending took its focus away.
+/// Call it when the field is about to be enabled: only after the next frame can
+/// it have the focus.
+void refocusCode(FocusNode field) =>
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (field.context?.mounted ?? false) field.requestFocus();
+    });
+
 /// Input for a code from the authenticator app or, with [backup], a backup
-/// code.
+/// code. It is not focused when it first appears: iOS would then show no
+/// keyboard. After an error, [refocusCode] gives the focus back.
 class TwoFactorCodeField extends StatelessWidget {
   const TwoFactorCodeField({
     super.key,
     required this.controller,
+    required this.focusNode,
     this.backup = false,
     this.enabled = true,
     this.onSubmitted,
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final bool backup;
   final bool enabled;
   final void Function(String)? onSubmitted;
@@ -45,6 +56,7 @@ class TwoFactorCodeField extends StatelessWidget {
       key: ValueKey(backup),
       label: backup ? l.twoFactorBackupLabel : l.twoFactorAppLabel,
       controller: controller,
+      focusNode: focusNode,
       enabled: enabled,
       autocorrect: false,
       // Backup codes have letters: a numeric keyboard could not type them.
@@ -73,6 +85,7 @@ class CodeStep extends StatefulWidget {
 
 class _CodeStepState extends State<CodeStep> {
   final _typed = TextEditingController();
+  final _focus = FocusNode();
   bool _backup = false;
   bool _sending = false;
   ApiError? _error;
@@ -80,6 +93,7 @@ class _CodeStepState extends State<CodeStep> {
   @override
   void dispose() {
     _typed.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -104,10 +118,12 @@ class _CodeStepState extends State<CodeStep> {
       _sending = false;
       _error = error;
     });
+    refocusCode(_focus);
   }
 
   void _switchKind() {
     _typed.clear();
+    _focus.unfocus();
     setState(() {
       _backup = !_backup;
       _error = null;
@@ -125,10 +141,16 @@ class _CodeStepState extends State<CodeStep> {
           FormErrorBanner(detailedErrorMessage(l, error)),
           const SizedBox(height: 16),
         ],
-        Text(_backup ? l.twoFactorBackupText : l.twoFactorAppText),
+        // Announced: the step replaces the form without a new page.
+        Semantics(
+          container: true,
+          liveRegion: true,
+          child: Text(_backup ? l.twoFactorBackupText : l.twoFactorAppText),
+        ),
         const SizedBox(height: 16),
         TwoFactorCodeField(
           controller: _typed,
+          focusNode: _focus,
           backup: _backup,
           enabled: !_sending,
           onSubmitted: (_) => _submit(),

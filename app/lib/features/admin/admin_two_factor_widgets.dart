@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,13 +15,19 @@ import 'admin_repository.dart';
 import 'admin_two_factor_state.dart';
 
 /// Loads the state again after a failed change, which may still have been
-/// applied. Returns whether two-factor login is on, or null when that could
-/// not be loaded.
-Future<bool?> reloadTwoFactor(ProviderContainer container) async {
+/// applied. Returns whether two-factor login is on for [userId], or null when
+/// that could not be loaded, or someone else is signed in by now.
+Future<bool?> reloadTwoFactor(
+  ProviderContainer container,
+  String? userId,
+) async {
+  bool sameUser() => container.read(signedInUserIdProvider) == userId;
+  if (!sameUser()) return null;
   // Keeps it alive while loading: its page may have been left by now.
   final alive = container.listen(adminTwoFactorProvider, (_, _) {});
   try {
-    return (await container.refresh(adminTwoFactorProvider.future)).enabled;
+    final status = await container.refresh(adminTwoFactorProvider.future);
+    return sameUser() ? status.enabled : null;
   } catch (_) {
     return null;
   } finally {
@@ -37,6 +44,12 @@ bool mayHaveApplied(ApiError error) => switch (error.status) {
   null => true,
   final status => status >= 500,
 };
+
+/// Whether [error] is shown on the password field.
+bool isPasswordError(ApiError? error) =>
+    error != null &&
+    (error.code == 'INVALID_CURRENT_PASSWORD' ||
+        error.fieldCode('password') != null);
 
 /// The message for the password field, or null when [error] is not about it.
 String? _passwordError(AppLocalizations l, ApiError error) {
@@ -120,7 +133,7 @@ class _TwoFactorDialogFrameState extends ConsumerState<TwoFactorDialogFrame> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),
-                if (error != null && _passwordError(l, error) == null) ...[
+                if (error != null && !isPasswordError(error)) ...[
                   FormErrorBanner(detailedErrorMessage(l, error)),
                   const SizedBox(height: 16),
                 ],
@@ -225,7 +238,7 @@ class TwoFactorDialogButtons extends StatelessWidget {
 }
 
 /// Copies [text]; says so on the button for two seconds, or below it that the
-/// browser refused.
+/// browser refused. Screen readers are told either way.
 class TwoFactorCopyButton extends StatefulWidget {
   const TwoFactorCopyButton({
     super.key,
@@ -251,11 +264,19 @@ class _TwoFactorCopyButtonState extends State<TwoFactorCopyButton> {
     super.dispose();
   }
 
+  void _announce(String message) => SemanticsService.sendAnnouncement(
+    View.of(context),
+    message,
+    Directionality.of(context),
+  );
+
   Future<void> _copy() async {
     try {
       await Clipboard.setData(ClipboardData(text: widget.text));
     } on PlatformException {
-      if (mounted) setState(() => _failed = true);
+      if (!mounted) return;
+      setState(() => _failed = true);
+      _announce(AppLocalizations.of(context).adminTwoFactorCopyFailed);
       return;
     }
     if (!mounted) return;
@@ -263,6 +284,7 @@ class _TwoFactorCopyButtonState extends State<TwoFactorCopyButton> {
       _copied = true;
       _failed = false;
     });
+    _announce(AppLocalizations.of(context).linkCopied);
     _reset?.cancel();
     _reset = Timer(
       const Duration(seconds: 2),

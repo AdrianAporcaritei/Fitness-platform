@@ -3695,6 +3695,9 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get adminTwoFactorNoCodes => 'Nu le ai? Creează altele noi.';
+
+  @override
   String get adminTwoFactorFewCodes =>
       'Creează coduri de rezervă noi: fără telefon, te poți autentifica doar cu un astfel de cod.';
 

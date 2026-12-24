@@ -77,7 +77,9 @@ class _TwoFactorCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final unseen = ref.watch(backupCodesUnseenProvider);
+    final unseen = ref
+        .watch(backupCodesUnseenProvider)
+        .contains(ref.watch(signedInUserIdProvider));
     final textTheme = Theme.of(context).textTheme;
     final on = status.enabled;
     final few = status.backupCodesLeft <= _fewCodes;
@@ -105,6 +107,15 @@ class _TwoFactorCard extends ConsumerWidget {
               l.adminTwoFactorCodesLeft(status.backupCodesLeft),
               style: few ? const TextStyle(color: AppTokens.warning) : null,
             ),
+            // Always there: after a reload, nothing else knows that the codes
+            // may never have been seen.
+            if (status.backupCodesLeft > 0) ...[
+              const SizedBox(height: 4),
+              Text(
+                l.adminTwoFactorNoCodes,
+                style: textTheme.bodyMedium?.subtle,
+              ),
+            ],
             const SizedBox(height: 16),
             if (unseen || few) ...[
               NoticeBanner(

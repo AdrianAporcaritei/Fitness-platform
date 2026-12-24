@@ -19,7 +19,9 @@ import '../two_factor/code_step.dart';
 /// signs the user in (replacing any current session); this page navigates
 /// itself because the route is reachable while signed in, so the router guard
 /// would not move the user. An account with two-factor login gets a second step
-/// for the code; until then nothing is changed and the link stays usable.
+/// for the code; until then nothing is changed and the link stays usable. The
+/// second request sends the password as first submitted: the fields can still be
+/// edited while the first one runs, without being checked again.
 class ResetPasswordPage extends ConsumerStatefulWidget {
   const ResetPasswordPage({super.key, required this.token});
 
@@ -33,8 +35,10 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
   final _formKey = GlobalKey<FormState>();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+
+  /// What the code step sends again; set only during that step.
+  ({String token, String password})? _submitted;
   bool _loading = false;
-  bool _codeStep = false;
   bool _invalid = false;
   ApiError? _error;
   String? _serverPasswordCode;
@@ -54,12 +58,13 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
       _serverPasswordCode = null;
     });
     if (!_formKey.currentState!.validate()) return;
+    final submitted = (token: token, password: _password.text);
     setState(() => _loading = true);
     ApiError? error;
     try {
       await ref
           .read(authControllerProvider.notifier)
-          .confirmPasswordReset(token, _password.text);
+          .confirmPasswordReset(submitted.token, submitted.password);
     } on ApiError catch (e) {
       error = e;
     } catch (_) {
@@ -73,7 +78,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
     setState(() {
       _loading = false;
       if (error!.code == 'TWO_FACTOR_REQUIRED') {
-        _codeStep = true;
+        _submitted = submitted;
       } else {
         _showError(error);
       }
@@ -96,10 +101,15 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
 
   /// Errors about the code itself are left to [CodeStep].
   Future<void> _submitCode(String code) async {
+    final submitted = _submitted!;
     try {
       await ref
           .read(authControllerProvider.notifier)
-          .confirmPasswordReset(widget.token!, _password.text, code: code);
+          .confirmPasswordReset(
+            submitted.token,
+            submitted.password,
+            code: code,
+          );
     } on ApiError catch (e) {
       if (e.code != 'INVALID_TOKEN' &&
           e.code != 'ACCOUNT_SUSPENDED' &&
@@ -116,7 +126,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
     _password.clear();
     _confirm.clear();
     setState(() {
-      _codeStep = false;
+      _submitted = null;
       if (error != null) _showError(error);
     });
   }
@@ -135,12 +145,13 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
       );
     }
 
+    final codeStep = _submitted != null;
     return AuthScaffold(
-      title: _codeStep ? l.twoFactorTitle : l.resetTitle,
+      title: codeStep ? l.twoFactorTitle : l.resetTitle,
       // Shared by both steps, so the browser is asked to save the password
       // only when the page closes.
       child: AutofillGroup(
-        child: _codeStep
+        child: codeStep
             ? CodeStep(onSubmit: _submitCode, onBack: _backToForm)
             : _form(l),
       ),

@@ -36,6 +36,11 @@ const _codesNotShown =
     'Two-factor login is on, but this window did not get your backup codes. '
     'Close it and choose “New backup codes”.';
 
+const _otherAdmin = '99999999-9999-9999-9999-999999999999';
+const _sameAdmin = '11111111-1111-1111-1111-111111111111'; // of userJson
+
+const _dontHaveThem = "Don't have them? Create new ones.";
+
 const _notSeen =
     'You may not have seen your current backup codes. Create new ones.';
 
@@ -156,6 +161,36 @@ Future<void> _fillAction(
   await _typeCode(t, code);
 }
 
+/// An error after some frames, so that the fields are disabled meanwhile.
+Future<FakeResponse> _later(int status, String code) => Future.delayed(
+  const Duration(milliseconds: 250),
+  () => FakeResponse.problem(status, code),
+);
+
+/// Signs this admin in instead of the current one, and opens Security.
+Future<void> _switchTo(WidgetTester t, FakeApi api, String id) async {
+  api.on('POST', '/auth/logout', (_) => FakeResponse.empty(204));
+  final auth = appContainer(t).read(authControllerProvider.notifier);
+  unawaited(auth.logout());
+  await t.pumpAndSettle();
+  expect(currentLocation(t), startsWith('/login'));
+  final user = userJson(id: id, role: 'ADMIN', status: 'ACTIVE');
+  await auth.applySession(
+    TokenResponse.fromJson(tokenJson(now: testNow, user: user)),
+  );
+  await t.pumpAndSettle();
+  appContainer(t).read(routerProvider).go('/admin/security');
+  await t.pumpAndSettle();
+  expect(currentLocation(t), '/admin/security');
+}
+
+/// Whether the code field, the last one, has the focus.
+bool _codeFocused(WidgetTester t) => t
+    .widgetList<EditableText>(_inDialog(find.byType(EditableText)))
+    .last
+    .focusNode
+    .hasFocus;
+
 /// Two frames: the first only starts an exit animation.
 Future<void> _frames(WidgetTester t) async {
   await t.pump();
@@ -249,6 +284,20 @@ void main() {
       expect(_filled('Turn on'), findsNothing);
     });
 
+    testWidgets('on: what to do without the codes, also after a reload', (
+      t,
+    ) async {
+      await _open(t, _Server(enabled: true));
+      expect(find.text(_dontHaveThem), findsOneWidget);
+      expect(find.text(_notSeen), findsNothing);
+    });
+
+    testWidgets('no codes left: only the warning', (t) async {
+      await _open(t, _Server(enabled: true, codesLeft: 0));
+      expect(find.text(_dontHaveThem), findsNothing);
+      expect(find.textContaining('Create new backup codes'), findsOneWidget);
+    });
+
     for (final (left, text) in [
       (3, '3 backup codes left'),
       (1, '1 backup code left'),
@@ -320,6 +369,7 @@ void main() {
       await t.tap(find.text('Copy key'));
       await t.pump();
       expect(copied, [_key]);
+      expect(t.takeAnnouncements().map((a) => a.message), ['Copied']);
       expect(find.text('Copied'), findsOneWidget);
       await t.pump(const Duration(seconds: 2));
       expect(find.text('Copy key'), findsOneWidget);
@@ -354,14 +404,14 @@ void main() {
       t,
     ) async {
       final server = _Server();
-      server.answers[_confirm] = (_) =>
-          FakeResponse.problem(400, 'INVALID_TWO_FACTOR_CODE');
+      server.answers[_confirm] = (_) => _later(400, 'INVALID_TWO_FACTOR_CODE');
       final api = await _open(t, server);
       await _toCode(t);
       final loads = api.count('GET', _state);
       await _sendFirstCode(t);
       expect(find.text(_wrongCode), findsOneWidget);
       expect(_inDialog(find.text('123456')), findsOneWidget);
+      expect(_codeFocused(t), isTrue);
       expect(api.count('GET', _state), loads + 1);
 
       server.answers.clear();
@@ -573,6 +623,66 @@ void main() {
       expect(find.text(_notSeen), findsNothing);
     });
 
+    testWidgets('the advice is only for the admin who missed the codes, and '
+        'stays when they sign in again', (t) async {
+      final server = _Server();
+      server.answers[_confirm] = (_) {
+        server.enabled = true;
+        return FakeResponse.networkError();
+      };
+      final api = await _open(t, server);
+      await _toCode(t);
+      await _sendFirstCode(t);
+      await _tap(t, _filled('Close'));
+      expect(find.text(_notSeen), findsOneWidget);
+
+      await _switchTo(t, api, _otherAdmin);
+      expect(find.text('On'), findsOneWidget);
+      expect(find.text(_notSeen), findsNothing);
+      await _switchTo(t, api, _sameAdmin);
+      expect(find.text(_notSeen), findsOneWidget);
+    });
+
+    testWidgets('a late answer does not concern another admin who signed in '
+        'meanwhile', (t) async {
+      final gate = Completer<FakeResponse>();
+      final server = _Server();
+      server.answers[_confirm] = (_) => gate.future;
+      final api = await _open(t, server);
+      await _toCode(t);
+      await _typeCode(t);
+      await t.tap(_inDialog(_filled('Turn on')));
+      await t.pump();
+
+      server.enabled = true;
+      await _switchTo(t, api, _otherAdmin);
+      gate.complete(FakeResponse.json(200, {'backupCodes': _codes}));
+      await t.pumpAndSettle();
+      expect(find.text('On'), findsOneWidget);
+      expect(find.text(_notSeen), findsNothing);
+      await _switchTo(t, api, _sameAdmin);
+      expect(find.text(_notSeen), findsOneWidget);
+    });
+
+    testWidgets("another admin's state says nothing about codes that may be "
+        'lost', (t) async {
+      final gate = Completer<FakeResponse>();
+      final server = _Server(enabled: true);
+      server.answers[_newCodes] = (_) => gate.future;
+      final api = await _open(t, server);
+      await _fillAction(t, 'New backup codes');
+      await t.tap(_filled('Create codes'));
+      await t.pump();
+
+      server.enabled = false; // of the other admin
+      await _switchTo(t, api, _otherAdmin);
+      gate.complete(FakeResponse.networkError());
+      await t.pumpAndSettle();
+      server.enabled = true;
+      await _switchTo(t, api, _sameAdmin);
+      expect(find.text(_notSeen), findsOneWidget);
+    });
+
     testWidgets('a refused copy says so', (t) async {
       t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
@@ -590,6 +700,9 @@ void main() {
       await _enterPassword(t);
       await _tap(t, find.text('Copy key'));
       expect(find.textContaining("Couldn't copy."), findsOneWidget);
+      expect(t.takeAnnouncements().map((a) => a.message), [
+        "Couldn't copy. Copy the text by hand.",
+      ]);
       expect(find.text('Copied'), findsNothing);
     });
 
@@ -821,19 +934,19 @@ void main() {
       t,
     ) async {
       final server = _Server(enabled: true);
-      server.answers[_disable] = (_) =>
-          FakeResponse.problem(400, 'INVALID_CURRENT_PASSWORD');
+      server.answers[_disable] = (_) => _later(400, 'INVALID_CURRENT_PASSWORD');
       await _open(t, server);
       await _fillAction(t, 'Turn off');
       await _tap(t, _inDialog(_filled('Turn off')));
       expect(find.text(_wrongPassword), findsOneWidget);
+      expect(_codeFocused(t), isFalse);
 
-      server.answers[_disable] = (_) =>
-          FakeResponse.problem(400, 'INVALID_TWO_FACTOR_CODE');
+      server.answers[_disable] = (_) => _later(400, 'INVALID_TWO_FACTOR_CODE');
       await _tap(t, _inDialog(_filled('Turn off')));
       expect(find.text(_wrongPassword), findsNothing);
       expect(find.text(_wrongCode), findsOneWidget);
       expect(_enabled(t, 'Turn off'), isTrue);
+      expect(_codeFocused(t), isTrue);
     });
 
     testWidgets('a lost answer that turned it off says that it is off', (

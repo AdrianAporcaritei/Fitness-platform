@@ -26,22 +26,33 @@ class TwoFactorHold {
 
 final twoFactorHoldProvider = Provider<TwoFactorHold>((_) => TwoFactorHold());
 
-/// Whether the server may hold backup codes that never reached the admin,
-/// because the answer with them was lost. The Security page then advises to
-/// create new ones. Kept until codes are shown, two-factor login is turned
-/// off, or someone else signs in; the codes themselves are never here.
-class BackupCodesUnseen extends Notifier<bool> {
-  @override
-  bool build() {
-    ref.watch(
-      authControllerProvider.select((a) => a is SignedIn ? a.user.id : null),
-    );
-    return false;
-  }
+/// The id of the signed-in user, or null. A two-factor request keeps the one it
+/// was sent for: its answer may arrive after someone else signed in.
+final signedInUserIdProvider = Provider<String?>(
+  (ref) => ref.watch(
+    authControllerProvider.select((a) => a is SignedIn ? a.user.id : null),
+  ),
+);
 
-  void set(bool value) => state = value;
+/// The ids of the users for whom the server may hold backup codes that never
+/// reached them, because the answer with the codes was lost. The Security page
+/// then advises that user to create new ones. Kept in this tab, also across
+/// sign-ins, until codes are shown to that user or two-factor login is turned
+/// off; the codes themselves are never here.
+class BackupCodesUnseen extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void set(String? userId, bool unseen) {
+    if (userId == null) return;
+    state = unseen
+        ? {...state, userId}
+        : {
+            for (final id in state)
+              if (id != userId) id,
+          };
+  }
 }
 
-final backupCodesUnseenProvider = NotifierProvider<BackupCodesUnseen, bool>(
-  BackupCodesUnseen.new,
-);
+final backupCodesUnseenProvider =
+    NotifierProvider<BackupCodesUnseen, Set<String>>(BackupCodesUnseen.new);

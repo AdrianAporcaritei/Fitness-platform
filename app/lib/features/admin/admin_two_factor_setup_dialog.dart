@@ -29,6 +29,7 @@ class AdminTwoFactorSetupDialog extends StatefulWidget {
 class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
   final _password = TextEditingController();
   final _code = TextEditingController();
+  final _codeFocus = FocusNode();
   _Step _step = _Step.password;
   bool _sending = false;
   ApiError? _error;
@@ -43,6 +44,7 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
   void dispose() {
     _password.dispose();
     _code.dispose();
+    _codeFocus.dispose();
     super.dispose();
   }
 
@@ -72,6 +74,7 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
     if (_sending || _password.text.isEmpty) return;
     _start();
     final container = ProviderScope.containerOf(context, listen: false);
+    final userId = container.read(signedInUserIdProvider);
     try {
       final key = await container
           .read(adminRepositoryProvider)
@@ -83,7 +86,7 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
     } catch (e) {
       final error = asApiError(e);
       final alreadyOn = error.code == 'TWO_FACTOR_ALREADY_ON';
-      if (alreadyOn) await reloadTwoFactor(container);
+      if (alreadyOn) await reloadTwoFactor(container, userId);
       if (!mounted) return;
       if (alreadyOn) {
         _end([errorMessage(AppLocalizations.of(context), error)]);
@@ -98,6 +101,8 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
     if (_sending || code == null) return;
     _start();
     final container = ProviderScope.containerOf(context, listen: false);
+    final userId = container.read(signedInUserIdProvider);
+    final unseen = container.read(backupCodesUnseenProvider.notifier);
     try {
       final refreshToken = await container
           .read(authControllerProvider.notifier)
@@ -105,7 +110,7 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
       final backupCodes = await container
           .read(adminRepositoryProvider)
           .confirmTwoFactor(code: code, refreshToken: refreshToken);
-      container.read(backupCodesUnseenProvider.notifier).set(!mounted);
+      unseen.set(userId, !mounted);
       container.invalidate(adminTwoFactorProvider);
       if (!mounted) return;
       _key = null;
@@ -116,11 +121,10 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
       // The answer may be lost after it was turned on.
       final maybe = mayHaveApplied(error);
       final alreadyOn = error.code == 'TWO_FACTOR_ALREADY_ON';
-      final unseen = container.read(backupCodesUnseenProvider.notifier);
       // Before loading, which may fail or end after this dialog.
-      if (maybe || alreadyOn) unseen.set(true);
-      final on = await reloadTwoFactor(container);
-      if (on == true) unseen.set(true);
+      if (maybe || alreadyOn) unseen.set(userId, true);
+      final on = await reloadTwoFactor(container, userId);
+      if (on == true) unseen.set(userId, true);
       if (!mounted) return;
       final l = AppLocalizations.of(context);
       if (alreadyOn || on == true) {
@@ -133,6 +137,7 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
       } else {
         _mayBeOn = on == null && (maybe || _mayBeOn);
         _fail(error);
+        refocusCode(_codeFocus);
       }
     }
   }
@@ -217,6 +222,7 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
     const SizedBox(height: 16),
     TwoFactorCodeField(
       controller: _code,
+      focusNode: _codeFocus,
       enabled: !_sending,
       onSubmitted: (_) => _sendCode(),
     ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
 import 'package:ana_fit_lab/core/auth/auth_controller.dart';
@@ -263,6 +265,30 @@ void main() {
       expect(body['newPassword'], _strong);
       expect(body['code'], '012345');
       expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('what is typed while the first request runs is not sent with '
+        'the code', (t) async {
+      final gate = Completer<FakeResponse>();
+      final api = FakeApi()
+        ..on(
+          'POST',
+          '/auth/password-reset/confirm',
+          (r) => (r.data as Map)['code'] == null ? gate.future : _session(),
+        );
+      await pumpApp(t, api: api, initialLocation: _reset);
+      await t.enterText(find.byType(TextFormField).at(0), _strong);
+      await t.enterText(find.byType(TextFormField).at(1), _strong);
+      await t.tap(find.widgetWithText(FilledButton, 'Set new password'));
+      await t.pump();
+      await t.enterText(find.byType(TextFormField).at(0), 'never-confirmed');
+      gate.complete(FakeResponse.problem(403, 'TWO_FACTOR_REQUIRED'));
+      await t.pumpAndSettle();
+      await sendCode(t, '123456');
+      final body =
+          api.requests.lastWhere((r) => r.method == 'POST').data as Map;
+      expect(body['code'], '123456');
+      expect(body['newPassword'], _strong);
     });
 
     testWidgets('a wrong code keeps the step', (t) async {

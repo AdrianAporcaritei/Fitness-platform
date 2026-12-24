@@ -127,6 +127,31 @@ void main() {
     expect(currentLocation(t), '/admin');
   });
 
+  testWidgets('what is typed while the first request runs is not sent with the '
+      'code', (t) async {
+    final gate = Completer<FakeResponse>();
+    final api = _api()
+      ..on(
+        'POST',
+        _login,
+        (r) => (r.data as Map)['code'] == null ? gate.future : _session(r),
+      );
+    await pumpApp(t, api: api, initialLocation: '/login');
+    await t.enterText(find.byType(TextFormField).at(0), ' ana@example.ro ');
+    await t.enterText(find.byType(TextFormField).at(1), 'secret-password');
+    await t.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await t.pump();
+    await t.enterText(find.byType(TextFormField).at(0), 'other@example.ro');
+    await t.enterText(find.byType(TextFormField).at(1), 'edited');
+    gate.complete(FakeResponse.problem(403, 'TWO_FACTOR_REQUIRED'));
+    await t.pumpAndSettle();
+    await _sendCode(t, '123456');
+    final body = _lastBody(api);
+    expect(body['email'], 'ana@example.ro');
+    expect(body['password'], 'secret-password');
+    expect(currentLocation(t), '/admin');
+  });
+
   testWidgets('lands on from', (t) async {
     await _openStep(t, at: '/login?from=%2Fadmin%2Fcoaches');
     await _sendCode(t, '123456');
@@ -224,6 +249,45 @@ void main() {
     expect(find.text(_appText), findsOneWidget);
     await _sendCode(t, '222222');
     expect(currentLocation(t), '/admin');
+  });
+
+  testWidgets('the code field is not focused at first, but again after an '
+      'error', (t) async {
+    await _openStep(
+      t,
+      second: (_) => FakeResponse.problem(400, 'INVALID_TWO_FACTOR_CODE'),
+    );
+    expect(_field(t).focusNode.hasFocus, isFalse);
+    await _sendCode(t, '123456');
+    expect(_field(t).focusNode.hasFocus, isTrue);
+    await t.tap(find.text('Use a backup code'));
+    await t.pumpAndSettle();
+    expect(_field(t).focusNode.hasFocus, isFalse);
+    await t.enterText(find.byType(TextFormField), 'ABCDE-12345');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(find.text(_wrongCode), findsOneWidget);
+    expect(_field(t).focusNode.hasFocus, isTrue);
+  });
+
+  testWidgets('screen readers announce the instruction and the error', (
+    t,
+  ) async {
+    final semantics = t.ensureSemantics();
+    await _openStep(
+      t,
+      second: (_) => FakeResponse.problem(400, 'INVALID_TWO_FACTOR_CODE'),
+    );
+    expect(
+      t.getSemantics(find.text(_appText)),
+      isSemantics(label: _appText, isLiveRegion: true),
+    );
+    await _sendCode(t, '123456');
+    expect(
+      t.getSemantics(find.text(_wrongCode)),
+      isSemantics(label: _wrongCode, isLiveRegion: true),
+    );
+    semantics.dispose();
   });
 
   testWidgets('RATE_LIMITED keeps the step and shows the wait', (t) async {

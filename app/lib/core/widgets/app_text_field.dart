@@ -13,6 +13,7 @@ class AppTextField extends StatefulWidget {
     super.key,
     required this.label,
     this.controller,
+    this.focusNode,
     this.hint,
     this.errorText,
     this.obscure = false,
@@ -28,6 +29,7 @@ class AppTextField extends StatefulWidget {
 
   final String label;
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final String? hint;
   final String? errorText;
   final bool obscure;
@@ -53,6 +55,7 @@ class _AppTextFieldState extends State<AppTextField> {
     final validator = widget.validator;
     return TextFormField(
       controller: widget.controller,
+      focusNode: widget.focusNode,
       obscureText: widget.obscure && _hidden,
       enabled: widget.enabled,
       enableSuggestions: widget.autocorrect && !widget.obscure,

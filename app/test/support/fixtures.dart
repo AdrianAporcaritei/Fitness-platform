@@ -1,4 +1,5 @@
 Map<String, dynamic> userJson({
+  String id = '11111111-1111-1111-1111-111111111111',
   String role = 'CLIENT',
   String status = 'PENDING',
   String locale = 'en',
@@ -6,7 +7,7 @@ Map<String, dynamic> userJson({
   String firstName = 'Ana',
   bool consentRequired = false,
 }) => {
-  'id': '11111111-1111-1111-1111-111111111111',
+  'id': id,
   'email': email,
   'role': role,
   'status': status,

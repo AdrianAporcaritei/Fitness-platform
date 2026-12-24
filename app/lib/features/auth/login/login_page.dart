@@ -20,6 +20,8 @@ import '../two_factor/code_step.dart';
 /// the navigation (validated by `safeFrom`), so this page never navigates
 /// after a successful login. An account with two-factor login gets a second
 /// step for the code; until then the email and password stay in this state only.
+/// The second request sends them as first submitted: the fields can still be
+/// edited while the first one runs.
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key, this.from});
 
@@ -33,8 +35,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+
+  /// What the code step sends again; set only during that step.
+  ({String email, String password})? _submitted;
   bool _loading = false;
-  bool _codeStep = false;
   ApiError? _error;
 
   @override
@@ -47,6 +51,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Future<void> _submit() async {
     if (_loading) return;
     if (!_formKey.currentState!.validate()) return;
+    final submitted = (email: _email.text.trim(), password: _password.text);
     setState(() {
       _loading = true;
       _error = null;
@@ -55,7 +60,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     try {
       await ref
           .read(authControllerProvider.notifier)
-          .login(_email.text.trim(), _password.text);
+          .login(submitted.email, submitted.password);
     } on ApiError catch (e) {
       error = e;
     } catch (_) {
@@ -66,7 +71,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     setState(() {
       _loading = false;
       if (error?.code == 'TWO_FACTOR_REQUIRED') {
-        _codeStep = true;
+        _submitted = submitted;
       } else {
         _error = error;
       }
@@ -75,10 +80,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   /// Errors about the code itself are left to [CodeStep].
   Future<void> _submitCode(String code) async {
+    final submitted = _submitted!;
     try {
       await ref
           .read(authControllerProvider.notifier)
-          .login(_email.text.trim(), _password.text, code: code);
+          .login(submitted.email, submitted.password, code: code);
     } on ApiError catch (e) {
       if (e.code != 'INVALID_CREDENTIALS' && e.code != 'ACCOUNT_SUSPENDED') {
         rethrow;
@@ -90,7 +96,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void _backToForm([ApiError? error]) {
     _password.clear();
     setState(() {
-      _codeStep = false;
+      _submitted = null;
       _error = error;
     });
   }
@@ -98,12 +104,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final codeStep = _submitted != null;
     return AuthScaffold(
-      title: _codeStep ? l.twoFactorTitle : l.loginTitle,
+      title: codeStep ? l.twoFactorTitle : l.loginTitle,
       // Shared by both steps, so the browser is asked to save the password
       // only when the page closes.
       child: AutofillGroup(
-        child: _codeStep
+        child: codeStep
             ? CodeStep(onSubmit: _submitCode, onBack: _backToForm)
             : _form(l),
       ),

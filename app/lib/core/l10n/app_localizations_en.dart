@@ -3644,6 +3644,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get adminTwoFactorNoCodes => 'Don\'t have them? Create new ones.';
+
+  @override
   String get adminTwoFactorFewCodes =>
       'Create new backup codes: without your phone, they are the only way to sign in.';
 

@@ -6474,6 +6474,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No backup codes left} =1{1 backup code left} other{{count} backup codes left}}'**
   String adminTwoFactorCodesLeft(int count);
 
+  /// No description provided for @adminTwoFactorNoCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have them? Create new ones.'**
+  String get adminTwoFactorNoCodes;
+
   /// No description provided for @adminTwoFactorFewCodes.
   ///
   /// In en, this message translates to:
