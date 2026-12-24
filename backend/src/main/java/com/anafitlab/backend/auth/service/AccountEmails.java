@@ -38,6 +38,10 @@ public class AccountEmails {
 		publish(user, "email.deleted", new Object[] {user.getFirstName()});
 	}
 
+	public void sendAccountDeletedByAdmin(AppUser user) {
+		publish(user, "email.deletedByAdmin", new Object[] {user.getFirstName()});
+	}
+
 	private void publish(AppUser user, String key, String pathAndQuery) {
 		String link = app.baseUrlWithoutTrailingSlash() + pathAndQuery;
 		publish(user, key, new Object[] {link, user.getFirstName()});

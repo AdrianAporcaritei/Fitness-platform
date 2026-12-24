@@ -7966,6 +7966,69 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+    delete:
+      tags: [Admin]
+      operationId: deleteClientAccount
+      summary: Permanently delete a client account. ADMIN only.
+      description: >
+        Deletes the account and all its data exactly like DELETE /me (domain model §8.2), whatever the account's
+        status. Confirmed with the ADMIN's own password. The client gets an email. Audited without naming the client.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+      responses:
+        '204':
+          description: Account deleted.
+        '400':
+          description: >-
+            Validation failed (REQUIRED, TOO_LONG), INVALID_CURRENT_PASSWORD, or MALFORMED_REQUEST (the id is not a
+            UUID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: USER_NOT_FOUND (unknown id, or an ADMIN account).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: ACCOUNT_DELETION_NOT_ALLOWED (the account is a COACH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Too many wrong passwords (shares the ADMIN's login budget of 5 per email per 15 minutes).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /admin/users/{id}/suspension:
     put:
       tags: [Admin]

@@ -10,10 +10,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.anafitlab.backend.admin.dto.AdminUser;
+import com.anafitlab.backend.auth.dto.DeleteAccountRequest;
 import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.auth.repository.AppUserRepository;
+import com.anafitlab.backend.auth.service.AccountDeletionService;
 import com.anafitlab.backend.auth.service.AccountService;
 import com.anafitlab.backend.auth.service.AccountSuspended;
 import com.anafitlab.backend.auth.service.RefreshTokenService;
@@ -35,15 +37,18 @@ public class AccountModerationService {
 	private final AdminUserService adminUsers;
 	private final AccountService accounts;
 	private final RefreshTokenService refreshTokens;
+	private final AccountDeletionService deletion;
 	private final AuditLog audit;
 	private final ApplicationEventPublisher events;
 
 	AccountModerationService(AppUserRepository users, AdminUserService adminUsers, AccountService accounts,
-			RefreshTokenService refreshTokens, AuditLog audit, ApplicationEventPublisher events) {
+			RefreshTokenService refreshTokens, AccountDeletionService deletion, AuditLog audit,
+			ApplicationEventPublisher events) {
 		this.users = users;
 		this.adminUsers = adminUsers;
 		this.accounts = accounts;
 		this.refreshTokens = refreshTokens;
+		this.deletion = deletion;
 		this.audit = audit;
 		this.events = events;
 	}
@@ -89,6 +94,13 @@ public class AccountModerationService {
 		}
 		accounts.sendVerification(user);
 		record(admin, user, Map.of("reason", "VERIFICATION_RESENT"));
+	}
+
+	/** The entry does not name the client: nothing may identify a deleted account (domain model 8.2). */
+	@Transactional
+	public void deleteClient(CurrentUser admin, UUID id, DeleteAccountRequest request) {
+		deletion.deleteClientAsAdmin(admin, id, request);
+		audit.record(admin.id(), AuditEvent.deleted(AuditEntityType.APP_USER, null, null));
 	}
 
 	private static AppUser moderated(AppUser user) {
