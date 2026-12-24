@@ -206,7 +206,10 @@ class _SignupFormState extends State<SignupForm> {
               obscure: true,
               hint: l.passwordHint,
               textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.newPassword],
+              // Not newPassword: on iOS Safari it brings up the "Use Strong
+              // Password" panel in place of the keyboard, so a mistyped
+              // password could not be corrected.
+              autofillHints: const [AutofillHints.password],
               errorText: _serverError(l, 'password'),
               validator: validateNewPassword,
               onSubmitted: (_) => _submit(),

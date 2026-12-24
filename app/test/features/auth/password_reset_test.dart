@@ -90,6 +90,19 @@ void main() {
   });
 
   group('reset', () {
+    testWidgets('passwords do not trigger the iOS strong password panel', (
+      t,
+    ) async {
+      await pumpApp(t, initialLocation: _reset);
+      final fields = t.widgetList<EditableText>(find.byType(EditableText));
+      expect(fields, hasLength(2));
+      for (final field in fields) {
+        expect(field.obscureText, isTrue);
+        // newPassword would make iOS replace the keyboard with its own panel.
+        expect(field.autofillHints, [AutofillHints.password]);
+      }
+    });
+
     testWidgets('mismatch shows an error and sends nothing', (t) async {
       final api = FakeApi();
       await pumpApp(t, api: api, initialLocation: _reset);
