@@ -17,8 +17,8 @@ import 'admin_repository.dart';
 import 'admin_status_badge.dart';
 import 'admin_user_query.dart';
 
-/// Below this width rows are shown as cards instead of a table.
-const _cardsBreakpoint = 600.0;
+/// Below this width rows are cards: a table would cut off the status "Email not confirmed".
+const _cardsBreakpoint = 920.0;
 
 /// A date in the browser's timezone, or a dash.
 String formatAdminDate(BuildContext context, DateTime? value) {
@@ -109,7 +109,7 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final narrow = constraints.maxWidth < _cardsBreakpoint;
-        final gutter = narrow ? 16.0 : 32.0;
+        final gutter = constraints.maxWidth < 600 ? 16.0 : 32.0;
         return ListView(
           padding: EdgeInsets.fromLTRB(gutter, 24, gutter, 32),
           children: [

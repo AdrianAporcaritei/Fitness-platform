@@ -167,6 +167,23 @@ void main() {
     expect(find.text('Your account is suspended.'), findsOneWidget);
   });
 
+  testWidgets('a refused sign-in replaces the suspended notice', (t) async {
+    final api = FakeApi()
+      ..on(
+        'POST',
+        '/auth/login',
+        (_) => FakeResponse.problem(403, 'ACCOUNT_SUSPENDED'),
+      );
+    await pumpApp(t, api: api, initialLocation: '/login');
+    await appContainer(t)
+        .read(authControllerProvider.notifier)
+        .logout(reason: SignedOutReason.suspended);
+    await t.pumpAndSettle();
+    await _fillAndSubmit(t);
+    await t.pumpAndSettle();
+    expect(find.text('Your account is suspended.'), findsOneWidget);
+  });
+
   testWidgets('shows the account deleted notice', (t) async {
     await pumpApp(t, initialLocation: '/login');
     await appContainer(t)

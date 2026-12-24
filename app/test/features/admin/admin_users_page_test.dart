@@ -255,17 +255,28 @@ void main() {
     expect(currentLocation(t), '/admin/users/u2');
   });
 
-  testWidgets('a table at 600 px has no overflow', (t) async {
+  testWidgets('a table when there is room for it', (t) async {
+    await pumpAdmin(
+      t,
+      at: '/admin/coaches',
+      size: const Size(1200, 900),
+      setup: _list([adminUserJson(status: 'PENDING')]),
+    );
+    expect(find.text('SIGNED UP'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('cards when a table would cut the status off', (t) async {
     await pumpAdmin(
       t,
       at: '/admin/clients',
-      size: const Size(600, 900),
+      size: const Size(1100, 900),
       setup: _list([
         _client('c1', 'Ana', coach: adminCurrentCoachJson()),
         _client('c2', 'Bogdan'),
       ]),
     );
-    expect(find.text('SIGNED UP'), findsOneWidget);
+    expect(find.text('SIGNED UP'), findsNothing);
     expect(t.takeException(), isNull);
   });
 
