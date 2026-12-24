@@ -1359,5 +1359,8 @@
   "adminTwoFactorNewCodesUnsure": "The new codes may have been created without reaching you, so the old ones may no longer work. Create them again.",
   "adminTwoFactorOffTitle": "Turn off two-factor login?",
   "adminTwoFactorOffText": "You will sign in with your password only. Your backup codes stop working.",
+  "adminTwoFactorMayBeOn": "Two-factor login may already be on. Try again, or close this window and check the page.",
+  "adminTwoFactorCodesNotSeen": "You may not have seen your current backup codes. Create new ones.",
+  "adminTwoFactorCopyFailed": "Couldn't copy. Copy the text by hand.",
   "qrCodeLabel": "QR code"
 }

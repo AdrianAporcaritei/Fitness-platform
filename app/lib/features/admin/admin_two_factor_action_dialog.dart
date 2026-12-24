@@ -7,6 +7,7 @@ import '../../core/theme/text_styles.dart';
 import '../../core/widgets/notice_banner.dart';
 import '../auth/two_factor/code_step.dart';
 import 'admin_repository.dart';
+import 'admin_two_factor_state.dart';
 import 'admin_two_factor_widgets.dart';
 
 enum TwoFactorAction { newCodes, turnOff }
@@ -66,6 +67,9 @@ class _AdminTwoFactorActionDialogState
           code: code,
         );
       }
+      container
+          .read(backupCodesUnseenProvider.notifier)
+          .set(newCodes != null && !mounted);
       container.invalidate(adminTwoFactorProvider);
       if (!mounted) return;
       if (newCodes == null) return Navigator.of(context).pop();
@@ -77,19 +81,21 @@ class _AdminTwoFactorActionDialogState
     } catch (e) {
       final error = asApiError(e);
       // The answer may be lost after the change was made.
+      final mayHaveReplaced = !_turnOff && mayHaveApplied(error);
+      final unseen = container.read(backupCodesUnseenProvider.notifier);
+      if (mayHaveReplaced) unseen.set(true);
       final on = await reloadTwoFactor(container);
+      final off = on == false || error.code == 'TWO_FACTOR_OFF';
+      if (off) unseen.set(false);
       if (!mounted) return;
       final l = AppLocalizations.of(context);
-      final status = error.status;
       setState(() {
         _sending = false;
-        if (on == false || error.code == 'TWO_FACTOR_OFF') {
+        if (off) {
           _endMessage = l.error_TWO_FACTOR_OFF;
         } else {
           _error = error;
-          if (!_turnOff && (status == null || status >= 500)) {
-            _mayHaveReplaced = true;
-          }
+          if (mayHaveReplaced) _mayHaveReplaced = true;
         }
       });
     }
@@ -117,6 +123,7 @@ class _AdminTwoFactorActionDialogState
         TwoFactorAction.turnOff => l.adminTwoFactorOffTitle,
       },
       canClose: !_sending && newCodes == null,
+      codesAtRisk: newCodes != null || (_sending && !_turnOff),
       error: ended ? null : _error,
       children: newCodes != null
           ? [TwoFactorBackupCodesStep(newCodes)]

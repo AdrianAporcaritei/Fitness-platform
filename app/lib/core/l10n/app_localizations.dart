@@ -6606,6 +6606,24 @@ abstract class AppLocalizations {
   /// **'You will sign in with your password only. Your backup codes stop working.'**
   String get adminTwoFactorOffText;
 
+  /// No description provided for @adminTwoFactorMayBeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor login may already be on. Try again, or close this window and check the page.'**
+  String get adminTwoFactorMayBeOn;
+
+  /// No description provided for @adminTwoFactorCodesNotSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not have seen your current backup codes. Create new ones.'**
+  String get adminTwoFactorCodesNotSeen;
+
+  /// No description provided for @adminTwoFactorCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy. Copy the text by hand.'**
+  String get adminTwoFactorCopyFailed;
+
   /// No description provided for @qrCodeLabel.
   ///
   /// In en, this message translates to:

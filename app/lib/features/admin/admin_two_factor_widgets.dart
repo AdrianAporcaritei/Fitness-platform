@@ -8,10 +8,10 @@ import '../../core/errors/api_error.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/web/leave_warning.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/form_error_banner.dart';
 import 'admin_repository.dart';
+import 'admin_two_factor_state.dart';
 
 /// Loads the state again after a failed change, which may still have been
 /// applied. Returns whether two-factor login is on, or null when that could
@@ -31,6 +31,13 @@ Future<bool?> reloadTwoFactor(ProviderContainer container) async {
 ApiError asApiError(Object e) =>
     e is ApiError ? e : const ApiError(code: 'UNKNOWN');
 
+/// Whether the change may have been made although it failed with [error]: no
+/// answer, or a failure on the server's side.
+bool mayHaveApplied(ApiError error) => switch (error.status) {
+  null => true,
+  final status => status >= 500,
+};
+
 /// The message for the password field, or null when [error] is not about it.
 String? _passwordError(AppLocalizations l, ApiError error) {
   if (error.code == 'INVALID_CURRENT_PASSWORD') return errorMessage(l, error);
@@ -39,12 +46,13 @@ String? _passwordError(AppLocalizations l, ApiError error) {
 }
 
 /// Frame of the two-factor dialogs. While [canClose] is false, neither Escape
-/// nor Back closes it.
-class TwoFactorDialogFrame extends StatelessWidget {
+/// nor Back closes it, and no route change leaves the page under it.
+class TwoFactorDialogFrame extends ConsumerStatefulWidget {
   const TwoFactorDialogFrame({
     super.key,
     required this.title,
     required this.canClose,
+    required this.codesAtRisk,
     this.error,
     required this.children,
   });
@@ -52,16 +60,51 @@ class TwoFactorDialogFrame extends StatelessWidget {
   final String title;
   final bool canClose;
 
+  /// Backup codes are on their way or shown: closing or reloading the browser
+  /// tab asks first.
+  final bool codesAtRisk;
+
   /// Shown above [children], unless it belongs to the password field.
   final ApiError? error;
   final List<Widget> children;
 
   @override
+  ConsumerState<TwoFactorDialogFrame> createState() =>
+      _TwoFactorDialogFrameState();
+}
+
+class _TwoFactorDialogFrameState extends ConsumerState<TwoFactorDialogFrame> {
+  /// Kept from [initState]: `ref` cannot be used in [dispose].
+  late final TwoFactorHold _hold;
+
+  @override
+  void initState() {
+    super.initState();
+    _hold = ref.read(twoFactorHoldProvider);
+    _updateHold();
+  }
+
+  @override
+  void didUpdateWidget(TwoFactorDialogFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateHold();
+  }
+
+  void _updateHold() =>
+      _hold.set(active: !widget.canClose, warnOnTabClose: widget.codesAtRisk);
+
+  @override
+  void dispose() {
+    _hold.set(active: false, warnOnTabClose: false);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final error = this.error;
+    final error = widget.error;
     return PopScope(
-      canPop: canClose,
+      canPop: widget.canClose,
       child: Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: ConstrainedBox(
@@ -72,13 +115,16 @@ class TwoFactorDialogFrame extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  widget.title,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 16),
                 if (error != null && _passwordError(l, error) == null) ...[
                   FormErrorBanner(detailedErrorMessage(l, error)),
                   const SizedBox(height: 16),
                 ],
-                ...children,
+                ...widget.children,
               ],
             ),
           ),
@@ -178,7 +224,8 @@ class TwoFactorDialogButtons extends StatelessWidget {
   }
 }
 
-/// Copies [text]; says so on the button for two seconds.
+/// Copies [text]; says so on the button for two seconds, or below it that the
+/// browser refused.
 class TwoFactorCopyButton extends StatefulWidget {
   const TwoFactorCopyButton({
     super.key,
@@ -195,6 +242,7 @@ class TwoFactorCopyButton extends StatefulWidget {
 
 class _TwoFactorCopyButtonState extends State<TwoFactorCopyButton> {
   bool _copied = false;
+  bool _failed = false;
   Timer? _reset;
 
   @override
@@ -207,11 +255,14 @@ class _TwoFactorCopyButtonState extends State<TwoFactorCopyButton> {
     try {
       await Clipboard.setData(ClipboardData(text: widget.text));
     } on PlatformException {
-      // The browser refused: the text beside the button can be selected.
+      if (mounted) setState(() => _failed = true);
       return;
     }
     if (!mounted) return;
-    setState(() => _copied = true);
+    setState(() {
+      _copied = true;
+      _failed = false;
+    });
     _reset?.cancel();
     _reset = Timer(
       const Duration(seconds: 2),
@@ -220,13 +271,26 @@ class _TwoFactorCopyButtonState extends State<TwoFactorCopyButton> {
   }
 
   @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-    onPressed: _copy,
-    icon: Icon(_copied ? Icons.check : Icons.copy, size: 18),
-    label: Text(
-      _copied ? AppLocalizations.of(context).linkCopied : widget.label,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        OutlinedButton.icon(
+          onPressed: _copy,
+          icon: Icon(_copied ? Icons.check : Icons.copy, size: 18),
+          label: Text(_copied ? l.linkCopied : widget.label),
+        ),
+        if (_failed) ...[
+          const SizedBox(height: 8),
+          Text(
+            l.adminTwoFactorCopyFailed,
+            style: const TextStyle(color: AppTokens.errorText),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 /// Content of a step that ends the dialog with [messages] and Close.
@@ -251,8 +315,7 @@ class TwoFactorEndStep extends StatelessWidget {
   );
 }
 
-/// The backup codes, shown only this once: Close needs the checkbox, and
-/// closing or reloading the browser tab asks first.
+/// The backup codes, shown only this once: Close needs the checkbox.
 class TwoFactorBackupCodesStep extends StatefulWidget {
   const TwoFactorBackupCodesStep(this.codes, {super.key});
 
@@ -265,18 +328,6 @@ class TwoFactorBackupCodesStep extends StatefulWidget {
 
 class _TwoFactorBackupCodesStepState extends State<TwoFactorBackupCodesStep> {
   bool _saved = false;
-
-  @override
-  void initState() {
-    super.initState();
-    setLeaveWarning(true);
-  }
-
-  @override
-  void dispose() {
-    setLeaveWarning(false);
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {

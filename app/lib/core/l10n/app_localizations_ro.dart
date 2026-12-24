@@ -3772,5 +3772,17 @@ class AppLocalizationsRo extends AppLocalizations {
       'Te vei autentifica doar cu parola. Codurile de rezervă nu vor mai funcționa.';
 
   @override
+  String get adminTwoFactorMayBeOn =>
+      'Este posibil ca autentificarea în doi pași să fie deja pornită. Încearcă din nou sau închide fereastra și verifică pagina.';
+
+  @override
+  String get adminTwoFactorCodesNotSeen =>
+      'Este posibil să nu fi văzut codurile de rezervă actuale. Creează altele noi.';
+
+  @override
+  String get adminTwoFactorCopyFailed =>
+      'Nu am putut copia. Copiază textul manual.';
+
+  @override
   String get qrCodeLabel => 'Cod QR';
 }

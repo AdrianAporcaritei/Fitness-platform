@@ -12,6 +12,7 @@ import '../../core/widgets/notice_banner.dart';
 import 'admin_repository.dart';
 import 'admin_two_factor_action_dialog.dart';
 import 'admin_two_factor_setup_dialog.dart';
+import 'admin_two_factor_state.dart';
 
 /// The admin's own two-factor login: its state and the actions on it.
 class AdminSecurityPage extends ConsumerWidget {
@@ -59,7 +60,7 @@ class AdminSecurityPage extends ConsumerWidget {
   }
 }
 
-class _TwoFactorCard extends StatelessWidget {
+class _TwoFactorCard extends ConsumerWidget {
   const _TwoFactorCard(this.status);
 
   final TwoFactorStatus status;
@@ -74,8 +75,9 @@ class _TwoFactorCard extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final unseen = ref.watch(backupCodesUnseenProvider);
     final textTheme = Theme.of(context).textTheme;
     final on = status.enabled;
     final few = status.backupCodesLeft <= _fewCodes;
@@ -104,8 +106,12 @@ class _TwoFactorCard extends StatelessWidget {
               style: few ? const TextStyle(color: AppTokens.warning) : null,
             ),
             const SizedBox(height: 16),
-            if (few) ...[
-              NoticeBanner(l.adminTwoFactorFewCodes),
+            if (unseen || few) ...[
+              NoticeBanner(
+                unseen
+                    ? l.adminTwoFactorCodesNotSeen
+                    : l.adminTwoFactorFewCodes,
+              ),
               const SizedBox(height: 16),
             ],
           ],

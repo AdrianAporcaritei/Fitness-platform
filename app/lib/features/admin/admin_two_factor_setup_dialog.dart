@@ -6,9 +6,11 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/errors/api_error.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/widgets/notice_banner.dart';
 import '../../core/widgets/qr_code.dart';
 import '../auth/two_factor/code_step.dart';
 import 'admin_repository.dart';
+import 'admin_two_factor_state.dart';
 import 'admin_two_factor_widgets.dart';
 
 enum _Step { password, key, code, backupCodes, ended }
@@ -30,6 +32,9 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
   _Step _step = _Step.password;
   bool _sending = false;
   ApiError? _error;
+
+  /// The first code failed without an answer and the state is not known.
+  bool _mayBeOn = false;
   TwoFactorSetup? _key;
   List<String> _backupCodes = const [];
   List<String> _endMessages = const [];
@@ -100,6 +105,7 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
       final backupCodes = await container
           .read(adminRepositoryProvider)
           .confirmTwoFactor(code: code, refreshToken: refreshToken);
+      container.read(backupCodesUnseenProvider.notifier).set(!mounted);
       container.invalidate(adminTwoFactorProvider);
       if (!mounted) return;
       _key = null;
@@ -108,10 +114,15 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
     } catch (e) {
       final error = asApiError(e);
       // The answer may be lost after it was turned on.
+      final maybe = mayHaveApplied(error);
+      final alreadyOn = error.code == 'TWO_FACTOR_ALREADY_ON';
+      final unseen = container.read(backupCodesUnseenProvider.notifier);
+      // Before loading, which may fail or end after this dialog.
+      if (maybe || alreadyOn) unseen.set(true);
       final on = await reloadTwoFactor(container);
+      if (on == true) unseen.set(true);
       if (!mounted) return;
       final l = AppLocalizations.of(context);
-      final alreadyOn = error.code == 'TWO_FACTOR_ALREADY_ON';
       if (alreadyOn || on == true) {
         _end([
           if (alreadyOn) errorMessage(l, error),
@@ -120,6 +131,7 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
       } else if (error.code == 'TWO_FACTOR_NOT_STARTED') {
         _end([errorMessage(l, error)]);
       } else {
+        _mayBeOn = on == null && (maybe || _mayBeOn);
         _fail(error);
       }
     }
@@ -133,6 +145,8 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
           ? l.adminTwoFactorCodesTitle
           : l.adminTwoFactorSetupTitle,
       canClose: !_sending && _step != _Step.backupCodes,
+      codesAtRisk:
+          (_step == _Step.code && _sending) || _step == _Step.backupCodes,
       error: _error,
       children: switch (_step) {
         _Step.password => _passwordStep(l),
@@ -195,6 +209,10 @@ class _AdminTwoFactorSetupDialogState extends State<AdminTwoFactorSetupDialog> {
   ];
 
   List<Widget> _codeStep(AppLocalizations l) => [
+    if (_mayBeOn) ...[
+      NoticeBanner(l.adminTwoFactorMayBeOn),
+      const SizedBox(height: 16),
+    ],
     Text(l.twoFactorAppText),
     const SizedBox(height: 16),
     TwoFactorCodeField(

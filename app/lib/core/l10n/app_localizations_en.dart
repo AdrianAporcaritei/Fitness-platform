@@ -3721,5 +3721,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'You will sign in with your password only. Your backup codes stop working.';
 
   @override
+  String get adminTwoFactorMayBeOn =>
+      'Two-factor login may already be on. Try again, or close this window and check the page.';
+
+  @override
+  String get adminTwoFactorCodesNotSeen =>
+      'You may not have seen your current backup codes. Create new ones.';
+
+  @override
+  String get adminTwoFactorCopyFailed =>
+      'Couldn\'t copy. Copy the text by hand.';
+
+  @override
   String get qrCodeLabel => 'QR code';
 }

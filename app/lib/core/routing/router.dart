@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/admin/admin_overview_page.dart';
 import '../../features/admin/admin_security_page.dart';
 import '../../features/admin/admin_shell.dart';
+import '../../features/admin/admin_two_factor_state.dart';
 import '../../features/admin/admin_user_page.dart';
 import '../../features/admin/admin_user_query.dart';
 import '../../features/admin/admin_users_page.dart';
@@ -569,6 +570,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.adminSecurity,
+            // Refused while backup codes would be lost; an ended session
+            // always leaves for sign-in.
+            onExit: (_, _) =>
+                !ref.read(twoFactorHoldProvider).active ||
+                ref.read(authControllerProvider) is! SignedIn,
             builder: (_, _) => const AdminSecurityPage(),
           ),
           GoRoute(

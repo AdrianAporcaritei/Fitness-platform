@@ -4,7 +4,10 @@ import 'dart:convert';
 import 'package:ana_fit_lab/core/api/generated/export.dart';
 import 'package:ana_fit_lab/core/auth/auth_controller.dart';
 import 'package:ana_fit_lab/core/routing/router.dart';
+import 'package:ana_fit_lab/core/widgets/form_error_banner.dart';
+import 'package:ana_fit_lab/core/widgets/notice_banner.dart';
 import 'package:ana_fit_lab/core/widgets/qr_code.dart';
+import 'package:ana_fit_lab/features/admin/admin_two_factor_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +35,9 @@ const _network = "Can't reach the server. Check your connection.";
 const _codesNotShown =
     'Two-factor login is on, but this window did not get your backup codes. '
     'Close it and choose “New backup codes”.';
+
+const _notSeen =
+    'You may not have seen your current backup codes. Create new ones.';
 
 /// A server that keeps the two-factor state.
 class _Server {
@@ -150,23 +156,55 @@ Future<void> _fillAction(
   await _typeCode(t, code);
 }
 
-/// Tries Escape, Back, a click outside and leaving for another page.
+/// Two frames: the first only starts an exit animation.
+Future<void> _frames(WidgetTester t) async {
+  await t.pump();
+  await t.pump(const Duration(seconds: 1));
+}
+
+/// The browser's Back or Forward button leading to [location].
+Future<void> _browserTo(WidgetTester t, String location) async {
+  await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+    SystemChannels.navigation.name,
+    SystemChannels.navigation.codec.encodeMethodCall(
+      MethodCall('pushRouteInformation', {'location': location, 'state': null}),
+    ),
+    (_) {},
+  );
+  await _frames(t);
+}
+
+/// Tries Escape, the system's Back, a click outside and the browser's Back to
+/// pages inside and outside the admin area; none may close the dialog or
+/// change the page under it.
 Future<void> _tryToClose(WidgetTester t) async {
-  Future<void> frames() async {
-    // Two frames: the first only starts an exit animation.
-    await t.pump();
-    await t.pump(const Duration(seconds: 1));
+  void stays(String how) {
+    expect(_dialog, findsOneWidget, reason: how);
+    expect(currentLocation(t), '/admin/security', reason: how);
   }
 
   await t.sendKeyEvent(LogicalKeyboardKey.escape);
-  await frames();
+  await _frames(t);
+  stays('Escape');
   await t.binding.handlePopRoute();
-  await frames();
+  await _frames(t);
+  stays('system Back');
   await t.tapAt(const Offset(2, 2));
-  await frames();
-  // What the browser's Back button does.
-  appContainer(t).read(routerProvider).go('/admin');
-  await frames();
+  await _frames(t);
+  stays('click outside');
+  for (final location in [
+    '/admin',
+    '/terms',
+    '/terms', // twice in a row
+    '/verify-email?token=x',
+    '/reset-password?token=x',
+  ]) {
+    await _browserTo(t, location);
+    stays('browser Back to $location');
+    appContainer(t).read(routerProvider).go(location);
+    await _frames(t);
+    stays('go to $location');
+  }
 }
 
 List<String> _mockClipboard(WidgetTester t) {
@@ -386,6 +424,55 @@ void main() {
       expect(find.text(_codes.first), findsOneWidget);
       await _tap(t, _filled('Close'));
       expect(_dialog, findsNothing);
+
+      // Leaving is free again.
+      await _browserTo(t, '/terms');
+      expect(currentLocation(t), '/terms');
+      await _browserTo(t, '/admin/security');
+      expect(currentLocation(t), '/admin/security');
+      await _browserTo(t, '/admin');
+      expect(currentLocation(t), '/admin');
+    });
+
+    testWidgets('a session that ends while the codes are shown leaves for '
+        'sign-in', (t) async {
+      final api = await _open(t, _Server());
+      await _toCode(t);
+      await _sendFirstCode(t);
+      await _browserTo(t, '/terms');
+      expect(find.text(_codes.first), findsOneWidget);
+      api.on('POST', '/auth/logout', (_) => FakeResponse.empty(204));
+      // Not awaited: its request needs the pumps below.
+      unawaited(
+        appContainer(t)
+            .read(authControllerProvider.notifier)
+            .logout(reason: SignedOutReason.sessionEnded),
+      );
+      await t.pumpAndSettle();
+      expect(currentLocation(t), startsWith('/login'));
+      expect(_dialog, findsNothing);
+      await _browserTo(t, '/terms');
+      expect(currentLocation(t), '/terms');
+    });
+
+    testWidgets('after a refused step a failed code can still be left', (
+      t,
+    ) async {
+      final gate = Completer<FakeResponse>();
+      final server = _Server();
+      server.answers[_confirm] = (_) => gate.future;
+      await _open(t, server);
+      await _toCode(t);
+      await _typeCode(t);
+      await t.tap(_inDialog(_filled('Turn on')));
+      await t.pump();
+      await _browserTo(t, '/terms');
+      expect(_dialog, findsOneWidget);
+      gate.complete(FakeResponse.problem(400, 'INVALID_TWO_FACTOR_CODE'));
+      await t.pumpAndSettle();
+      await _browserTo(t, '/terms');
+      expect(currentLocation(t), '/terms');
+      expect(_dialog, findsNothing);
     });
 
     testWidgets('a lost answer that turned it on asks for new backup codes', (
@@ -420,12 +507,90 @@ void main() {
       await _sendFirstCode(t);
       expect(_inDialog(find.text(_network)), findsOneWidget);
       expect(_enabled(t, 'Turn on'), isTrue);
+      expect(find.textContaining('may already be on'), findsOneWidget);
 
       server.answers[_confirm] = (_) =>
           FakeResponse.problem(409, 'TWO_FACTOR_ALREADY_ON');
       await _sendFirstCode(t);
       expect(find.text(_codesNotShown), findsOneWidget);
       expect(find.text('Two-factor login is already on.'), findsOneWidget);
+    });
+
+    testWidgets('the same, closed instead: the page advises new codes until '
+        'they are shown', (t) async {
+      final server = _Server();
+      server.answers[_confirm] = (_) {
+        server
+          ..enabled = true
+          ..stateDown = true;
+        return FakeResponse.networkError();
+      };
+      await _open(t, server);
+      await _toCode(t);
+      await _sendFirstCode(t);
+      await _tap(t, find.text('Back'));
+      await _tap(t, find.text('Cancel'));
+      server.stateDown = false;
+      await _tap(t, find.text('Retry'));
+      expect(find.text('10 backup codes left'), findsOneWidget);
+      expect(find.text(_notSeen), findsOneWidget);
+
+      // Also after leaving the page.
+      await _tap(t, find.text('Overview'));
+      await _tap(t, find.text('Security'));
+      expect(find.text(_notSeen), findsOneWidget);
+
+      await _fillAction(t, 'New backup codes');
+      await _tap(t, _filled('Create codes'));
+      await _tap(t, find.text('I saved these codes'));
+      await _tap(t, _filled('Close'));
+      expect(find.text('On'), findsOneWidget);
+      expect(find.text(_notSeen), findsNothing);
+    });
+
+    testWidgets('turning it off ends the advice', (t) async {
+      final server = _Server();
+      server.answers[_confirm] = (_) {
+        server.enabled = true;
+        return FakeResponse.networkError();
+      };
+      await _open(t, server);
+      await _toCode(t);
+      await _sendFirstCode(t);
+      await _tap(t, _filled('Close'));
+      expect(find.text(_notSeen), findsOneWidget);
+
+      await _fillAction(t, 'Turn off');
+      await _tap(t, _inDialog(_filled('Turn off')));
+      expect(find.text('Off'), findsOneWidget);
+      expect(find.text(_notSeen), findsNothing);
+      server.answers.clear();
+      await _toCode(t);
+      await _sendFirstCode(t);
+      await _tap(t, find.text('I saved these codes'));
+      await _tap(t, _filled('Close'));
+      expect(find.text('On'), findsOneWidget);
+      expect(find.text(_notSeen), findsNothing);
+    });
+
+    testWidgets('a refused copy says so', (t) async {
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async => call.method == 'Clipboard.setData'
+            ? throw PlatformException(code: 'copy_fail')
+            : null,
+      );
+      addTearDown(
+        () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await _open(t, _Server());
+      await _enterPassword(t);
+      await _tap(t, find.text('Copy key'));
+      expect(find.textContaining("Couldn't copy."), findsOneWidget);
+      expect(find.text('Copied'), findsNothing);
     });
 
     testWidgets('a lost request that changed nothing can be sent again', (
@@ -546,8 +711,6 @@ void main() {
       expect(find.text(_codes.first), findsOneWidget);
       await _tap(t, find.text('I saved these codes'));
       await _tap(t, _filled('Close'));
-      appContainer(t).read(routerProvider).go('/admin/security');
-      await t.pumpAndSettle();
       expect(find.text('10 backup codes left'), findsOneWidget);
     });
 
@@ -570,7 +733,66 @@ void main() {
       await _tap(t, _filled('Create codes'));
       expect(find.text(_wrongCode), findsOneWidget);
       expect(find.textContaining('Create them again.'), findsOneWidget);
+
+      await _tap(t, find.text('Cancel'));
+      expect(find.text(_notSeen), findsOneWidget);
     });
+  });
+
+  testWidgets('closing the tab asks from sending the code until the codes are '
+      'closed, but not for the password or turning off', (t) async {
+    final gates = {
+      for (final path in [_setup, _confirm, _newCodes, _disable])
+        path: Completer<FakeResponse>(),
+    };
+    final server = _Server();
+    for (final MapEntry(key: path, value: gate) in gates.entries) {
+      server.answers[path] = (_) => gate.future;
+    }
+    await _open(t, server);
+    bool warns() => appContainer(t).read(twoFactorHoldProvider).warnsOnTabClose;
+
+    /// Sends with [button]; whether the tab warns meanwhile.
+    Future<bool> send(String button, String path, FakeResponse answer) async {
+      await t.ensureVisible(_inDialog(_filled(button)));
+      await t.pumpAndSettle();
+      await t.tap(_inDialog(_filled(button)));
+      await t.pump();
+      final result = warns();
+      gates[path]!.complete(answer);
+      await t.pumpAndSettle();
+      return result;
+    }
+
+    Future<void> closeCodes() async {
+      expect(warns(), isTrue);
+      await _tap(t, find.text('I saved these codes'));
+      await _tap(t, _filled('Close'));
+      expect(warns(), isFalse);
+    }
+
+    final codes = FakeResponse.json(200, {'backupCodes': _codes});
+    await _tap(t, _filled('Turn on'));
+    await t.enterText(_inDialog(find.byType(TextFormField)), 'pw');
+    await t.pump();
+    final key = {'secret': _key, 'otpauthUri': _uri};
+    expect(
+      await send('Continue', _setup, FakeResponse.json(200, key)),
+      isFalse,
+    );
+    await _tap(t, _filled('Continue'));
+    await _typeCode(t);
+    expect(warns(), isFalse);
+    server.enabled = true;
+    expect(await send('Turn on', _confirm, codes), isTrue);
+    await closeCodes();
+
+    await _fillAction(t, 'New backup codes');
+    expect(await send('Create codes', _newCodes, codes), isTrue);
+    await closeCodes();
+
+    await _fillAction(t, 'Turn off');
+    expect(await send('Turn off', _disable, FakeResponse.empty(204)), isFalse);
   });
 
   group('turning off', () {
@@ -698,6 +920,67 @@ void main() {
         expect(_inDialog(find.byType(TextFormField)), findsNWidgets(2));
         await _tap(t, find.text(ro ? 'Anulează' : 'Cancel'));
       }
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  for (final locale in ['en', 'ro']) {
+    testWidgets('every message fits a phone ($locale)', (t) async {
+      final ro = locale == 'ro';
+      String text(String en, String roText) => ro ? roText : en;
+      final on = text('Turn on', 'Pornește');
+      final next = text('Continue', 'Continuă');
+      final close = text('Close', 'Închide');
+      final server = _Server(codesLeft: 2);
+      server.answers[_confirm] = (_) {
+        server.stateDown = true;
+        return FakeResponse.networkError();
+      };
+      await _open(t, server, locale: locale, size: const Size(360, 640));
+      await _tap(t, _filled(on));
+      await t.enterText(_inDialog(find.byType(TextFormField)), 'pw');
+      await t.pump();
+      await _tap(t, _filled(next));
+      await _tap(t, _filled(next));
+      await _typeCode(t);
+      await _tap(t, _inDialog(_filled(on)));
+      // The error, and that it may already be on.
+      expect(find.byType(FormErrorBanner), findsOneWidget);
+      expect(_inDialog(find.byType(NoticeBanner)), findsOneWidget);
+
+      server
+        ..enabled = true
+        ..stateDown = false;
+      server.answers[_confirm] = (_) => FakeResponse.networkError();
+      await _tap(t, _inDialog(_filled(on)));
+      expect(
+        find.textContaining(
+          text('did not get your backup codes', 'nu au ajuns în această'),
+        ),
+        findsOneWidget,
+      );
+      await _tap(t, _filled(close));
+      expect(find.byType(NoticeBanner), findsOneWidget);
+
+      server.answers[_newCodes] = (_) => FakeResponse.networkError();
+      await _fillAction(t, text('New backup codes', 'Coduri de rezervă noi'));
+      final create = _filled(text('Create codes', 'Creează coduri'));
+      await _tap(t, create);
+      expect(find.byType(FormErrorBanner), findsOneWidget);
+      expect(_inDialog(find.byType(NoticeBanner)), findsOneWidget);
+
+      server.answers[_newCodes] = (_) =>
+          FakeResponse.json(200, {'backupCodes': _codes});
+      await _tap(t, create);
+      await _tap(t, find.byType(CheckboxListTile));
+      await _tap(t, _filled(close));
+      // Only the few-codes warning is left.
+      expect(
+        find.textContaining(
+          text('they are the only way', 'doar cu un astfel de cod'),
+        ),
+        findsOneWidget,
+      );
       expect(t.takeException(), isNull);
     });
   }

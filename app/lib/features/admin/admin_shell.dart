@@ -15,9 +15,9 @@ import '../coach/shell/coach_shell.dart' show coachSidebarBreakpoint;
 import 'admin_repository.dart';
 
 /// Layout of every admin page: sidebar navigation (Overview, Coaches,
-/// Clients, Security; a drawer on narrow screens), the email-confirmation banner for an
-/// unverified admin, and [child]. Unlike the other shells it starts no chat
-/// or notification session: admins have neither.
+/// Clients, Security; a drawer on narrow screens), the email-confirmation
+/// banner for an unverified admin, and [child]. Unlike the other shells it
+/// starts no chat or notification session: admins have neither.
 class AdminShell extends ConsumerWidget {
   const AdminShell({super.key, required this.location, required this.child});
 
