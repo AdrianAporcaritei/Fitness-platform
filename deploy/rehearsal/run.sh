@@ -10,6 +10,10 @@ compose() {
 	docker compose -p anafitlab-rehearsal --env-file "$dir/.env" --env-file "$dir/version.env" \
 		-f compose.yml -f rehearsal/compose.yml "$@"
 }
+# An .env from before two-factor login: compose refuses every command, "down" too, without this key
+if [[ -f $dir/.env ]] && ! grep -q '^TWO_FACTOR_KEY=' "$dir/.env"; then
+	echo "TWO_FACTOR_KEY=$(openssl rand -hex 48)" >> "$dir/.env"
+fi
 case ${1:?usage: run.sh <version> | down | compose ...} in
 	down) compose down --volumes; exit ;;
 	compose) shift; compose "$@"; exit ;;
@@ -22,6 +26,7 @@ if [[ ! -f $dir/.env ]]; then
 		CADDY_GLOBAL_OPTIONS=local_certs
 		DB_PASSWORD=$(openssl rand -hex 24)
 		JWT_SECRET=$(openssl rand -hex 48)
+		TWO_FACTOR_KEY=$(openssl rand -hex 48)
 		MAIL_HOST=mailpit
 		MAIL_PORT=1025
 		MAIL_USERNAME=rehearsal
