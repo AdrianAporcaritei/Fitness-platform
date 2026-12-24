@@ -18,6 +18,10 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
 
 	Optional<RefreshToken> findByTokenHash(String tokenHash);
 
+	/** Only the id: a token loaded before its user is locked would stay in the persistence context as it was then. */
+	@Query("SELECT t.userId FROM RefreshToken t WHERE t.tokenHash = :tokenHash")
+	Optional<UUID> findUserIdByTokenHash(@Param("tokenHash") String tokenHash);
+
 	/** Row lock: concurrent rotations of one token are serialized, so exactly one can win. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT t FROM RefreshToken t WHERE t.tokenHash = :tokenHash")

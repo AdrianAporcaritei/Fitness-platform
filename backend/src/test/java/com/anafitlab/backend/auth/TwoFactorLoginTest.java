@@ -57,6 +57,8 @@ class TwoFactorLoginTest extends IntegrationTestBase {
 
 	private static final String LOCK_USER = "SELECT 1 FROM app_user WHERE id = ? FOR UPDATE";
 
+	private static final String LOCK_SESSIONS = "SELECT 1 FROM refresh_token WHERE user_id = ? FOR UPDATE";
+
 	@Autowired
 	MockMvc mockMvc;
 
@@ -402,21 +404,6 @@ class TwoFactorLoginTest extends IntegrationTestBase {
 		};
 	}
 
-	/** Starts {@code then} once the first request waits for the lock, so the first one gets the lock first. */
-	private Runnable afterTheFirstWaits(Runnable then) {
-		return () -> {
-			long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
-			while (jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() "
-					+ "AND wait_event_type = 'Lock'", Integer.class) == 0) {
-				if (System.nanoTime() > deadline) {
-					throw new IllegalStateException("the first request never waited for the lock");
-				}
-				Thread.onSpinWait();
-			}
-			then.run();
-		};
-	}
-
 	/**
 	 * The reset gets the user row first, then needs the two-factor row. A login that held the two-factor row while
 	 * waiting for the user row would be a deadlock.
@@ -428,9 +415,9 @@ class TwoFactorLoginTest extends IntegrationTestBase {
 		AtomicReference<Integer> reset = new AtomicReference<>();
 		AtomicReference<Integer> login = new AtomicReference<>();
 
-		assertThat(RowLockRace.runAll(dataSource, LOCK_USER, admin.getId(),
+		assertThat(RowLockRace.runInOrder(dataSource, LOCK_USER, admin.getId(),
 				storing(reset, () -> reset(token, backupCodes.get(0))),
-				afterTheFirstWaits(storing(login, () -> login(code))))).containsOnlyNulls();
+				storing(login, () -> login(code)))).containsOnlyNulls();
 
 		assertThat(List.of(reset.get(), login.get())).containsExactly(200, 200);
 	}
@@ -443,13 +430,49 @@ class TwoFactorLoginTest extends IntegrationTestBase {
 		String code = code();
 		AtomicReference<Integer> login = new AtomicReference<>();
 
-		assertThat(RowLockRace.runAll(dataSource, LOCK_USER, admin.getId(), storing(login, () -> login(null)),
-				afterTheFirstWaits(() -> twoFactor.confirm(current, code, session)))).containsOnlyNulls();
+		assertThat(RowLockRace.runInOrder(dataSource, LOCK_USER, admin.getId(), storing(login, () -> login(null)),
+				() -> twoFactor.confirm(current, code, session))).containsOnlyNulls();
 
 		assertThat(login.get()).isEqualTo(200);
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM refresh_token WHERE user_id = ? AND revoked_at IS NULL",
 				Integer.class, admin.getId())).isOne();
 		refresh(session).andExpect(status().isOk());
+	}
+
+	/** Rotates the token while {@code revoke} runs, the refresh first. @return the token the refresh got */
+	private String refreshRacingWith(String token, Runnable revoke) throws Exception {
+		AtomicReference<String> rotated = new AtomicReference<>();
+
+		assertThat(RowLockRace.runInOrder(dataSource, LOCK_SESSIONS, admin.getId(),
+				() -> rotated.set(refreshTokens.rotate(token).next().raw()), revoke)).containsOnlyNulls();
+
+		return rotated.get();
+	}
+
+	/** The token a refresh is about to store must not escape the revoke. */
+	@Test
+	void aRefreshRacingWithTurningItOnLeavesNoSession() throws Exception {
+		twoFactor.disable(current, PASSWORD, nextCode());
+		String other = refreshTokens.startFamily(admin).raw();
+		twoFactor.setUp(current, PASSWORD);
+		String code = code();
+
+		String rotated = refreshRacingWith(other, () -> twoFactor.confirm(current, code, session));
+
+		refresh(rotated).andExpect(status().isUnauthorized()).andExpect(error("INVALID_REFRESH_TOKEN"));
+		refresh(session).andExpect(status().isOk());
+	}
+
+	@Test
+	void aRefreshRacingWithAResetLeavesNoSession() throws Exception {
+		String token = resetToken();
+		String code = nextCode();
+		AtomicReference<Integer> reset = new AtomicReference<>();
+
+		String rotated = refreshRacingWith(session, storing(reset, () -> reset(token, code)));
+
+		assertThat(reset.get()).isEqualTo(200);
+		refresh(rotated).andExpect(status().isUnauthorized()).andExpect(error("INVALID_REFRESH_TOKEN"));
 	}
 
 }

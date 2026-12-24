@@ -12,6 +12,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.sql.DataSource;
 
@@ -228,6 +229,26 @@ class ResetTwoFactorScriptTest extends IntegrationTestBase {
 
 		assertThat(failure).isNull();
 		assertThat(count("user_two_factor", "user_id = ?", admin)).isZero();
+	}
+
+	/** The token a refresh is about to store must not escape the script's revoke. */
+	@Test
+	void aRefreshRacingWithItLeavesNoSession() throws Exception {
+		AppUser admin = admin(EMAIL);
+		String session = protect(admin);
+		AtomicReference<String> rotated = new AtomicReference<>();
+
+		assertThat(RowLockRace.runInOrder(dataSource, "SELECT 1 FROM refresh_token WHERE user_id = ? FOR UPDATE",
+				admin.getId(), () -> rotated.set(refreshTokens.rotate(session).next().raw()), () -> {
+					try {
+						reset(EMAIL);
+					}
+					catch (IOException e) {
+						throw new java.io.UncheckedIOException(e);
+					}
+				})).containsOnlyNulls();
+
+		refresh(rotated.get(), 401);
 	}
 
 }

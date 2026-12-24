@@ -423,6 +423,16 @@ class AdminTwoFactorTest extends IntegrationTestBase {
 		disable(TestFixtures.PASSWORD, nextCode()).andExpect(status().isNoContent());
 	}
 
+	/** Still in the accepted window, but older than the code already used. */
+	@Test
+	void anEarlierCodeFailsAfterALaterOne() throws Exception {
+		turnOn();
+		String earlier = nextCode();
+		newBackupCodes(nextCode()).andExpect(status().isOk());
+
+		newBackupCodes(earlier).andExpect(status().isBadRequest()).andExpect(error("INVALID_TWO_FACTOR_CODE"));
+	}
+
 	@Test
 	void theSameCodeAtOnceSucceedsOnce() throws Exception {
 		turnOn();

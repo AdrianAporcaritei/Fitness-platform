@@ -3,6 +3,7 @@ package com.anafitlab.backend.client.util;
 import java.security.SecureRandom;
 import java.util.Locale;
 
+/** Two-factor backup codes use the same generator ({@code BackupCodes}): its length and alphabet matter there too. */
 public final class InviteCodes {
 
 	private static final String ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";

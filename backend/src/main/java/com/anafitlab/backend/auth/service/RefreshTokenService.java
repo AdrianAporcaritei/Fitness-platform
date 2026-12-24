@@ -53,11 +53,16 @@ public class RefreshTokenService {
 	 * suspension already revoked its tokens: the app signs out with that message. Revocations must commit
 	 * even though a 401/403 is returned, hence noRollbackFor. Revoke calls clear the persistence context, so
 	 * nothing is modified after them.
+	 * <p>
+	 * Like every revoke here, it locks the user row before any token. Otherwise a revoke of the user's sessions could
+	 * run while the next token is not committed yet: it would not see that token and leave it valid.
 	 */
 	@Transactional(noRollbackFor = ApiException.class)
 	public RotationResult rotate(String raw) {
 		Instant now = clock.instant();
-		RefreshToken current = tokens.findByTokenHashForUpdate(TokenHasher.sha256(raw))
+		String hash = TokenHasher.sha256(raw);
+		tokens.findUserIdByTokenHash(hash).ifPresent(users::lockRow);
+		RefreshToken current = tokens.findByTokenHashForUpdate(hash)
 				.orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN"));
 		if (current.getReplacedById() != null) {
 			tokens.revokeFamily(current.getFamilyId(), now);
@@ -89,12 +94,14 @@ public class RefreshTokenService {
 	/** Logout: revokes the family of the token. Unknown tokens are ignored. */
 	@Transactional
 	public void revokeFamilyOf(String raw) {
-		tokens.findByTokenHash(TokenHasher.sha256(raw))
-				.ifPresent(t -> tokens.revokeFamily(t.getFamilyId(), clock.instant()));
+		String hash = TokenHasher.sha256(raw);
+		tokens.findUserIdByTokenHash(hash).ifPresent(users::lockRow);
+		tokens.findByTokenHash(hash).ifPresent(t -> tokens.revokeFamily(t.getFamilyId(), clock.instant()));
 	}
 
 	@Transactional
 	public void revokeAllForUser(UUID userId) {
+		users.lockRow(userId);
 		tokens.revokeAllForUser(userId, clock.instant());
 	}
 
@@ -104,6 +111,7 @@ public class RefreshTokenService {
 	 */
 	@Transactional
 	public void revokeAllExceptFamilyOf(UUID userId, String raw) {
+		users.lockRow(userId);
 		Instant now = clock.instant();
 		tokens.findByTokenHash(TokenHasher.sha256(raw)).filter(t -> t.getUserId().equals(userId))
 				.ifPresentOrElse(t -> tokens.revokeAllForUserExceptFamily(userId, t.getFamilyId(), now),

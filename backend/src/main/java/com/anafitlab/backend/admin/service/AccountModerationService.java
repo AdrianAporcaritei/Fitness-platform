@@ -67,8 +67,8 @@ public class AccountModerationService {
 	}
 
 	/**
-	 * Back to ACTIVE, or to PENDING if the email address was never confirmed. The user signs in again: a login or
-	 * refresh racing with the suspension may have stored a token after the suspension revoked them.
+	 * Back to ACTIVE, or to PENDING if the email address was never confirmed. The user signs in again: a login
+	 * racing with the suspension may have stored a token after the suspension revoked them.
 	 */
 	@Transactional
 	public AdminUser reactivate(CurrentUser admin, UUID id) {
