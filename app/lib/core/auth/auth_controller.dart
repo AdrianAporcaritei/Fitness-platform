@@ -68,11 +68,12 @@ class AuthController extends Notifier<AuthState> {
     _install(response); // the coordinator already persisted it
   }
 
-  /// Leaves the state unchanged on failure (pages show the error).
-  Future<void> login(String email, String password) async {
+  /// Leaves the state unchanged on failure (pages show the error). [code]: the
+  /// two-factor code, once the server answered `TWO_FACTOR_REQUIRED`.
+  Future<void> login(String email, String password, {String? code}) async {
     final response = await apiCall(
       () => _api.login(
-        body: LoginRequest(email: email, password: password),
+        body: LoginRequest(email: email, password: password, code: code),
       ),
     );
     await applySession(response);
@@ -86,12 +87,18 @@ class AuthController extends Notifier<AuthState> {
     await applySession(await apiCall(() => _api.registerClient(body: request)));
   }
 
-  Future<void> confirmPasswordReset(String token, String newPassword) async {
+  /// [code]: as in [login].
+  Future<void> confirmPasswordReset(
+    String token,
+    String newPassword, {
+    String? code,
+  }) async {
     final response = await apiCall(
       () => _api.confirmPasswordReset(
         body: PasswordResetConfirmRequest(
           token: token,
           newPassword: newPassword,
+          code: code,
         ),
       ),
     );

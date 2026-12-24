@@ -215,4 +215,108 @@ void main() {
       });
     }
   });
+
+  group('reset with two-factor', () {
+    const appText = 'Enter the 6-digit code from your authenticator app.';
+    final submitCode = find.widgetWithText(FilledButton, 'Continue');
+
+    Future<FakeApi> openStep(
+      WidgetTester t,
+      FakeResponse Function() second,
+    ) async {
+      final api = FakeApi()
+        ..on(
+          'POST',
+          '/auth/password-reset/confirm',
+          (r) => (r.data as Map)['code'] == null
+              ? FakeResponse.problem(403, 'TWO_FACTOR_REQUIRED')
+              : second(),
+        );
+      await pumpApp(t, api: api, initialLocation: _reset);
+      await _fillReset(t);
+      expect(find.text(appText), findsOneWidget);
+      expect(find.byIcon(Icons.error_outline), findsNothing);
+      return api;
+    }
+
+    Future<void> sendCode(WidgetTester t, String code) async {
+      await t.enterText(find.byType(TextFormField), code);
+      await t.pump();
+      await t.tap(submitCode);
+      await t.pumpAndSettle();
+    }
+
+    void expectEmptyForm(WidgetTester t) {
+      expect(find.text(appText), findsNothing);
+      final fields = t.widgetList<EditableText>(find.byType(EditableText));
+      expect(fields.map((f) => f.controller.text), ['', '']);
+    }
+
+    testWidgets('sends the token, password and code, then goes home', (
+      t,
+    ) async {
+      final api = await openStep(t, _session);
+      await sendCode(t, '012 345');
+      final body =
+          api.requests.lastWhere((r) => r.method == 'POST').data as Map;
+      expect(body['token'], 'tok');
+      expect(body['newPassword'], _strong);
+      expect(body['code'], '012345');
+      expect(currentLocation(t), '/home');
+    });
+
+    testWidgets('a wrong code keeps the step', (t) async {
+      final api = await openStep(
+        t,
+        () => FakeResponse.problem(400, 'INVALID_TWO_FACTOR_CODE'),
+      );
+      await sendCode(t, '123456');
+      expect(
+        find.text('The code is wrong or was already used.'),
+        findsOneWidget,
+      );
+      expect(find.text(appText), findsOneWidget);
+      expect(api.count('POST', '/auth/password-reset/confirm'), 2);
+    });
+
+    testWidgets('INVALID_TOKEN shows the invalid link view', (t) async {
+      await openStep(t, () => FakeResponse.problem(400, 'INVALID_TOKEN'));
+      await sendCode(t, '123456');
+      expect(
+        find.text('This reset link is invalid or has expired'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ACCOUNT_SUSPENDED goes back to the form', (t) async {
+      await openStep(t, () => FakeResponse.problem(403, 'ACCOUNT_SUSPENDED'));
+      await sendCode(t, '123456');
+      expect(find.text('Your account is suspended.'), findsOneWidget);
+      expectEmptyForm(t);
+    });
+
+    testWidgets('a refused password goes back to its field', (t) async {
+      await openStep(
+        t,
+        () => FakeResponse.problem(
+          400,
+          'VALIDATION_FAILED',
+          errors: [
+            {'field': 'newPassword', 'code': 'PASSWORD_POLICY'},
+          ],
+        ),
+      );
+      await sendCode(t, '123456');
+      expect(find.text('Use 10–64 characters'), findsOneWidget);
+      expectEmptyForm(t);
+    });
+
+    testWidgets('Back returns to an empty form', (t) async {
+      await openStep(t, _session);
+      await t.tap(find.text('Back'));
+      await t.pumpAndSettle();
+      expectEmptyForm(t);
+      expect(currentLocation(t), _reset);
+    });
+  });
 }

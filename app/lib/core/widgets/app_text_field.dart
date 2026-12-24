@@ -6,6 +6,8 @@ import '../l10n/app_localizations.dart';
 /// Labelled form field. [validator] returns an error code (e.g. `REQUIRED`),
 /// shown via [fieldErrorMessage]; [errorText] is an already-localized
 /// (server) error. [hint] is shown under the field until an error replaces it. With [obscure], a show/hide toggle is added.
+/// Set [autocorrect] to false for text that is not words, e.g. codes; it also
+/// turns suggestions off.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -14,6 +16,8 @@ class AppTextField extends StatefulWidget {
     this.hint,
     this.errorText,
     this.obscure = false,
+    this.enabled = true,
+    this.autocorrect = true,
     this.autofillHints,
     this.keyboardType,
     this.validator,
@@ -27,6 +31,8 @@ class AppTextField extends StatefulWidget {
   final String? hint;
   final String? errorText;
   final bool obscure;
+  final bool enabled;
+  final bool autocorrect;
   final Iterable<String>? autofillHints;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
@@ -48,8 +54,9 @@ class _AppTextFieldState extends State<AppTextField> {
     return TextFormField(
       controller: widget.controller,
       obscureText: widget.obscure && _hidden,
-      enableSuggestions: !widget.obscure,
-      autocorrect: !widget.obscure,
+      enabled: widget.enabled,
+      enableSuggestions: widget.autocorrect && !widget.obscure,
+      autocorrect: widget.autocorrect && !widget.obscure,
       autofillHints: widget.autofillHints,
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,

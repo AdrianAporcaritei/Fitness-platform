@@ -1196,5 +1196,14 @@
   "adminResent": "Email trimis",
   "adminDeleteTitle": "Ștergi contul {name}?",
   "adminDeleteBody": "Se șterg definitiv toate datele clientului: profilul și notele de sănătate, măsurătorile, antrenamentele, planurile alimentare, jurnalul și conversația. Este deconectat imediat și primește un email.",
-  "adminDeleted": "Cont șters"
+  "adminDeleted": "Cont șters",
+  "twoFactorTitle": "Autentificare în doi pași",
+  "twoFactorAppText": "Introdu codul de 6 cifre din aplicația de autentificare.",
+  "twoFactorBackupText": "Introdu unul dintre codurile de rezervă. Fiecare cod poate fi folosit o singură dată.",
+  "twoFactorAppLabel": "Cod",
+  "twoFactorBackupLabel": "Cod de rezervă",
+  "twoFactorSubmit": "Continuă",
+  "twoFactorUseBackup": "Folosește un cod de rezervă",
+  "twoFactorUseApp": "Folosește aplicația de autentificare",
+  "twoFactorBack": "Înapoi"
 }

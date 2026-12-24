@@ -3581,4 +3581,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminDeleted => 'Account deleted';
+
+  @override
+  String get twoFactorTitle => 'Two-factor login';
+
+  @override
+  String get twoFactorAppText =>
+      'Enter the 6-digit code from your authenticator app.';
+
+  @override
+  String get twoFactorBackupText =>
+      'Enter one of your backup codes. Each code works only once.';
+
+  @override
+  String get twoFactorAppLabel => 'Code';
+
+  @override
+  String get twoFactorBackupLabel => 'Backup code';
+
+  @override
+  String get twoFactorSubmit => 'Continue';
+
+  @override
+  String get twoFactorUseBackup => 'Use a backup code';
+
+  @override
+  String get twoFactorUseApp => 'Use the authenticator app';
+
+  @override
+  String get twoFactorBack => 'Back';
 }

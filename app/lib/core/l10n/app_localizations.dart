@@ -6377,6 +6377,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account deleted'**
   String get adminDeleted;
+
+  /// No description provided for @twoFactorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor login'**
+  String get twoFactorTitle;
+
+  /// No description provided for @twoFactorAppText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from your authenticator app.'**
+  String get twoFactorAppText;
+
+  /// No description provided for @twoFactorBackupText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter one of your backup codes. Each code works only once.'**
+  String get twoFactorBackupText;
+
+  /// No description provided for @twoFactorAppLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get twoFactorAppLabel;
+
+  /// No description provided for @twoFactorBackupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup code'**
+  String get twoFactorBackupLabel;
+
+  /// No description provided for @twoFactorSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get twoFactorSubmit;
+
+  /// No description provided for @twoFactorUseBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a backup code'**
+  String get twoFactorUseBackup;
+
+  /// No description provided for @twoFactorUseApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the authenticator app'**
+  String get twoFactorUseApp;
+
+  /// No description provided for @twoFactorBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get twoFactorBack;
 }
 
 class _AppLocalizationsDelegate

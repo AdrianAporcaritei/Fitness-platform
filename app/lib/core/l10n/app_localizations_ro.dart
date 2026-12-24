@@ -3631,4 +3631,33 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get adminDeleted => 'Cont șters';
+
+  @override
+  String get twoFactorTitle => 'Autentificare în doi pași';
+
+  @override
+  String get twoFactorAppText =>
+      'Introdu codul de 6 cifre din aplicația de autentificare.';
+
+  @override
+  String get twoFactorBackupText =>
+      'Introdu unul dintre codurile de rezervă. Fiecare cod poate fi folosit o singură dată.';
+
+  @override
+  String get twoFactorAppLabel => 'Cod';
+
+  @override
+  String get twoFactorBackupLabel => 'Cod de rezervă';
+
+  @override
+  String get twoFactorSubmit => 'Continuă';
+
+  @override
+  String get twoFactorUseBackup => 'Folosește un cod de rezervă';
+
+  @override
+  String get twoFactorUseApp => 'Folosește aplicația de autentificare';
+
+  @override
+  String get twoFactorBack => 'Înapoi';
 }

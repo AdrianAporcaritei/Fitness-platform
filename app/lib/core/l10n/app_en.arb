@@ -1319,5 +1319,14 @@
   "adminDeleteTitle": "Delete the account of {name}?",
   "@adminDeleteTitle": {"placeholders": {"name": {"type": "String"}}},
   "adminDeleteBody": "All of this client's data is permanently deleted: profile and health notes, measurements, workouts, meal plans, food diary and chat. They are signed out at once and get an email.",
-  "adminDeleted": "Account deleted"
+  "adminDeleted": "Account deleted",
+  "twoFactorTitle": "Two-factor login",
+  "twoFactorAppText": "Enter the 6-digit code from your authenticator app.",
+  "twoFactorBackupText": "Enter one of your backup codes. Each code works only once.",
+  "twoFactorAppLabel": "Code",
+  "twoFactorBackupLabel": "Backup code",
+  "twoFactorSubmit": "Continue",
+  "twoFactorUseBackup": "Use a backup code",
+  "twoFactorUseApp": "Use the authenticator app",
+  "twoFactorBack": "Back"
 }
