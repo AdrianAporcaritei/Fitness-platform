@@ -3,6 +3,7 @@ package com.anafitlab.backend.auth.service;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.TwoFactorBackupCode;
 import com.anafitlab.backend.auth.entity.UserTwoFactor;
+import com.anafitlab.backend.auth.repository.AppUserRepository;
 import com.anafitlab.backend.auth.repository.TwoFactorBackupCodeRepository;
 import com.anafitlab.backend.auth.repository.UserTwoFactorRepository;
 import com.anafitlab.backend.auth.util.BackupCodes;
@@ -39,6 +41,7 @@ public class TwoFactorService {
 	private static final String CODE_BUCKET = "two-factor";
 
 	private final CurrentUserAccounts accounts;
+	private final AppUserRepository users;
 	private final UserTwoFactorRepository twoFactors;
 	private final TwoFactorBackupCodeRepository backupCodes;
 	private final TwoFactorCrypto crypto;
@@ -50,11 +53,12 @@ public class TwoFactorService {
 	private final AuditLog audit;
 	private final Clock clock;
 
-	TwoFactorService(CurrentUserAccounts accounts, UserTwoFactorRepository twoFactors,
+	TwoFactorService(CurrentUserAccounts accounts, AppUserRepository users, UserTwoFactorRepository twoFactors,
 			TwoFactorBackupCodeRepository backupCodes, TwoFactorCrypto crypto, PasswordCheck passwords,
 			RefreshTokenService refreshTokens, AccountEmails emails, RateLimiter rateLimiter,
 			RateLimitProperties limits, AuditLog audit, Clock clock) {
 		this.accounts = accounts;
+		this.users = users;
 		this.twoFactors = twoFactors;
 		this.backupCodes = backupCodes;
 		this.crypto = crypto;
@@ -78,6 +82,7 @@ public class TwoFactorService {
 	public NewTwoFactorKey setUp(CurrentUser current, String password) {
 		AppUser user = accounts.require(current);
 		passwords.require(user, password);
+		users.lockRow(user.getId());
 		byte[] secret = Totp.newSecret();
 		if (twoFactors.startSetup(user.getId(), crypto.encrypt(secret, user.getId())) == 0) {
 			throw new ApiException(HttpStatus.CONFLICT, "TWO_FACTOR_ALREADY_ON");
@@ -87,13 +92,13 @@ public class TwoFactorService {
 
 	/**
 	 * Turns it on with a code from the app, which is then used up. Every session is closed except the one the refresh
-	 * token belongs to.
+	 * token belongs to; the lock on the user makes that include a login that still found it off.
 	 * @return the backup codes, which cannot be read again
 	 */
 	@Transactional
 	public List<String> confirm(CurrentUser current, String code, String refreshToken) {
 		AppUser user = accounts.require(current);
-		UserTwoFactor twoFactor = twoFactors.findForUpdateByUserId(user.getId())
+		UserTwoFactor twoFactor = lock(user.getId())
 				.orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "TWO_FACTOR_NOT_STARTED"));
 		if (twoFactor.isEnabled()) {
 			throw new ApiException(HttpStatus.CONFLICT, "TWO_FACTOR_ALREADY_ON");
@@ -132,6 +137,11 @@ public class TwoFactorService {
 	/**
 	 * The second step of signing in or resetting a password. Does nothing if two-factor login is off for the user;
 	 * otherwise the code is used up, unless the caller's transaction rolls back. A missing code costs no attempt.
+	 * <p>
+	 * Locks the {@code app_user} row, then the {@code user_two_factor} row. Every transaction that needs both takes
+	 * them in this order: a login changes the user only afterwards, while a reset has locked the user already, so the
+	 * other order would deadlock. Nothing may read the {@code user_two_factor} row earlier in the same transaction:
+	 * the lock would then return the entity as it was first read, and a code used up meanwhile would pass again.
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void requireCode(AppUser user, String code) {
@@ -155,9 +165,15 @@ public class TwoFactorService {
 		return twoFactor;
 	}
 
+	/** Always the user first; {@link #requireCode} says why. */
+	private Optional<UserTwoFactor> lock(UUID userId) {
+		users.lockRow(userId);
+		return twoFactors.findForUpdateByUserId(userId);
+	}
+
 	/** The locked row, or null while two-factor login is off. */
 	private UserTwoFactor lockEnabled(UUID userId) {
-		return twoFactors.findForUpdateByUserId(userId).filter(UserTwoFactor::isEnabled).orElse(null);
+		return lock(userId).filter(UserTwoFactor::isEnabled).orElse(null);
 	}
 
 	private void useCode(UserTwoFactor twoFactor, String code) {

@@ -366,6 +366,9 @@ paths:
     post:
       operationId: login
       summary: Sign in with email and password.
+      description: >
+        While two-factor login is on for the account, a correct password also needs `code`. Without it the answer is
+        403 TWO_FACTOR_REQUIRED and no session is created; send the same request again with the code.
       security: []
       requestBody:
         required: true
@@ -381,7 +384,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/TokenResponse'
         '400':
-          description: Validation failed.
+          description: Validation failed (REQUIRED, TOO_LONG), or INVALID_TWO_FACTOR_CODE (only after a correct password).
           content:
             application/problem+json:
               schema:
@@ -393,13 +396,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: ACCOUNT_SUSPENDED (only after a correct password).
+          description: ACCOUNT_SUSPENDED or TWO_FACTOR_REQUIRED (both only after a correct password).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '429':
-          description: RATE_LIMITED (5 failures per email or 20 per IP per 15 minutes); see Retry-After.
+          description: >-
+            RATE_LIMITED (5 failures per email or 20 per IP per 15 minutes, or 5 wrong two-factor codes per account in
+            15 minutes); see Retry-After.
           content:
             application/problem+json:
               schema:
@@ -557,7 +562,8 @@ paths:
       summary: Set a new password with the token from the reset email.
       description: >
         Single-use token valid for 1 hour. Revokes all refresh tokens, verifies a PENDING user (ACTIVE) and
-        returns a new session.
+        returns a new session. While two-factor login is on for the account, `code` is needed too; without a valid one
+        nothing is changed and the token stays usable.
       security: []
       requestBody:
         required: true
@@ -573,13 +579,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/TokenResponse'
         '400':
-          description: Validation failed (PASSWORD_POLICY, REQUIRED), or INVALID_TOKEN.
+          description: Validation failed (PASSWORD_POLICY, REQUIRED, TOO_LONG), INVALID_TOKEN or INVALID_TWO_FACTOR_CODE.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: ACCOUNT_SUSPENDED. Nothing is changed and the token stays usable.
+          description: ACCOUNT_SUSPENDED or TWO_FACTOR_REQUIRED. Nothing is changed and the token stays usable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: RATE_LIMITED (5 wrong two-factor codes per account in 15 minutes); see Retry-After.
           content:
             application/problem+json:
               schema:
@@ -8460,6 +8472,12 @@ components:
           minLength: 10
           maxLength: 64
           description: 10-64 characters and at most 72 UTF-8 bytes.
+        code:
+          type: string
+          maxLength: 20
+          description: >-
+            Only for an account with two-factor login on: a 6-digit code from the authenticator app (spaces are
+            ignored), or an unused backup code (any case, spaces and dashes ignored).
     DeleteAccountRequest:
       type: object
       required: [password]
@@ -11364,6 +11382,12 @@ components:
         password:
           type: string
           maxLength: 200
+        code:
+          type: string
+          maxLength: 20
+          description: >-
+            Only for an account with two-factor login on: a 6-digit code from the authenticator app (spaces are
+            ignored), or an unused backup code (any case, spaces and dashes ignored).
     TokenResponse:
       type: object
       required: [accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, user]

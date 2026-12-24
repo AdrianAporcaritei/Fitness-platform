@@ -201,6 +201,8 @@ abstract class OpenapiClient {
   });
 
   /// Sign in with email and password.
+  ///
+  /// While two-factor login is on for the account, a correct password also needs `code`. Without it the answer is 403 TWO_FACTOR_REQUIRED and no session is created; send the same request again with the code.
   @POST('/auth/login')
   Future<TokenResponse> login({
     @Body() required LoginRequest body,
@@ -246,7 +248,7 @@ abstract class OpenapiClient {
 
   /// Set a new password with the token from the reset email.
   ///
-  /// Single-use token valid for 1 hour. Revokes all refresh tokens, verifies a PENDING user (ACTIVE) and returns a new session.
+  /// Single-use token valid for 1 hour. Revokes all refresh tokens, verifies a PENDING user (ACTIVE) and returns a new session. While two-factor login is on for the account, `code` is needed too; without a valid one nothing is changed and the token stays usable.
   @POST('/auth/password-reset/confirm')
   Future<TokenResponse> confirmPasswordReset({
     @Body() required PasswordResetConfirmRequest body,

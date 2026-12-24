@@ -44,11 +44,13 @@ public class AccountService {
 	private final Clock clock;
 	private final AuditLog audit;
 	private final ConsentService consents;
+	private final TwoFactorService twoFactor;
 
 	AccountService(CurrentUserAccounts accounts, ActionTokenService actionTokens, AppUserRepository users,
 			AccountEmails emails, RateLimiter rateLimiter, RateLimitProperties limits,
 			PasswordEncoder passwordEncoder, PasswordCheck passwords, RefreshTokenService refreshTokens,
-			SessionFactory sessions, Clock clock, AuditLog audit, ConsentService consents) {
+			SessionFactory sessions, Clock clock, AuditLog audit, ConsentService consents,
+			TwoFactorService twoFactor) {
 		this.accounts = accounts;
 		this.actionTokens = actionTokens;
 		this.users = users;
@@ -62,6 +64,7 @@ public class AccountService {
 		this.clock = clock;
 		this.audit = audit;
 		this.consents = consents;
+		this.twoFactor = twoFactor;
 	}
 
 	@Transactional(readOnly = true)
@@ -155,16 +158,24 @@ public class AccountService {
 		});
 	}
 
+	/** A reset without a two-factor code. */
+	@Transactional
+	public TokenResponse confirmPasswordReset(String token, String newPassword) {
+		return confirmPasswordReset(token, newPassword, null);
+	}
+
 	/**
-	 * The user is saved before the revoke: the bulk revoke clears the persistence context and would drop
+	 * A missing or wrong two-factor code rolls everything back, the consumed token included, so the link stays
+	 * usable. The user is saved before the revoke: the bulk revoke clears the persistence context and would drop
 	 * unflushed changes.
 	 */
 	@Transactional
-	public TokenResponse confirmPasswordReset(String token, String newPassword) {
+	public TokenResponse confirmPasswordReset(String token, String newPassword, String code) {
 		AppUser user = actionTokens.consume(token, ActionTokenPurpose.PASSWORD_RESET);
 		if (user.getStatus() == UserStatus.SUSPENDED) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_SUSPENDED");
 		}
+		twoFactor.requireCode(user, code);
 		user.setPasswordHash(passwordEncoder.encode(newPassword));
 		if (user.getEmailVerifiedAt() == null) {
 			user.setEmailVerifiedAt(clock.instant());

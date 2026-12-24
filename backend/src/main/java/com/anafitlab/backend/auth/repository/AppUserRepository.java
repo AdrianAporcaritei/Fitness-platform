@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
@@ -22,5 +24,13 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
 	/** Locks the user row until the transaction ends; used to serialize first writes of a client's data. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<AppUser> findForUpdateById(UUID id);
+
+	/**
+	 * Locks the user row until the transaction ends without loading it, so an AppUser already read in the
+	 * transaction keeps its state and its pending changes. As strong as {@link #findForUpdateById}: inserts that
+	 * reference the user do not wait for it.
+	 */
+	@Query(value = "SELECT id FROM app_user WHERE id = :id FOR NO KEY UPDATE", nativeQuery = true)
+	Optional<UUID> lockRow(@Param("id") UUID id);
 
 }

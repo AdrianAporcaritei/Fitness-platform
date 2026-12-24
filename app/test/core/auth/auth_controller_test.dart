@@ -206,7 +206,11 @@ void main() {
       await _auth(c).start();
       await _auth(c).login('ana@example.ro', 'secret-password');
 
-      expect(sent, {'email': 'ana@example.ro', 'password': 'secret-password'});
+      expect(sent, {
+        'email': 'ana@example.ro',
+        'password': 'secret-password',
+        'code': null,
+      });
       expect(c.read(authControllerProvider), isA<SignedIn>());
       expect(_auth(c).session!.accessToken, 'access-1');
       expect(_auth(c).session!.refreshToken, 'refresh-1');
@@ -262,7 +266,11 @@ void main() {
       });
     final c = await makeContainer(api: api);
     await _auth(c).confirmPasswordReset('tok', 'new-password-1');
-    expect(sent, {'token': 'tok', 'newPassword': 'new-password-1'});
+    expect(sent, {
+      'token': 'tok',
+      'newPassword': 'new-password-1',
+      'code': null,
+    });
     expect(c.read(authControllerProvider), isA<SignedIn>());
   });
 

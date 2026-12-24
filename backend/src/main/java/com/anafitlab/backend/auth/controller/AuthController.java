@@ -81,7 +81,7 @@ class AuthController {
 
 	@PostMapping("/auth/password-reset/confirm")
 	TokenResponse confirmPasswordReset(@Valid @RequestBody PasswordResetConfirmRequest request) {
-		return accounts.confirmPasswordReset(request.token(), request.newPassword());
+		return accounts.confirmPasswordReset(request.token(), request.newPassword(), request.code());
 	}
 
 }

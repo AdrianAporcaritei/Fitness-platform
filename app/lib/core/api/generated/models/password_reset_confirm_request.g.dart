@@ -11,6 +11,7 @@ _PasswordResetConfirmRequest _$PasswordResetConfirmRequestFromJson(
 ) => _PasswordResetConfirmRequest(
   token: json['token'] as String,
   newPassword: json['newPassword'] as String,
+  code: json['code'] as String?,
 );
 
 Map<String, dynamic> _$PasswordResetConfirmRequestToJson(
@@ -18,4 +19,5 @@ Map<String, dynamic> _$PasswordResetConfirmRequestToJson(
 ) => <String, dynamic>{
   'token': instance.token,
   'newPassword': instance.newPassword,
+  'code': instance.code,
 };

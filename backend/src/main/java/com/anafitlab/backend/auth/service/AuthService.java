@@ -56,6 +56,7 @@ public class AuthService {
 	private final Clock clock;
 	private final AuditLog audit;
 	private final ConsentService consents;
+	private final TwoFactorService twoFactor;
 	private final TransactionTemplate transaction;
 
 	/** Verified against when the email is unknown, so both failures cost the same time. */
@@ -65,7 +66,7 @@ public class AuthService {
 			UserRegistrar registrar, CoachProfileRepository coachProfiles,
 			ActionTokenService actionTokens, AccountEmails emails, SessionFactory sessions, AppUserRepository users,
 			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, Clock clock, AuditLog audit,
-			ConsentService consents, PlatformTransactionManager transactionManager) {
+			ConsentService consents, TwoFactorService twoFactor, PlatformTransactionManager transactionManager) {
 		this.rateLimiter = rateLimiter;
 		this.limits = limits;
 		this.coachSignup = coachSignup;
@@ -80,6 +81,7 @@ public class AuthService {
 		this.clock = clock;
 		this.audit = audit;
 		this.consents = consents;
+		this.twoFactor = twoFactor;
 		this.transaction = new TransactionTemplate(transactionManager);
 		this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
 	}
@@ -138,13 +140,27 @@ public class AuthService {
 		if (user.getStatus() == UserStatus.SUSPENDED) {
 			throw new LoginRejected(user, "ACCOUNT_SUSPENDED", new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_SUSPENDED"));
 		}
+		requireCode(user, request.code());
 		user.setLastLoginAt(clock.instant());
 		audit.record(user.getId(),
 				AuditEvent.of(AuditAction.LOGIN, AuditEntityType.APP_USER, user.getId(), user.getId(), null));
 		return sessions.create(user);
 	}
 
-	/** Own transaction, written after the login transaction rolled back on the 401/403. Never stores the email. */
+	/** A wrong code is a failed login; asking for a missing one, or being over the limit, is not. */
+	private void requireCode(AppUser user, String code) {
+		try {
+			twoFactor.requireCode(user, code);
+		}
+		catch (ApiException e) {
+			if (e.code().equals("INVALID_TWO_FACTOR_CODE")) {
+				throw new LoginRejected(user, e.code(), e);
+			}
+			throw e;
+		}
+	}
+
+	/** Own transaction, written after the login transaction rolled back on the 400/401/403. Never stores the email. */
 	private void recordFailure(UUID id, String reason) {
 		audit.recordIndependently(null,
 				AuditEvent.of(AuditAction.LOGIN_FAILED, AuditEntityType.APP_USER, id, id, Map.of("reason", reason)));

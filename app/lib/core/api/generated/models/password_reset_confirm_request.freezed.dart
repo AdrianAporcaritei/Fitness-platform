@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$PasswordResetConfirmRequest {
 
  String get token;/// 10-64 characters and at most 72 UTF-8 bytes.
- String get newPassword;
+ String get newPassword;/// Only for an account with two-factor login on: a 6-digit code from the authenticator app (spaces are ignored), or an unused backup code (any case, spaces and dashes ignored).
+ String? get code;
 /// Create a copy of PasswordResetConfirmRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $PasswordResetConfirmRequestCopyWith<PasswordResetConfirmRequest> get copyWith =
 @override
 bool operator ==(Object other) {
   final _this = this as PasswordResetConfirmRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PasswordResetConfirmRequest&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.newPassword, _this.newPassword) || other.newPassword == _this.newPassword));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PasswordResetConfirmRequest&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.newPassword, _this.newPassword) || other.newPassword == _this.newPassword)&&(identical(other.code, _this.code) || other.code == _this.code));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PasswordResetConfirmRequest;
-  return Object.hash(runtimeType,_this.token,_this.newPassword);
+  return Object.hash(runtimeType,_this.token,_this.newPassword,_this.code);
 }
 
 @override
 String toString() {
   final _this = this as PasswordResetConfirmRequest;
-  return 'PasswordResetConfirmRequest(token: ${_this.token}, newPassword: ${_this.newPassword})';
+  return 'PasswordResetConfirmRequest(token: ${_this.token}, newPassword: ${_this.newPassword}, code: ${_this.code})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $PasswordResetConfirmRequestCopyWith<$Res>  {
   factory $PasswordResetConfirmRequestCopyWith(PasswordResetConfirmRequest value, $Res Function(PasswordResetConfirmRequest) _then) = _$PasswordResetConfirmRequestCopyWithImpl;
 @useResult
 $Res call({
- String token, String newPassword
+ String token, String newPassword, String? code
 });
 
 
@@ -72,11 +73,12 @@ class _$PasswordResetConfirmRequestCopyWithImpl<$Res>
 
 /// Create a copy of PasswordResetConfirmRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? token = null,Object? newPassword = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? token = null,Object? newPassword = null,Object? code = freezed,}) {
   return _then(PasswordResetConfirmRequest(
 token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String,newPassword: null == newPassword ? _self.newPassword : newPassword // ignore: cast_nullable_to_non_nullable
-as String,
+as String,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -161,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String token,  String newPassword)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String token,  String newPassword,  String? code)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PasswordResetConfirmRequest() when $default != null:
-return $default(_that.token,_that.newPassword);case _:
+return $default(_that.token,_that.newPassword,_that.code);case _:
   return orElse();
 
 }
@@ -182,10 +184,10 @@ return $default(_that.token,_that.newPassword);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String token,  String newPassword)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String token,  String newPassword,  String? code)  $default,) {final _that = this;
 switch (_that) {
 case _PasswordResetConfirmRequest():
-return $default(_that.token,_that.newPassword);case _:
+return $default(_that.token,_that.newPassword,_that.code);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +204,10 @@ return $default(_that.token,_that.newPassword);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String token,  String newPassword)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String token,  String newPassword,  String? code)?  $default,) {final _that = this;
 switch (_that) {
 case _PasswordResetConfirmRequest() when $default != null:
-return $default(_that.token,_that.newPassword);case _:
+return $default(_that.token,_that.newPassword,_that.code);case _:
   return null;
 
 }
@@ -217,12 +219,14 @@ return $default(_that.token,_that.newPassword);case _:
 @JsonSerializable()
 
 class _PasswordResetConfirmRequest implements PasswordResetConfirmRequest {
-  const _PasswordResetConfirmRequest({required this.token, required this.newPassword});
+  const _PasswordResetConfirmRequest({required this.token, required this.newPassword, this.code});
   factory _PasswordResetConfirmRequest.fromJson(Map<String, dynamic> json) => _$PasswordResetConfirmRequestFromJson(json);
 
 @override final  String token;
 /// 10-64 characters and at most 72 UTF-8 bytes.
 @override final  String newPassword;
+/// Only for an account with two-factor login on: a 6-digit code from the authenticator app (spaces are ignored), or an unused backup code (any case, spaces and dashes ignored).
+@override final  String? code;
 
 /// Create a copy of PasswordResetConfirmRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PasswordResetConfirmRequest&&(identical(other.token, token) || other.token == token)&&(identical(other.newPassword, newPassword) || other.newPassword == newPassword));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PasswordResetConfirmRequest&&(identical(other.token, token) || other.token == token)&&(identical(other.newPassword, newPassword) || other.newPassword == newPassword)&&(identical(other.code, code) || other.code == code));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,token,newPassword);
+    return Object.hash(runtimeType,token,newPassword,code);
 }
 
 @override
 String toString() {
-    return 'PasswordResetConfirmRequest(token: $token, newPassword: $newPassword)';
+    return 'PasswordResetConfirmRequest(token: $token, newPassword: $newPassword, code: $code)';
 }
 
 
@@ -259,7 +263,7 @@ abstract mixin class _$PasswordResetConfirmRequestCopyWith<$Res> implements $Pas
   factory _$PasswordResetConfirmRequestCopyWith(_PasswordResetConfirmRequest value, $Res Function(_PasswordResetConfirmRequest) _then) = __$PasswordResetConfirmRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String token, String newPassword
+ String token, String newPassword, String? code
 });
 
 
@@ -276,11 +280,12 @@ class __$PasswordResetConfirmRequestCopyWithImpl<$Res>
 
 /// Create a copy of PasswordResetConfirmRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? token = null,Object? newPassword = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? token = null,Object? newPassword = null,Object? code = freezed,}) {
   return _then(_PasswordResetConfirmRequest(
 token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String,newPassword: null == newPassword ? _self.newPassword : newPassword // ignore: cast_nullable_to_non_nullable
-as String,
+as String,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
