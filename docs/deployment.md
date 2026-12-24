@@ -35,6 +35,8 @@ cd /opt/anafitlab && chmod 600 .env && nano .env
 
 Create the backup bucket first (private, EU, preferably another provider). Store `RESTIC_PASSWORD` and the bucket keys in a password manager too: without them the backups are useless if the server is lost.
 
+`TWO_FACTOR_KEY` (`openssl rand -hex 48`, like `JWT_SECRET`) protects the two-factor login data in the database. The stack does not start without it. Keep a copy away from the server, in the same password manager, and never change it: with a lost or changed key, authenticator codes and backup codes stop working, and two-factor login must be reset for each account that uses it (section 5).
+
 ## 4. Release
 
 From a clean checkout of the commit to release:
@@ -44,6 +46,8 @@ deploy/release.sh app.example.com deploy@SERVER
 ```
 
 It builds, copies and starts the images, and waits until they are healthy. Flyway migrates the database on start. Expect a short interruption on each release.
+
+**Before the first release with two-factor login,** on a server set up without `TWO_FACTOR_KEY`: add it to `/opt/anafitlab/.env` (section 3). Without it the new version does not start; the old one keeps running, but the `docker compose` commands on the server fail until the key is there.
 
 After the first release:
 
@@ -66,6 +70,17 @@ Use one way, not both: either `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, whic
 
 The script changes nothing and says why if the email has no account, the account is not a coach (or is already the admin), it is not active (email not verified, or suspended), or it still has data.
 
+### Two-factor login and a lost phone
+
+Turn it on in the admin area (`/admin` → Security) and keep the backup codes somewhere other than the phone. Sign-in and password reset then ask for a code from the authenticator app, or a backup code.
+
+If the phone is lost:
+
+1. **With backup codes:** sign in with one, then under Security turn two-factor login off (the password and another backup code) and on again with the new phone.
+2. **Without them:** from your machine, `deploy/reset-two-factor.sh deploy@SERVER owner@example.com`. It turns two-factor login off and signs the account out everywhere (a session already open can last up to 15 more minutes). Sign-in then needs only the password: turn two-factor login on again at once. No email is sent.
+
+The script changes nothing and says why if the email has no account or two-factor login is not on for it (a setup that was never confirmed counts as off). It asks for nothing but SSH access, so SSH access to the server is what protects the admin's second step: protect that key, and keep password login over SSH off (section 1).
+
 ## 6. Operations (on the server, in `/opt/anafitlab`)
 
 Shorthand: `alias dc='docker compose --env-file .env --env-file version.env'`
@@ -79,6 +94,7 @@ Shorthand: `alias dc='docker compose --env-file .env --env-file version.env'`
 | Roll back | `./up.sh <version>` |
 | Database console | `dc exec postgres psql -U anafitlab` |
 | Suspend or reactivate a user | In the app, signed in as the admin: open the account under Coaches or Clients. Access ends at once. |
+| Admin locked out by two-factor login | From your machine: `deploy/reset-two-factor.sh deploy@SERVER owner@example.com` (section 5) |
 | Remove old images | `docker image rm anafitlab-backend:<version> anafitlab-web:<version> anafitlab-backup:<version>` |
 
 **Roll back** only swaps the code, not the database. If the newer version added a migration, the older one may not work with it: take a backup before such a release, and restore it when rolling back.
@@ -101,6 +117,8 @@ dc exec backup restore.sh --yes [snapshot-id]   # default: latest
 A client who deletes their account stays in the backups for up to 14 days; say so in the privacy policy. After restoring, delete again any account that was deleted since that backup.
 
 On a new server: do steps 1–4 with the same `.env`, then restore.
+
+A restored database needs the same `TWO_FACTOR_KEY` it was written with; with another one, run `deploy/reset-two-factor.sh` (section 5) for each account with two-factor login. The restore also brings back two-factor login as it was at the time of the backup, including which phone and backup codes it accepts.
 
 ## 8. Rehearse locally
 

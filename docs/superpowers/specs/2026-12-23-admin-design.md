@@ -10,7 +10,7 @@ The platform owner signs in and sees which coaches and clients use Ana Fit Lab, 
 
 In: an admin area at `/admin` in the existing app (overview, coaches, clients, account details); suspend / reactivate with immediate effect; resend the verification email; a coach signup switch that works without a restart; audit entries for every admin change; turning the owner's existing coach account into the ADMIN account.
 
-Out (possible later slices): audit log viewer and system page; sending password resets; managing global foods, exercises and translations; deleting coach accounts (open question #2); creating or managing other admins in the app; two-factor login. Never: signing in as another user, setting someone's password, showing client data.
+Out (possible later slices): audit log viewer and system page; sending password resets; managing global foods, exercises and translations; deleting coach accounts (open question #2); creating or managing other admins in the app. Never: signing in as another user, setting someone's password, showing client data. Two-factor login, first listed here, was added later: `2026-12-24-admin-two-factor-design.md` (decision #63).
 
 ## Decisions (become domain model decision #61)
 
