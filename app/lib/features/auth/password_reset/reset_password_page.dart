@@ -121,7 +121,8 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                 obscure: true,
                 hint: l.passwordHint,
                 textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.newPassword],
+                // Not newPassword: see SignupForm (iOS hides the keyboard).
+                autofillHints: const [AutofillHints.password],
                 errorText: serverError,
                 validator: validateNewPassword,
               ),
@@ -131,7 +132,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                 controller: _confirm,
                 obscure: true,
                 textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.newPassword],
+                autofillHints: const [AutofillHints.password],
                 validator: (v) =>
                     validatePasswordConfirmation(v, _password.text),
                 onSubmitted: (_) => _submit(),

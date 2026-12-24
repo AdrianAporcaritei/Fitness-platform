@@ -55,6 +55,16 @@ void main() {
     expect(find.text('Already have an account?'), findsOneWidget);
   });
 
+  testWidgets('password does not trigger the iOS strong password panel', (
+    t,
+  ) async {
+    await pumpApp(t, initialLocation: '/register');
+    final field = t.widget<EditableText>(find.byType(EditableText).at(3));
+    expect(field.obscureText, isTrue);
+    // newPassword would make iOS replace the keyboard with its own panel.
+    expect(field.autofillHints, [AutofillHints.password]);
+  });
+
   testWidgets('short password fails client-side, no request', (t) async {
     final api = FakeApi();
     await pumpApp(t, api: api, initialLocation: '/register');
