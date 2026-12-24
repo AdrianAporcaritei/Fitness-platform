@@ -47,7 +47,9 @@ deploy/release.sh app.example.com deploy@SERVER
 
 It builds, copies and starts the images, and waits until they are healthy. Flyway migrates the database on start. Expect a short interruption on each release.
 
-**Before the first release with two-factor login,** on a server set up without `TWO_FACTOR_KEY`: add it to `/opt/anafitlab/.env` (section 3). Without it the new version does not start; the old one keeps running, but the `docker compose` commands on the server fail until the key is there.
+**Before the first release with two-factor login,** on a server set up without `TWO_FACTOR_KEY`: add it to `/opt/anafitlab/.env` (section 3). Without it the new version does not start; the old one keeps running, but the `docker compose` commands on the server fail until the key is there. If that has happened, add the key and run `./up.sh` in `/opt/anafitlab`: the new images and files are already on the server, so this finishes the release.
+
+After that release, an app tab that was already open must be reloaded before an admin with two-factor login can sign in there: the old app does not know the code step.
 
 After the first release:
 
@@ -76,8 +78,12 @@ Turn it on in the admin area (`/admin` → Security) and keep the backup codes s
 
 If the phone is lost:
 
-1. **With backup codes:** sign in with one, then under Security turn two-factor login off (the password and another backup code) and on again with the new phone.
+1. **With backup codes:** sign in with one, then under Security turn two-factor login off (the password and another backup code) and on again with the new phone. This takes two unused codes; with only one left, use the script below.
 2. **Without them:** from your machine, `deploy/reset-two-factor.sh deploy@SERVER owner@example.com`. It turns two-factor login off and signs the account out everywhere (a session already open can last up to 15 more minutes). Sign-in then needs only the password: turn two-factor login on again at once. No email is sent.
+
+**If someone else may know the password,** use "Forgot password" in the app immediately after the script, before anything else, then turn two-factor login on again. Until the password is changed, it is all they need to sign in.
+
+Someone who knows the password can also use up the limit of wrong codes (5 in 15 minutes) and so block sign-in and password reset for the account, 15 minutes at a time. The limit is kept in the backend's memory, so restarting it clears the limit: `docker compose --env-file .env --env-file version.env restart backend` in `/opt/anafitlab`. Then change the password.
 
 The script changes nothing and says why if the email has no account or two-factor login is not on for it (a setup that was never confirmed counts as off). It asks for nothing but SSH access, so SSH access to the server is what protects the admin's second step: protect that key, and keep password login over SSH off (section 1).
 
@@ -100,6 +106,8 @@ Shorthand: `alias dc='docker compose --env-file .env --env-file version.env'`
 **Roll back** only swaps the code, not the database. If the newer version added a migration, the older one may not work with it: take a backup before such a release, and restore it when rolling back.
 
 A version from before the admin area ignores the **Coach signup** switch and reads only `COACH_SIGNUP_ENABLED`. Before rolling back to one, set that line in `.env` to match the switch, or closed signup may open again.
+
+A version from before two-factor login ignores it: the password alone is enough to sign in. No database restore is needed for that rollback: the migration (V30) only adds tables, and the older version starts with them in place. Releasing the newer version again brings two-factor login back as it was.
 
 ## 7. Backups
 

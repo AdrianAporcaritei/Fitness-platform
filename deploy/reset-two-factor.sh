@@ -21,3 +21,4 @@ sql_email=${email//$quote/$quote$quote}
 	cat reset-two-factor.sql
 } | ssh "$target" "cd /opt/anafitlab && docker compose --env-file .env --env-file version.env exec -T postgres psql -X -v ON_ERROR_STOP=1 -U anafitlab -d anafitlab"
 echo "Done. The account is signed out everywhere, and signing in now needs only the password. Turn two-factor login on again in /admin → Security."
+echo "If someone else may know the password, first use \"Forgot password\" in the app, right now."
