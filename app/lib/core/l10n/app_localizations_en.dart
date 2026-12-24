@@ -3472,6 +3472,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'This email address is already confirmed or the account is suspended.';
 
   @override
+  String get error_TWO_FACTOR_REQUIRED =>
+      'Enter the code from your authenticator app.';
+
+  @override
+  String get error_INVALID_TWO_FACTOR_CODE =>
+      'The code is wrong or was already used.';
+
+  @override
+  String get error_TWO_FACTOR_ALREADY_ON => 'Two-factor login is already on.';
+
+  @override
+  String get error_TWO_FACTOR_NOT_STARTED =>
+      'Start turning on two-factor login again.';
+
+  @override
+  String get error_TWO_FACTOR_OFF => 'Two-factor login is off.';
+
+  @override
   String get adminStatusPending => 'Email not confirmed';
 
   @override

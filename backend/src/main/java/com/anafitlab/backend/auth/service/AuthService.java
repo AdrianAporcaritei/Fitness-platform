@@ -37,7 +37,7 @@ import com.anafitlab.backend.common.security.CurrentUser;
 @Service
 public class AuthService {
 
-	/** Shared with password change: wrong passwords count against the same per-email budget. */
+	/** Shared with {@link PasswordCheck}: wrong passwords count against the same per-email budget. */
 	static final String LOGIN_EMAIL_BUCKET = "login-email";
 
 	private static final String LOGIN_IP_BUCKET = "login-ip";

@@ -6180,6 +6180,36 @@ abstract class AppLocalizations {
   /// **'This email address is already confirmed or the account is suspended.'**
   String get error_USER_NOT_PENDING;
 
+  /// No description provided for @error_TWO_FACTOR_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from your authenticator app.'**
+  String get error_TWO_FACTOR_REQUIRED;
+
+  /// No description provided for @error_INVALID_TWO_FACTOR_CODE.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or was already used.'**
+  String get error_INVALID_TWO_FACTOR_CODE;
+
+  /// No description provided for @error_TWO_FACTOR_ALREADY_ON.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor login is already on.'**
+  String get error_TWO_FACTOR_ALREADY_ON;
+
+  /// No description provided for @error_TWO_FACTOR_NOT_STARTED.
+  ///
+  /// In en, this message translates to:
+  /// **'Start turning on two-factor login again.'**
+  String get error_TWO_FACTOR_NOT_STARTED;
+
+  /// No description provided for @error_TWO_FACTOR_OFF.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor login is off.'**
+  String get error_TWO_FACTOR_OFF;
+
   /// No description provided for @adminStatusPending.
   ///
   /// In en, this message translates to:

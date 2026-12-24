@@ -14,6 +14,7 @@ import '../models/admin_user_role.dart';
 import '../models/admin_user_status.dart';
 import '../models/assign_meal_plan_request.dart';
 import '../models/assign_workout_plan_request.dart';
+import '../models/backup_code_list.dart';
 import '../models/book_workout_request.dart';
 import '../models/calendar_entry.dart';
 import '../models/change_health_note_active_request.dart';
@@ -113,6 +114,11 @@ import '../models/task.dart';
 import '../models/task_page.dart';
 import '../models/task_request.dart';
 import '../models/token_response.dart';
+import '../models/two_factor_action_request.dart';
+import '../models/two_factor_confirm_request.dart';
+import '../models/two_factor_setup.dart';
+import '../models/two_factor_setup_request.dart';
+import '../models/two_factor_status.dart';
 import '../models/unread_message_count.dart';
 import '../models/unread_notification_count.dart';
 import '../models/update_coach_profile_request.dart';
@@ -1586,5 +1592,43 @@ abstract class OpenapiClient {
   @POST('/admin/users/{id}/verification-email')
   Future<void> resendUserVerification({
     @Path('id') required String id,
+  });
+
+  /// The caller's two-factor login state. ADMIN only.
+  ///
+  /// A setup that was not confirmed yet counts as off.
+  @GET('/admin/two-factor')
+  Future<TwoFactorStatus> getTwoFactor();
+
+  /// Create a new authenticator key for the caller. ADMIN only.
+  ///
+  /// Changes nothing about sign-in until the key is confirmed with a first code. Calling it again replaces an unconfirmed key.
+  @POST('/admin/two-factor/setup')
+  Future<TwoFactorSetup> setUpTwoFactor({
+    @Body() required TwoFactorSetupRequest body,
+  });
+
+  /// Turn two-factor login on with the first code. ADMIN only.
+  ///
+  /// Uses the code up, creates the backup codes and closes every session except the one of the given refresh token. If that token is not the caller's, all sessions are closed. The caller gets an email. Audited.
+  @POST('/admin/two-factor/confirm')
+  Future<BackupCodeList> confirmTwoFactor({
+    @Body() required TwoFactorConfirmRequest body,
+  });
+
+  /// Replace all backup codes. ADMIN only.
+  ///
+  /// The earlier codes stop working. Needs the password and a code from the app or an unused backup code. Audited.
+  @POST('/admin/two-factor/backup-codes')
+  Future<BackupCodeList> replaceBackupCodes({
+    @Body() required TwoFactorActionRequest body,
+  });
+
+  /// Turn two-factor login off. ADMIN only.
+  ///
+  /// Deletes the key and the backup codes. Needs the password and a code from the app or an unused backup code. The caller gets an email. Audited.
+  @POST('/admin/two-factor/disable')
+  Future<void> disableTwoFactor({
+    @Body() required TwoFactorActionRequest body,
   });
 }

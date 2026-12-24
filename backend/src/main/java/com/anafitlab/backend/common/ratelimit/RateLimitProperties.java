@@ -10,7 +10,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties("app.rate-limit")
 public record RateLimitProperties(Rule loginEmail, Rule loginIp, Rule signupIp, Rule resetEmail, Rule resetIp,
-		Rule verifyResend, Rule inviteIp, Rule chatSend) {
+		Rule verifyResend, Rule inviteIp, Rule chatSend, Rule twoFactor) {
 
 	public RateLimitProperties {
 		loginEmail = Rule.orDefault(loginEmail, 5, Duration.ofMinutes(15));
@@ -21,6 +21,7 @@ public record RateLimitProperties(Rule loginEmail, Rule loginIp, Rule signupIp, 
 		verifyResend = Rule.orDefault(verifyResend, 3, Duration.ofHours(1));
 		inviteIp = Rule.orDefault(inviteIp, 20, Duration.ofMinutes(15));
 		chatSend = Rule.orDefault(chatSend, 30, Duration.ofMinutes(1));
+		twoFactor = Rule.orDefault(twoFactor, 5, Duration.ofMinutes(15));
 	}
 
 	public record Rule(Integer max, Duration window) {

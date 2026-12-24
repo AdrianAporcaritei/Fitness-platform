@@ -54,6 +54,20 @@ void main() {
     );
   });
 
+  test('two-factor codes', () {
+    for (final code in [
+      'TWO_FACTOR_REQUIRED',
+      'INVALID_TWO_FACTOR_CODE',
+      'TWO_FACTOR_ALREADY_ON',
+      'TWO_FACTOR_NOT_STARTED',
+      'TWO_FACTOR_OFF',
+    ]) {
+      expect(knownErrorCodes, contains(code));
+      expect(errorMessage(en, ApiError(code: code)), isNot(en.error_UNKNOWN));
+      expect(errorMessage(ro, ApiError(code: code)), isNot(ro.error_UNKNOWN));
+    }
+  });
+
   test('field errors', () {
     expect(fieldErrorMessage(en, 'PASSWORD_POLICY'), 'Use 10–64 characters');
     expect(fieldErrorMessage(en, 'NOPE'), en.error_UNKNOWN);

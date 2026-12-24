@@ -8181,6 +8181,241 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /admin/two-factor:
+    get:
+      tags: [Admin]
+      operationId: getTwoFactor
+      summary: The caller's two-factor login state. ADMIN only.
+      description: >
+        A setup that was not confirmed yet counts as off.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TwoFactorStatus'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /admin/two-factor/setup:
+    post:
+      tags: [Admin]
+      operationId: setUpTwoFactor
+      summary: Create a new authenticator key for the caller. ADMIN only.
+      description: >
+        Changes nothing about sign-in until the key is confirmed with a first code. Calling it again replaces an
+        unconfirmed key.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorSetupRequest'
+      responses:
+        '200':
+          description: The new key; it is never shown again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TwoFactorSetup'
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG) or INVALID_CURRENT_PASSWORD.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: TWO_FACTOR_ALREADY_ON.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Too many wrong passwords (shares the login budget of 5 per email per 15 minutes).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /admin/two-factor/confirm:
+    post:
+      tags: [Admin]
+      operationId: confirmTwoFactor
+      summary: Turn two-factor login on with the first code. ADMIN only.
+      description: >
+        Uses the code up, creates the backup codes and closes every session except the one of the given refresh token.
+        If that token is not the caller's, all sessions are closed. The caller gets an email. Audited.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorConfirmRequest'
+      responses:
+        '200':
+          description: Two-factor login is on; the backup codes are never shown again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupCodeList'
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG) or INVALID_TWO_FACTOR_CODE.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: TWO_FACTOR_NOT_STARTED or TWO_FACTOR_ALREADY_ON.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Too many wrong codes (5 per account per 15 minutes).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /admin/two-factor/backup-codes:
+    post:
+      tags: [Admin]
+      operationId: replaceBackupCodes
+      summary: Replace all backup codes. ADMIN only.
+      description: >
+        The earlier codes stop working. Needs the password and a code from the app or an unused backup code. Audited.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorActionRequest'
+      responses:
+        '200':
+          description: The new backup codes; they are never shown again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupCodeList'
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG), INVALID_CURRENT_PASSWORD or INVALID_TWO_FACTOR_CODE.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: TWO_FACTOR_OFF.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Too many wrong passwords (shares the login budget of 5 per email per 15 minutes), or too many wrong codes (5 per account per 15 minutes).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /admin/two-factor/disable:
+    post:
+      tags: [Admin]
+      operationId: disableTwoFactor
+      summary: Turn two-factor login off. ADMIN only.
+      description: >
+        Deletes the key and the backup codes. Needs the password and a code from the app or an unused backup code. The
+        caller gets an email. Audited.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorActionRequest'
+      responses:
+        '204':
+          description: Two-factor login is off.
+        '400':
+          description: Validation failed (REQUIRED, TOO_LONG), INVALID_CURRENT_PASSWORD or INVALID_TWO_FACTOR_CODE.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: The caller is not an ADMIN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: TWO_FACTOR_OFF.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Too many wrong passwords (shares the login budget of 5 per email per 15 minutes), or too many wrong codes (5 per account per 15 minutes).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -11923,3 +12158,64 @@ components:
           format: int64
         coachSignupEnabled:
           type: boolean
+    TwoFactorStatus:
+      type: object
+      required: [enabled, backupCodesLeft]
+      properties:
+        enabled:
+          type: boolean
+        backupCodesLeft:
+          type: integer
+          description: Unused backup codes; 0 while two-factor login is off.
+    TwoFactorSetupRequest:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          maxLength: 200
+          description: The caller's own password.
+    TwoFactorSetup:
+      type: object
+      required: [secret, otpauthUri]
+      properties:
+        secret:
+          type: string
+          description: The key in Base32, for typing into an authenticator app.
+        otpauthUri:
+          type: string
+          description: The content of the QR code. It contains the key.
+    TwoFactorConfirmRequest:
+      type: object
+      required: [code, refreshToken]
+      properties:
+        code:
+          type: string
+          maxLength: 50
+          description: The 6-digit code the authenticator app shows; spaces are ignored.
+        refreshToken:
+          type: string
+          description: Refresh token of the current session; that session is kept.
+    TwoFactorActionRequest:
+      type: object
+      required: [password, code]
+      properties:
+        password:
+          type: string
+          maxLength: 200
+          description: The caller's own password.
+        code:
+          type: string
+          maxLength: 50
+          description: >-
+            A 6-digit code from the authenticator app (spaces are ignored), or an unused backup code (any case, spaces
+            and dashes ignored).
+    BackupCodeList:
+      type: object
+      required: [backupCodes]
+      properties:
+        backupCodes:
+          type: array
+          description: Ten codes in the form XXXXX-XXXXX, each valid once.
+          items:
+            type: string

@@ -42,6 +42,14 @@ public class AccountEmails {
 		publish(user, "email.deletedByAdmin", new Object[] {user.getFirstName()});
 	}
 
+	public void sendTwoFactorOn(AppUser user) {
+		publish(user, "email.twoFactorOn", new Object[] {user.getFirstName()});
+	}
+
+	public void sendTwoFactorOff(AppUser user) {
+		publish(user, "email.twoFactorOff", new Object[] {user.getFirstName()});
+	}
+
 	private void publish(AppUser user, String key, String pathAndQuery) {
 		String link = app.baseUrlWithoutTrailingSlash() + pathAndQuery;
 		publish(user, key, new Object[] {link, user.getFirstName()});

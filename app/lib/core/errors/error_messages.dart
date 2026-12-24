@@ -117,6 +117,11 @@ const knownErrorCodes = <String>[
   'DUE_DATE_IN_PAST',
   'USER_NOT_FOUND',
   'USER_NOT_PENDING',
+  'TWO_FACTOR_REQUIRED',
+  'INVALID_TWO_FACTOR_CODE',
+  'TWO_FACTOR_ALREADY_ON',
+  'TWO_FACTOR_NOT_STARTED',
+  'TWO_FACTOR_OFF',
 ];
 
 String errorMessage(AppLocalizations l, ApiError e) {
@@ -248,6 +253,11 @@ String fieldErrorMessage(AppLocalizations l, String code) => switch (code) {
   'DUE_DATE_IN_PAST' => l.error_DUE_DATE_IN_PAST,
   'USER_NOT_FOUND' => l.error_USER_NOT_FOUND,
   'USER_NOT_PENDING' => l.error_USER_NOT_PENDING,
+  'TWO_FACTOR_REQUIRED' => l.error_TWO_FACTOR_REQUIRED,
+  'INVALID_TWO_FACTOR_CODE' => l.error_INVALID_TWO_FACTOR_CODE,
+  'TWO_FACTOR_ALREADY_ON' => l.error_TWO_FACTOR_ALREADY_ON,
+  'TWO_FACTOR_NOT_STARTED' => l.error_TWO_FACTOR_NOT_STARTED,
+  'TWO_FACTOR_OFF' => l.error_TWO_FACTOR_OFF,
   'PLAN_HAS_HISTORY' => l.planHasHistory,
   _ => l.error_UNKNOWN,
 };

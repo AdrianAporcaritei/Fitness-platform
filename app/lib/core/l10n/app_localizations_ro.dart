@@ -3521,6 +3521,25 @@ class AppLocalizationsRo extends AppLocalizations {
       'Adresa de email este deja confirmată sau contul este suspendat.';
 
   @override
+  String get error_TWO_FACTOR_REQUIRED =>
+      'Introdu codul din aplicația de autentificare.';
+
+  @override
+  String get error_INVALID_TWO_FACTOR_CODE =>
+      'Codul este greșit sau a fost deja folosit.';
+
+  @override
+  String get error_TWO_FACTOR_ALREADY_ON =>
+      'Autentificarea în doi pași este deja pornită.';
+
+  @override
+  String get error_TWO_FACTOR_NOT_STARTED =>
+      'Reia pornirea autentificării în doi pași.';
+
+  @override
+  String get error_TWO_FACTOR_OFF => 'Autentificarea în doi pași este oprită.';
+
+  @override
   String get adminStatusPending => 'Email neconfirmat';
 
   @override

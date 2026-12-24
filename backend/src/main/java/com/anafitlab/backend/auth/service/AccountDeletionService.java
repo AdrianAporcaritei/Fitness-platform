@@ -4,7 +4,6 @@ import java.util.UUID;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,8 +15,6 @@ import com.anafitlab.backend.auth.repository.AppUserRepository;
 import com.anafitlab.backend.client.entity.CoachClient;
 import com.anafitlab.backend.client.repository.CoachClientRepository;
 import com.anafitlab.backend.common.error.ApiException;
-import com.anafitlab.backend.common.ratelimit.RateLimitProperties;
-import com.anafitlab.backend.common.ratelimit.RateLimiter;
 import com.anafitlab.backend.common.security.CurrentUser;
 
 import jakarta.persistence.EntityManager;
@@ -31,23 +28,19 @@ public class AccountDeletionService {
 	private final AccountDeletionQueries queries;
 	private final CoachClientRepository links;
 	private final AccountEmails emails;
-	private final RateLimiter rateLimiter;
-	private final RateLimitProperties limits;
-	private final PasswordEncoder passwordEncoder;
+	private final PasswordCheck passwords;
 	private final ApplicationEventPublisher events;
 	private final EntityManager entityManager;
 
 	AccountDeletionService(CurrentUserAccounts accounts, AppUserRepository users, AccountDeletionQueries queries,
-			CoachClientRepository links, AccountEmails emails, RateLimiter rateLimiter, RateLimitProperties limits,
-			PasswordEncoder passwordEncoder, ApplicationEventPublisher events, EntityManager entityManager) {
+			CoachClientRepository links, AccountEmails emails, PasswordCheck passwords,
+			ApplicationEventPublisher events, EntityManager entityManager) {
 		this.accounts = accounts;
 		this.users = users;
 		this.queries = queries;
 		this.links = links;
 		this.emails = emails;
-		this.rateLimiter = rateLimiter;
-		this.limits = limits;
-		this.passwordEncoder = passwordEncoder;
+		this.passwords = passwords;
 		this.events = events;
 		this.entityManager = entityManager;
 	}
@@ -60,7 +53,7 @@ public class AccountDeletionService {
 		if (user.getRole() != Role.CLIENT) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DELETION_NOT_ALLOWED");
 		}
-		requirePassword(user, request.password());
+		passwords.require(user, request.password());
 		emails.sendAccountDeleted(user);
 		delete(user);
 	}
@@ -74,18 +67,9 @@ public class AccountDeletionService {
 		if (user.getRole() != Role.CLIENT) {
 			throw new ApiException(HttpStatus.CONFLICT, "ACCOUNT_DELETION_NOT_ALLOWED");
 		}
-		requirePassword(accounts.require(admin), request.password());
+		passwords.require(accounts.require(admin), request.password());
 		emails.sendAccountDeletedByAdmin(user);
 		delete(user);
-	}
-
-	/** Wrong passwords count towards the login limit. */
-	private void requirePassword(AppUser user, String password) {
-		rateLimiter.hit(AuthService.LOGIN_EMAIL_BUCKET, user.getEmail(), limits.loginEmail().limit());
-		if (!passwordEncoder.matches(password, user.getPasswordHash())) {
-			throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CURRENT_PASSWORD");
-		}
-		rateLimiter.refund(AuthService.LOGIN_EMAIL_BUCKET, user.getEmail());
 	}
 
 	/** The caller holds the lock on the user row. */

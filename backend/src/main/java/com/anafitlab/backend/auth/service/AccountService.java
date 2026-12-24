@@ -38,6 +38,7 @@ public class AccountService {
 	private final RateLimiter rateLimiter;
 	private final RateLimitProperties limits;
 	private final PasswordEncoder passwordEncoder;
+	private final PasswordCheck passwords;
 	private final RefreshTokenService refreshTokens;
 	private final SessionFactory sessions;
 	private final Clock clock;
@@ -46,8 +47,8 @@ public class AccountService {
 
 	AccountService(CurrentUserAccounts accounts, ActionTokenService actionTokens, AppUserRepository users,
 			AccountEmails emails, RateLimiter rateLimiter, RateLimitProperties limits,
-			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, SessionFactory sessions, Clock clock,
-			AuditLog audit, ConsentService consents) {
+			PasswordEncoder passwordEncoder, PasswordCheck passwords, RefreshTokenService refreshTokens,
+			SessionFactory sessions, Clock clock, AuditLog audit, ConsentService consents) {
 		this.accounts = accounts;
 		this.actionTokens = actionTokens;
 		this.users = users;
@@ -55,6 +56,7 @@ public class AccountService {
 		this.rateLimiter = rateLimiter;
 		this.limits = limits;
 		this.passwordEncoder = passwordEncoder;
+		this.passwords = passwords;
 		this.refreshTokens = refreshTokens;
 		this.sessions = sessions;
 		this.clock = clock;
@@ -179,11 +181,7 @@ public class AccountService {
 	@Transactional
 	public void changePassword(CurrentUser current, ChangePasswordRequest request) {
 		AppUser user = accounts.require(current);
-		rateLimiter.hit(AuthService.LOGIN_EMAIL_BUCKET, user.getEmail(), limits.loginEmail().limit());
-		if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
-			throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CURRENT_PASSWORD");
-		}
-		rateLimiter.refund(AuthService.LOGIN_EMAIL_BUCKET, user.getEmail());
+		passwords.require(user, request.currentPassword());
 		user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
 		users.saveAndFlush(user);
 		recordPasswordChange(user, "CHANGE");
