@@ -30,6 +30,7 @@ import com.anafitlab.backend.auth.entity.AppUser;
 import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.auth.service.AccountSuspended;
+import com.anafitlab.backend.auth.service.RefreshTokenService;
 import com.anafitlab.backend.client.entity.RelationshipStatus;
 import com.anafitlab.backend.support.AuditRows;
 import com.anafitlab.backend.support.IntegrationTestBase;
@@ -67,6 +68,9 @@ class AccountModerationTest extends IntegrationTestBase {
 
 	@Autowired
 	ApplicationEvents events;
+
+	@Autowired
+	RefreshTokenService refreshTokens;
 
 	private AppUser admin() {
 		return fixtures.user(Role.ADMIN, UserStatus.ACTIVE, "admin@x.test");
@@ -215,6 +219,23 @@ class AccountModerationTest extends IntegrationTestBase {
 				statusChange("ACTIVE")));
 	}
 
+	/** A login or refresh racing with the suspension can store its token after the suspension revoked them all. */
+	@Test
+	void reactivationRevivesNoOldSession() throws Exception {
+		AppUser admin = admin();
+		AppUser user = coach(UserStatus.ACTIVE);
+		Object before = body(login(EMAIL).andExpect(status().isOk())).get("refreshToken");
+		suspend(admin, user.getId()).andExpect(status().isOk());
+		String during = refreshTokens.startFamily(user).raw();
+
+		reactivate(admin, user.getId()).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
+
+		for (Object token : List.of(before, during)) {
+			anonymousPost("/api/v1/auth/refresh", Map.of("refreshToken", token)).andExpect(status().isUnauthorized())
+					.andExpect(jsonPath("$.code").value("INVALID_REFRESH_TOKEN"));
+		}
+	}
+
 	@Test
 	void reactivateUnverifiedBecomesPending() throws Exception {
 		AppUser admin = admin();
@@ -231,10 +252,12 @@ class AccountModerationTest extends IntegrationTestBase {
 	@Test
 	void reactivateAnActiveAccountChangesNothing() throws Exception {
 		AppUser user = coach(UserStatus.ACTIVE);
+		String session = refreshTokens.startFamily(user).raw();
 
 		reactivate(admin(), user.getId()).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
 
 		assertThat(audit.all()).isEmpty();
+		anonymousPost("/api/v1/auth/refresh", Map.of("refreshToken", session)).andExpect(status().isOk());
 	}
 
 	@Test

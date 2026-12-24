@@ -61,13 +61,18 @@ public class AccountModerationService {
 		return adminUsers.get(id);
 	}
 
-	/** Back to ACTIVE, or to PENDING if the email address was never confirmed. */
+	/**
+	 * Back to ACTIVE, or to PENDING if the email address was never confirmed. The user signs in again: a login or
+	 * refresh racing with the suspension may have stored a token after the suspension revoked them.
+	 */
 	@Transactional
 	public AdminUser reactivate(CurrentUser admin, UUID id) {
 		AppUser user = moderated(users.findForUpdateById(id).orElse(null));
 		if (user.getStatus() == UserStatus.SUSPENDED) {
 			changeStatus(admin, user,
 					user.getEmailVerifiedAt() != null ? UserStatus.ACTIVE : UserStatus.PENDING);
+			// Last: the bulk revoke clears the persistence context.
+			refreshTokens.revokeAllForUser(id);
 		}
 		return adminUsers.get(id);
 	}

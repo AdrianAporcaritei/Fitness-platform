@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -163,6 +165,20 @@ class MakeAdminScriptTest extends IntegrationTestBase {
 
 		assertStillACoach(coach);
 		assertThat(count("exercise", "owner_id = ?", coach)).isOne();
+	}
+
+	@ParameterizedTest
+	@EnumSource(value = UserStatus.class, names = "ACTIVE", mode = EnumSource.Mode.EXCLUDE)
+	void refusesACoachThatIsNotActive(UserStatus accountStatus) {
+		AppUser coach = coach();
+		jdbc.update("UPDATE app_user SET status = ? WHERE id = ?", accountStatus.name(), coach.getId());
+
+		assertRefused(EMAIL, "This account is " + accountStatus + ", only an ACTIVE coach can become the ADMIN");
+
+		assertThat(column(coach, "role")).isEqualTo("COACH");
+		assertThat(column(coach, "status")).isEqualTo(accountStatus.name());
+		assertThat(count("coach_profile", "user_id = ?", coach)).isOne();
+		assertThat(updates()).isEmpty();
 	}
 
 	@Test
