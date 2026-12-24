@@ -50,19 +50,21 @@ After the first release:
 1. Run a backup and look at the result: `docker compose --env-file .env --env-file version.env exec backup backup.sh`
 2. Sign up as a coach, verify the email, invite a test client, send a chat message, reset a password.
 3. Point an uptime monitor at `https://app.example.com/actuator/health`.
-4. Empty `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
-5. When the real coach has an account, turn off **Coach signup** in the admin area (Overview). `COACH_SIGNUP_ENABLED` in `.env` is only the starting value: once the switch has been used, the stored setting wins.
+4. Create the admin (section 5). If `ADMIN_EMAIL` and `ADMIN_PASSWORD` were set, empty both in `.env` now.
+5. When the real coach has an account, sign in as the admin (section 5) and turn off **Coach signup** in the admin area (Overview). `COACH_SIGNUP_ENABLED` in `.env` is only the starting value: once the switch has been used, the stored setting wins.
 
 ## 5. Create the admin (once)
 
 The admin area (`/admin`) is for one account that owns nothing: no clients, invitations or content. Do not use the coach account that invited the test client.
 
+Use one way, not both: either `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, which create a new account on the first start and need nothing below, or the script, which converts a coach account. For the script, leave both variables empty.
+
 1. After releasing a version with the admin area, sign up as a coach in the app and verify the email. Skip this if the account already exists. If coach signup is closed, set `COACH_SIGNUP_ENABLED=true` in `.env` and run `./up.sh` first.
-2. Take a backup, on the server: `docker compose --env-file .env --env-file version.env exec backup backup.sh`
+2. Take a backup, on the server: `docker compose --env-file .env --env-file version.env exec backup backup.sh`. Go on only if it ends with `Backup finished`; if it fails (for example because the bucket is not set up yet), fix that first.
 3. From your machine: `deploy/make-admin.sh deploy@SERVER owner@example.com`
 4. Sign in again. The password is unchanged.
 
-The script changes nothing and says why if the email has no account, the account is not a coach (or is already the admin), or it still has data.
+The script changes nothing and says why if the email has no account, the account is not a coach (or is already the admin), it is not active (email not verified, or suspended), or it still has data.
 
 ## 6. Operations (on the server, in `/opt/anafitlab`)
 
@@ -80,6 +82,8 @@ Shorthand: `alias dc='docker compose --env-file .env --env-file version.env'`
 | Remove old images | `docker image rm anafitlab-backend:<version> anafitlab-web:<version> anafitlab-backup:<version>` |
 
 **Roll back** only swaps the code, not the database. If the newer version added a migration, the older one may not work with it: take a backup before such a release, and restore it when rolling back.
+
+A version from before the admin area ignores the **Coach signup** switch and reads only `COACH_SIGNUP_ENABLED`. Before rolling back to one, set that line in `.env` to match the switch, or closed signup may open again.
 
 ## 7. Backups
 

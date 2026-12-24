@@ -5,16 +5,19 @@ DECLARE
     account_email text := lower(current_setting('anafitlab.admin_email'));
     uid uuid;
     account_role text;
+    account_status text;
     ref record;
     found_row boolean;
 BEGIN
-    SELECT id, role INTO uid, account_role FROM app_user WHERE email = account_email FOR UPDATE;
+    SELECT id, role, status INTO uid, account_role, account_status FROM app_user WHERE email = account_email FOR UPDATE;
     IF uid IS NULL THEN
         RAISE EXCEPTION 'No account has this email';
     ELSIF account_role = 'ADMIN' THEN
         RAISE EXCEPTION 'This account is already an ADMIN';
     ELSIF account_role <> 'COACH' THEN
         RAISE EXCEPTION 'This account is a %, only a COACH can become the ADMIN', account_role;
+    ELSIF account_status <> 'ACTIVE' THEN
+        RAISE EXCEPTION 'This account is %, only an ACTIVE coach can become the ADMIN', account_status;
     END IF;
 
     -- The account must own nothing. Following the foreign keys also covers tables added later.
