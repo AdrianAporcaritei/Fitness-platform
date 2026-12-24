@@ -3600,4 +3600,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get adminResent => 'Email trimis';
+
+  @override
+  String adminDeleteTitle(String name) {
+    return 'Ștergi contul $name?';
+  }
+
+  @override
+  String get adminDeleteBody =>
+      'Se șterg definitiv toate datele clientului: profilul și notele de sănătate, măsurătorile, antrenamentele, planurile alimentare, jurnalul și conversația. Este deconectat imediat și primește un email.';
+
+  @override
+  String get adminDeleted => 'Cont șters';
 }

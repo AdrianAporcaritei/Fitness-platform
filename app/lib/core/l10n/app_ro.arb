@@ -1188,5 +1188,8 @@
   "adminReactivateTitle": "Reactivezi contul {name}?",
   "adminReactivateBody": "Se va putea autentifica din nou.",
   "adminResend": "Retrimite emailul de confirmare",
-  "adminResent": "Email trimis"
+  "adminResent": "Email trimis",
+  "adminDeleteTitle": "Ștergi contul {name}?",
+  "adminDeleteBody": "Se șterg definitiv toate datele clientului: profilul și notele de sănătate, măsurătorile, antrenamentele, planurile alimentare, jurnalul și conversația. Este deconectat imediat și primește un email.",
+  "adminDeleted": "Cont șters"
 }

@@ -1555,6 +1555,15 @@ abstract class OpenapiClient {
     @Path('id') required String id,
   });
 
+  /// Permanently delete a client account. ADMIN only.
+  ///
+  /// Deletes the account and all its data exactly like DELETE /me (domain model §8.2), whatever the account's status. Confirmed with the ADMIN's own password. The client gets an email. Audited without naming the client.
+  @DELETE('/admin/users/{id}')
+  Future<void> deleteClientAccount({
+    @Path('id') required String id,
+    @Body() required DeleteAccountRequest body,
+  });
+
   /// Suspend a coach or client account. ADMIN only.
   ///
   /// Takes effect at once: every session is revoked, issued access tokens stop working and open chat sockets are closed. A coach's clients keep their relationships, plans, history and chat; the coach's invites answer 409 COACH_UNAVAILABLE meanwhile. No email is sent. Suspending a suspended account changes nothing; a real change is audited.

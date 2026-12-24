@@ -8,9 +8,11 @@ import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
 import '../../core/theme/text_styles.dart';
+import '../../core/theme/tokens.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/app_snack.dart';
 import '../../core/widgets/confirm_dialog.dart';
+import '../../core/widgets/password_confirm_dialog.dart';
 import 'admin_repository.dart';
 import 'admin_status_badge.dart';
 import 'admin_users_page.dart' show formatAdminDate;
@@ -62,6 +64,38 @@ class _AdminAccountPageState extends ConsumerState<AdminAccountPage> {
     await repository.resendVerification(user.id);
     return null;
   }, done: AppLocalizations.of(context).adminResent);
+
+  Future<void> _delete(AdminUser user) {
+    final l = AppLocalizations.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    return PasswordConfirmDialog(
+      title: l.adminDeleteTitle('${user.firstName} ${user.lastName}'),
+      body: [
+        Text(user.email),
+        const SizedBox(height: 12),
+        Text(l.adminDeleteBody),
+      ],
+      confirmLabel: l.deleteAccountConfirmButton,
+      onConfirm: (password) async {
+        try {
+          await container
+              .read(adminRepositoryProvider)
+              .deleteClient(user.id, password);
+        } on ApiError catch (e) {
+          // Already gone, for example when the answer to an earlier try was
+          // lost.
+          if (e.code != 'USER_NOT_FOUND') rethrow;
+        }
+      },
+      onDone: () {
+        container.invalidate(adminUsersProvider);
+        container.invalidate(adminOverviewProvider);
+        if (!mounted) return;
+        showAppSnack(context, l.adminDeleted, kind: SnackKind.success);
+        context.go(Routes.adminClients);
+      },
+    ).show(context);
+  }
 
   /// Runs [action] and shows the account it returns; loads it again when it
   /// returns none, or when it fails: a request that timed out may still have
@@ -181,6 +215,15 @@ class _AdminAccountPageState extends ConsumerState<AdminAccountPage> {
           FilledButton(
             onPressed: enabled ? () => _reactivate(user) : null,
             child: Text(l.adminReactivate),
+          ),
+        if (user.role == AdminUserRole.client)
+          OutlinedButton(
+            onPressed: enabled ? () => _delete(user) : null,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTokens.errorText,
+              side: const BorderSide(color: AppTokens.errorBorder),
+            ),
+            child: Text(l.deleteAccountTitle),
           ),
       ],
     );

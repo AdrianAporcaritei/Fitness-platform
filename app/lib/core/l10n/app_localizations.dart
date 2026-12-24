@@ -6329,6 +6329,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email sent'**
   String get adminResent;
+
+  /// No description provided for @adminDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the account of {name}?'**
+  String adminDeleteTitle(String name);
+
+  /// No description provided for @adminDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All of this client\'s data is permanently deleted: profile and health notes, measurements, workouts, meal plans, food diary and chat. They are signed out at once and get an email.'**
+  String get adminDeleteBody;
+
+  /// No description provided for @adminDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get adminDeleted;
 }
 
 class _AppLocalizationsDelegate

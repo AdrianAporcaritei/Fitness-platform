@@ -3551,4 +3551,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminResent => 'Email sent';
+
+  @override
+  String adminDeleteTitle(String name) {
+    return 'Delete the account of $name?';
+  }
+
+  @override
+  String get adminDeleteBody =>
+      'All of this client\'s data is permanently deleted: profile and health notes, measurements, workouts, meal plans, food diary and chat. They are signed out at once and get an email.';
+
+  @override
+  String get adminDeleted => 'Account deleted';
 }

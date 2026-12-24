@@ -42,6 +42,14 @@ class AdminRepository {
   Future<AdminUser> reactivate(String id) =>
       apiCall(() => _api.openapi.reactivateUser(id: id));
 
+  /// Permanent. [password] is the admin's own.
+  Future<void> deleteClient(String id, String password) => apiCall(
+    () => _api.openapi.deleteClientAccount(
+      id: id,
+      body: DeleteAccountRequest(password: password),
+    ),
+  );
+
   Future<void> resendVerification(String id) =>
       apiCall(() => _api.openapi.resendUserVerification(id: id));
 

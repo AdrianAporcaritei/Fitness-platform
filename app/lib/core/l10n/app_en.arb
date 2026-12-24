@@ -1310,5 +1310,9 @@
   "@adminReactivateTitle": {"placeholders": {"name": {"type": "String"}}},
   "adminReactivateBody": "They will be able to sign in again.",
   "adminResend": "Resend confirmation email",
-  "adminResent": "Email sent"
+  "adminResent": "Email sent",
+  "adminDeleteTitle": "Delete the account of {name}?",
+  "@adminDeleteTitle": {"placeholders": {"name": {"type": "String"}}},
+  "adminDeleteBody": "All of this client's data is permanently deleted: profile and health notes, measurements, workouts, meal plans, food diary and chat. They are signed out at once and get an email.",
+  "adminDeleted": "Account deleted"
 }
