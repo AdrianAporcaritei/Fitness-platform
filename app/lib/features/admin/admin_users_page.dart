@@ -136,7 +136,7 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
                 ),
               )
             else if (page != null)
-              // While reloading, the previous rows stay visible.
+              // While the same query reloads, its rows stay visible.
               _buildPage(context, page, narrow)
             else
               const _Spinner(),

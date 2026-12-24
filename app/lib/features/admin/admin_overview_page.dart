@@ -108,8 +108,8 @@ class _Counts extends StatelessWidget {
   }
 }
 
-/// Shows the server's value: it moves only once the server has confirmed a
-/// change.
+/// Shows the server's value: it moves once the server has confirmed a change,
+/// and follows every reload of the overview.
 class _SignupSwitch extends ConsumerStatefulWidget {
   const _SignupSwitch({required this.enabled});
 
@@ -133,6 +133,8 @@ class _SignupSwitchState extends ConsumerState<_SignupSwitch> {
       cancelLabel: l.cancel,
     );
     if (!confirmed || !mounted) return;
+    // Outlives this page: the admin may leave it and be back before the answer.
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() => _busy = true);
     try {
       final saved = await ref
@@ -148,6 +150,8 @@ class _SignupSwitchState extends ConsumerState<_SignupSwitch> {
         );
       }
     } finally {
+      // Also after a failure: a request that timed out may have been applied.
+      container.invalidate(adminOverviewProvider);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -155,6 +159,11 @@ class _SignupSwitchState extends ConsumerState<_SignupSwitch> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    ref.listen(adminOverviewProvider, (_, next) {
+      if (next case AsyncData(:final value, isLoading: false)) {
+        setState(() => _enabled = value.coachSignupEnabled);
+      }
+    });
     return AppCard(
       padding: EdgeInsets.zero,
       child: SwitchListTile(

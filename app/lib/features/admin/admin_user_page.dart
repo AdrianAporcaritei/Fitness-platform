@@ -64,7 +64,8 @@ class _AdminAccountPageState extends ConsumerState<AdminAccountPage> {
   }, done: AppLocalizations.of(context).adminResent);
 
   /// Runs [action] and shows the account it returns; loads it again when it
-  /// returns none, or when the account turns out to have changed or gone.
+  /// returns none, or when it fails: a request that timed out may still have
+  /// been applied.
   Future<void> _run(
     Future<AdminUser?> Function(AdminRepository repository) action, {
     String? done,
@@ -72,33 +73,31 @@ class _AdminAccountPageState extends ConsumerState<AdminAccountPage> {
     if (_busy) return;
     setState(() => _busy = true);
     final l = AppLocalizations.of(context);
-    // Outlives this page, so the lists are refreshed even if it is left.
+    // Outlives this page, so everything is refreshed even if it is left: the
+    // admin may already be back on this account or a list.
     final container = ProviderScope.containerOf(context, listen: false);
+    final account = adminUserProvider(widget.id);
     void refreshLists() {
       container.invalidate(adminUsersProvider);
       container.invalidate(adminOverviewProvider);
     }
 
-    final account = adminUserProvider(widget.id);
     try {
       final user = await action(container.read(adminRepositoryProvider));
       refreshLists();
-      if (!mounted) return;
-      if (user == null) {
-        ref.invalidate(account);
+      if (user == null || !mounted) {
+        container.invalidate(account);
       } else {
         ref.read(account.notifier).replace(user);
       }
+      if (!mounted) return;
       if (done != null) showAppSnack(context, done, kind: SnackKind.success);
     } catch (e) {
-      final code = e is ApiError ? e.code : null;
-      final gone = code == 'USER_NOT_FOUND';
-      final changed = gone || code == 'USER_NOT_PENDING';
-      if (changed) refreshLists();
+      refreshLists();
+      container.invalidate(account);
       if (!mounted) return;
-      if (changed) ref.invalidate(account);
       // A missing account is explained by the page itself.
-      if (!gone) {
+      if (e is! ApiError || e.code != 'USER_NOT_FOUND') {
         showAppSnack(
           context,
           detailedErrorMessage(l, e),

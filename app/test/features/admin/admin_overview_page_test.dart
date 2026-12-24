@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:ana_fit_lab/core/routing/router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
+import '../../support/test_app.dart';
 import 'admin_test_support.dart';
 
 const _switchPath = '/admin/settings/coach-signup';
@@ -23,6 +25,24 @@ Object? _sent(FakeApi api) =>
 
 void _answerSwitch(FakeApi api, FakeHandler handler) =>
     api.on('PUT', _switchPath, handler);
+
+/// A server that keeps the coach signup setting, starting at [enabled].
+/// [answer] gives the reply to a change, after it was applied.
+Future<FakeApi> _pumpWithSetting(
+  WidgetTester t, {
+  required bool enabled,
+  FakeHandler? answer,
+}) => pumpAdmin(
+  t,
+  overview: (_) =>
+      FakeResponse.json(200, adminOverviewJson(coachSignupEnabled: enabled)),
+  setup: (api) => _answerSwitch(api, (r) async {
+    final reply =
+        await answer?.call(r) ?? FakeResponse.json(200, {'enabled': !enabled});
+    enabled = !enabled;
+    return reply;
+  }),
+);
 
 Future<void> _tapSwitch(WidgetTester t) async {
   await t.tap(find.byType(Switch));
@@ -88,27 +108,19 @@ void main() {
   testWidgets('confirming sends enabled:false and shows the new position', (
     t,
   ) async {
-    final api = await pumpAdmin(
-      t,
-      setup: (api) =>
-          _answerSwitch(api, (_) => FakeResponse.json(200, {'enabled': false})),
-    );
+    final api = await _pumpWithSetting(t, enabled: true);
+    final loads = api.count('GET', '/admin/overview');
     await _tapSwitch(t);
     await t.tap(find.widgetWithText(FilledButton, 'Close signup'));
     await t.pumpAndSettle();
     expect(_sent(api), {'enabled': false});
     expect(_switch(t).value, isFalse);
+    expect(api.count('GET', '/admin/overview'), loads + 1);
     expect(_switch(t).onChanged, isNotNull);
   });
 
   testWidgets('switching on asks first and sends enabled:true', (t) async {
-    final api = await pumpAdmin(
-      t,
-      overview: (_) =>
-          FakeResponse.json(200, adminOverviewJson(coachSignupEnabled: false)),
-      setup: (api) =>
-          _answerSwitch(api, (_) => FakeResponse.json(200, {'enabled': true})),
-    );
+    final api = await _pumpWithSetting(t, enabled: false);
     await _tapSwitch(t);
     expect(
       find.text(
@@ -143,11 +155,49 @@ void main() {
     );
   });
 
+  testWidgets('a failed save that was applied shows the new position, with the '
+      'error', (t) async {
+    await _pumpWithSetting(
+      t,
+      enabled: true,
+      answer: (_) => FakeResponse.networkError(),
+    );
+    await _tapSwitch(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Close signup'));
+    await t.pumpAndSettle();
+    expect(_switch(t).value, isFalse);
+    expect(_switch(t).onChanged, isNotNull);
+    expect(
+      find.text("Can't reach the server. Check your connection."),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a save answered after leaving and returning shows the new '
+      'position', (t) async {
+    final gate = Completer<FakeResponse>();
+    await _pumpWithSetting(t, enabled: true, answer: (_) => gate.future);
+    await _tapSwitch(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Close signup'));
+    await t.pumpAndSettle();
+    final router = appContainer(t).read(routerProvider);
+    router.go('/admin/coaches');
+    await t.pumpAndSettle();
+    router.go('/admin');
+    await t.pumpAndSettle();
+    expect(_switch(t).value, isTrue);
+
+    gate.complete(FakeResponse.json(200, {'enabled': false}));
+    await t.pumpAndSettle();
+    expect(_switch(t).value, isFalse);
+  });
+
   testWidgets('the switch is disabled while the request runs', (t) async {
     final gate = Completer<FakeResponse>();
-    final api = await pumpAdmin(
+    final api = await _pumpWithSetting(
       t,
-      setup: (api) => _answerSwitch(api, (_) => gate.future),
+      enabled: true,
+      answer: (_) => gate.future,
     );
     await _tapSwitch(t);
     await t.tap(find.widgetWithText(FilledButton, 'Close signup'));

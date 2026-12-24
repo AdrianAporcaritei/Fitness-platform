@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ana_fit_lab/core/routing/router.dart';
+import 'package:ana_fit_lab/features/admin/admin_status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,6 +36,12 @@ Future<FakeApi> _open(
 Finder _button(String label) => find.ancestor(
   of: find.text(label),
   matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+);
+
+/// The status badge, as opposed to the same word in the status filter.
+Finder _badge(String label) => find.descendant(
+  of: find.byType(AdminStatusBadge),
+  matching: find.text(label),
 );
 
 bool _enabled(WidgetTester t, String label) =>
@@ -156,7 +163,11 @@ void main() {
     expect(api.count('GET', '/admin/users/u1'), gets);
   });
 
-  testWidgets('going back after an action shows fresh data', (t) async {
+  testWidgets('an action answered after going back shows fresh data', (
+    t,
+  ) async {
+    final gate = Completer<FakeResponse>();
+    var status = 'ACTIVE';
     final api = await pumpAdmin(
       t,
       at: '/admin/coaches',
@@ -166,7 +177,7 @@ void main() {
           '/admin/users',
           (_) => FakeResponse.json(
             200,
-            adminUserPageJson(items: [adminUserJson()]),
+            adminUserPageJson(items: [adminUserJson(status: status)]),
           ),
         );
         api.on(
@@ -174,11 +185,7 @@ void main() {
           '/admin/users/u1',
           (_) => FakeResponse.json(200, adminUserJson()),
         );
-        api.on(
-          'PUT',
-          '/admin/users/u1/suspension',
-          (_) => FakeResponse.json(200, adminUserJson(status: 'SUSPENDED')),
-        );
+        api.on('PUT', '/admin/users/u1/suspension', (_) => gate.future);
       },
     );
     await t.tap(find.text('Maria Pavel'));
@@ -186,13 +193,74 @@ void main() {
     await t.tap(find.text('Suspend'));
     await t.pumpAndSettle();
     await _confirm(t, 'Suspend');
-    final before = api.count('GET', '/admin/users');
 
+    // The list opens, and loads the old status, while the action still runs.
     await t.tap(find.widgetWithText(TextButton, 'Coaches'));
     await t.pumpAndSettle();
     expect(currentLocation(t), '/admin/coaches');
+    expect(_badge('Active'), findsOneWidget);
+    final before = api.count('GET', '/admin/users');
+
+    status = 'SUSPENDED';
+    gate.complete(FakeResponse.json(200, adminUserJson(status: status)));
+    await t.pumpAndSettle();
     expect(api.count('GET', '/admin/users'), before + 1);
+    expect(_badge('Suspended'), findsOneWidget);
   });
+
+  testWidgets('a failed action that was applied shows the new status, with '
+      'the error', (t) async {
+    var status = 'ACTIVE';
+    await _open(
+      t,
+      () => _coach(status: status),
+      setup: (api) => api.on('PUT', '/admin/users/u1/suspension', (_) {
+        status = 'SUSPENDED';
+        return FakeResponse.networkError();
+      }),
+    );
+    await t.tap(find.text('Suspend'));
+    await t.pumpAndSettle();
+    await _confirm(t, 'Suspend');
+    expect(find.text('Suspended'), findsOneWidget);
+    expect(find.text('Reactivate'), findsOneWidget);
+    expect(
+      find.text("Can't reach the server. Check your connection."),
+      findsOneWidget,
+    );
+  });
+
+  for (final (outcome, reply) in [
+    ('succeeds', FakeResponse.json(200, _coach(status: 'SUSPENDED'))),
+    ('fails', FakeResponse.networkError()),
+  ]) {
+    testWidgets('leaving and returning while an action runs shows the real '
+        'status once it $outcome', (t) async {
+      final gate = Completer<FakeResponse>();
+      var status = 'ACTIVE';
+      await _open(
+        t,
+        () => _coach(status: status),
+        setup: (api) =>
+            api.on('PUT', '/admin/users/u1/suspension', (_) => gate.future),
+      );
+      await t.tap(find.text('Suspend'));
+      await t.pumpAndSettle();
+      await _confirm(t, 'Suspend');
+      final router = appContainer(t).read(routerProvider);
+      router.go('/admin');
+      await t.pumpAndSettle();
+      router.go('/admin/users/u1');
+      await t.pumpAndSettle();
+      expect(find.text('Active'), findsOneWidget);
+
+      status = 'SUSPENDED';
+      gate.complete(reply);
+      await t.pumpAndSettle();
+      expect(find.text('Suspended'), findsOneWidget);
+      expect(find.text('Reactivate'), findsOneWidget);
+    });
+  }
 
   testWidgets('the suspend text for a coach says clients keep their plans', (
     t,
@@ -259,7 +327,7 @@ void main() {
     await t.tap(find.text('Resend confirmation email'));
     await t.pumpAndSettle();
     expect(find.text('Too many attempts. Try again in 2 min.'), findsOneWidget);
-    expect(api.count('GET', '/admin/users/u1'), gets + 1);
+    expect(api.count('GET', '/admin/users/u1'), gets + 2);
   });
 
   testWidgets('409 USER_NOT_PENDING shows the error and reloads to ACTIVE', (
