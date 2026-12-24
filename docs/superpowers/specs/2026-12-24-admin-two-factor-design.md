@@ -73,3 +73,18 @@ The admin endpoints answer 401 without a token, 403 for other roles, 400 `INVALI
 ## Release
 
 `TWO_FACTOR_KEY` must be in the server's `.env` before the release; the stack refuses to start without it. It must be kept with the other secrets: restoring a backup without it makes the stored keys unreadable, and `reset-two-factor.sh` is then needed.
+
+## Verification notes (2026-12-24)
+
+Checked on production images in a separate local stack, version d45d9a8, upgraded from the live version 5ede326:
+
+- **Upgrade:** without `TWO_FACTOR_KEY` compose refused to start and named the missing variable, while the old version kept running. With the key, V30 was applied and the backend was healthy.
+- **Independent tools:** the QR code was read from screenshots at 1280 and 360 px with jsQR, and every code came from otplib, so our own code was not checking itself.
+- **Turning on:** wrong code refused; ten backup codes shown; four browser Backs and Escape did not close them; the other signed-in browser was signed out, this one stayed.
+- **Sign-in:** code step after the password; a used code refused; a code with a space and a backup code typed in lower case without the dash accepted. Coach and client sign-in unchanged.
+- **Password reset:** without a code nothing changed and the same link then worked with a code; earlier sessions were signed out.
+- **Turning off** in the app, and `reset-two-factor.sh` through the real `psql`: only that account's key, codes and sessions were removed, with one audit row without an actor. An unknown email and an account with it off were refused with exit code 3.
+- **Secrets:** none of the 22 keys and backup codes used appeared in the logs; no errors were logged. The on and off emails arrived.
+- **Rollback:** the 5ede326 backend started on the V30 database (done during the fix wave, in throwaway containers).
+
+Not checked: a real phone's camera, iOS Safari, password managers, a real screen reader, the browser's own warning when the tab is closed, and restoring a backup.
