@@ -144,6 +144,20 @@ class AuthController extends Notifier<AuthState> {
     return _refresh(current);
   }
 
+  /// The refresh token of this session, for a request that closes every other
+  /// one. An access token about to expire is renewed first, so that the
+  /// request itself does not replace the token it carries. Even if one is
+  /// replaced meanwhile, the server still knows it as part of this session.
+  Future<String> currentRefreshToken() async {
+    await validAccessToken();
+    final current = _session;
+    // Signed out meanwhile: the router is already leaving for sign-in.
+    if (current == null) {
+      throw const ApiError(status: 401, code: 'UNAUTHORIZED');
+    }
+    return current.refreshToken;
+  }
+
   /// After a 401 for [rejectedAccessToken]: the current token if another
   /// call already replaced it, else a refreshed one. `null` → signed out.
   Future<String?> refreshAfterUnauthorized(String rejectedAccessToken) async {

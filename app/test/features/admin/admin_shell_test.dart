@@ -11,24 +11,27 @@ FontWeight? _weight(WidgetTester t, String label) =>
     t.widget<Text>(find.text(label).first).style?.fontWeight;
 
 void main() {
-  testWidgets('shows Overview, Coaches, Clients, language and sign out; '
-      'no bell and no messages', (t) async {
-    final api = await pumpAdmin(t);
-    for (final label in ['Overview', 'Coaches', 'Clients']) {
-      expect(find.text(label), findsWidgets, reason: label);
-    }
-    expect(find.text('RO'), findsOneWidget);
-    expect(find.byTooltip('Sign out'), findsOneWidget);
-    expect(find.byType(NotificationBell), findsNothing);
-    expect(find.text('Messages'), findsNothing);
-    expect(find.byType(Drawer), findsNothing);
+  testWidgets(
+    'shows Overview, Coaches, Clients, Security, language and sign out; '
+    'no bell and no messages',
+    (t) async {
+      final api = await pumpAdmin(t);
+      for (final label in ['Overview', 'Coaches', 'Clients', 'Security']) {
+        expect(find.text(label), findsWidgets, reason: label);
+      }
+      expect(find.text('RO'), findsOneWidget);
+      expect(find.byTooltip('Sign out'), findsOneWidget);
+      expect(find.byType(NotificationBell), findsNothing);
+      expect(find.text('Messages'), findsNothing);
+      expect(find.byType(Drawer), findsNothing);
 
-    api.on('POST', '/auth/logout', (_) => FakeResponse.empty(204));
-    await t.tap(find.byTooltip('Sign out'));
-    await t.pumpAndSettle();
-    expect(currentLocation(t), startsWith('/login'));
-    expect(api.count('POST', '/auth/logout'), 1);
-  });
+      api.on('POST', '/auth/logout', (_) => FakeResponse.empty(204));
+      await t.tap(find.byTooltip('Sign out'));
+      await t.pumpAndSettle();
+      expect(currentLocation(t), startsWith('/login'));
+      expect(api.count('POST', '/auth/logout'), 1);
+    },
+  );
 
   testWidgets('opens no chat socket and requests neither notifications nor '
       'conversations', (t) async {
@@ -58,6 +61,12 @@ void main() {
     await t.pumpAndSettle();
     expect(currentLocation(t), '/admin/clients');
     expect(_weight(t, 'Clients'), FontWeight.w600);
+
+    await t.tap(find.text('Security'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/admin/security');
+    expect(_weight(t, 'Security'), FontWeight.w600);
+    expect(_weight(t, 'Clients'), FontWeight.w400);
 
     await t.tap(find.text('Overview'));
     await t.pumpAndSettle();

@@ -62,6 +62,54 @@ class AdminRepository {
     );
     return setting.enabled;
   }
+
+  /// The admin's own two-factor login.
+  Future<TwoFactorStatus> twoFactor() =>
+      apiCall(() => _api.openapi.getTwoFactor());
+
+  /// Creates a key, which applies only after [confirmTwoFactor]. The answer
+  /// holds the key: never log it.
+  Future<TwoFactorSetup> setUpTwoFactor(String password) => apiCall(
+    () => _api.openapi.setUpTwoFactor(
+      body: TwoFactorSetupRequest(password: password),
+    ),
+  );
+
+  /// Turns it on with the first code and signs out every session but the one
+  /// of [refreshToken]. Returns the backup codes, shown only this once.
+  Future<List<String>> confirmTwoFactor({
+    required String code,
+    required String refreshToken,
+  }) async {
+    final list = await apiCall(
+      () => _api.openapi.confirmTwoFactor(
+        body: TwoFactorConfirmRequest(code: code, refreshToken: refreshToken),
+      ),
+    );
+    return list.backupCodes;
+  }
+
+  /// Replaces every backup code; the new ones are shown only this once.
+  Future<List<String>> replaceBackupCodes({
+    required String password,
+    required String code,
+  }) async {
+    final list = await apiCall(
+      () => _api.openapi.replaceBackupCodes(
+        body: TwoFactorActionRequest(password: password, code: code),
+      ),
+    );
+    return list.backupCodes;
+  }
+
+  Future<void> disableTwoFactor({
+    required String password,
+    required String code,
+  }) => apiCall(
+    () => _api.openapi.disableTwoFactor(
+      body: TwoFactorActionRequest(password: password, code: code),
+    ),
+  );
 }
 
 final adminRepositoryProvider = Provider<AdminRepository>(
@@ -72,6 +120,13 @@ final adminRepositoryProvider = Provider<AdminRepository>(
 /// the error and a Retry button instead.
 final adminOverviewProvider = FutureProvider.autoDispose<AdminOverview>(
   (ref) => ref.watch(adminRepositoryProvider).overview(),
+  retry: (_, _) => null,
+);
+
+/// Whether the admin's two-factor login is on. No automatic retry: the
+/// Security page shows a Retry button and the overview does without it.
+final adminTwoFactorProvider = FutureProvider.autoDispose<TwoFactorStatus>(
+  (ref) => ref.watch(adminRepositoryProvider).twoFactor(),
   retry: (_, _) => null,
 );
 

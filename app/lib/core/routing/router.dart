@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/admin/admin_overview_page.dart';
+import '../../features/admin/admin_security_page.dart';
 import '../../features/admin/admin_shell.dart';
 import '../../features/admin/admin_user_page.dart';
 import '../../features/admin/admin_user_query.dart';
@@ -97,6 +98,7 @@ abstract final class Routes {
   static const admin = '/admin';
   static const adminCoaches = '/admin/coaches';
   static const adminClients = '/admin/clients';
+  static const adminSecurity = '/admin/security';
   static String adminUser(String id) => '/admin/users/$id';
   static const coachDashboard = '/coach/dashboard';
   static const coachClients = '/coach/clients';
@@ -233,7 +235,12 @@ const _known = {
 };
 
 /// The admin area: signed-in ADMINs only.
-const _adminPages = {Routes.admin, Routes.adminCoaches, Routes.adminClients};
+const _adminPages = {
+  Routes.admin,
+  Routes.adminCoaches,
+  Routes.adminClients,
+  Routes.adminSecurity,
+};
 final _adminUserPath = RegExp(r'^/admin/users/[^/]+$');
 
 /// Open to a signed-in user who still has to accept the legal texts.
@@ -559,6 +566,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               role: AdminUserRole.client,
               query: AdminUserQuery.fromUri(s.uri),
             ),
+          ),
+          GoRoute(
+            path: Routes.adminSecurity,
+            builder: (_, _) => const AdminSecurityPage(),
           ),
           GoRoute(
             path: '/admin/users/:id',

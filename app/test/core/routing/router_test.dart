@@ -11,6 +11,7 @@ import 'package:ana_fit_lab/features/coach/workouts/library/workout_editor_page.
 import 'package:ana_fit_lab/features/auth/login/login_page.dart';
 import 'package:ana_fit_lab/features/client/client_shell.dart';
 import 'package:ana_fit_lab/features/client/home/client_home_page.dart';
+import 'package:ana_fit_lab/features/admin/admin_security_page.dart';
 import 'package:ana_fit_lab/features/admin/admin_shell.dart';
 import 'package:ana_fit_lab/features/nutrition/coach/coach_client_meals_page.dart';
 import 'package:ana_fit_lab/features/tasks/tasks_page.dart';
@@ -277,6 +278,7 @@ void main() {
       '/admin',
       '/admin/coaches',
       '/admin/clients',
+      '/admin/security',
       '/admin/users/u1',
     ];
 
@@ -353,6 +355,13 @@ void main() {
     testWidgets('/admin/unknown -> /admin for an admin', (t) async {
       await _pumpSignedIn(t, '/admin/unknown', role: 'ADMIN');
       expect(currentLocation(t), '/admin');
+    });
+
+    testWidgets('/admin/security is inside the admin shell', (t) async {
+      await _pumpSignedIn(t, '/admin/security', role: 'ADMIN');
+      expect(currentLocation(t), '/admin/security');
+      expect(find.byType(AdminShell), findsOneWidget);
+      expect(find.byType(AdminSecurityPage), findsOneWidget);
     });
 
     testWidgets('signed out at /admin/users/u1 -> login, and back there '

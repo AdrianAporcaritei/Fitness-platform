@@ -13,7 +13,7 @@ Web first (Flutter web), then iOS and Android from the same Flutter codebase.
 - Tests: JUnit 5 + Testcontainers (backend), flutter_test (frontend)
 - Local infra: `docker-compose.yml` (PostgreSQL, Mailpit; MinIO for progress photos is added from slice 2)
 - Dependencies beyond the Initializr set: `spring-boot-starter-validation` (DTO validation), `spring-boot-starter-mail` (verification/reset emails), springdoc-openapi 3.x (Swagger UI for the hand-written contract)
-- Frontend dependencies beyond the stack: `dio` (HTTP client, interceptors for auth/refresh), `retrofit` + `freezed` + `json_serializable` (generated API client and models), `swagger_parser` (generates the client from `openapi.yaml`), `build_runner` + `retrofit_generator` (run the code generators), `flutter_secure_storage` (refresh token persistence), `shared_preferences` (language choice), `flutter_web_plugins` (Flutter SDK, path URLs without `#/`)
+- Frontend dependencies beyond the stack: `dio` (HTTP client, interceptors for auth/refresh), `retrofit` + `freezed` + `json_serializable` (generated API client and models), `swagger_parser` (generates the client from `openapi.yaml`), `build_runner` + `retrofit_generator` (run the code generators), `flutter_secure_storage` (refresh token persistence), `shared_preferences` (language choice), `flutter_web_plugins` (Flutter SDK, path URLs without `#/`), `qr` (computes the QR code of the two-factor key on the device, so the key never goes to another service)
 
 ## Repo layout
 ```

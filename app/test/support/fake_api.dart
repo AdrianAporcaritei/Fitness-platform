@@ -125,6 +125,10 @@ class FakeApi implements HttpClientAdapter {
         FakeResponse.json(200, notificationPageJson([]));
     _handlers['GET /notifications/unread-count'] = (_) =>
         FakeResponse.json(200, {'count': 0});
+    // An admin's overview asks whether two-factor login is on (it is, so no
+    // reminder); tests that care register their own handler.
+    _handlers['GET /admin/two-factor'] = (_) =>
+        FakeResponse.json(200, twoFactorJson());
   }
 
   /// Every request that had no handler, e.g. `GET /me`.

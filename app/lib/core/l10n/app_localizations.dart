@@ -6431,6 +6431,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get twoFactorBack;
+
+  /// No description provided for @adminSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get adminSecurity;
+
+  /// No description provided for @adminTwoFactorReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor login is off. Turn it on, so that your password alone is not enough to sign in.'**
+  String get adminTwoFactorReminder;
+
+  /// No description provided for @adminTwoFactorReminderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Security'**
+  String get adminTwoFactorReminderAction;
+
+  /// No description provided for @adminTwoFactorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'At sign-in you enter, besides your password, a code from an authenticator app on your phone.'**
+  String get adminTwoFactorBody;
+
+  /// No description provided for @adminTwoFactorOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get adminTwoFactorOn;
+
+  /// No description provided for @adminTwoFactorOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get adminTwoFactorOff;
+
+  /// No description provided for @adminTwoFactorCodesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No backup codes left} =1{1 backup code left} other{{count} backup codes left}}'**
+  String adminTwoFactorCodesLeft(int count);
+
+  /// No description provided for @adminTwoFactorFewCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new backup codes: without your phone, they are the only way to sign in.'**
+  String get adminTwoFactorFewCodes;
+
+  /// No description provided for @adminTwoFactorTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get adminTwoFactorTurnOn;
+
+  /// No description provided for @adminTwoFactorTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get adminTwoFactorTurnOff;
+
+  /// No description provided for @adminTwoFactorNewCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'New backup codes'**
+  String get adminTwoFactorNewCodes;
+
+  /// No description provided for @adminTwoFactorSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on two-factor login'**
+  String get adminTwoFactorSetupTitle;
+
+  /// No description provided for @adminTwoFactorSetupText.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. Enter your password to start.'**
+  String get adminTwoFactorSetupText;
+
+  /// No description provided for @adminTwoFactorScanText.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this QR code with your authenticator app.'**
+  String get adminTwoFactorScanText;
+
+  /// No description provided for @adminTwoFactorKeyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t scan it? Type this key into the app instead.'**
+  String get adminTwoFactorKeyText;
+
+  /// No description provided for @adminTwoFactorCopyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy key'**
+  String get adminTwoFactorCopyKey;
+
+  /// No description provided for @adminTwoFactorSessionsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Once it is on, your other devices are signed out.'**
+  String get adminTwoFactorSessionsText;
+
+  /// No description provided for @adminTwoFactorCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each code works only once. If you have just used one, wait for a new code.'**
+  String get adminTwoFactorCodeHint;
+
+  /// No description provided for @adminTwoFactorCodesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your backup codes'**
+  String get adminTwoFactorCodesTitle;
+
+  /// No description provided for @adminTwoFactorCodesText.
+  ///
+  /// In en, this message translates to:
+  /// **'If you lose your phone, you can sign in with one of these codes. Each works only once. They won\'t be shown again.'**
+  String get adminTwoFactorCodesText;
+
+  /// No description provided for @adminTwoFactorCopyCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy codes'**
+  String get adminTwoFactorCopyCodes;
+
+  /// No description provided for @adminTwoFactorSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved these codes'**
+  String get adminTwoFactorSaved;
+
+  /// No description provided for @adminTwoFactorClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get adminTwoFactorClose;
+
+  /// No description provided for @adminTwoFactorCodesNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor login is on, but this window did not get your backup codes. Close it and choose “New backup codes”.'**
+  String get adminTwoFactorCodesNotShown;
+
+  /// No description provided for @adminTwoFactorNewCodesText.
+  ///
+  /// In en, this message translates to:
+  /// **'The current backup codes stop working when you create new ones.'**
+  String get adminTwoFactorNewCodesText;
+
+  /// No description provided for @adminTwoFactorNewCodesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create codes'**
+  String get adminTwoFactorNewCodesAction;
+
+  /// No description provided for @adminTwoFactorNewCodesUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'The new codes may have been created without reaching you, so the old ones may no longer work. Create them again.'**
+  String get adminTwoFactorNewCodesUnsure;
+
+  /// No description provided for @adminTwoFactorOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off two-factor login?'**
+  String get adminTwoFactorOffTitle;
+
+  /// No description provided for @adminTwoFactorOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'You will sign in with your password only. Your backup codes stop working.'**
+  String get adminTwoFactorOffText;
+
+  /// No description provided for @qrCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get qrCodeLabel;
 }
 
 class _AppLocalizationsDelegate

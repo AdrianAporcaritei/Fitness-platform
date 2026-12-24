@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/routing/router.dart';
 import '../../core/theme/text_styles.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/app_snack.dart';
 import '../../core/widgets/confirm_dialog.dart';
+import '../../core/widgets/notice_banner.dart';
 import 'admin_repository.dart';
 
-/// The admin's start page: account counts and the coach signup switch.
+/// The admin's start page: account counts, the coach signup switch
+/// and a reminder to turn two-factor login on.
 class AdminOverviewPage extends ConsumerWidget {
   const AdminOverviewPage({super.key});
 
@@ -30,6 +34,7 @@ class AdminOverviewPage extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 20),
+            const _TwoFactorReminder(),
             if (result.hasError && !result.isLoading) ...[
               Text(
                 detailedErrorMessage(l, result.error!),
@@ -55,6 +60,32 @@ class AdminOverviewPage extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Links to the Security page while two-factor login is off. Loads on its own:
+/// the overview neither waits for it nor shows its errors.
+class _TwoFactorReminder extends ConsumerWidget {
+  const _TwoFactorReminder();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final off = switch (ref.watch(adminTwoFactorProvider)) {
+      AsyncData(:final value) => !value.enabled,
+      _ => false,
+    };
+    if (!off) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: NoticeBanner(
+        l.adminTwoFactorReminder,
+        action: TextButton(
+          onPressed: () => context.go(Routes.adminSecurity),
+          child: Text(l.adminTwoFactorReminderAction),
+        ),
+      ),
     );
   }
 }

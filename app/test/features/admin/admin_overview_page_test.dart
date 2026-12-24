@@ -212,6 +212,55 @@ void main() {
     expect(api.count('PUT', _switchPath), 1);
   });
 
+  group('two-factor reminder', () {
+    final reminder = find.textContaining('Two-factor login is off.');
+    void Function(FakeApi) state(FakeHandler handler) =>
+        (api) => api.on('GET', '/admin/two-factor', handler);
+
+    testWidgets('while it is off, links to the Security page', (t) async {
+      await pumpAdmin(
+        t,
+        setup: state(
+          (_) => FakeResponse.json(200, twoFactorJson(enabled: false)),
+        ),
+      );
+      expect(reminder, findsOneWidget);
+      await t.tap(find.text('Go to Security'));
+      await t.pumpAndSettle();
+      expect(currentLocation(t), '/admin/security');
+    });
+
+    testWidgets('not while it is on', (t) async {
+      final api = await pumpAdmin(t);
+      expect(api.count('GET', '/admin/two-factor'), 1);
+      expect(reminder, findsNothing);
+    });
+
+    testWidgets('an error loading the state leaves the overview as it is', (
+      t,
+    ) async {
+      await pumpAdmin(
+        t,
+        setup: state((_) => FakeResponse.problem(500, 'INTERNAL_ERROR')),
+      );
+      expect(reminder, findsNothing);
+      expect(find.text('Retry'), findsNothing);
+      expect(_count('Clients', 12), findsOneWidget);
+    });
+
+    testWidgets('the overview does not wait for the state', (t) async {
+      final gate = Completer<FakeResponse>();
+      await pumpAdmin(t, setup: state((_) => gate.future));
+      expect(_count('Clients', 12), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(reminder, findsNothing);
+
+      gate.complete(FakeResponse.json(200, twoFactorJson(enabled: false)));
+      await t.pumpAndSettle();
+      expect(reminder, findsOneWidget);
+    });
+  });
+
   testWidgets('Romanian', (t) async {
     await pumpAdmin(t, locale: 'ro');
     for (final text in [

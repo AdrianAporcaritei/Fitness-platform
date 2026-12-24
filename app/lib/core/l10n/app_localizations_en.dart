@@ -3610,4 +3610,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get twoFactorBack => 'Back';
+
+  @override
+  String get adminSecurity => 'Security';
+
+  @override
+  String get adminTwoFactorReminder =>
+      'Two-factor login is off. Turn it on, so that your password alone is not enough to sign in.';
+
+  @override
+  String get adminTwoFactorReminderAction => 'Go to Security';
+
+  @override
+  String get adminTwoFactorBody =>
+      'At sign-in you enter, besides your password, a code from an authenticator app on your phone.';
+
+  @override
+  String get adminTwoFactorOn => 'On';
+
+  @override
+  String get adminTwoFactorOff => 'Off';
+
+  @override
+  String adminTwoFactorCodesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backup codes left',
+      one: '1 backup code left',
+      zero: 'No backup codes left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminTwoFactorFewCodes =>
+      'Create new backup codes: without your phone, they are the only way to sign in.';
+
+  @override
+  String get adminTwoFactorTurnOn => 'Turn on';
+
+  @override
+  String get adminTwoFactorTurnOff => 'Turn off';
+
+  @override
+  String get adminTwoFactorNewCodes => 'New backup codes';
+
+  @override
+  String get adminTwoFactorSetupTitle => 'Turn on two-factor login';
+
+  @override
+  String get adminTwoFactorSetupText =>
+      'You need an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. Enter your password to start.';
+
+  @override
+  String get adminTwoFactorScanText =>
+      'Scan this QR code with your authenticator app.';
+
+  @override
+  String get adminTwoFactorKeyText =>
+      'Can\'t scan it? Type this key into the app instead.';
+
+  @override
+  String get adminTwoFactorCopyKey => 'Copy key';
+
+  @override
+  String get adminTwoFactorSessionsText =>
+      'Once it is on, your other devices are signed out.';
+
+  @override
+  String get adminTwoFactorCodeHint =>
+      'Each code works only once. If you have just used one, wait for a new code.';
+
+  @override
+  String get adminTwoFactorCodesTitle => 'Save your backup codes';
+
+  @override
+  String get adminTwoFactorCodesText =>
+      'If you lose your phone, you can sign in with one of these codes. Each works only once. They won\'t be shown again.';
+
+  @override
+  String get adminTwoFactorCopyCodes => 'Copy codes';
+
+  @override
+  String get adminTwoFactorSaved => 'I saved these codes';
+
+  @override
+  String get adminTwoFactorClose => 'Close';
+
+  @override
+  String get adminTwoFactorCodesNotShown =>
+      'Two-factor login is on, but this window did not get your backup codes. Close it and choose “New backup codes”.';
+
+  @override
+  String get adminTwoFactorNewCodesText =>
+      'The current backup codes stop working when you create new ones.';
+
+  @override
+  String get adminTwoFactorNewCodesAction => 'Create codes';
+
+  @override
+  String get adminTwoFactorNewCodesUnsure =>
+      'The new codes may have been created without reaching you, so the old ones may no longer work. Create them again.';
+
+  @override
+  String get adminTwoFactorOffTitle => 'Turn off two-factor login?';
+
+  @override
+  String get adminTwoFactorOffText =>
+      'You will sign in with your password only. Your backup codes stop working.';
+
+  @override
+  String get qrCodeLabel => 'QR code';
 }

@@ -3660,4 +3660,117 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get twoFactorBack => 'Înapoi';
+
+  @override
+  String get adminSecurity => 'Securitate';
+
+  @override
+  String get adminTwoFactorReminder =>
+      'Autentificarea în doi pași este oprită. Pornește-o, ca parola singură să nu fie de ajuns pentru autentificare.';
+
+  @override
+  String get adminTwoFactorReminderAction => 'Mergi la Securitate';
+
+  @override
+  String get adminTwoFactorBody =>
+      'La autentificare introduci, pe lângă parolă, un cod din aplicația de autentificare de pe telefon.';
+
+  @override
+  String get adminTwoFactorOn => 'Pornită';
+
+  @override
+  String get adminTwoFactorOff => 'Oprită';
+
+  @override
+  String adminTwoFactorCodesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Au mai rămas $count de coduri de rezervă',
+      few: 'Au mai rămas $count coduri de rezervă',
+      one: 'A mai rămas 1 cod de rezervă',
+      zero: 'Nu mai ai coduri de rezervă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminTwoFactorFewCodes =>
+      'Creează coduri de rezervă noi: fără telefon, te poți autentifica doar cu un astfel de cod.';
+
+  @override
+  String get adminTwoFactorTurnOn => 'Pornește';
+
+  @override
+  String get adminTwoFactorTurnOff => 'Oprește';
+
+  @override
+  String get adminTwoFactorNewCodes => 'Coduri de rezervă noi';
+
+  @override
+  String get adminTwoFactorSetupTitle => 'Pornește autentificarea în doi pași';
+
+  @override
+  String get adminTwoFactorSetupText =>
+      'Ai nevoie de o aplicație de autentificare pe telefon, de exemplu Google Authenticator sau Microsoft Authenticator. Introdu parola ca să începi.';
+
+  @override
+  String get adminTwoFactorScanText =>
+      'Scanează acest cod QR cu aplicația de autentificare.';
+
+  @override
+  String get adminTwoFactorKeyText =>
+      'Nu îl poți scana? Introdu această cheie în aplicație.';
+
+  @override
+  String get adminTwoFactorCopyKey => 'Copiază cheia';
+
+  @override
+  String get adminTwoFactorSessionsText =>
+      'După pornire, celelalte dispozitive sunt deconectate din cont.';
+
+  @override
+  String get adminTwoFactorCodeHint =>
+      'Fiecare cod poate fi folosit o singură dată. Dacă tocmai ai folosit unul, așteaptă un cod nou.';
+
+  @override
+  String get adminTwoFactorCodesTitle => 'Salvează codurile de rezervă';
+
+  @override
+  String get adminTwoFactorCodesText =>
+      'Dacă îți pierzi telefonul, te poți autentifica cu unul dintre aceste coduri. Fiecare poate fi folosit o singură dată. Nu vor mai fi afișate.';
+
+  @override
+  String get adminTwoFactorCopyCodes => 'Copiază codurile';
+
+  @override
+  String get adminTwoFactorSaved => 'Am salvat aceste coduri';
+
+  @override
+  String get adminTwoFactorClose => 'Închide';
+
+  @override
+  String get adminTwoFactorCodesNotShown =>
+      'Autentificarea în doi pași este pornită, dar codurile de rezervă nu au ajuns în această fereastră. Închide-o și alege „Coduri de rezervă noi”.';
+
+  @override
+  String get adminTwoFactorNewCodesText =>
+      'Codurile de rezervă actuale nu mai funcționează după ce creezi altele noi.';
+
+  @override
+  String get adminTwoFactorNewCodesAction => 'Creează coduri';
+
+  @override
+  String get adminTwoFactorNewCodesUnsure =>
+      'Este posibil ca noile coduri să fi fost create fără să ajungă la tine, deci cele vechi poate nu mai funcționează. Creează-le din nou.';
+
+  @override
+  String get adminTwoFactorOffTitle => 'Oprești autentificarea în doi pași?';
+
+  @override
+  String get adminTwoFactorOffText =>
+      'Te vei autentifica doar cu parola. Codurile de rezervă nu vor mai funcționa.';
+
+  @override
+  String get qrCodeLabel => 'Cod QR';
 }

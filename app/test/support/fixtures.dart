@@ -1473,3 +1473,8 @@ Map<String, dynamic> adminCurrentCoachJson({
   'lastName': lastName,
   'relationshipStatus': relationshipStatus,
 };
+
+Map<String, dynamic> twoFactorJson({
+  bool enabled = true,
+  int backupCodesLeft = 10,
+}) => {'enabled': enabled, 'backupCodesLeft': enabled ? backupCodesLeft : 0};
