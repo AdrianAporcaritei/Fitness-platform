@@ -186,6 +186,26 @@ class CoachClientListTest extends IntegrationTestBase {
 		list(coach, "q", "ana", "status", "INVITED").andExpect(jsonPath("$.totalItems").value(0));
 	}
 
+	/** A former client's address is their own again: neither shown nor confirmed by a search. */
+	@Test
+	void endedRowsHideTheEmail() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser former = client("Eve", "Ended", "eve@mail.test");
+		fixtures.link(coach, former, RelationshipStatus.ENDED);
+
+		list(coach, "status", "ENDED").andExpect(jsonPath("$.totalItems").value(1))
+			.andExpect(jsonPath("$.items[0].email").value(nullValue()));
+		list(coach, "status", "ENDED", "q", "eve@mail.test").andExpect(jsonPath("$.totalItems").value(0));
+		list(coach, "status", "ENDED", "q", "@mail").andExpect(jsonPath("$.totalItems").value(0));
+		list(coach, "status", "ENDED", "q", "eve end").andExpect(jsonPath("$.items[*].name").value(contains("Eve Ended")))
+			.andExpect(jsonPath("$.items[0].email").value(nullValue()));
+
+		jdbc.update("UPDATE app_user SET email = 'private@new.test' WHERE id = ?", former.getId());
+		list(coach, "status", "ENDED").andExpect(jsonPath("$.items[0].email").value(nullValue()));
+		list(coach, "status", "ENDED", "q", "private").andExpect(jsonPath("$.totalItems").value(0));
+		list(coach, "q", "private").andExpect(jsonPath("$.totalItems").value(0));
+	}
+
 	@Test
 	void searchTreatsWildcardsLiterally() throws Exception {
 		AppUser coach = coach("c@x.test");

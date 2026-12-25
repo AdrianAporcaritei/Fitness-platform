@@ -19,7 +19,7 @@ mixin _$ClientListItem {
 /// The invitation id when status is INVITED, otherwise the client's user id.
  String get id;/// Invitation name for INVITED (null only for invitations created before names were required), otherwise the client's first and last name.
  String? get name; ClientListStatus get status;/// True for an INVITED row whose invitation has expired.
- bool get invitationExpired;/// Invitation email for INVITED (may be null for older invitations), otherwise the client's email.
+ bool get invitationExpired;/// Invitation email for INVITED (may be null for older invitations), the client's email for ACTIVE and PAUSED. Always null for ENDED, and q does not match it: a former coach no longer sees the client's email.
  String? get email;/// Null for INVITED rows.
  String? get avatar;/// When the invitation was created.
  DateTime? get invitedAt;/// Set only for INVITED.
@@ -239,7 +239,7 @@ class _ClientListItem implements ClientListItem {
 @override final  ClientListStatus status;
 /// True for an INVITED row whose invitation has expired.
 @override final  bool invitationExpired;
-/// Invitation email for INVITED (may be null for older invitations), otherwise the client's email.
+/// Invitation email for INVITED (may be null for older invitations), the client's email for ACTIVE and PAUSED. Always null for ENDED, and q does not match it: a former coach no longer sees the client's email.
 @override final  String? email;
 /// Null for INVITED rows.
 @override final  String? avatar;

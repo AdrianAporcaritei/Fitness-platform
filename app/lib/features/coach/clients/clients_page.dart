@@ -723,12 +723,15 @@ class _ClientCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _NameCell(item),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.email ?? '—',
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodyMedium!.muted,
-                    ),
+                    // A former client's email is not shown to the coach.
+                    if (item.status != ClientListStatus.ended) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        item.email ?? '—',
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodyMedium!.muted,
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     _StatusCell(item),
                     const SizedBox(height: 6),

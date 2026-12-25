@@ -8710,7 +8710,9 @@ components:
             otherwise the client's first and last name.
         email:
           type: [string, 'null']
-          description: Invitation email for INVITED (may be null for older invitations), otherwise the client's email.
+          description: >-
+            Invitation email for INVITED (may be null for older invitations), the client's email for ACTIVE and
+            PAUSED. Always null for ENDED, and q does not match it: a former coach no longer sees the client's email.
         avatar:
           type: [string, 'null']
           description: Null for INVITED rows.

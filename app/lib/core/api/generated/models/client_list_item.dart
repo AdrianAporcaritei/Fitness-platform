@@ -22,7 +22,7 @@ abstract class ClientListItem with _$ClientListItem {
     /// True for an INVITED row whose invitation has expired.
     required bool invitationExpired,
 
-    /// Invitation email for INVITED (may be null for older invitations), otherwise the client's email.
+    /// Invitation email for INVITED (may be null for older invitations), the client's email for ACTIVE and PAUSED. Always null for ENDED, and q does not match it: a former coach no longer sees the client's email.
     String? email,
 
     /// Null for INVITED rows.

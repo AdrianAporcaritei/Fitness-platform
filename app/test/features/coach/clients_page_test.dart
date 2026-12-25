@@ -169,6 +169,24 @@ void main() {
       expect(find.text('—'), findsOneWidget);
     });
 
+    for (final (width, dashes) in [(1280.0, 1), (390.0, 0)]) {
+      testWidgets('a former client has no email (${width.toInt()} px)', (
+        t,
+      ) async {
+        await pumpCoach(
+          t,
+          size: Size(width, 900),
+          clients: _page([
+            clientItemJson(name: 'Eva Marin', email: null, status: 'ENDED'),
+          ]),
+        );
+        expect(find.text('Eva Marin'), findsOneWidget);
+        // A dash only where the table has an email column.
+        expect(find.text('—'), findsNWidgets(dashes));
+        expect(t.takeException(), isNull);
+      });
+    }
+
     testWidgets('narrow screen shows cards', (t) async {
       await pumpCoach(t, clients: _page(_rows), size: const Size(400, 900));
       expect(find.text('NAME'), findsNothing);

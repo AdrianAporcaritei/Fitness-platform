@@ -36,11 +36,14 @@ public class ClientListQuery {
 			WHERE c.coach_id = :coachId AND c.status IN (:currentStatuses)
 			""";
 
-	/** One row per former client (the most recent relationship), unless the client is linked again. */
+	/**
+	 * One row per former client (the most recent relationship), unless the client is linked again. Without the email: it
+	 * is no longer the coach's to see, and a search must not confirm it either.
+	 */
 	private static final String ENDED = """
 			SELECT * FROM (
-			    SELECT DISTINCT ON (c.client_id) u.id, u.first_name || ' ' || u.last_name AS name, u.email,
-			           u.avatar, c.status, c.invited_at, NULL::timestamptz AS invitation_expires_at
+			    SELECT DISTINCT ON (c.client_id) u.id, u.first_name || ' ' || u.last_name AS name,
+			           NULL::varchar AS email, u.avatar, c.status, c.invited_at, NULL::timestamptz AS invitation_expires_at
 			    FROM coach_client c JOIN app_user u ON u.id = c.client_id
 			    WHERE c.coach_id = :coachId AND c.status = 'ENDED'
 			      AND NOT EXISTS (SELECT 1 FROM coach_client cur
@@ -65,7 +68,7 @@ public class ClientListQuery {
 
 	/**
 	 * @param status null for the default list (INVITED, ACTIVE and PAUSED)
-	 * @param search null or blank for no search; otherwise a case-insensitive substring of name or email
+	 * @param search null or blank for no search; otherwise a case-insensitive substring of name or email (ENDED: name only)
 	 */
 	public Result find(UUID coachId, ClientListStatus status, String search, int page, int size) {
 		MapSqlParameterSource params = new MapSqlParameterSource("coachId", coachId);
