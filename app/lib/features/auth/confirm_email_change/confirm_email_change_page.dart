@@ -105,7 +105,8 @@ class _ConfirmEmailChangePageState
         return result(
           Icons.check_circle_outline,
           l.emailChangedTitle,
-          l.emailChangedText,
+          // Still signed in: the changed account is another one.
+          signedIn ? l.emailChangedOtherAccountText : l.emailChangedText,
         );
       case _Phase.invalid:
         return result(

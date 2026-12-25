@@ -1099,7 +1099,7 @@
   "deleteAccountPasswordLabel": "Parola ta",
   "deleteAccountConfirmButton": "Șterge definitiv",
   "accountDeletedNotice": "Contul și toate datele tale au fost șterse.",
-  "error_INVALID_CURRENT_PASSWORD": "Parola curentă este incorectă.",
+  "error_INVALID_CURRENT_PASSWORD": "Parola actuală este incorectă.",
   "error_ACCOUNT_DELETION_NOT_ALLOWED": "Deocamdată se pot șterge doar conturile de client.",
   "notificationsTitle": "Notificări",
   "notificationsOpen": "Notificări",
@@ -1286,6 +1286,7 @@
   "confirmingNewEmail": "Se confirmă noul email…",
   "emailChangedTitle": "Email schimbat",
   "emailChangedText": "Noua adresă de email este activă. Autentifică-te cu ea.",
+  "emailChangedOtherAccountText": "Noua adresă de email este activă. Folosește-o la următoarea autentificare în acel cont.",
   "emailChangeFailedTitle": "Emailul nu a fost schimbat",
-  "emailChangeLinkInvalidText": "Poți cere un link nou din profil."
+  "emailChangeLinkInvalidText": "Poți cere un link nou din profil. Dacă ai confirmat deja schimbarea, autentifică-te cu adresa nouă."
 }

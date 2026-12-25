@@ -6,8 +6,9 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/errors/api_error.dart';
 
 /// The signed-in user's own account. Failures are thrown as [ApiError].
-/// What changes the user itself goes through [AuthController.updateMe]; after
-/// the other calls the caller reloads the user.
+/// What changes the user itself goes through [AuthController.updateMe] and
+/// [AuthController.cancelEmailChange]; after the other calls the caller reloads
+/// the user.
 class AccountRepository {
   AccountRepository(this._api, this._refreshToken);
 
@@ -47,9 +48,6 @@ class AccountRepository {
 
   Future<void> resendEmailChange() =>
       apiCall(() => _api.openapi.resendEmailChange());
-
-  Future<void> cancelEmailChange() =>
-      apiCall(() => _api.openapi.cancelEmailChange());
 }
 
 final accountRepositoryProvider = Provider<AccountRepository>(

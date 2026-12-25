@@ -3881,9 +3881,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your new email address is now active. Sign in with it.';
 
   @override
+  String get emailChangedOtherAccountText =>
+      'The new email address is now active. Use it the next time you sign in to that account.';
+
+  @override
   String get emailChangeFailedTitle => 'The email wasn\'t changed';
 
   @override
   String get emailChangeLinkInvalidText =>
-      'You can ask for a new link from your profile.';
+      'You can ask for a new link from your profile. If you already confirmed the change, sign in with your new address.';
 }

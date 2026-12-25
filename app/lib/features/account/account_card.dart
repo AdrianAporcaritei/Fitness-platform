@@ -105,13 +105,9 @@ class _PendingEmail extends ConsumerStatefulWidget {
 class _PendingEmailState extends ConsumerState<_PendingEmail> {
   bool _busy = false;
 
-  /// Runs [action], then reloads the user when [reload]; a change that is gone
-  /// on the server is reloaded too. [done] is the confirmation, if any.
-  Future<void> _run(
-    Future<void> Function() action, {
-    bool reload = false,
-    String? done,
-  }) async {
+  /// Runs [action]; reloads the user if the change is gone on the server.
+  /// [done] is the confirmation, if any.
+  Future<void> _run(Future<void> Function() action, {String? done}) async {
     setState(() => _busy = true);
     // Taken now: this line is gone once the user no longer has a change.
     final messenger = ScaffoldMessenger.of(context);
@@ -123,11 +119,11 @@ class _PendingEmailState extends ConsumerState<_PendingEmail> {
     } catch (e) {
       error = e is ApiError ? e : const ApiError(code: 'UNKNOWN');
     }
-    if (error?.code == 'NO_PENDING_EMAIL_CHANGE' || (error == null && reload)) {
+    if (error?.code == 'NO_PENDING_EMAIL_CHANGE') {
       try {
         await auth.reloadUser();
-      } on ApiError catch (e) {
-        error ??= e;
+      } on ApiError {
+        // The first error is the one to show.
       }
     }
     if (mounted) setState(() => _busy = false);
@@ -141,7 +137,6 @@ class _PendingEmailState extends ConsumerState<_PendingEmail> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final repository = ref.watch(accountRepositoryProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -156,7 +151,7 @@ class _PendingEmailState extends ConsumerState<_PendingEmail> {
               onPressed: _busy
                   ? null
                   : () => _run(
-                      repository.resendEmailChange,
+                      ref.read(accountRepositoryProvider).resendEmailChange,
                       done: l.accountEmailLinkSent,
                     ),
               child: Text(l.resend),
@@ -164,7 +159,11 @@ class _PendingEmailState extends ConsumerState<_PendingEmail> {
             TextButton(
               onPressed: _busy
                   ? null
-                  : () => _run(repository.cancelEmailChange, reload: true),
+                  : () => _run(
+                      ref
+                          .read(authControllerProvider.notifier)
+                          .cancelEmailChange,
+                    ),
               child: Text(l.cancel),
             ),
           ],

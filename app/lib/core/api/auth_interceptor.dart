@@ -34,6 +34,7 @@ class AuthInterceptor extends Interceptor {
     '/auth/refresh',
     '/auth/logout',
     '/auth/verify-email',
+    '/auth/confirm-email-change',
   };
   static const _publicPrefixes = [
     '/auth/register/',

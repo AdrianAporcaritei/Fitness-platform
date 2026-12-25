@@ -231,6 +231,14 @@ class AuthController extends Notifier<AuthState> {
   Future<void> updateMe(UpdateMeRequest request) async =>
       _replaceUser(await apiCall(() => _api.updateMe(body: request)));
 
+  /// `DELETE /me/email-change`. The answer says that nothing is pending any
+  /// more, so the user is not loaded again: that could fail on its own.
+  Future<void> cancelEmailChange() async {
+    await apiCall(() => _api.cancelEmailChange());
+    final user = _session?.user;
+    if (user != null) _replaceUser(user.copyWith(pendingEmail: null));
+  }
+
   /// Records the accepted legal texts; the router then leaves `/consent`.
   Future<void> acceptConsents(LegalConsent consent) async =>
       _replaceUser(await apiCall(() => _api.acceptConsents(body: consent)));

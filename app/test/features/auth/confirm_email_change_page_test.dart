@@ -10,6 +10,9 @@ import '../../support/test_app.dart';
 const _loc = '/confirm-email-change?token=tok';
 const _confirm = '/auth/confirm-email-change';
 const _done = 'Your new email address is now active. Sign in with it.';
+const _doneOther =
+    'The new email address is now active. '
+    'Use it the next time you sign in to that account.';
 const _invalid = 'This confirmation link is invalid or has expired';
 
 FakeApi _api(FakeResponse Function() answer) {
@@ -24,6 +27,7 @@ Future<MemoryTokenStore> _pumpSignedIn(
   WidgetTester t,
   FakeApi api, {
   FakeResponse? afterwards,
+  String locale = 'en',
 }) async {
   final store = MemoryTokenStore();
   await store.write('r1', testNow.add(const Duration(days: 10)));
@@ -33,7 +37,7 @@ Future<MemoryTokenStore> _pumpSignedIn(
       200,
       tokenJson(
         now: testNow,
-        user: userJson(status: 'ACTIVE'),
+        user: userJson(status: 'ACTIVE', locale: locale),
       ),
     );
   });
@@ -88,7 +92,10 @@ void main() {
     expect(api.count('POST', '/auth/refresh'), 2);
     expect(appContainer(t).read(authControllerProvider), isA<SignedIn>());
     expect((await store.read())!.token, 'refresh-2');
-    expect(find.text(_done), findsOneWidget);
+    expect(find.text(_doneOther), findsOneWidget);
+    expect(find.text(_done), findsNothing);
+    final sent = api.requests.singleWhere((r) => r.path.endsWith(_confirm));
+    expect(sent.headers.containsKey('Authorization'), isFalse);
     await t.tap(find.text('Go home'));
     await t.pumpAndSettle();
     expect(currentLocation(t), '/home');
@@ -100,13 +107,43 @@ void main() {
     final api = _api(() => FakeResponse.empty(204));
     await _pumpSignedIn(t, api, afterwards: FakeResponse.networkError());
     expect(appContainer(t).read(authControllerProvider), isA<SignedIn>());
-    expect(find.text(_done), findsOneWidget);
+    expect(find.text(_doneOther), findsOneWidget);
+  });
+
+  testWidgets('signed in as another account, in Romanian', (t) async {
+    final api = _api(() => FakeResponse.empty(204));
+    await _pumpSignedIn(
+      t,
+      api,
+      locale: 'ro',
+      afterwards: FakeResponse.json(
+        200,
+        tokenJson(
+          now: testNow,
+          user: userJson(status: 'ACTIVE', locale: 'ro'),
+        ),
+      ),
+    );
+    expect(
+      find.text(
+        'Noua adresă de email este activă. '
+        'Folosește-o la următoarea autentificare în acel cont.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Mergi la pagina principală'), findsOneWidget);
   });
 
   testWidgets('invalid or missing token shows the link problem', (t) async {
     final api = _api(() => FakeResponse.problem(400, 'INVALID_TOKEN'));
     await pumpApp(t, api: api, initialLocation: _loc);
     expect(find.text(_invalid), findsOneWidget);
+    expect(
+      find.textContaining(
+        'If you already confirmed the change, sign in with your new address.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Retry'), findsNothing);
     await t.tap(find.text('Go to login'));
     await t.pumpAndSettle();

@@ -1416,6 +1416,7 @@
   "confirmingNewEmail": "Confirming your new email…",
   "emailChangedTitle": "Email changed",
   "emailChangedText": "Your new email address is now active. Sign in with it.",
+  "emailChangedOtherAccountText": "The new email address is now active. Use it the next time you sign in to that account.",
   "emailChangeFailedTitle": "The email wasn't changed",
-  "emailChangeLinkInvalidText": "You can ask for a new link from your profile."
+  "emailChangeLinkInvalidText": "You can ask for a new link from your profile. If you already confirmed the change, sign in with your new address."
 }

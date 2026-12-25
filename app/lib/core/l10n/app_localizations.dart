@@ -6906,6 +6906,12 @@ abstract class AppLocalizations {
   /// **'Your new email address is now active. Sign in with it.'**
   String get emailChangedText;
 
+  /// No description provided for @emailChangedOtherAccountText.
+  ///
+  /// In en, this message translates to:
+  /// **'The new email address is now active. Use it the next time you sign in to that account.'**
+  String get emailChangedOtherAccountText;
+
   /// No description provided for @emailChangeFailedTitle.
   ///
   /// In en, this message translates to:
@@ -6915,7 +6921,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailChangeLinkInvalidText.
   ///
   /// In en, this message translates to:
-  /// **'You can ask for a new link from your profile.'**
+  /// **'You can ask for a new link from your profile. If you already confirmed the change, sign in with your new address.'**
   String get emailChangeLinkInvalidText;
 }
 

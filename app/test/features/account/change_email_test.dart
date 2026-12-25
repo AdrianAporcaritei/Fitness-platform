@@ -173,6 +173,19 @@ void main() {
     expect(_inCard(find.widgetWithText(TextButton, 'Resend')), findsNothing);
   });
 
+  testWidgets('a cancelled change disappears even if a reload would fail', (
+    t,
+  ) async {
+    final api = await _open(t, pendingEmail: 'new@x.test');
+    api.on('DELETE', '/me/email-change', (_) => FakeResponse.empty(204));
+    api.on('GET', '/me', (_) => FakeResponse.networkError());
+    await _tapText(t, 'Cancel');
+    expect(api.count('DELETE', '/me/email-change'), 1);
+    expect(_inCard(find.text(_waiting)), findsNothing);
+    expect(_inCard(find.text('ana@example.ro')), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('a failed resend or cancel keeps the change', (t) async {
     final api = await _open(t, pendingEmail: 'new@x.test');
     api.on(

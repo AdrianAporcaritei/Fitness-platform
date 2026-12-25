@@ -3267,7 +3267,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Contul și toate datele tale au fost șterse.';
 
   @override
-  String get error_INVALID_CURRENT_PASSWORD => 'Parola curentă este incorectă.';
+  String get error_INVALID_CURRENT_PASSWORD => 'Parola actuală este incorectă.';
 
   @override
   String get error_ACCOUNT_DELETION_NOT_ALLOWED =>
@@ -3932,8 +3932,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Noua adresă de email este activă. Autentifică-te cu ea.';
 
   @override
+  String get emailChangedOtherAccountText =>
+      'Noua adresă de email este activă. Folosește-o la următoarea autentificare în acel cont.';
+
+  @override
   String get emailChangeFailedTitle => 'Emailul nu a fost schimbat';
 
   @override
-  String get emailChangeLinkInvalidText => 'Poți cere un link nou din profil.';
+  String get emailChangeLinkInvalidText =>
+      'Poți cere un link nou din profil. Dacă ai confirmat deja schimbarea, autentifică-te cu adresa nouă.';
 }
