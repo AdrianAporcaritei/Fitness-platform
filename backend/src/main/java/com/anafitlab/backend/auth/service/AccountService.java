@@ -45,12 +45,13 @@ public class AccountService {
 	private final AuditLog audit;
 	private final ConsentService consents;
 	private final TwoFactorService twoFactor;
+	private final PasswordWarnings warnings;
 
 	AccountService(CurrentUserAccounts accounts, ActionTokenService actionTokens, AppUserRepository users,
 			AccountEmails emails, RateLimiter rateLimiter, RateLimitProperties limits,
 			PasswordEncoder passwordEncoder, PasswordCheck passwords, RefreshTokenService refreshTokens,
 			SessionFactory sessions, Clock clock, AuditLog audit, ConsentService consents,
-			TwoFactorService twoFactor) {
+			TwoFactorService twoFactor, PasswordWarnings warnings) {
 		this.accounts = accounts;
 		this.actionTokens = actionTokens;
 		this.users = users;
@@ -65,6 +66,7 @@ public class AccountService {
 		this.audit = audit;
 		this.consents = consents;
 		this.twoFactor = twoFactor;
+		this.warnings = warnings;
 	}
 
 	@Transactional(readOnly = true)
@@ -185,6 +187,7 @@ public class AccountService {
 		}
 		users.saveAndFlush(user);
 		recordPasswordChange(user, "RESET");
+		warnings.passwordChanged(user.getId());
 		refreshTokens.revokeAllForUser(user.getId());
 		return sessions.create(user);
 	}
@@ -196,6 +199,7 @@ public class AccountService {
 		user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
 		users.saveAndFlush(user);
 		recordPasswordChange(user, "CHANGE");
+		warnings.passwordChanged(user.getId());
 		refreshTokens.revokeAllExceptFamilyOf(user.getId(), request.refreshToken());
 	}
 
