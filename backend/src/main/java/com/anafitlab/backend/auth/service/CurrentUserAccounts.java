@@ -19,7 +19,19 @@ public class CurrentUserAccounts {
 	}
 
 	public AppUser require(CurrentUser current) {
-		return users.findById(current.id()).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED"));
+		return users.findById(current.id()).orElseThrow(CurrentUserAccounts::unauthorized);
+	}
+
+	/**
+	 * Locks the user row until the transaction ends, so what the caller checks (password, email) cannot change before
+	 * it commits. Must be the first read of the user in the transaction: one already loaded would stay as it was then.
+	 */
+	AppUser requireForUpdate(CurrentUser current) {
+		return users.findForUpdateById(current.id()).orElseThrow(CurrentUserAccounts::unauthorized);
+	}
+
+	private static ApiException unauthorized() {
+		return new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED");
 	}
 
 }

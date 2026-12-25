@@ -17,7 +17,13 @@ import jakarta.persistence.LockModeType;
 
 public interface UserActionTokenRepository extends JpaRepository<UserActionToken, UUID> {
 
-	Optional<UserActionToken> findByTokenHashAndPurpose(String tokenHash, ActionTokenPurpose purpose);
+	/** Only the id: a token loaded before its user is locked would stay in the persistence context as it was then. */
+	@Query("SELECT t.userId FROM UserActionToken t WHERE t.tokenHash = :tokenHash AND t.purpose = :purpose")
+	Optional<UUID> findUserIdByTokenHashAndPurpose(@Param("tokenHash") String tokenHash,
+			@Param("purpose") ActionTokenPurpose purpose);
+
+	Optional<UserActionToken> findFirstByUserIdAndPurposeAndUsedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
+			UUID userId, ActionTokenPurpose purpose, Instant now);
 
 	/** Row-locking lookup for consuming a token, so concurrent consumers are serialized. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -169,6 +169,16 @@ class LegalConsentTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void theEmailCanBeChangedWithoutTheCurrentConsent() throws Exception {
+		AppUser client = oldUser(Role.CLIENT);
+		send("/me/email-change", Map.of("newEmail", "new@x.test", "currentPassword", TestFixtures.PASSWORD), client)
+			.andExpect(status().isNoContent());
+		send("/me/email-change/resend", Map.of(), client).andExpect(status().isNoContent());
+		mockMvc.perform(delete("/api/v1/me/email-change").header(HttpHeaders.AUTHORIZATION, fixtures.bearer(client)))
+			.andExpect(status().isNoContent());
+	}
+
+	@Test
 	void adminNeedsNoConsent() throws Exception {
 		fetch("/me", oldUser(Role.ADMIN)).andExpect(jsonPath("$.consentRequired").value(false));
 	}

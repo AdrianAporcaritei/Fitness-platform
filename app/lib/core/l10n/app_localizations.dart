@@ -638,6 +638,18 @@ abstract class AppLocalizations {
   /// **'This avatar is not valid.'**
   String get error_INVALID_AVATAR;
 
+  /// No description provided for @error_EMAIL_UNCHANGED.
+  ///
+  /// In en, this message translates to:
+  /// **'This is already your email address.'**
+  String get error_EMAIL_UNCHANGED;
+
+  /// No description provided for @error_NO_PENDING_EMAIL_CHANGE.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no email change waiting for confirmation.'**
+  String get error_NO_PENDING_EMAIL_CHANGE;
+
   /// No description provided for @error_INVITE_EXPIRED.
   ///
   /// In en, this message translates to:

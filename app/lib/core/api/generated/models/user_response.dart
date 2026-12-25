@@ -30,6 +30,9 @@ abstract class UserResponse with _$UserResponse {
 
     /// Key of a built-in avatar; null shows initials.
     String? avatar,
+
+    /// New email waiting for confirmation from its own address; null when there is none.
+    String? pendingEmail,
   }) = _UserResponse;
   
   factory UserResponse.fromJson(Map<String, Object?> json) => _$UserResponseFromJson(json);

@@ -82,13 +82,10 @@ public class AccountModerationService {
 		return adminUsers.get(id);
 	}
 
-	/**
-	 * Does not lock the user row: consuming a token locks the token and then the user, so locking the user before
-	 * issuing one would take the two in the opposite order.
-	 */
+	/** The row is locked, so the email goes to the address the account has now. */
 	@Transactional
 	public void resendVerification(CurrentUser admin, UUID id) {
-		AppUser user = moderated(users.findById(id).orElse(null));
+		AppUser user = moderated(users.findForUpdateById(id).orElse(null));
 		if (user.getStatus() != UserStatus.PENDING) {
 			throw new ApiException(HttpStatus.CONFLICT, "USER_NOT_PENDING");
 		}

@@ -12,6 +12,8 @@ export 'models/password_reset_request.dart';
 export 'models/password_reset_confirm_request.dart';
 export 'models/delete_account_request.dart';
 export 'models/change_password_request.dart';
+export 'models/change_email_request.dart';
+export 'models/confirm_email_change_request.dart';
 export 'models/add_client_request.dart';
 export 'models/invitation_link_response.dart';
 export 'models/client_list_status.dart';

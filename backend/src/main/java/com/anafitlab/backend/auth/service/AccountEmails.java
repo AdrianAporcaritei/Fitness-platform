@@ -33,6 +33,17 @@ public class AccountEmails {
 		publish(user, "email.reset", "/reset-password?token=" + rawToken);
 	}
 
+	/** Goes to the new address: opening the link proves that it is the user's. */
+	public void sendEmailChangeConfirmation(AppUser user, String newEmail, String rawToken) {
+		publish(user, newEmail, "email.changeConfirm",
+				new Object[] {link("/confirm-email-change?token=" + rawToken), user.getFirstName()});
+	}
+
+	/** Goes to the current address and does not name the new one. */
+	public void sendEmailChangeNotice(AppUser user) {
+		publish(user, "email.changeNotice", new Object[] {user.getFirstName()});
+	}
+
 	/** No link and no data: the account no longer exists when this arrives. */
 	public void sendAccountDeleted(AppUser user) {
 		publish(user, "email.deleted", new Object[] {user.getFirstName()});
@@ -51,18 +62,25 @@ public class AccountEmails {
 	}
 
 	private void publish(AppUser user, String key, String pathAndQuery) {
-		String link = app.baseUrlWithoutTrailingSlash() + pathAndQuery;
-		publish(user, key, new Object[] {link, user.getFirstName()});
+		publish(user, key, new Object[] {link(pathAndQuery), user.getFirstName()});
+	}
+
+	private String link(String pathAndQuery) {
+		return app.baseUrlWithoutTrailingSlash() + pathAndQuery;
 	}
 
 	private void publish(AppUser user, String key, Object[] bodyArguments) {
+		publish(user, user.getEmail(), key, bodyArguments);
+	}
+
+	private void publish(AppUser user, String recipient, String key, Object[] bodyArguments) {
 		if (!TransactionSynchronizationManager.isActualTransactionActive()) {
 			throw new IllegalStateException("Account emails must be sent inside a transaction");
 		}
 		Locale locale = Locale.forLanguageTag(user.getLocale());
 		String subject = messages.getMessage(key + ".subject", null, locale);
 		String body = messages.getMessage(key + ".body", bodyArguments, locale);
-		events.publishEvent(new OutgoingEmail(user.getEmail(), subject, body));
+		events.publishEvent(new OutgoingEmail(recipient, subject, body));
 	}
 
 }

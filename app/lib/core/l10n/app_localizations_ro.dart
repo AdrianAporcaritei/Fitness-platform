@@ -306,6 +306,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get error_INVALID_AVATAR => 'Acest avatar nu este valid.';
 
   @override
+  String get error_EMAIL_UNCHANGED => 'Aceasta este deja adresa ta de email.';
+
+  @override
+  String get error_NO_PENDING_EMAIL_CHANGE =>
+      'Nu există nicio schimbare de email care așteaptă confirmarea.';
+
+  @override
   String get error_INVITE_EXPIRED => 'Această invitație a expirat.';
 
   @override

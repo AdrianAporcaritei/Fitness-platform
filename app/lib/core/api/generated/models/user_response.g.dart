@@ -18,6 +18,7 @@ _UserResponse _$UserResponseFromJson(Map<String, dynamic> json) =>
       timezone: json['timezone'] as String,
       consentRequired: json['consentRequired'] as bool,
       avatar: json['avatar'] as String?,
+      pendingEmail: json['pendingEmail'] as String?,
     );
 
 Map<String, dynamic> _$UserResponseToJson(_UserResponse instance) =>
@@ -32,4 +33,5 @@ Map<String, dynamic> _$UserResponseToJson(_UserResponse instance) =>
       'timezone': instance.timezone,
       'consentRequired': instance.consentRequired,
       'avatar': instance.avatar,
+      'pendingEmail': instance.pendingEmail,
     };

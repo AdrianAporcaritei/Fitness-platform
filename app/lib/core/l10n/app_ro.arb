@@ -118,6 +118,8 @@
   "error_INVALID_LOCALE": "Această limbă nu este acceptată.",
   "error_INVALID_TIMEZONE": "Acest fus orar nu este acceptat.",
   "error_INVALID_AVATAR": "Acest avatar nu este valid.",
+  "error_EMAIL_UNCHANGED": "Aceasta este deja adresa ta de email.",
+  "error_NO_PENDING_EMAIL_CHANGE": "Nu există nicio schimbare de email care așteaptă confirmarea.",
   "error_INVITE_EXPIRED": "Această invitație a expirat.",
   "error_INVITE_USED": "Această invitație a fost deja folosită.",
   "error_INVITE_REVOKED": "Această invitație nu mai este valabilă.",

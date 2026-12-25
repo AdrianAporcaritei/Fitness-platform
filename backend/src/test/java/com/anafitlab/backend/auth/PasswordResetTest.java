@@ -2,6 +2,7 @@ package com.anafitlab.backend.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -350,6 +351,43 @@ class PasswordResetTest extends IntegrationTestBase {
 		refresh(b.get("refreshToken").asString()).andExpect(status().isUnauthorized());
 		assertThat(liveFamilies("other@x.test")).isEqualTo(1);
 		refresh(other.get("refreshToken").asString()).andExpect(status().isOk());
+	}
+
+	private String requestEmailChange(AppUser user, String newEmail) throws Exception {
+		mockMvc.perform(post("/api/v1/me/email-change").contentType(MediaType.APPLICATION_JSON)
+				.header("Authorization", fixtures.bearer(user))
+				.content(json.writeValueAsString(
+						Map.of("newEmail", newEmail, "currentPassword", TestFixtures.PASSWORD))))
+				.andExpect(status().isNoContent());
+		return emails.extractToken(emails.lastTo(newEmail));
+	}
+
+	private void assertEmailChangeCancelled(String token) throws Exception {
+		postJson("/auth/confirm-email-change", Map.of("token", token)).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+		login(EMAIL, NEW_PASSWORD).andExpect(status().isOk())
+				.andExpect(jsonPath("$.user.pendingEmail").value(nullValue()));
+	}
+
+	@Test
+	void changingThePasswordCancelsAnEmailChange() throws Exception {
+		AppUser user = fixtures.user(Role.COACH, UserStatus.ACTIVE, EMAIL);
+		JsonNode a = session(EMAIL);
+		String token = requestEmailChange(user, "new@x.test");
+		changePassword(a, TestFixtures.PASSWORD, NEW_PASSWORD, a.get("refreshToken").asString())
+				.andExpect(status().isNoContent());
+		refresh(a.get("refreshToken").asString()).andExpect(status().isOk());
+		assertEmailChangeCancelled(token);
+	}
+
+	@Test
+	void resettingThePasswordCancelsAnEmailChange() throws Exception {
+		AppUser user = fixtures.user(Role.COACH, UserStatus.ACTIVE, EMAIL);
+		String token = requestEmailChange(user, "new@x.test");
+		requestReset(EMAIL).andExpect(status().isAccepted());
+		confirm(resetToken(EMAIL), NEW_PASSWORD).andExpect(status().isOk())
+				.andExpect(jsonPath("$.user.pendingEmail").value(nullValue()));
+		assertEmailChangeCancelled(token);
 	}
 
 }

@@ -17,6 +17,7 @@ import '../models/assign_workout_plan_request.dart';
 import '../models/backup_code_list.dart';
 import '../models/book_workout_request.dart';
 import '../models/calendar_entry.dart';
+import '../models/change_email_request.dart';
 import '../models/change_health_note_active_request.dart';
 import '../models/change_password_request.dart';
 import '../models/change_plan_start_request.dart';
@@ -40,6 +41,7 @@ import '../models/coach_link_request.dart';
 import '../models/coach_link_response.dart';
 import '../models/coach_profile_response.dart';
 import '../models/coach_signup_setting.dart';
+import '../models/confirm_email_change_request.dart';
 import '../models/conversation.dart';
 import '../models/create_weekly_review_request.dart';
 import '../models/delete_account_request.dart';
@@ -164,11 +166,31 @@ abstract class OpenapiClient {
 
   /// Change the password of the authenticated user.
   ///
-  /// Revokes every session except the one identified by refreshToken. If refreshToken is not one of the caller's tokens, all sessions are revoked.
+  /// Revokes every session except the one identified by refreshToken. If refreshToken is not one of the caller's tokens, all sessions are revoked. A pending email change is cancelled.
   @POST('/me/password')
   Future<void> changePassword({
     @Body() required ChangePasswordRequest body,
   });
+
+  /// Ask to change the email of the authenticated coach or client.
+  ///
+  /// Sends a single-use link, valid for 1 hour, to the new address and a notice to the current one. The current email stays in use until the link is opened. A new request replaces the previous one. The new email is trimmed and lower-cased. Limited to 3 confirmation emails per account per hour, resends included. Works without the current legal consent.
+  @POST('/me/email-change')
+  Future<void> requestEmailChange({
+    @Body() required ChangeEmailRequest body,
+  });
+
+  /// Cancel the pending email change.
+  ///
+  /// The link stops working. Works without the current legal consent.
+  @DELETE('/me/email-change')
+  Future<void> cancelEmailChange();
+
+  /// Send a new confirmation link to the pending address.
+  ///
+  /// The earlier link stops working. Shares the limit of 3 confirmation emails per account per hour with the requests. Works without the current legal consent.
+  @POST('/me/email-change/resend')
+  Future<void> resendEmailChange();
 
   /// Accept the current terms and, for a client, the processing of health data.
   ///
@@ -238,6 +260,14 @@ abstract class OpenapiClient {
   @POST('/auth/verify-email/resend')
   Future<void> resendVerificationEmail();
 
+  /// Change the email with the token sent to the new address.
+  ///
+  /// Single-use token valid for 1 hour. The new email replaces the old one and counts as verified (PENDING becomes ACTIVE), earlier password reset and verification links stop working, and all refresh tokens are revoked.
+  @POST('/auth/confirm-email-change')
+  Future<void> confirmEmailChange({
+    @Body() required ConfirmEmailChangeRequest body,
+  });
+
   /// Request a password reset email.
   ///
   /// Always 202 with no body, whether or not the email belongs to an account (suspended accounts get no email). Limited to 3 per email and 10 per IP per hour.
@@ -248,7 +278,7 @@ abstract class OpenapiClient {
 
   /// Set a new password with the token from the reset email.
   ///
-  /// Single-use token valid for 1 hour. Revokes all refresh tokens, verifies a PENDING user (ACTIVE) and returns a new session. While two-factor login is on for the account, `code` is needed too; without a valid one nothing is changed and the token stays usable.
+  /// Single-use token valid for 1 hour. Revokes all refresh tokens, cancels a pending email change, verifies a PENDING user (ACTIVE) and returns a new session. While two-factor login is on for the account, `code` is needed too; without a valid one nothing is changed and the token stays usable.
   @POST('/auth/password-reset/confirm')
   Future<TokenResponse> confirmPasswordReset({
     @Body() required PasswordResetConfirmRequest body,

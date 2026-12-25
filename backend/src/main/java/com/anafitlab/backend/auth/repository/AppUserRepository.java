@@ -17,6 +17,10 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
 
 	Optional<AppUser> findByEmail(String normalizedEmail);
 
+	/** Locks the user row like {@link #findForUpdateById}. A user whose email changed while this waited is not found. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<AppUser> findForUpdateByEmail(String normalizedEmail);
+
 	boolean existsByEmail(String email);
 
 	boolean existsByRole(Role role);
@@ -32,5 +36,12 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
 	 */
 	@Query(value = "SELECT id FROM app_user WHERE id = :id FOR NO KEY UPDATE", nativeQuery = true)
 	Optional<UUID> lockRow(@Param("id") UUID id);
+
+	/**
+	 * The lock an update of the email takes, because the column has a unique index. Unlike {@link #lockRow}, inserts
+	 * that reference the user wait for it.
+	 */
+	@Query(value = "SELECT id FROM app_user WHERE id = :id FOR UPDATE", nativeQuery = true)
+	Optional<UUID> lockRowForEmailUpdate(@Param("id") UUID id);
 
 }

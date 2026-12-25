@@ -69,7 +69,7 @@ public class AccountService {
 
 	@Transactional(readOnly = true)
 	public UserResponse me(CurrentUser current) {
-		return response(accounts.require(current));
+		return sessions.response(accounts.require(current));
 	}
 
 	@Transactional
@@ -90,18 +90,14 @@ public class AccountService {
 		if (request.avatar() != null) {
 			user.setAvatar(request.avatar().isEmpty() ? null : request.avatar());
 		}
-		return response(users.save(user));
+		return sessions.response(users.save(user));
 	}
 
 	@Transactional
 	public UserResponse acceptConsents(CurrentUser current, LegalConsentRequest request) {
 		AppUser user = accounts.require(current);
 		consents.accept(user, request);
-		return response(user);
-	}
-
-	private UserResponse response(AppUser user) {
-		return UserResponse.from(user, consents.isMissing(user.getId(), user.getRole()));
+		return sessions.response(user);
 	}
 
 	/** PENDING becomes ACTIVE; SUSPENDED stays SUSPENDED but is marked verified. */
@@ -121,7 +117,7 @@ public class AccountService {
 	@Transactional
 	public void resendVerification(CurrentUser current) {
 		hitResendLimit(current.id());
-		AppUser user = accounts.require(current);
+		AppUser user = accounts.requireForUpdate(current);
 		if (user.getStatus() != UserStatus.PENDING) {
 			return;
 		}
@@ -130,7 +126,7 @@ public class AccountService {
 
 	/**
 	 * A verification email sent on someone else's behalf, counted against the user's own resend limit. The caller
-	 * checks that the user is PENDING.
+	 * has locked the user row and checked that the user is PENDING.
 	 */
 	@Transactional
 	public void sendVerification(AppUser user) {
@@ -149,13 +145,14 @@ public class AccountService {
 
 	/**
 	 * Indistinguishable for existing, unknown and suspended emails. Both rate-limit hits happen first, so
-	 * the outcome never depends on whether the account exists.
+	 * the outcome never depends on whether the account exists. The user row is locked, so an email change confirmed
+	 * meanwhile either invalidates this link or leaves no user with the old email to send it to.
 	 */
 	@Transactional
 	public void requestPasswordReset(String email, String ip) {
 		rateLimiter.hit("reset-email", email, limits.resetEmail().limit());
 		rateLimiter.hit("reset-ip", ip, limits.resetIp().limit());
-		users.findByEmail(email).filter(u -> u.getStatus() != UserStatus.SUSPENDED).ifPresent(user -> {
+		users.findForUpdateByEmail(email).filter(u -> u.getStatus() != UserStatus.SUSPENDED).ifPresent(user -> {
 			String raw = actionTokens.issue(user, ActionTokenPurpose.PASSWORD_RESET);
 			emails.sendPasswordReset(user, raw);
 		});
@@ -188,17 +185,23 @@ public class AccountService {
 		}
 		users.saveAndFlush(user);
 		recordPasswordChange(user, "RESET");
+		actionTokens.invalidate(user.getId(), ActionTokenPurpose.EMAIL_CHANGE);
 		refreshTokens.revokeAllForUser(user.getId());
 		return sessions.create(user);
 	}
 
+	/**
+	 * Cancels a pending email change. The user row is locked before the password is checked, so an email change
+	 * requested with the old password is either cancelled here or refused.
+	 */
 	@Transactional
 	public void changePassword(CurrentUser current, ChangePasswordRequest request) {
-		AppUser user = accounts.require(current);
+		AppUser user = accounts.requireForUpdate(current);
 		passwords.require(user, request.currentPassword());
 		user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
 		users.saveAndFlush(user);
 		recordPasswordChange(user, "CHANGE");
+		actionTokens.invalidate(user.getId(), ActionTokenPurpose.EMAIL_CHANGE);
 		refreshTokens.revokeAllExceptFamilyOf(user.getId(), request.refreshToken());
 	}
 

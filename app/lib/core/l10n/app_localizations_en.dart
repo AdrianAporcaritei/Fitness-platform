@@ -304,6 +304,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_INVALID_AVATAR => 'This avatar is not valid.';
 
   @override
+  String get error_EMAIL_UNCHANGED => 'This is already your email address.';
+
+  @override
+  String get error_NO_PENDING_EMAIL_CHANGE =>
+      'There is no email change waiting for confirmation.';
+
+  @override
   String get error_INVITE_EXPIRED => 'This invite has expired.';
 
   @override

@@ -36,7 +36,8 @@ class SecurityConfig {
 	/** Routes that need no token. Also exempt from bearer parsing, so a stale token cannot break them. */
 	private static final RequestMatcher PUBLIC = new OrRequestMatcher(
 			post(API + "/auth/register/**", API + "/auth/login", API + "/auth/refresh", API + "/auth/logout",
-					API + "/auth/verify-email", API + "/auth/password-reset/**"),
+					API + "/auth/verify-email", API + "/auth/password-reset/**",
+					API + "/auth/confirm-email-change"),
 			path(HttpMethod.GET, API + "/invites/*"),
 			// The STOMP upgrade: the token travels in the CONNECT frame and is checked by StompAuthInterceptor.
 			path(HttpMethod.GET, "/ws"),
@@ -68,6 +69,7 @@ class SecurityConfig {
 						.requestMatchers(API + "/coach/**").hasRole("COACH")
 						.requestMatchers(API + "/me/workouts/**").hasRole("CLIENT")
 						.requestMatchers(API + "/me/coach-link", API + "/me/coach/**").hasRole("CLIENT")
+						.requestMatchers(API + "/me/email-change/**").hasAnyRole("COACH", "CLIENT")
 						.requestMatchers(API + "/admin/**").hasRole("ADMIN")
 						.requestMatchers(API + "/foods", API + "/foods/**").hasAnyRole("COACH", "CLIENT")
 						.requestMatchers(HttpMethod.GET, API + "/recipes", API + "/recipes/**").hasAnyRole("COACH", "CLIENT")

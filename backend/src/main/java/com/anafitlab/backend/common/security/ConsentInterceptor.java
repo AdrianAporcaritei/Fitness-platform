@@ -33,8 +33,8 @@ class ConsentInterceptor implements HandlerInterceptor, WebMvcConfigurer {
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(this)
 				.addPathPatterns(API + "/**")
-				.excludePathPatterns(API + "/me", API + "/me/password", API + "/me/consents", API + "/auth/**",
-						API + "/invites/**");
+				.excludePathPatterns(API + "/me", API + "/me/password", API + "/me/consents",
+						API + "/me/email-change/**", API + "/auth/**", API + "/invites/**");
 	}
 
 	@Override

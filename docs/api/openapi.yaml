@@ -134,7 +134,7 @@ paths:
       summary: Change the password of the authenticated user.
       description: >
         Revokes every session except the one identified by refreshToken. If refreshToken is not one of the
-        caller's tokens, all sessions are revoked.
+        caller's tokens, all sessions are revoked. A pending email change is cancelled.
       security:
         - bearerAuth: []
       requestBody:
@@ -160,6 +160,113 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '429':
           description: Too many wrong current passwords (shares the login budget of 5 per email per 15 minutes).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/email-change:
+    post:
+      operationId: requestEmailChange
+      summary: Ask to change the email of the authenticated coach or client.
+      description: >
+        Sends a single-use link, valid for 1 hour, to the new address and a notice to the current one. The current
+        email stays in use until the link is opened. A new request replaces the previous one. The new email is
+        trimmed and lower-cased. Limited to 3 confirmation emails per account per hour, resends included. Works
+        without the current legal consent.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeEmailRequest'
+      responses:
+        '204':
+          description: Emails sent; `pendingEmail` of the user is the new address.
+        '400':
+          description: Validation failed (REQUIRED, INVALID_EMAIL, TOO_LONG), INVALID_CURRENT_PASSWORD, or EMAIL_UNCHANGED (the address is the current one).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN (an ADMIN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: EMAIL_TAKEN.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: RATE_LIMITED for too many confirmation emails, or too many wrong passwords (shares the login budget of 5 per email per 15 minutes); see Retry-After.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: cancelEmailChange
+      summary: Cancel the pending email change.
+      description: The link stops working. Works without the current legal consent.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Cancelled, or nothing was pending.
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN (an ADMIN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/email-change/resend:
+    post:
+      operationId: resendEmailChange
+      summary: Send a new confirmation link to the pending address.
+      description: >
+        The earlier link stops working. Shares the limit of 3 confirmation emails per account per hour with the
+        requests. Works without the current legal consent.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Email sent.
+        '401':
+          description: Not authenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN (an ADMIN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: NO_PENDING_EMAIL_CHANGE (never requested, cancelled, confirmed or expired).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: RATE_LIMITED; see Retry-After.
           content:
             application/problem+json:
               schema:
@@ -527,6 +634,41 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /auth/confirm-email-change:
+    post:
+      operationId: confirmEmailChange
+      summary: Change the email with the token sent to the new address.
+      description: >
+        Single-use token valid for 1 hour. The new email replaces the old one and counts as verified (PENDING becomes
+        ACTIVE), earlier password reset and verification links stop working, and all refresh tokens are revoked.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmEmailChangeRequest'
+      responses:
+        '204':
+          description: Email changed.
+        '400':
+          description: Validation failed, or INVALID_TOKEN (unknown, used, replaced, cancelled, expired or wrong-purpose token).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: ACCOUNT_SUSPENDED. Nothing is changed and the token stays usable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: EMAIL_TAKEN (the address was registered meanwhile). Nothing is changed and the token stays usable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /auth/password-reset/request:
     post:
       operationId: requestPasswordReset
@@ -561,8 +703,8 @@ paths:
       operationId: confirmPasswordReset
       summary: Set a new password with the token from the reset email.
       description: >
-        Single-use token valid for 1 hour. Revokes all refresh tokens, verifies a PENDING user (ACTIVE) and
-        returns a new session. While two-factor login is on for the account, `code` is needed too; without a valid one
+        Single-use token valid for 1 hour. Revokes all refresh tokens, cancels a pending email change, verifies a
+        PENDING user (ACTIVE) and returns a new session. While two-factor login is on for the account, `code` is needed too; without a valid one
         nothing is changed and the token stays usable.
       security: []
       requestBody:
@@ -8500,6 +8642,23 @@ components:
         refreshToken:
           type: string
           description: Refresh token of the current session; that session is kept.
+    ChangeEmailRequest:
+      type: object
+      required: [newEmail, currentPassword]
+      properties:
+        newEmail:
+          type: string
+          format: email
+          maxLength: 254
+        currentPassword:
+          type: string
+          maxLength: 200
+    ConfirmEmailChangeRequest:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
     AddClientRequest:
       type: object
       required: [name, email]
@@ -11298,6 +11457,9 @@ components:
         avatar:
           type: [string, 'null']
           description: Key of a built-in avatar; null shows initials.
+        pendingEmail:
+          type: [string, 'null']
+          description: New email waiting for confirmation from its own address; null when there is none.
         consentRequired:
           type: boolean
           description: The current legal texts are not accepted yet; see POST /me/consents. Always false for an ADMIN.
