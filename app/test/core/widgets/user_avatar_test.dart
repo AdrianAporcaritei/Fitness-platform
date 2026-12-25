@@ -29,6 +29,19 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('decodes the icon at the size it is drawn', (t) async {
+    await _pump(t, 'Ana Pop', 'coach-bear');
+    int? width() {
+      final circle = t.widget<CircleAvatar>(find.byType(CircleAvatar));
+      return (circle.backgroundImage! as ResizeImage).width;
+    }
+
+    expect(width(), 36);
+    t.view.devicePixelRatio = 2;
+    await t.pump();
+    expect(width(), 72);
+  });
+
   testWidgets('shows initials without an avatar', (t) async {
     for (final (name, initials) in const [
       ('Ana Pop', 'AP'),

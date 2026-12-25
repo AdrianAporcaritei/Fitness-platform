@@ -276,6 +276,10 @@ void main() {
     );
     expect(initialsOf('Ion Luca', 'IL'), findsOneWidget);
     expect(avatarOf('maria@x.ro'), findsNothing);
+    // The names line up all the same.
+    double left(String name) => t.getTopLeft(find.text(name)).dx;
+    expect(left('Ion Luca'), left('Ana Pop'));
+    expect(left('maria@x.ro'), left('Ana Pop'));
     expect(
       find.descendant(
         of: avatarOf('Dan Ilie'),

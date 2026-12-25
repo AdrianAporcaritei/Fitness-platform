@@ -120,7 +120,8 @@ class _Initials extends StatelessWidget {
   }
 }
 
-/// One icon of the grid; a ring marks the one in use.
+/// One icon of the grid; an orange ring marks the one in use, a white one the
+/// keyboard focus.
 class _Choice extends StatelessWidget {
   const _Choice({
     required this.avatar,
@@ -148,6 +149,8 @@ class _Choice extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             customBorder: const CircleBorder(),
+            // Fills the circle behind the icon, so it shows as a ring.
+            focusColor: AppTokens.text,
             child: Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(

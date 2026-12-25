@@ -87,7 +87,9 @@ class _Row extends StatelessWidget {
             if (item.kind == AttentionItemKind.client) ...[
               UserAvatar(name: name, avatar: item.avatar, radius: 16),
               const SizedBox(width: 10),
-            ],
+            ] else
+              // As wide as an avatar and its gap: the names line up.
+              const SizedBox(width: 42),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

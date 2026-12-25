@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:ana_fit_lab/core/avatars.dart';
+import 'package:ana_fit_lab/core/theme/tokens.dart';
 import 'package:ana_fit_lab/core/widgets/form_error_banner.dart';
 import 'package:ana_fit_lab/features/account/account_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_container.dart';
@@ -102,6 +104,11 @@ Future<void> _enterPasswords(
   await t.enterText(_field('Confirm password'), confirm ?? next);
 }
 
+/// Whether a canvas call with [arguments] paints in [color].
+bool _paintsIn(List<dynamic> arguments, Color color) => arguments
+    .whereType<Paint>()
+    .any((p) => p.color.toARGB32() == color.toARGB32());
+
 void main() {
   testWidgets('shows the avatar, name and email', (t) async {
     await _open(t, avatar: 'coach-bear');
@@ -145,6 +152,26 @@ void main() {
     ]);
     expect(find.byType(Dialog), findsNothing);
     expect(_inCard(avatarImage('gym-gorilla')), findsOneWidget);
+  });
+
+  testWidgets('the keyboard focus is easy to see in the picker', (t) async {
+    await _open(t, avatar: 'coach-bear');
+    await _openDialog(t, 'Change avatar');
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
+      return x > y ? x / y : y / x;
+    }
+
+    final button = _button('Mini barbell');
+    final ring = t.widget<InkWell>(button).focusColor!;
+    expect(contrast(ring, AppTokens.surface2), greaterThanOrEqualTo(3));
+    expect(ring, isNot(AppTokens.accent));
+
+    final material = Material.of(t.element(button)) as RenderBox;
+    expect(material, isNot(paints..something((_, a) => _paintsIn(a, ring))));
+    await t.sendKeyEvent(LogicalKeyboardKey.tab);
+    await t.pumpAndSettle();
+    expect(material, paints..something((_, a) => _paintsIn(a, ring)));
   });
 
   testWidgets('picking the current avatar sends nothing', (t) async {

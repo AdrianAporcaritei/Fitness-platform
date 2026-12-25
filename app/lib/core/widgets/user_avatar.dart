@@ -28,13 +28,18 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final asset = avatarAsset(avatar);
+    // Decoded at the size it is drawn: scaling the large source while drawing
+    // blurs the details of a small icon.
+    final pixels = (radius * 2 * MediaQuery.devicePixelRatioOf(context)).ceil();
     final text = Theme.of(context).textTheme;
     final style = radius < 18 ? text.labelMedium : text.labelLarge;
     return ExcludeSemantics(
       child: CircleAvatar(
         radius: radius,
         backgroundColor: backgroundColor ?? AppTokens.surface3,
-        backgroundImage: asset == null ? null : AssetImage(asset),
+        backgroundImage: asset == null
+            ? null
+            : ResizeImage(AssetImage(asset), width: pixels),
         child: asset == null
             ? Text(_initials, style: style?.copyWith(color: textColor))
             : null,
