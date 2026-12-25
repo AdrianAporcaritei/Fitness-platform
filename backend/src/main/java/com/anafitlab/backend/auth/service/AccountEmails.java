@@ -1,5 +1,8 @@
 package com.anafitlab.backend.auth.service;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -59,6 +62,13 @@ public class AccountEmails {
 
 	public void sendTwoFactorOff(AppUser user) {
 		publish(user, "email.twoFactorOff", new Object[] {user.getFirstName()});
+	}
+
+	/** The right password was entered at that time, but not the second step. */
+	public void sendPasswordKnown(AppUser user, Instant at, String ip) {
+		String time = DateTimeFormatter.ofPattern("d MMMM, HH:mm", Locale.forLanguageTag(user.getLocale()))
+				.format(at.atZone(ZoneId.of(user.getTimezone())));
+		publish(user, "email.passwordKnown", new Object[] {user.getFirstName(), time, ip});
 	}
 
 	private void publish(AppUser user, String key, String pathAndQuery) {

@@ -14,7 +14,7 @@
 
 - Branch `feature/account-profile`. Do not merge, push, release or contact a server.
 - Change `docs/api/openapi.yaml` before the endpoint, only for what the task implements (`OpenApiContractCoverageTest`). Then run `cd app && dart run swagger_parser && dart run build_runner build -d` and commit the generated client. New response fields are nullable and not in `required`.
-- One new migration, `V31__account_profile.sql`. Never edit V1–V30. Later tasks do not change V31.
+- One new migration, `V32__account_profile.sql`. Never edit V1–V31. Later tasks do not change V32.
 - Avatar key format: `^[a-z0-9_-]{1,40}$`.
 - Email change link: 1 hour, single use. Limit: 3 confirmation emails per account per hour, requests and resends together.
 - Never log or audit an email address or a token.
@@ -35,20 +35,20 @@
 ### Task 1: Avatar in the backend
 
 **Files** (backend paths under `backend/src/main/java/com/anafitlab/backend/`):
-- Create: `backend/src/main/resources/db/migration/V31__account_profile.sql`
-- Modify: `docs/domain-model.md` (`app_user`, `user_action_token`, decision #64), `docs/api/openapi.yaml`, `auth/entity/AppUser.java`, `auth/entity/UserActionToken.java`, `auth/entity/ActionTokenPurpose.java`, `auth/service/ActionTokenService.java` (TTL), `auth/dto/UserResponse.java`, `auth/dto/UpdateMeRequest.java`, `auth/service/AccountService.java`, `profile/dto/AuthorResponse.java`, `client/dto/` (`CoachClientResponse`, `MyCoachResponse`, client list item), `client/repository/ClientListQuery.java`, the `ClientSummaryResponse` DTO and service, `dashboard/` (`DashboardClientQuery`, `TodayWorkoutResponse`, `AttentionItemResponse`, `CoachDashboardService`), both `messages*.properties`
+- Create: `backend/src/main/resources/db/migration/V32__account_profile.sql`
+- Modify: `docs/domain-model.md` (`app_user`, `user_action_token`, decision #65), `docs/api/openapi.yaml`, `auth/entity/AppUser.java`, `auth/entity/UserActionToken.java`, `auth/entity/ActionTokenPurpose.java`, `auth/service/ActionTokenService.java` (TTL), `auth/dto/UserResponse.java`, `auth/dto/UpdateMeRequest.java`, `auth/service/AccountService.java`, `profile/dto/AuthorResponse.java`, `client/dto/` (`CoachClientResponse`, `MyCoachResponse`, client list item), `client/repository/ClientListQuery.java`, the `ClientSummaryResponse` DTO and service, `dashboard/` (`DashboardClientQuery`, `TodayWorkoutResponse`, `AttentionItemResponse`, `CoachDashboardService`), both `messages*.properties`
 - Test: `auth/UpdateMeTest`, `SchemaConstraintsTest`, `client/CoachClientListTest`, `client/RelationshipsTest`, `profile/ClientSummaryTest`, `messaging/ConversationsTest`, `dashboard/CoachDashboardTest`
 
 **Interfaces — produces:**
 - `AppUser.getAvatar()/setAvatar(String)`; `UserActionToken.getNewEmail()/setNewEmail(String)`; `ActionTokenPurpose.EMAIL_CHANGE` (TTL 1 hour)
 - API field `avatar: [string, 'null']` on `UserResponse`, `Author`, `CoachClientResponse`, `MyCoachResponse`, `ClientListItem`, `ClientSummary`, `AttentionItem`; `clientAvatar` on `TodayWorkout`; `avatar` (string) on `UpdateMeRequest`
 
-- [ ] **Step 1: Update `docs/domain-model.md`** (in Romanian, like the rest): the two tables from the spec's "Data model" section, and decision #64 with the spec's 15 decisions.
+- [ ] **Step 1: Update `docs/domain-model.md`** (in Romanian, like the rest): the two tables from the spec's "Data model" section, and decision #65 with the spec's 15 decisions.
 
 - [ ] **Step 2: Write the migration**
 
 ```sql
--- Account profile (decision #64): a chosen avatar, and email changes confirmed from the new address.
+-- Account profile (decision #65): a chosen avatar, and email changes confirmed from the new address.
 ALTER TABLE app_user
     ADD COLUMN avatar varchar(40),
     ADD CONSTRAINT ck_app_user_avatar CHECK (avatar ~ '^[a-z0-9_-]{1,40}$');
@@ -315,5 +315,5 @@ testWidgets('sends the token once')
 
 - [ ] **Step 1:** Run `cd backend && ./mvnw test`, then `cd app && flutter test && flutter analyze && flutter build web`. Expected: all pass. Record the counts.
 - [ ] **Step 2: Browser check** with the local stack and Mailpit, in Romanian and English, at 390 px and 1280 px: pick and remove an avatar as coach and as client, and see it from the other side; change the name; change the password with a second session open (that one ends); change the email, read both messages in Mailpit, confirm, and sign in with the new one; cancel a change and open its link.
-- [ ] **Step 3:** Add to `CLAUDE.md`, under Business rules: "Account profile (decision #64): the avatar is a key of an icon bundled in the app (`app/assets/avatars/`, listed in `core/avatars.dart`); unknown keys show initials. An email change applies only once confirmed from the new address, and a password change or reset cancels it. ADMIN accounts cannot use it."
+- [ ] **Step 3:** Add to `CLAUDE.md`, under Business rules: "Account profile (decision #65): the avatar is a key of an icon bundled in the app (`app/assets/avatars/`, listed in `core/avatars.dart`); unknown keys show initials. An email change applies only once confirmed from the new address, and a password change or reset cancels it. ADMIN accounts cannot use it."
 - [ ] **Step 4:** Write the verification notes, including anything not checked. Commit: `docs(account): profile verification notes`

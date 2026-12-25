@@ -23,7 +23,7 @@ import com.anafitlab.backend.common.ratelimit.RateLimiter;
 import com.anafitlab.backend.common.security.CurrentUser;
 
 /**
- * Changes a user's email once the new address confirms it (decision #64). Every method holds the user row, so a
+ * Changes a user's email once the new address confirms it (decision #65). Every method holds the user row, so a
  * request, a confirmation and a password change of one account run one after the other.
  */
 @Service

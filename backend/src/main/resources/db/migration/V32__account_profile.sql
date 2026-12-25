@@ -1,4 +1,4 @@
--- Account profile (decision #64): a chosen avatar, and email changes confirmed from the new address.
+-- Account profile (decision #65): a chosen avatar, and email changes confirmed from the new address.
 ALTER TABLE app_user
     ADD COLUMN avatar varchar(40),
     ADD CONSTRAINT ck_app_user_avatar CHECK (avatar ~ '^[a-z0-9_-]{1,40}$');

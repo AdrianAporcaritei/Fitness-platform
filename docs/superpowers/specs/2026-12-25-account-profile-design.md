@@ -1,6 +1,6 @@
 # Account profile: avatar, email and password — design
 
-Status: approved 2026-12-25. Branch `feature/account-profile` (from `master` f8721ec). To be recorded as domain model decision #64.
+Status: approved 2026-12-25. Branch `feature/account-profile` (from `master` f8721ec). To be recorded as domain model decision #65.
 
 ## Goal
 
@@ -30,13 +30,13 @@ Out: uploaded photos; avatars in the calendar, notifications, admin area and inv
 14. **ADMIN** gets 403 on the email change endpoints: the admin email is part of its two-factor setup and server scripts. The app offers admins no profile page.
 15. **Audit (#42):** a confirmed change writes `UPDATE` / `app_user` with `{"fields": ["email"]}`, never the addresses. Avatar and name changes are not audited, as today.
 
-## Data model (migration `V31__account_profile.sql`)
+## Data model (migration `V32__account_profile.sql`)
 
 - `app_user.avatar varchar(40) null`, with a CHECK on the format from decision 2.
 - `user_action_token.new_email varchar(320) null`, with CHECKs: lower case, and set exactly when `purpose = 'EMAIL_CHANGE'`.
 - `ck_user_action_token_purpose` is recreated with `EMAIL_CHANGE` added.
 
-A pending change is the user's unused, unexpired `EMAIL_CHANGE` token. The new columns are deleted with the account, so section 8.2 needs no new step. `docs/domain-model.md` is updated first: both tables, and decision #64.
+A pending change is the user's unused, unexpired `EMAIL_CHANGE` token. The new columns are deleted with the account, so section 8.2 needs no new step. `docs/domain-model.md` is updated first: both tables, and decision #65.
 
 ## API
 
@@ -83,4 +83,4 @@ The user supplied 24 gym mascots, made as hand-written SVG with no stock or thir
 
 ## Release
 
-V31 only adds nullable columns and widens a CHECK, so the previous version keeps running on the new schema. Backend and app are released together, as usual. Pending email changes are the only data a rollback leaves unused.
+V32 only adds nullable columns and widens a CHECK, so the previous version keeps running on the new schema. Backend and app are released together, as usual. Pending email changes are the only data a rollback leaves unused.

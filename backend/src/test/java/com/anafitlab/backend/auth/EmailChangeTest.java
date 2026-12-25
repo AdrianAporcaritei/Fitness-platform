@@ -43,7 +43,7 @@ import com.anafitlab.backend.support.TestFixtures;
 
 import tools.jackson.databind.json.JsonMapper;
 
-/** Changing the email, confirmed from the new address (decision #64). */
+/** Changing the email, confirmed from the new address (decision #65). */
 class EmailChangeTest extends IntegrationTestBase {
 
 	private static final String OLD = "old@x.test";

@@ -57,6 +57,7 @@ public class AuthService {
 	private final AuditLog audit;
 	private final ConsentService consents;
 	private final TwoFactorService twoFactor;
+	private final PasswordWarnings warnings;
 	private final TransactionTemplate transaction;
 
 	/** Verified against when the email is unknown, so both failures cost the same time. */
@@ -66,7 +67,8 @@ public class AuthService {
 			UserRegistrar registrar, CoachProfileRepository coachProfiles,
 			ActionTokenService actionTokens, AccountEmails emails, SessionFactory sessions, AppUserRepository users,
 			PasswordEncoder passwordEncoder, RefreshTokenService refreshTokens, Clock clock, AuditLog audit,
-			ConsentService consents, TwoFactorService twoFactor, PlatformTransactionManager transactionManager) {
+			ConsentService consents, TwoFactorService twoFactor, PasswordWarnings warnings,
+			PlatformTransactionManager transactionManager) {
 		this.rateLimiter = rateLimiter;
 		this.limits = limits;
 		this.coachSignup = coachSignup;
@@ -82,6 +84,7 @@ public class AuthService {
 		this.audit = audit;
 		this.consents = consents;
 		this.twoFactor = twoFactor;
+		this.warnings = warnings;
 		this.transaction = new TransactionTemplate(transactionManager);
 		this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
 	}
@@ -104,7 +107,7 @@ public class AuthService {
 	}
 
 	/**
-	 * Not transactional itself: the work runs in a {@link TransactionTemplate}, and a failed attempt is audited
+	 * Not transactional itself: the work runs in a {@link TransactionTemplate}, and a failed attempt is recorded
 	 * after that transaction has ended, so the request never holds two pool connections at once.
 	 */
 	public TokenResponse login(LoginRequest request, String ip) {
@@ -114,6 +117,13 @@ public class AuthService {
 		catch (LoginRejected rejected) {
 			recordFailure(rejected.userId, rejected.reason);
 			throw rejected.failure;
+		}
+		catch (SecondStepMissing stopped) {
+			if (stopped.failure.code().equals("INVALID_TWO_FACTOR_CODE")) {
+				recordFailure(stopped.userId, stopped.failure.code());
+			}
+			warnings.signInStopped(stopped.userId, ip);
+			throw stopped.failure;
 		}
 	}
 
@@ -141,22 +151,20 @@ public class AuthService {
 			throw new LoginRejected(user, "ACCOUNT_SUSPENDED", new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_SUSPENDED"));
 		}
 		requireCode(user, request.code());
+		warnings.signInCompleted(user.getId(), ip);
 		user.setLastLoginAt(clock.instant());
 		audit.record(user.getId(),
 				AuditEvent.of(AuditAction.LOGIN, AuditEntityType.APP_USER, user.getId(), user.getId(), null));
 		return sessions.create(user);
 	}
 
-	/** A wrong code is a failed login; asking for a missing one, or being over the limit, is not. */
+	/** A wrong code is audited as a failed login; asking for a missing one, or being over the limit, is not. */
 	private void requireCode(AppUser user, String code) {
 		try {
 			twoFactor.requireCode(user, code);
 		}
 		catch (ApiException e) {
-			if (e.code().equals("INVALID_TWO_FACTOR_CODE")) {
-				throw new LoginRejected(user, e.code(), e);
-			}
-			throw e;
+			throw new SecondStepMissing(user.getId(), e);
 		}
 	}
 
@@ -177,6 +185,20 @@ public class AuthService {
 			super(reason, null, false, false);
 			this.userId = user == null ? null : user.getId();
 			this.reason = reason;
+			this.failure = failure;
+		}
+
+	}
+
+	/** The password was right but the code missing, wrong or over the limit. Rolls back like {@link LoginRejected}. */
+	private static final class SecondStepMissing extends RuntimeException {
+
+		private final UUID userId;
+		private final ApiException failure;
+
+		SecondStepMissing(UUID userId, ApiException failure) {
+			super(failure.code(), null, false, false);
+			this.userId = userId;
 			this.failure = failure;
 		}
 
