@@ -7,6 +7,8 @@ import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 import '../../support/widget_harness.dart';
 import 'coach_test_support.dart';
+import '../../support/app_container.dart';
+import '../../support/avatar_finders.dart';
 
 void main() {
   testWidgets('sidebar: every item is live, Messages included', (t) async {
@@ -137,5 +139,33 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Nutrition'), findsNothing);
     expect(currentLocation(t), '/coach/clients');
+  });
+
+  testWidgets('sidebar shows the chosen avatar', (t) async {
+    await pumpCoach(
+      t,
+      setup: (api) => api.on(
+        'POST',
+        '/auth/refresh',
+        (_) => FakeResponse.json(
+          200,
+          tokenJson(
+            now: testNow,
+            user: userJson(
+              role: 'COACH',
+              status: 'ACTIVE',
+              avatar: 'coach-bear',
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(avatarImage('coach-bear'), findsOneWidget);
+    expect(initialsOf('Ana Popescu', 'AP'), findsNothing);
+  });
+
+  testWidgets('sidebar shows initials without an avatar', (t) async {
+    await pumpCoach(t);
+    expect(initialsOf('Ana Popescu', 'AP'), findsOneWidget);
   });
 }

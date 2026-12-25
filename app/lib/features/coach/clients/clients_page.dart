@@ -17,6 +17,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/ui/app_card.dart';
 import '../../../core/ui/app_snack.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/user_avatar.dart';
 import 'add_client_dialog.dart';
 import 'client_list_query.dart';
 import 'client_status_badge.dart';
@@ -682,19 +683,9 @@ class _NameCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = item.name ?? AppLocalizations.of(context).clientsNoName;
-    final initials = name
-        .split(RegExp(r'[\s-]+'))
-        .where((p) => p.isNotEmpty)
-        .take(2)
-        .map((p) => p.characters.first.toUpperCase())
-        .join();
     return Row(
       children: [
-        CircleAvatar(
-          radius: 16,
-          backgroundColor: AppTokens.surface3,
-          child: Text(initials, style: Theme.of(context).textTheme.labelMedium),
-        ),
+        UserAvatar(name: name, avatar: item.avatar, radius: 16),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

@@ -6653,6 +6653,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QR code'**
   String get qrCodeLabel;
+
+  /// No description provided for @avatar_mini_barbell.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini barbell'**
+  String get avatar_mini_barbell;
+
+  /// No description provided for @avatar_dumbbell_buddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Dumbbell buddy'**
+  String get avatar_dumbbell_buddy;
+
+  /// No description provided for @avatar_angry_kettlebell.
+  ///
+  /// In en, this message translates to:
+  /// **'Angry kettlebell'**
+  String get avatar_angry_kettlebell;
+
+  /// No description provided for @avatar_barrel_lifter.
+  ///
+  /// In en, this message translates to:
+  /// **'Barrel lifter'**
+  String get avatar_barrel_lifter;
+
+  /// No description provided for @avatar_happy_plate.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy weight plate'**
+  String get avatar_happy_plate;
+
+  /// No description provided for @avatar_cool_shaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool shaker'**
+  String get avatar_cool_shaker;
+
+  /// No description provided for @avatar_big_biceps.
+  ///
+  /// In en, this message translates to:
+  /// **'Big biceps'**
+  String get avatar_big_biceps;
+
+  /// No description provided for @avatar_boxing_glove.
+  ///
+  /// In en, this message translates to:
+  /// **'Boxing glove'**
+  String get avatar_boxing_glove;
+
+  /// No description provided for @avatar_strong_heart.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong heart'**
+  String get avatar_strong_heart;
+
+  /// No description provided for @avatar_speedy_sneaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speedy sneaker'**
+  String get avatar_speedy_sneaker;
+
+  /// No description provided for @avatar_sweat_drop.
+  ///
+  /// In en, this message translates to:
+  /// **'Proud sweat drop'**
+  String get avatar_sweat_drop;
+
+  /// No description provided for @avatar_full_battery.
+  ///
+  /// In en, this message translates to:
+  /// **'Full battery'**
+  String get avatar_full_battery;
+
+  /// No description provided for @avatar_coach_whistle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach whistle'**
+  String get avatar_coach_whistle;
+
+  /// No description provided for @avatar_stopwatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopwatch'**
+  String get avatar_stopwatch;
+
+  /// No description provided for @avatar_coach_clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach clipboard'**
+  String get avatar_coach_clipboard;
+
+  /// No description provided for @avatar_champion_trophy.
+  ///
+  /// In en, this message translates to:
+  /// **'Champion trophy'**
+  String get avatar_champion_trophy;
+
+  /// No description provided for @avatar_gym_gorilla.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym gorilla'**
+  String get avatar_gym_gorilla;
+
+  /// No description provided for @avatar_coach_bear.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach bear'**
+  String get avatar_coach_bear;
+
+  /// No description provided for @avatar_pull_up_cat.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull-up cat'**
+  String get avatar_pull_up_cat;
+
+  /// No description provided for @avatar_sleepy_sloth.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest-day sloth'**
+  String get avatar_sleepy_sloth;
+
+  /// No description provided for @avatar_avocado_lifter.
+  ///
+  /// In en, this message translates to:
+  /// **'Avocado lifter'**
+  String get avatar_avocado_lifter;
+
+  /// No description provided for @avatar_power_egg.
+  ///
+  /// In en, this message translates to:
+  /// **'Power egg'**
+  String get avatar_power_egg;
+
+  /// No description provided for @avatar_buff_broccoli.
+  ///
+  /// In en, this message translates to:
+  /// **'Buff broccoli'**
+  String get avatar_buff_broccoli;
+
+  /// No description provided for @avatar_cheat_day_donut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheat-day donut'**
+  String get avatar_cheat_day_donut;
 }
 
 class _AppLocalizationsDelegate

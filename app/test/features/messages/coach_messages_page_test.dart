@@ -1,4 +1,5 @@
 import 'package:ana_fit_lab/core/api/generated/export.dart';
+import 'package:ana_fit_lab/core/theme/tokens.dart';
 import 'package:ana_fit_lab/features/messages/chat_format.dart';
 import 'package:ana_fit_lab/features/messages/chat_socket.dart';
 import 'package:ana_fit_lab/features/messages/chat_thread.dart';
@@ -11,6 +12,7 @@ import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 import '../client_profile/client_test_support.dart';
 import '../coach/coach_test_support.dart';
+import '../../support/avatar_finders.dart';
 
 // testNow is 2026-10-11T12:00Z.
 const _today = '2026-10-11T10:00:00Z';
@@ -412,6 +414,59 @@ void main() {
     expect(_inTile('conv2', find.text('Just finished!')), findsOneWidget);
     expect(
       find.descendant(of: _navItem, matching: find.text('1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('conversations show the avatar, else initials', (t) async {
+    final chat = _Chat();
+    chat.conversations = [
+      {
+        ..._conv1(),
+        'other': authorJson(
+          id: 'c1',
+          firstName: 'Ana',
+          lastName: 'Pop',
+          role: 'CLIENT',
+          avatar: 'coach-bear',
+        ),
+      },
+      _conv2(),
+      _conv3(),
+    ];
+    await _pump(t, chat: chat);
+
+    expect(_inTile('conv1', avatarImage('coach-bear')), findsOneWidget);
+    expect(_inTile('conv2', find.text('II')), findsOneWidget);
+    expect(_inTile('conv1', find.byType(Opacity)), findsNothing);
+    // The ended conversation's initials stay greyed.
+    final initials = t.widget<Text>(_inTile('conv3', find.text('ME')));
+    expect(initials.style?.color, AppTokens.textSubtle);
+  });
+
+  testWidgets('an ended conversation dims its avatar', (t) async {
+    final chat = _Chat();
+    chat.conversations = [
+      {
+        ..._conv3(),
+        'other': authorJson(
+          id: 'c3',
+          firstName: 'Maria',
+          lastName: 'Enache',
+          role: 'CLIENT',
+          avatar: 'coach-bear',
+        ),
+      },
+    ];
+    await _pump(t, chat: chat);
+
+    final dimmed = t.widget<Opacity>(_inTile('conv3', find.byType(Opacity)));
+    expect(dimmed.opacity, lessThan(1));
+    expect(
+      find.descendant(
+        of: _inTile('conv3', find.byType(Opacity)),
+        matching: avatarImage('coach-bear'),
+      ),
       findsOneWidget,
     );
   });

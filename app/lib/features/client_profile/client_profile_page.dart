@@ -12,6 +12,7 @@ import '../../core/routing/router.dart';
 import '../../core/ui/app_card.dart';
 import '../../core/ui/status_badge.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../messages/messages_repository.dart';
 import '../nutrition/coach/client_meal_plans_card.dart';
 import '../nutrition/targets/nutrition_target_card.dart';
@@ -77,6 +78,7 @@ class ClientProfilePage extends ConsumerWidget {
               AsyncValue(:final value?) => [
                 _Header(
                   value,
+                  showAvatar: isCoach,
                   onMessage: conversation == null
                       ? null
                       : () => context.go(
@@ -157,9 +159,12 @@ class ClientProfilePage extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header(this.summary, {this.onMessage});
+  const _Header(this.summary, {required this.showAvatar, this.onMessage});
 
   final ClientSummary summary;
+
+  /// For the coach; the client's own avatar is not part of this header.
+  final bool showAvatar;
 
   /// Opens the conversation with the client; no button when null.
   final VoidCallback? onMessage;
@@ -167,14 +172,27 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final name = '${summary.firstName} ${summary.lastName}';
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 12,
       runSpacing: 4,
       children: [
-        Text(
-          '${summary.firstName} ${summary.lastName}',
-          style: Theme.of(context).textTheme.headlineSmall,
+        // One child, so the avatar never wraps away from the name.
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showAvatar) ...[
+              UserAvatar(name: name, avatar: summary.avatar, radius: 16),
+              const SizedBox(width: 12),
+            ],
+            Flexible(
+              child: Text(
+                name,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+          ],
         ),
         if (!summary.canWrite)
           StatusBadge(StatusKind.warning, l.clientReadOnlyBadge),

@@ -12,6 +12,7 @@ import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/language_switch.dart';
 import '../../../core/widgets/pending_email_banner.dart';
 import '../../../core/widgets/sidebar_nav_item.dart';
+import '../../../core/widgets/user_avatar.dart';
 import '../../messages/chat_session.dart';
 import '../../messages/messages_repository.dart';
 import '../../messages/unread_badge.dart';
@@ -221,21 +222,13 @@ class _UserBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final initials = [user.firstName, user.lastName]
-        .where((s) => s.isNotEmpty)
-        .map((s) => s.characters.first.toUpperCase())
-        .join();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: AppTokens.surface3,
-            child: Text(
-              initials,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
+          UserAvatar(
+            name: '${user.firstName} ${user.lastName}',
+            avatar: user.avatar,
           ),
           const SizedBox(width: 10),
           Expanded(

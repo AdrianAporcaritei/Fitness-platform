@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import 'client_test_support.dart';
+import '../../support/avatar_finders.dart';
 
 void main() {
   testWidgets('coachSeesOverviewFirst', (t) async {
@@ -48,5 +49,21 @@ void main() {
     final profile = t.getTopLeft(find.text('Profile').first).dy;
     expect(overview, lessThan(reviews));
     expect(reviews, lessThan(profile));
+  });
+
+  testWidgets('header shows the client avatar', (t) async {
+    await openClient(t, summary: clientSummaryJson(avatar: 'coach-bear'));
+    expect(
+      find.descendant(
+        of: avatarOf('Andrei Popescu'),
+        matching: avatarImage('coach-bear'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('header shows initials without an avatar', (t) async {
+    await openClient(t);
+    expect(initialsOf('Andrei Popescu', 'AP'), findsOneWidget);
   });
 }

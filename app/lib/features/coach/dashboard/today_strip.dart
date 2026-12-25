@@ -8,6 +8,7 @@ import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/app_card.dart';
 import '../../../core/ui/status_badge.dart';
+import '../../../core/widgets/user_avatar.dart';
 
 /// "Today": this coach's workouts on each client's today, in the server's
 /// order; a row opens the booking, whose Back returns to the dashboard.
@@ -71,6 +72,12 @@ class _Row extends StatelessWidget {
               width: 52,
               child: Text(w.startTime ?? '—', style: text.labelLarge),
             ),
+            UserAvatar(
+              name: row.clientName,
+              avatar: row.clientAvatar,
+              radius: 16,
+            ),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

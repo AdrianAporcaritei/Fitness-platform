@@ -8,6 +8,7 @@ import '../../../core/theme/text_styles.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/ui/app_card.dart';
 import '../../../core/ui/status_badge.dart';
+import '../../../core/widgets/user_avatar.dart';
 import '../clients/client_list_query.dart';
 import 'dashboard_format.dart';
 
@@ -79,25 +80,38 @@ class _Row extends StatelessWidget {
       onTap: target == null ? null : () => context.go(target),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            if (reasons.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
+            // An invitation is not an account yet: no avatar.
+            if (item.kind == AttentionItemKind.client) ...[
+              UserAvatar(name: name, avatar: item.avatar, radius: 16),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final r in reasons) StatusBadge(StatusKind.warning, r),
+                  Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  if (reasons.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final r in reasons)
+                          StatusBadge(StatusKind.warning, r),
+                      ],
+                    ),
+                  ],
                 ],
               ),
-            ],
+            ),
           ],
         ),
       ),

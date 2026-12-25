@@ -1,0 +1,242 @@
+[
+  {
+    "id": "mini-barbell",
+    "label": "Mini barbell",
+    "category": "equipment",
+    "background": [
+      "#FFE3BA",
+      "#FFB06B"
+    ],
+    "file": "mini-barbell.webp"
+  },
+  {
+    "id": "dumbbell-buddy",
+    "label": "Dumbbell buddy",
+    "category": "equipment",
+    "background": [
+      "#E9E3FF",
+      "#A896FF"
+    ],
+    "file": "dumbbell-buddy.webp"
+  },
+  {
+    "id": "angry-kettlebell",
+    "label": "Angry kettlebell",
+    "category": "equipment",
+    "background": [
+      "#FFD9D2",
+      "#FF8E8E"
+    ],
+    "file": "angry-kettlebell.webp"
+  },
+  {
+    "id": "barrel-lifter",
+    "label": "Mini barrel lifting",
+    "category": "equipment",
+    "background": [
+      "#DCF3FF",
+      "#7CC4F5"
+    ],
+    "file": "barrel-lifter.webp"
+  },
+  {
+    "id": "happy-plate",
+    "label": "Weight plate",
+    "category": "equipment",
+    "background": [
+      "#DDF8D2",
+      "#8FDD94"
+    ],
+    "file": "happy-plate.webp"
+  },
+  {
+    "id": "cool-shaker",
+    "label": "Cool protein shaker",
+    "category": "equipment",
+    "background": [
+      "#FFF3BD",
+      "#FFC94A"
+    ],
+    "file": "cool-shaker.webp"
+  },
+  {
+    "id": "big-biceps",
+    "label": "Big biceps",
+    "category": "equipment",
+    "background": [
+      "#FFE3EE",
+      "#FF9DC0"
+    ],
+    "file": "big-biceps.webp"
+  },
+  {
+    "id": "boxing-glove",
+    "label": "Boxing glove",
+    "category": "equipment",
+    "background": [
+      "#D3F6EF",
+      "#6FCDBF"
+    ],
+    "file": "boxing-glove.webp"
+  },
+  {
+    "id": "strong-heart",
+    "label": "Strong heart",
+    "category": "energy",
+    "background": [
+      "#FFE6E8",
+      "#FF9AA8"
+    ],
+    "file": "strong-heart.webp"
+  },
+  {
+    "id": "speedy-sneaker",
+    "label": "Speedy sneaker",
+    "category": "energy",
+    "background": [
+      "#E8E1FF",
+      "#A892FF"
+    ],
+    "file": "speedy-sneaker.webp"
+  },
+  {
+    "id": "sweat-drop",
+    "label": "Proud sweat drop",
+    "category": "energy",
+    "background": [
+      "#FFF3C9",
+      "#FFCF5C"
+    ],
+    "file": "sweat-drop.webp"
+  },
+  {
+    "id": "full-battery",
+    "label": "Full energy battery",
+    "category": "energy",
+    "background": [
+      "#DDFBE0",
+      "#86DF9C"
+    ],
+    "file": "full-battery.webp"
+  },
+  {
+    "id": "coach-whistle",
+    "label": "Coach whistle",
+    "category": "coach",
+    "background": [
+      "#FFE5CC",
+      "#FFAA66"
+    ],
+    "file": "coach-whistle.webp"
+  },
+  {
+    "id": "stopwatch",
+    "label": "Stopwatch",
+    "category": "coach",
+    "background": [
+      "#D9ECFF",
+      "#7FB8F5"
+    ],
+    "file": "stopwatch.webp"
+  },
+  {
+    "id": "coach-clipboard",
+    "label": "Coach clipboard",
+    "category": "coach",
+    "background": [
+      "#E3FAD8",
+      "#9CDD84"
+    ],
+    "file": "coach-clipboard.webp"
+  },
+  {
+    "id": "champion-trophy",
+    "label": "Champion trophy",
+    "category": "coach",
+    "background": [
+      "#EFE6FF",
+      "#B79BF5"
+    ],
+    "file": "champion-trophy.webp"
+  },
+  {
+    "id": "gym-gorilla",
+    "label": "Gym gorilla",
+    "category": "animals",
+    "background": [
+      "#FFEFB5",
+      "#FFC24D"
+    ],
+    "file": "gym-gorilla.webp"
+  },
+  {
+    "id": "coach-bear",
+    "label": "Coach bear",
+    "category": "animals",
+    "background": [
+      "#D5F6DC",
+      "#6FCF9A"
+    ],
+    "file": "coach-bear.webp"
+  },
+  {
+    "id": "pull-up-cat",
+    "label": "Pull-up cat",
+    "category": "animals",
+    "background": [
+      "#E0E9FF",
+      "#94B2FF"
+    ],
+    "file": "pull-up-cat.webp"
+  },
+  {
+    "id": "sleepy-sloth",
+    "label": "Rest-day sloth",
+    "category": "animals",
+    "background": [
+      "#EAF8CF",
+      "#B0DB7C"
+    ],
+    "file": "sleepy-sloth.webp"
+  },
+  {
+    "id": "avocado-lifter",
+    "label": "Avocado lifter",
+    "category": "food",
+    "background": [
+      "#FFE0DA",
+      "#FF9FA6"
+    ],
+    "file": "avocado-lifter.webp"
+  },
+  {
+    "id": "power-egg",
+    "label": "Power egg",
+    "category": "food",
+    "background": [
+      "#D9F6F8",
+      "#7DCDD8"
+    ],
+    "file": "power-egg.webp"
+  },
+  {
+    "id": "buff-broccoli",
+    "label": "Buff broccoli",
+    "category": "food",
+    "background": [
+      "#FFEFD0",
+      "#FFC277"
+    ],
+    "file": "buff-broccoli.webp"
+  },
+  {
+    "id": "cheat-day-donut",
+    "label": "Cheat-day donut",
+    "category": "food",
+    "background": [
+      "#DDF7F0",
+      "#8ADBC7"
+    ],
+    "file": "cheat-day-donut.webp"
+  }
+]

@@ -8,6 +8,7 @@ import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 import 'coach_test_support.dart';
+import '../../support/avatar_finders.dart';
 
 final _rows = [
   clientItemJson(
@@ -381,4 +382,25 @@ void main() {
       });
     },
   );
+
+  testWidgets('rows show the avatar, else initials', (t) async {
+    await pumpCoach(
+      t,
+      clients: _page([
+        clientItemJson(id: 'c1', name: 'Andrei Popescu', avatar: 'coach-bear'),
+        _rows[1],
+        _rows[3],
+      ]),
+    );
+    expect(
+      find.descendant(
+        of: avatarOf('Andrei Popescu'),
+        matching: avatarImage('coach-bear'),
+      ),
+      findsOneWidget,
+    );
+    expect(initialsOf('Radu Georgescu', 'RG'), findsOneWidget);
+    // An invitation has no avatar: initials, as before.
+    expect(initialsOf('Irina Voicu', 'IV'), findsOneWidget);
+  });
 }

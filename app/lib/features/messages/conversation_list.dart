@@ -3,20 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/api/generated/export.dart';
+import '../../core/avatars.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/text_styles.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/time.dart';
 import '../../core/ui/status_badge.dart';
+import '../../core/widgets/user_avatar.dart';
 import 'chat_format.dart';
 import 'messages_repository.dart';
 import 'unread_badge.dart';
 
 /// The coach's conversations in the server's order (ended ones last,
-/// greyed, with an "Ended" label): initials, name, the last message on one
-/// line ("You: " when it was the coach's), its time and the unread count.
-/// A refetch keeps the current rows on screen.
+/// greyed, with an "Ended" label): avatar or initials, name, the last message
+/// on one line ("You: " when it was the coach's), its time and the unread
+/// count. A refetch keeps the current rows on screen.
 ///
 /// [where] keeps only some conversations (the client's past ones), shown
 /// with [emptyText] when none is left; [showEndedDate] puts "Ended {date}"
@@ -129,16 +131,19 @@ class _ConversationTile extends StatelessWidget {
     final c = conversation;
     final ended = c.status == ConversationStatus.ended;
     final other = c.other;
-    final initials = [other.firstName, other.lastName]
-        .where((s) => s.isNotEmpty)
-        .map((s) => s.characters.first.toUpperCase())
-        .join();
     final last = c.lastMessage;
     final nameColor = ended ? AppTokens.textSubtle : AppTokens.text;
     final endedAt = c.endedAt;
     final endedDate = ended && showEndedDate && endedAt != null
         ? DateFormat.yMMMd(locale.toString()).format(endedAt.toLocal())
         : null;
+    final avatar = UserAvatar(
+      name: '${other.firstName} ${other.lastName}',
+      avatar: other.avatar,
+      radius: 20,
+      backgroundColor: ended ? AppTokens.surface2 : AppTokens.surface3,
+      textColor: nameColor,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
@@ -151,16 +156,11 @@ class _ConversationTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: ended
-                      ? AppTokens.surface2
-                      : AppTokens.surface3,
-                  child: Text(
-                    initials,
-                    style: text.labelLarge!.copyWith(color: nameColor),
-                  ),
-                ),
+                // An icon has its own colours: fade it to keep the row grey.
+                if (ended && avatarAsset(other.avatar) != null)
+                  Opacity(opacity: 0.5, child: avatar)
+                else
+                  avatar,
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

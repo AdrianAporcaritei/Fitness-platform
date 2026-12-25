@@ -4,6 +4,7 @@ import '../../../support/fake_api.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/test_app.dart';
 import '../coach_test_support.dart';
+import '../../../support/avatar_finders.dart';
 
 const _dashboard = '/coach/dashboard';
 
@@ -243,5 +244,45 @@ void main() {
       await t.pumpAndSettle();
       expect(currentLocation(t), '/coach/workouts/calendar/w1?from=dashboard');
     });
+  });
+
+  testWidgets('client rows show the avatar, invitations none', (t) async {
+    await _pump(
+      t,
+      _answer(
+        coachDashboardJson(
+          active: 2,
+          attention: [
+            attentionItemJson(id: 'c1', name: 'Ana Pop', avatar: 'coach-bear'),
+            attentionItemJson(id: 'c2', name: 'Ion Luca'),
+            attentionItemJson(kind: 'INVITATION', id: 'i1', name: 'maria@x.ro'),
+          ],
+          today: [
+            todayWorkoutJson(clientName: 'Dan Ilie', clientAvatar: 'stopwatch'),
+            todayWorkoutJson(
+              clientName: 'Eva Marin',
+              workout: clientWorkoutSummaryJson(id: 'w2'),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      find.descendant(
+        of: avatarOf('Ana Pop'),
+        matching: avatarImage('coach-bear'),
+      ),
+      findsOneWidget,
+    );
+    expect(initialsOf('Ion Luca', 'IL'), findsOneWidget);
+    expect(avatarOf('maria@x.ro'), findsNothing);
+    expect(
+      find.descendant(
+        of: avatarOf('Dan Ilie'),
+        matching: avatarImage('stopwatch'),
+      ),
+      findsOneWidget,
+    );
+    expect(initialsOf('Eva Marin', 'EM'), findsOneWidget);
   });
 }

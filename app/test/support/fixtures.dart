@@ -6,7 +6,9 @@ Map<String, dynamic> userJson({
   String email = 'ana@example.ro',
   String firstName = 'Ana',
   bool consentRequired = false,
+  String? avatar,
 }) => {
+  'avatar': avatar,
   'id': id,
   'email': email,
   'role': role,
@@ -45,7 +47,9 @@ Map<String, dynamic> clientItemJson({
   String? invitedAt = '2026-10-01T09:00:00Z',
   String? invitationExpiresAt,
   bool invitationExpired = false,
+  String? avatar,
 }) => {
+  'avatar': avatar,
   'id': id,
   'name': name,
   'email': email,
@@ -78,7 +82,9 @@ Map<String, dynamic> clientSummaryJson({
   String email = 'andrei@example.ro',
   String? relationshipStatus = 'ACTIVE',
   bool canWrite = true,
+  String? avatar,
 }) => {
+  'avatar': avatar,
   'id': id,
   'firstName': firstName,
   'lastName': lastName,
@@ -109,7 +115,14 @@ Map<String, dynamic> authorJson({
   String firstName = 'Ana',
   String lastName = 'Pop',
   String role = 'COACH',
-}) => {'id': id, 'firstName': firstName, 'lastName': lastName, 'role': role};
+  String? avatar,
+}) => {
+  'id': id,
+  'firstName': firstName,
+  'lastName': lastName,
+  'role': role,
+  'avatar': avatar,
+};
 
 Map<String, dynamic> healthNoteJson({
   String id = 'n1',
@@ -1197,7 +1210,9 @@ Map<String, dynamic> todayWorkoutJson({
   String clientId = 'c1',
   String clientName = 'Ana Pop',
   Map<String, dynamic>? workout,
+  String? clientAvatar,
 }) => {
+  'clientAvatar': clientAvatar,
   'clientId': clientId,
   'clientName': clientName,
   'workout': workout ?? clientWorkoutSummaryJson(),
@@ -1209,7 +1224,9 @@ Map<String, dynamic> attentionItemJson({
   String id = 'c1',
   String name = 'Ana Pop',
   List<Map<String, dynamic>>? reasons,
+  String? avatar,
 }) => {
+  'avatar': avatar,
   'kind': kind,
   'id': id,
   'name': name,

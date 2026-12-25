@@ -3747,4 +3747,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrCodeLabel => 'QR code';
+
+  @override
+  String get avatar_mini_barbell => 'Mini barbell';
+
+  @override
+  String get avatar_dumbbell_buddy => 'Dumbbell buddy';
+
+  @override
+  String get avatar_angry_kettlebell => 'Angry kettlebell';
+
+  @override
+  String get avatar_barrel_lifter => 'Barrel lifter';
+
+  @override
+  String get avatar_happy_plate => 'Happy weight plate';
+
+  @override
+  String get avatar_cool_shaker => 'Cool shaker';
+
+  @override
+  String get avatar_big_biceps => 'Big biceps';
+
+  @override
+  String get avatar_boxing_glove => 'Boxing glove';
+
+  @override
+  String get avatar_strong_heart => 'Strong heart';
+
+  @override
+  String get avatar_speedy_sneaker => 'Speedy sneaker';
+
+  @override
+  String get avatar_sweat_drop => 'Proud sweat drop';
+
+  @override
+  String get avatar_full_battery => 'Full battery';
+
+  @override
+  String get avatar_coach_whistle => 'Coach whistle';
+
+  @override
+  String get avatar_stopwatch => 'Stopwatch';
+
+  @override
+  String get avatar_coach_clipboard => 'Coach clipboard';
+
+  @override
+  String get avatar_champion_trophy => 'Champion trophy';
+
+  @override
+  String get avatar_gym_gorilla => 'Gym gorilla';
+
+  @override
+  String get avatar_coach_bear => 'Coach bear';
+
+  @override
+  String get avatar_pull_up_cat => 'Pull-up cat';
+
+  @override
+  String get avatar_sleepy_sloth => 'Rest-day sloth';
+
+  @override
+  String get avatar_avocado_lifter => 'Avocado lifter';
+
+  @override
+  String get avatar_power_egg => 'Power egg';
+
+  @override
+  String get avatar_buff_broccoli => 'Buff broccoli';
+
+  @override
+  String get avatar_cheat_day_donut => 'Cheat-day donut';
 }

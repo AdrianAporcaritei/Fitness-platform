@@ -3798,4 +3798,76 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get qrCodeLabel => 'Cod QR';
+
+  @override
+  String get avatar_mini_barbell => 'Mini halteră';
+
+  @override
+  String get avatar_dumbbell_buddy => 'Ganteră prietenoasă';
+
+  @override
+  String get avatar_angry_kettlebell => 'Kettlebell furios';
+
+  @override
+  String get avatar_barrel_lifter => 'Butoiaș la haltere';
+
+  @override
+  String get avatar_happy_plate => 'Disc de greutate vesel';
+
+  @override
+  String get avatar_cool_shaker => 'Shaker cool';
+
+  @override
+  String get avatar_big_biceps => 'Biceps mare';
+
+  @override
+  String get avatar_boxing_glove => 'Mănușă de box';
+
+  @override
+  String get avatar_strong_heart => 'Inimă puternică';
+
+  @override
+  String get avatar_speedy_sneaker => 'Adidas rapid';
+
+  @override
+  String get avatar_sweat_drop => 'Strop de sudoare mândru';
+
+  @override
+  String get avatar_full_battery => 'Baterie plină';
+
+  @override
+  String get avatar_coach_whistle => 'Fluier de antrenor';
+
+  @override
+  String get avatar_stopwatch => 'Cronometru';
+
+  @override
+  String get avatar_coach_clipboard => 'Clipboard de antrenor';
+
+  @override
+  String get avatar_champion_trophy => 'Trofeu de campion';
+
+  @override
+  String get avatar_gym_gorilla => 'Gorilă la sală';
+
+  @override
+  String get avatar_coach_bear => 'Urs antrenor';
+
+  @override
+  String get avatar_pull_up_cat => 'Pisică la tracțiuni';
+
+  @override
+  String get avatar_sleepy_sloth => 'Leneș în zi de pauză';
+
+  @override
+  String get avatar_avocado_lifter => 'Avocado la haltere';
+
+  @override
+  String get avatar_power_egg => 'Ou puternic';
+
+  @override
+  String get avatar_buff_broccoli => 'Broccoli musculos';
+
+  @override
+  String get avatar_cheat_day_donut => 'Gogoașă de cheat day';
 }
