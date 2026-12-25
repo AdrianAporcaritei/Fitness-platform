@@ -1,13 +1,13 @@
 # Account profile: verification notes (2026-12-25)
 
-Checked at 46319b8, branch `feature/account-profile`. Defects found are listed below; none is fixed yet.
+First checked at 46319b8, branch `feature/account-profile`. The defects found then, and those from the final review, were fixed and checked again at 5a9c546. The suites below are from 5a9c546; the first browser check was not repeated in full (see "Second browser check").
 
 ## Suites
 
 | Command | Result |
 |---|---|
-| `./mvnw test` | 1438 passed, 0 failed, 0 skipped |
-| `flutter test -j 4` | 1737 passed |
+| `./mvnw test` | 1441 passed, 0 failed, 0 skipped |
+| `flutter test -j 4` | 1750 passed |
 | `flutter analyze` | no issues |
 | `flutter build web` | built, from a clean copy of the commit |
 
@@ -29,13 +29,18 @@ Release web build in headless Chromium, the backend with the `local` profile on 
 - **Languages and widths:** the coach page and its dialogs, with a long name and email, in Romanian at 390 px and in English at 390 and 1280 px; Romanian at 1280 px with a short name. The client page in Romanian at 390 and 1280 px and in English at 390 px. Nothing overflowed or was cut on the new screens; the drawer and the sidebar shorten a long name with "…".
 - **Privacy:** the backend log had no test address and no `token=`. No audit row had a test address (counted before the last scenario, the shortened tokens).
 
-## Defects
+## Second browser check (after the fixes)
 
-1. **A client does not see their current coach's avatar.** Messages shows the coach's name without it, at 390 and 1280 px. The only place a client sees it is "Past conversations", after the relationship ended.
-2. **Icons look rough at 32–36 px on a normal-density screen** (dashboard, sidebar): fine details break up. They are sharp at double density.
-3. **The keyboard focus ring in the avatar picker is hard to see:** dark grey on the dark dialog, contrast 1.4:1. The keyboard itself works.
-4. **"Needs attention":** invitation rows start 42 px to the left of client rows, because they have no avatar.
-5. **Wording:** in Romanian the password field is "Parola actuală" but its error says "Parola curentă". When the link is opened while signed in as another account, the text says "Sign in with it" but the button says "Go home".
+Same setup, new database, pixel ratio 1, 390 and 1280 px, Romanian.
+
+- **Coach's avatar:** the client sees it beside the coach's name in Messages, and the coach sees the client's there. An ended conversation shows it faded.
+- **Small icons:** now decoded at the size they are drawn. Compared side by side with the old way at 32 and 36 px, details are clearer at pixel ratio 1 and not blurred at 2.
+- **Avatar picker:** the focus ring is white, contrast 15.8:1 against the dialog. The avatar in use keeps its orange ring; when it also has the focus, both rings show.
+- **"Needs attention":** the names of invitations and clients line up.
+- **Link opened while signed in as another account:** the text now says to use the new address the next time they sign in to that account, above "Go home".
+- **Former clients** (user decision, changes decision #32): the list shows no email, "—" in the table and no line on a phone. Searching by the address finds nothing, by name it finds the client.
+
+Covered by tests only: the notice goes only to a confirmed old address, cancelling an email change when the server cannot be reached afterwards, the confirmation request without the session token, a profile edit racing a confirmation, "Parola actuală" and the invalid-link text.
 
 Seen, but not part of this feature: at 390 px in Romanian the client's "Antrenamente" tab label breaks in the middle of the word.
 
@@ -45,3 +50,4 @@ Seen, but not part of this feature: at 390 px in Romanian the client's "Antrenam
 - An expired link, an address taken between request and confirmation, a suspended account, an ADMIN account, and a password reset cancelling a change: not tried in the browser.
 - Upgrading a database that already has data to V32.
 - Avatar changes in the English interface (the picker was only opened there).
+- The new texts of the second check in English in the browser.
