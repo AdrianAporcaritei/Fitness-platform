@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -217,7 +218,17 @@ class EmailChangeTest extends IntegrationTestBase {
 		OutgoingEmail notice = emails.lastTo(OLD);
 		assertThat(notice.subject()).isEqualTo("A new email was requested for your Ana Fit Lab account");
 		assertThat(notice.body()).startsWith("Hi Test,").contains("reset your password")
+				.contains("If no reset email arrives, the address was already changed")
+				.contains("contact address in our privacy policy")
 				.doesNotContain(NEW, "http", "token");
+	}
+
+	/** An address nobody confirmed may be a mistyped one that belongs to a stranger. */
+	@Test
+	void anUnconfirmedOldAddressGetsNoNotice() throws Exception {
+		user = fixtures.user(Role.CLIENT, UserStatus.PENDING, "typo@x.test");
+		request(NEW).andExpect(status().isNoContent());
+		assertThat(emails.sent()).extracting(OutgoingEmail::to).containsExactly(NEW);
 	}
 
 	@Test
@@ -227,6 +238,8 @@ class EmailChangeTest extends IntegrationTestBase {
 		assertThat(emails.lastTo(NEW).body()).startsWith("Salut, Test,")
 				.contains("http://app.test/confirm-email-change?token=").contains("valabil 1 oră");
 		assertThat(emails.lastTo(OLD).body()).startsWith("Salut, Test,").contains("resetează")
+				.contains("Dacă nu primești emailul de resetare, adresa a fost deja schimbată")
+				.contains("adresa de contact din politica noastră de confidențialitate")
 				.doesNotContain(NEW, "http", "token");
 	}
 
@@ -459,6 +472,15 @@ class EmailChangeTest extends IntegrationTestBase {
 			assertThat(row.details()).isEqualTo(Map.of("fields", List.of("email")));
 		});
 		assertThat(jdbc.queryForObject("SELECT a::text FROM audit_log a", String.class)).doesNotContain("x.test");
+	}
+
+	/** The profile edit read the user, old email included, before the confirmation committed; it saves after. */
+	@Test
+	void aProfileEditDuringTheConfirmationKeepsTheNewEmail() throws Exception {
+		String token = requested();
+		assertThat(race(() -> confirm(token),
+				() -> send(patch("/api/v1/me"), user, Map.of("firstName", "Maria")))).containsExactly(204, 200);
+		me().andExpect(jsonPath("$.email").value(NEW)).andExpect(jsonPath("$.firstName").value("Maria"));
 	}
 
 	/** The request that got in first is cancelled by the password change that waited for it. */

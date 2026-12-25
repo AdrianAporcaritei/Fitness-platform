@@ -66,7 +66,10 @@ public class EmailChangeService {
 		hitLimit(user);
 		registrar.requireFree(request.newEmail());
 		sendLink(user, request.newEmail());
-		emails.sendEmailChangeNotice(user);
+		// An address nobody confirmed may be a mistyped one that belongs to a stranger.
+		if (user.getEmailVerifiedAt() != null) {
+			emails.sendEmailChangeNotice(user);
+		}
 	}
 
 	/** A new link to the same address, without another notice. */
