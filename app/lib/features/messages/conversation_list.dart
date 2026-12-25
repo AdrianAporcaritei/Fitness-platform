@@ -3,15 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/api/generated/export.dart';
-import '../../core/avatars.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/text_styles.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/time.dart';
 import '../../core/ui/status_badge.dart';
-import '../../core/widgets/user_avatar.dart';
 import 'chat_format.dart';
+import 'conversation_avatar.dart';
 import 'messages_repository.dart';
 import 'unread_badge.dart';
 
@@ -137,13 +136,6 @@ class _ConversationTile extends StatelessWidget {
     final endedDate = ended && showEndedDate && endedAt != null
         ? DateFormat.yMMMd(locale.toString()).format(endedAt.toLocal())
         : null;
-    final avatar = UserAvatar(
-      name: '${other.firstName} ${other.lastName}',
-      avatar: other.avatar,
-      radius: 20,
-      backgroundColor: ended ? AppTokens.surface2 : AppTokens.surface3,
-      textColor: nameColor,
-    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
@@ -156,11 +148,7 @@ class _ConversationTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Row(
               children: [
-                // An icon has its own colours: fade it to keep the row grey.
-                if (ended && avatarAsset(other.avatar) != null)
-                  Opacity(opacity: 0.5, child: avatar)
-                else
-                  avatar,
+                ConversationAvatar(other, ended: ended),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

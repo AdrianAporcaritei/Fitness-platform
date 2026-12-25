@@ -3,6 +3,7 @@ import 'package:ana_fit_lab/features/messages/unread_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/avatar_finders.dart';
 import '../../support/client_app.dart';
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
@@ -136,6 +137,31 @@ void main() {
     expect(api.count('POST', '/conversations/cur/read'), 1);
     expect(find.text('Past conversations'), findsNothing);
     api.verifyNoUnmatched();
+  });
+
+  testWidgets('currentConversationShowsTheCoachsAvatar', (t) async {
+    await pumpClientApp(
+      t,
+      location: '/messages',
+      setup: _routes([
+        {
+          ..._current(),
+          'other': authorJson(
+            id: 'coach1',
+            firstName: 'Dana',
+            lastName: 'Coach',
+            avatar: 'coach-bear',
+          ),
+        },
+      ]),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(ChatThread),
+        matching: avatarImage('coach-bear'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('pausedCanStillSend', (t) async {

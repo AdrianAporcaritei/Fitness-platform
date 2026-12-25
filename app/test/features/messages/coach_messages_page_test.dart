@@ -444,6 +444,32 @@ void main() {
     expect(initials.style?.color, AppTokens.textSubtle);
   });
 
+  testWidgets('the open conversation shows the avatar in its header', (
+    t,
+  ) async {
+    final chat = _Chat();
+    chat.conversations = [
+      {
+        ..._conv2(),
+        'other': authorJson(
+          id: 'c2',
+          firstName: 'Ion',
+          lastName: 'Ionescu',
+          role: 'CLIENT',
+          avatar: 'coach-bear',
+        ),
+      },
+    ];
+    await _pump(t, chat: chat, location: '/coach/messages/conv2');
+    expect(
+      find.descendant(
+        of: find.byType(ChatThread),
+        matching: avatarImage('coach-bear'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('an ended conversation dims its avatar', (t) async {
     final chat = _Chat();
     chat.conversations = [

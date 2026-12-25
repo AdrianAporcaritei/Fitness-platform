@@ -16,6 +16,7 @@ import 'chat_composer.dart';
 import 'chat_format.dart';
 import 'chat_session.dart';
 import 'chat_socket.dart';
+import 'conversation_avatar.dart';
 import 'message_bubble.dart';
 import 'messages_repository.dart';
 
@@ -369,6 +370,8 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
+          ConversationAvatar(other, ended: ended, radius: 18),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               '${other.firstName} ${other.lastName}',

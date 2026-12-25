@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_container.dart';
+import '../../support/avatar_finders.dart';
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 
@@ -34,6 +35,7 @@ Future<_Thread> _pump(
   int unreadCount = 0,
   ChatConnection connection = ChatConnection.connected,
   Size size = const Size(800, 900),
+  Map<String, dynamic>? other,
   void Function(FakeApi api)? handlers,
 }) async {
   t.view.physicalSize = size;
@@ -55,6 +57,7 @@ Future<_Thread> _pump(
   container.read(chatConnectionProvider.notifier).set(connection);
   final conversation = Conversation.fromJson(
     conversationJson(
+      other: other,
       status: status,
       canSend: canSend,
       unreadCount: unreadCount,
@@ -517,6 +520,47 @@ void main() {
     expect(find.text('Seen'), findsOneWidget);
     expect(find.text('1900/2000'), findsOneWidget);
   });
+
+  for (final (status, faded) in [('ACTIVE', false), ('ENDED', true)]) {
+    testWidgets('header shows the avatar ($status)', (t) async {
+      await _pump(
+        t,
+        status: status,
+        canSend: !faded,
+        other: authorJson(avatar: 'coach-bear'),
+      );
+      final icon = avatarImage('coach-bear');
+      expect(icon, findsOneWidget);
+      expect(
+        t.getTopRight(icon).dx,
+        lessThan(t.getTopLeft(find.text('Ana Pop')).dx),
+      );
+      final fade = find.ancestor(of: icon, matching: find.byType(Opacity));
+      expect(fade, faded ? findsOneWidget : findsNothing);
+      if (faded) expect(t.widget<Opacity>(fade).opacity, 0.5);
+    });
+  }
+
+  testWidgets('header shows initials without an avatar', (t) async {
+    await _pump(t);
+    expect(initialsOf('Ana Pop', 'AP'), findsOneWidget);
+  });
+
+  for (final status in ['PAUSED', 'ENDED']) {
+    testWidgets('headerFitsAt390WithLongName ($status)', (t) async {
+      final name = 'Alexandrina-Constantina ' * 4;
+      await _pump(
+        t,
+        size: const Size(390, 844),
+        status: status,
+        other: authorJson(firstName: name, avatar: 'coach-bear'),
+      );
+      expect(t.takeException(), isNull);
+      expect(avatarImage('coach-bear'), findsOneWidget);
+      final badge = find.text(status == 'PAUSED' ? 'Paused' : 'Ended');
+      expect(t.getTopRight(badge).dx, lessThanOrEqualTo(390));
+    });
+  }
 
   test('dayLabelOlderDates', () {
     const en = Locale('en');
