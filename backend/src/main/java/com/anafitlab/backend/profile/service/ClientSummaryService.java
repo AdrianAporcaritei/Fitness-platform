@@ -31,7 +31,7 @@ public class ClientSummaryService {
 		AppUser client = users.findById(clientId).filter(u -> u.getRole() == Role.CLIENT)
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLIENT_NOT_FOUND"));
 		return new ClientSummaryResponse(client.getId(), client.getFirstName(), client.getLastName(),
-				client.getEmail(), policy.relationshipStatus(current, clientId).orElse(null),
+				client.getAvatar(), client.getEmail(), policy.relationshipStatus(current, clientId).orElse(null),
 				policy.canWrite(current, clientId));
 	}
 

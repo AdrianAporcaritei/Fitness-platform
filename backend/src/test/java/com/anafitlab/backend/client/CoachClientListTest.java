@@ -245,6 +245,25 @@ class CoachClientListTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void showsAvatars() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser active = client("Ana", "Active", "a@x.test");
+		AppUser ended = client("Eve", "Ended", "e@x.test");
+		fixtures.link(coach, active, RelationshipStatus.ACTIVE);
+		fixtures.link(coach, client("Nina", "None", "n@x.test"), RelationshipStatus.ACTIVE);
+		fixtures.link(coach, ended, RelationshipStatus.ENDED);
+		pending(coach, "Ivan Invited", "i@x.test");
+		jdbc.update("UPDATE app_user SET avatar = 'coach-bear' WHERE id IN (?, ?)", active.getId(), ended.getId());
+
+		list(coach).andExpect(status().isOk())
+			.andExpect(jsonPath("$.items[*].name").value(contains("Ana Active", "Ivan Invited", "Nina None")))
+			.andExpect(jsonPath("$.items[0].avatar").value("coach-bear"))
+			.andExpect(jsonPath("$.items[1].avatar").value(nullValue()))
+			.andExpect(jsonPath("$.items[2].avatar").value(nullValue()));
+		list(coach, "status", "ENDED").andExpect(jsonPath("$.items[0].avatar").value("coach-bear"));
+	}
+
+	@Test
 	void unverifiedCoachCanList() throws Exception {
 		AppUser coach = fixtures.user(Role.COACH, UserStatus.PENDING, "p@x.test");
 		list(coach).andExpect(status().isOk()).andExpect(jsonPath("$.totalItems").value(0));

@@ -301,6 +301,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_INVALID_TIMEZONE => 'This time zone is not supported.';
 
   @override
+  String get error_INVALID_AVATAR => 'This avatar is not valid.';
+
+  @override
   String get error_INVITE_EXPIRED => 'This invite has expired.';
 
   @override

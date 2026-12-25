@@ -20,6 +20,7 @@ abstract class ClientSummary with _$ClientSummary {
     /// The caller coach's relationship; null when the caller is the client.
     required ClientSummaryRelationshipStatus? relationshipStatus,
     required bool canWrite,
+    String? avatar,
   }) = _ClientSummary;
   
   factory ClientSummary.fromJson(Map<String, Object?> json) => _$ClientSummaryFromJson(json);

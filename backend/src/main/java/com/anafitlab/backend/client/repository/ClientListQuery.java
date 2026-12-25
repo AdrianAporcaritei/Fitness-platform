@@ -23,14 +23,14 @@ import com.anafitlab.backend.common.util.LikePatterns;
 public class ClientListQuery {
 
 	private static final String INVITED = """
-			SELECT i.id, i.label AS name, i.email, 'INVITED' AS status, i.created_at AS invited_at,
-			       i.expires_at AS invitation_expires_at
+			SELECT i.id, i.label AS name, i.email, NULL::varchar AS avatar, 'INVITED' AS status,
+			       i.created_at AS invited_at, i.expires_at AS invitation_expires_at
 			FROM coach_invite i
 			WHERE i.coach_id = :coachId AND i.status = 'PENDING'
 			""";
 
 	private static final String CURRENT = """
-			SELECT u.id, u.first_name || ' ' || u.last_name AS name, u.email, c.status, c.invited_at,
+			SELECT u.id, u.first_name || ' ' || u.last_name AS name, u.email, u.avatar, c.status, c.invited_at,
 			       NULL::timestamptz AS invitation_expires_at
 			FROM coach_client c JOIN app_user u ON u.id = c.client_id
 			WHERE c.coach_id = :coachId AND c.status IN (:currentStatuses)
@@ -40,7 +40,7 @@ public class ClientListQuery {
 	private static final String ENDED = """
 			SELECT * FROM (
 			    SELECT DISTINCT ON (c.client_id) u.id, u.first_name || ' ' || u.last_name AS name, u.email,
-			           c.status, c.invited_at, NULL::timestamptz AS invitation_expires_at
+			           u.avatar, c.status, c.invited_at, NULL::timestamptz AS invitation_expires_at
 			    FROM coach_client c JOIN app_user u ON u.id = c.client_id
 			    WHERE c.coach_id = :coachId AND c.status = 'ENDED'
 			      AND NOT EXISTS (SELECT 1 FROM coach_client cur
@@ -56,8 +56,8 @@ public class ClientListQuery {
 		this.jdbc = jdbc;
 	}
 
-	public record Row(UUID id, String name, String email, ClientListStatus status, Instant invitedAt,
-			Instant invitationExpiresAt) {
+	public record Row(UUID id, String name, String email, String avatar, ClientListStatus status,
+			Instant invitedAt, Instant invitationExpiresAt) {
 	}
 
 	public record Result(List<Row> rows, long total) {
@@ -102,7 +102,8 @@ public class ClientListQuery {
 
 	private static Row row(ResultSet rs) throws SQLException {
 		return new Row(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("email"),
-				ClientListStatus.valueOf(rs.getString("status")), instant(rs.getTimestamp("invited_at")),
+				rs.getString("avatar"), ClientListStatus.valueOf(rs.getString("status")),
+				instant(rs.getTimestamp("invited_at")),
 				instant(rs.getTimestamp("invitation_expires_at")));
 	}
 

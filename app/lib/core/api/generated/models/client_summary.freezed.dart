@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$ClientSummary {
 
  String get id; String get firstName; String get lastName; String get email;/// The caller coach's relationship; null when the caller is the client.
- ClientSummaryRelationshipStatus? get relationshipStatus; bool get canWrite;
+ ClientSummaryRelationshipStatus? get relationshipStatus; bool get canWrite; String? get avatar;
 /// Create a copy of ClientSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +31,20 @@ $ClientSummaryCopyWith<ClientSummary> get copyWith => _$ClientSummaryCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ClientSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClientSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.relationshipStatus, _this.relationshipStatus) || other.relationshipStatus == _this.relationshipStatus)&&(identical(other.canWrite, _this.canWrite) || other.canWrite == _this.canWrite));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClientSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.relationshipStatus, _this.relationshipStatus) || other.relationshipStatus == _this.relationshipStatus)&&(identical(other.canWrite, _this.canWrite) || other.canWrite == _this.canWrite)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ClientSummary;
-  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.email,_this.relationshipStatus,_this.canWrite);
+  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.email,_this.relationshipStatus,_this.canWrite,_this.avatar);
 }
 
 @override
 String toString() {
   final _this = this as ClientSummary;
-  return 'ClientSummary(id: ${_this.id}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, email: ${_this.email}, relationshipStatus: ${_this.relationshipStatus}, canWrite: ${_this.canWrite})';
+  return 'ClientSummary(id: ${_this.id}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, email: ${_this.email}, relationshipStatus: ${_this.relationshipStatus}, canWrite: ${_this.canWrite}, avatar: ${_this.avatar})';
 }
 
 
@@ -55,7 +55,7 @@ abstract mixin class $ClientSummaryCopyWith<$Res>  {
   factory $ClientSummaryCopyWith(ClientSummary value, $Res Function(ClientSummary) _then) = _$ClientSummaryCopyWithImpl;
 @useResult
 $Res call({
- String id, String firstName, String lastName, String email, ClientSummaryRelationshipStatus? relationshipStatus, bool canWrite
+ String id, String firstName, String lastName, String email, ClientSummaryRelationshipStatus? relationshipStatus, bool canWrite, String? avatar
 });
 
 
@@ -72,7 +72,7 @@ class _$ClientSummaryCopyWithImpl<$Res>
 
 /// Create a copy of ClientSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? email = null,Object? relationshipStatus = freezed,Object? canWrite = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? email = null,Object? relationshipStatus = freezed,Object? canWrite = null,Object? avatar = freezed,}) {
   return _then(ClientSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -80,7 +80,8 @@ as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,relationshipStatus: freezed == relationshipStatus ? _self.relationshipStatus : relationshipStatus // ignore: cast_nullable_to_non_nullable
 as ClientSummaryRelationshipStatus?,canWrite: null == canWrite ? _self.canWrite : canWrite // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -165,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String email,  ClientSummaryRelationshipStatus? relationshipStatus,  bool canWrite)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String email,  ClientSummaryRelationshipStatus? relationshipStatus,  bool canWrite,  String? avatar)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ClientSummary() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.email,_that.relationshipStatus,_that.canWrite);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.email,_that.relationshipStatus,_that.canWrite,_that.avatar);case _:
   return orElse();
 
 }
@@ -186,10 +187,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.email,_that.relati
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String email,  ClientSummaryRelationshipStatus? relationshipStatus,  bool canWrite)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String email,  ClientSummaryRelationshipStatus? relationshipStatus,  bool canWrite,  String? avatar)  $default,) {final _that = this;
 switch (_that) {
 case _ClientSummary():
-return $default(_that.id,_that.firstName,_that.lastName,_that.email,_that.relationshipStatus,_that.canWrite);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.email,_that.relationshipStatus,_that.canWrite,_that.avatar);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +207,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.email,_that.relati
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstName,  String lastName,  String email,  ClientSummaryRelationshipStatus? relationshipStatus,  bool canWrite)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstName,  String lastName,  String email,  ClientSummaryRelationshipStatus? relationshipStatus,  bool canWrite,  String? avatar)?  $default,) {final _that = this;
 switch (_that) {
 case _ClientSummary() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.email,_that.relationshipStatus,_that.canWrite);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.email,_that.relationshipStatus,_that.canWrite,_that.avatar);case _:
   return null;
 
 }
@@ -221,7 +222,7 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.email,_that.relati
 @JsonSerializable()
 
 class _ClientSummary implements ClientSummary {
-  const _ClientSummary({required this.id, required this.firstName, required this.lastName, required this.email, required this.relationshipStatus, required this.canWrite});
+  const _ClientSummary({required this.id, required this.firstName, required this.lastName, required this.email, required this.relationshipStatus, required this.canWrite, this.avatar});
   factory _ClientSummary.fromJson(Map<String, dynamic> json) => _$ClientSummaryFromJson(json);
 
 @override final  String id;
@@ -231,6 +232,7 @@ class _ClientSummary implements ClientSummary {
 /// The caller coach's relationship; null when the caller is the client.
 @override final  ClientSummaryRelationshipStatus? relationshipStatus;
 @override final  bool canWrite;
+@override final  String? avatar;
 
 /// Create a copy of ClientSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -245,18 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClientSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.email, email) || other.email == email)&&(identical(other.relationshipStatus, relationshipStatus) || other.relationshipStatus == relationshipStatus)&&(identical(other.canWrite, canWrite) || other.canWrite == canWrite));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClientSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.email, email) || other.email == email)&&(identical(other.relationshipStatus, relationshipStatus) || other.relationshipStatus == relationshipStatus)&&(identical(other.canWrite, canWrite) || other.canWrite == canWrite)&&(identical(other.avatar, avatar) || other.avatar == avatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,firstName,lastName,email,relationshipStatus,canWrite);
+    return Object.hash(runtimeType,id,firstName,lastName,email,relationshipStatus,canWrite,avatar);
 }
 
 @override
 String toString() {
-    return 'ClientSummary(id: $id, firstName: $firstName, lastName: $lastName, email: $email, relationshipStatus: $relationshipStatus, canWrite: $canWrite)';
+    return 'ClientSummary(id: $id, firstName: $firstName, lastName: $lastName, email: $email, relationshipStatus: $relationshipStatus, canWrite: $canWrite, avatar: $avatar)';
 }
 
 
@@ -267,7 +269,7 @@ abstract mixin class _$ClientSummaryCopyWith<$Res> implements $ClientSummaryCopy
   factory _$ClientSummaryCopyWith(_ClientSummary value, $Res Function(_ClientSummary) _then) = __$ClientSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String firstName, String lastName, String email, ClientSummaryRelationshipStatus? relationshipStatus, bool canWrite
+ String id, String firstName, String lastName, String email, ClientSummaryRelationshipStatus? relationshipStatus, bool canWrite, String? avatar
 });
 
 
@@ -284,7 +286,7 @@ class __$ClientSummaryCopyWithImpl<$Res>
 
 /// Create a copy of ClientSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? email = null,Object? relationshipStatus = freezed,Object? canWrite = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? email = null,Object? relationshipStatus = freezed,Object? canWrite = null,Object? avatar = freezed,}) {
   return _then(_ClientSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -292,7 +294,8 @@ as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,relationshipStatus: freezed == relationshipStatus ? _self.relationshipStatus : relationshipStatus // ignore: cast_nullable_to_non_nullable
 as ClientSummaryRelationshipStatus?,canWrite: null == canWrite ? _self.canWrite : canWrite // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

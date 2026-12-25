@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -26,6 +27,9 @@ class ClientSummaryTest extends IntegrationTestBase {
 
 	@Autowired
 	TestFixtures fixtures;
+
+	@Autowired
+	JdbcTemplate jdbc;
 
 	private AppUser coach(String email) {
 		return fixtures.user(Role.COACH, UserStatus.ACTIVE, email);
@@ -50,6 +54,17 @@ class ClientSummaryTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.email").value("cl@x.test"))
 			.andExpect(jsonPath("$.relationshipStatus").value(org.hamcrest.Matchers.nullValue()))
 			.andExpect(jsonPath("$.canWrite").value(true));
+	}
+
+	@Test
+	void showsTheAvatar() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		summary(coach, client.getId()).andExpect(jsonPath("$.avatar").value(org.hamcrest.Matchers.nullValue()));
+		jdbc.update("UPDATE app_user SET avatar = 'coach-bear' WHERE id = ?", client.getId());
+		summary(coach, client.getId()).andExpect(status().isOk())
+			.andExpect(jsonPath("$.avatar").value("coach-bear"));
 	}
 
 	@Test

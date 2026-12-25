@@ -40,6 +40,9 @@ public class AppUser {
 	@Column(name = "last_name")
 	private String lastName;
 
+	@Column(name = "avatar")
+	private String avatar;
+
 	@Column(name = "locale")
 	private String locale;
 
@@ -106,6 +109,14 @@ public class AppUser {
 
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
+	}
+
+	public String getAvatar() {
+		return avatar;
+	}
+
+	public void setAvatar(String avatar) {
+		this.avatar = avatar;
 	}
 
 	public String getLocale() {

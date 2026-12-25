@@ -13,6 +13,7 @@ _TodayWorkout _$TodayWorkoutFromJson(Map<String, dynamic> json) =>
       workout: ClientWorkoutSummary.fromJson(
         json['workout'] as Map<String, dynamic>,
       ),
+      clientAvatar: json['clientAvatar'] as String?,
     );
 
 Map<String, dynamic> _$TodayWorkoutToJson(_TodayWorkout instance) =>
@@ -20,4 +21,5 @@ Map<String, dynamic> _$TodayWorkoutToJson(_TodayWorkout instance) =>
       'clientId': instance.clientId,
       'clientName': instance.clientName,
       'workout': instance.workout.toJson(),
+      'clientAvatar': instance.clientAvatar,
     };

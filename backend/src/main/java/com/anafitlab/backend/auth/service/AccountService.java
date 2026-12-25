@@ -87,6 +87,9 @@ public class AccountService {
 		if (request.timezone() != null) {
 			user.setTimezone(request.timezone());
 		}
+		if (request.avatar() != null) {
+			user.setAvatar(request.avatar().isEmpty() ? null : request.avatar());
+		}
 		return response(users.save(user));
 	}
 

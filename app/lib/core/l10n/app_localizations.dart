@@ -632,6 +632,12 @@ abstract class AppLocalizations {
   /// **'This time zone is not supported.'**
   String get error_INVALID_TIMEZONE;
 
+  /// No description provided for @error_INVALID_AVATAR.
+  ///
+  /// In en, this message translates to:
+  /// **'This avatar is not valid.'**
+  String get error_INVALID_AVATAR;
+
   /// No description provided for @error_INVITE_EXPIRED.
   ///
   /// In en, this message translates to:

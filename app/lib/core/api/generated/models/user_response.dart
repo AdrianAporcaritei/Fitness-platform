@@ -27,6 +27,9 @@ abstract class UserResponse with _$UserResponse {
 
     /// The current legal texts are not accepted yet; see POST /me/consents. Always false for an ADMIN.
     required bool consentRequired,
+
+    /// Key of a built-in avatar; null shows initials.
+    String? avatar,
   }) = _UserResponse;
   
   factory UserResponse.fromJson(Map<String, Object?> json) => _$UserResponseFromJson(json);

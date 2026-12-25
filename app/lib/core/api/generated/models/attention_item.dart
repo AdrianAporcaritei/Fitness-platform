@@ -21,6 +21,9 @@ abstract class AttentionItem with _$AttentionItem {
     /// The client's full name; for an invitation its label, else the email.
     required String name,
     required List<AttentionReason> reasons,
+
+    /// Null for an invitation.
+    String? avatar,
   }) = _AttentionItem;
   
   factory AttentionItem.fromJson(Map<String, Object?> json) => _$AttentionItemFromJson(json);

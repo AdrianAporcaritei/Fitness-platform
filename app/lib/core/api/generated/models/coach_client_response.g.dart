@@ -14,6 +14,7 @@ _CoachClientResponse _$CoachClientResponseFromJson(Map<String, dynamic> json) =>
       email: json['email'] as String,
       status: CoachClientResponseStatus.fromJson(json['status'] as String),
       startedAt: DateTime.parse(json['startedAt'] as String),
+      avatar: json['avatar'] as String?,
     );
 
 Map<String, dynamic> _$CoachClientResponseToJson(
@@ -25,4 +26,5 @@ Map<String, dynamic> _$CoachClientResponseToJson(
   'email': instance.email,
   'status': instance.status.toJson(),
   'startedAt': instance.startedAt.toIso8601String(),
+  'avatar': instance.avatar,
 };

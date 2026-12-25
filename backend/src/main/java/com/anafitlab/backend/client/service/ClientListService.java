@@ -29,7 +29,7 @@ public class ClientListService {
 		ClientListQuery.Result result = query.find(coach.id(), status, search, page, size);
 		Instant now = clock.instant();
 		var items = result.rows().stream()
-			.map(r -> new ClientListItem(r.id(), r.name(), r.email(), r.status(), r.invitedAt(),
+			.map(r -> new ClientListItem(r.id(), r.name(), r.email(), r.avatar(), r.status(), r.invitedAt(),
 					r.invitationExpiresAt(),
 					r.invitationExpiresAt() != null && !r.invitationExpiresAt().isAfter(now)))
 			.toList();

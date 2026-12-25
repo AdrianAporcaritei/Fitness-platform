@@ -124,6 +124,7 @@
   "error_PASSWORDS_DONT_MATCH": "Passwords don't match",
   "error_INVALID_LOCALE": "This language is not supported.",
   "error_INVALID_TIMEZONE": "This time zone is not supported.",
+  "error_INVALID_AVATAR": "This avatar is not valid.",
   "error_INVITE_EXPIRED": "This invite has expired.",
   "error_INVITE_USED": "This invite was already used.",
   "error_INVITE_REVOKED": "This invite is no longer valid.",

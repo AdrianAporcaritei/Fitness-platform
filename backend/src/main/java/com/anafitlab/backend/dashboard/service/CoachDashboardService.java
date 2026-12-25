@@ -127,7 +127,7 @@ public class CoachDashboardService {
 					}
 					if (date.equals(day)) {
 						todayEntries.add(new TodayEntry(c.name(), new TodayWorkoutResponse(c.id(), c.name(),
-								row.workout())));
+								c.avatar(), row.workout())));
 					}
 				}
 				// The window is shared by all clients; keep only this client's own [today - 14, today].
@@ -148,7 +148,8 @@ public class CoachDashboardService {
 				}
 				List<AttentionReasonResponse> reasons = AttentionRules.reasons(facts);
 				if (!reasons.isEmpty()) {
-					items.add(new AttentionItemResponse(AttentionItemKind.CLIENT, c.id(), c.name(), reasons));
+					items.add(new AttentionItemResponse(AttentionItemKind.CLIENT, c.id(), c.name(), c.avatar(),
+							reasons));
 				}
 			}
 			todayEntries.sort(Comparator

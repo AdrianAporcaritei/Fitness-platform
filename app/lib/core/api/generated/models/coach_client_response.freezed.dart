@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CoachClientResponse {
 
- String get clientId; String get firstName; String get lastName; String get email; CoachClientResponseStatus get status; DateTime get startedAt;
+ String get clientId; String get firstName; String get lastName; String get email; CoachClientResponseStatus get status; DateTime get startedAt; String? get avatar;
 /// Create a copy of CoachClientResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $CoachClientResponseCopyWith<CoachClientResponse> get copyWith => _$CoachClientR
 @override
 bool operator ==(Object other) {
   final _this = this as CoachClientResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoachClientResponse&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoachClientResponse&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CoachClientResponse;
-  return Object.hash(runtimeType,_this.clientId,_this.firstName,_this.lastName,_this.email,_this.status,_this.startedAt);
+  return Object.hash(runtimeType,_this.clientId,_this.firstName,_this.lastName,_this.email,_this.status,_this.startedAt,_this.avatar);
 }
 
 @override
 String toString() {
   final _this = this as CoachClientResponse;
-  return 'CoachClientResponse(clientId: ${_this.clientId}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, email: ${_this.email}, status: ${_this.status}, startedAt: ${_this.startedAt})';
+  return 'CoachClientResponse(clientId: ${_this.clientId}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, email: ${_this.email}, status: ${_this.status}, startedAt: ${_this.startedAt}, avatar: ${_this.avatar})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $CoachClientResponseCopyWith<$Res>  {
   factory $CoachClientResponseCopyWith(CoachClientResponse value, $Res Function(CoachClientResponse) _then) = _$CoachClientResponseCopyWithImpl;
 @useResult
 $Res call({
- String clientId, String firstName, String lastName, String email, CoachClientResponseStatus status, DateTime startedAt
+ String clientId, String firstName, String lastName, String email, CoachClientResponseStatus status, DateTime startedAt, String? avatar
 });
 
 
@@ -71,7 +71,7 @@ class _$CoachClientResponseCopyWithImpl<$Res>
 
 /// Create a copy of CoachClientResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? firstName = null,Object? lastName = null,Object? email = null,Object? status = null,Object? startedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? firstName = null,Object? lastName = null,Object? email = null,Object? status = null,Object? startedAt = null,Object? avatar = freezed,}) {
   return _then(CoachClientResponse(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -79,7 +79,8 @@ as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CoachClientResponseStatus,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String firstName,  String lastName,  String email,  CoachClientResponseStatus status,  DateTime startedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String firstName,  String lastName,  String email,  CoachClientResponseStatus status,  DateTime startedAt,  String? avatar)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CoachClientResponse() when $default != null:
-return $default(_that.clientId,_that.firstName,_that.lastName,_that.email,_that.status,_that.startedAt);case _:
+return $default(_that.clientId,_that.firstName,_that.lastName,_that.email,_that.status,_that.startedAt,_that.avatar);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.clientId,_that.firstName,_that.lastName,_that.email,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String firstName,  String lastName,  String email,  CoachClientResponseStatus status,  DateTime startedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String firstName,  String lastName,  String email,  CoachClientResponseStatus status,  DateTime startedAt,  String? avatar)  $default,) {final _that = this;
 switch (_that) {
 case _CoachClientResponse():
-return $default(_that.clientId,_that.firstName,_that.lastName,_that.email,_that.status,_that.startedAt);case _:
+return $default(_that.clientId,_that.firstName,_that.lastName,_that.email,_that.status,_that.startedAt,_that.avatar);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.clientId,_that.firstName,_that.lastName,_that.email,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String firstName,  String lastName,  String email,  CoachClientResponseStatus status,  DateTime startedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String firstName,  String lastName,  String email,  CoachClientResponseStatus status,  DateTime startedAt,  String? avatar)?  $default,) {final _that = this;
 switch (_that) {
 case _CoachClientResponse() when $default != null:
-return $default(_that.clientId,_that.firstName,_that.lastName,_that.email,_that.status,_that.startedAt);case _:
+return $default(_that.clientId,_that.firstName,_that.lastName,_that.email,_that.status,_that.startedAt,_that.avatar);case _:
   return null;
 
 }
@@ -220,7 +221,7 @@ return $default(_that.clientId,_that.firstName,_that.lastName,_that.email,_that.
 @JsonSerializable()
 
 class _CoachClientResponse implements CoachClientResponse {
-  const _CoachClientResponse({required this.clientId, required this.firstName, required this.lastName, required this.email, required this.status, required this.startedAt});
+  const _CoachClientResponse({required this.clientId, required this.firstName, required this.lastName, required this.email, required this.status, required this.startedAt, this.avatar});
   factory _CoachClientResponse.fromJson(Map<String, dynamic> json) => _$CoachClientResponseFromJson(json);
 
 @override final  String clientId;
@@ -229,6 +230,7 @@ class _CoachClientResponse implements CoachClientResponse {
 @override final  String email;
 @override final  CoachClientResponseStatus status;
 @override final  DateTime startedAt;
+@override final  String? avatar;
 
 /// Create a copy of CoachClientResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoachClientResponse&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.email, email) || other.email == email)&&(identical(other.status, status) || other.status == status)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoachClientResponse&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.email, email) || other.email == email)&&(identical(other.status, status) || other.status == status)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.avatar, avatar) || other.avatar == avatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientId,firstName,lastName,email,status,startedAt);
+    return Object.hash(runtimeType,clientId,firstName,lastName,email,status,startedAt,avatar);
 }
 
 @override
 String toString() {
-    return 'CoachClientResponse(clientId: $clientId, firstName: $firstName, lastName: $lastName, email: $email, status: $status, startedAt: $startedAt)';
+    return 'CoachClientResponse(clientId: $clientId, firstName: $firstName, lastName: $lastName, email: $email, status: $status, startedAt: $startedAt, avatar: $avatar)';
 }
 
 
@@ -265,7 +267,7 @@ abstract mixin class _$CoachClientResponseCopyWith<$Res> implements $CoachClient
   factory _$CoachClientResponseCopyWith(_CoachClientResponse value, $Res Function(_CoachClientResponse) _then) = __$CoachClientResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String clientId, String firstName, String lastName, String email, CoachClientResponseStatus status, DateTime startedAt
+ String clientId, String firstName, String lastName, String email, CoachClientResponseStatus status, DateTime startedAt, String? avatar
 });
 
 
@@ -282,7 +284,7 @@ class __$CoachClientResponseCopyWithImpl<$Res>
 
 /// Create a copy of CoachClientResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? firstName = null,Object? lastName = null,Object? email = null,Object? status = null,Object? startedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? firstName = null,Object? lastName = null,Object? email = null,Object? status = null,Object? startedAt = null,Object? avatar = freezed,}) {
   return _then(_CoachClientResponse(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -290,7 +292,8 @@ as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CoachClientResponseStatus,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TodayWorkout {
 
- String get clientId; String get clientName; ClientWorkoutSummary get workout;
+ String get clientId; String get clientName; ClientWorkoutSummary get workout; String? get clientAvatar;
 /// Create a copy of TodayWorkout
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $TodayWorkoutCopyWith<TodayWorkout> get copyWith => _$TodayWorkoutCopyWithImpl<T
 @override
 bool operator ==(Object other) {
   final _this = this as TodayWorkout;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TodayWorkout&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.clientName, _this.clientName) || other.clientName == _this.clientName)&&(identical(other.workout, _this.workout) || other.workout == _this.workout));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TodayWorkout&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.clientName, _this.clientName) || other.clientName == _this.clientName)&&(identical(other.workout, _this.workout) || other.workout == _this.workout)&&(identical(other.clientAvatar, _this.clientAvatar) || other.clientAvatar == _this.clientAvatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TodayWorkout;
-  return Object.hash(runtimeType,_this.clientId,_this.clientName,_this.workout);
+  return Object.hash(runtimeType,_this.clientId,_this.clientName,_this.workout,_this.clientAvatar);
 }
 
 @override
 String toString() {
   final _this = this as TodayWorkout;
-  return 'TodayWorkout(clientId: ${_this.clientId}, clientName: ${_this.clientName}, workout: ${_this.workout})';
+  return 'TodayWorkout(clientId: ${_this.clientId}, clientName: ${_this.clientName}, workout: ${_this.workout}, clientAvatar: ${_this.clientAvatar})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $TodayWorkoutCopyWith<$Res>  {
   factory $TodayWorkoutCopyWith(TodayWorkout value, $Res Function(TodayWorkout) _then) = _$TodayWorkoutCopyWithImpl;
 @useResult
 $Res call({
- String clientId, String clientName, ClientWorkoutSummary workout
+ String clientId, String clientName, ClientWorkoutSummary workout, String? clientAvatar
 });
 
 
@@ -71,12 +71,13 @@ class _$TodayWorkoutCopyWithImpl<$Res>
 
 /// Create a copy of TodayWorkout
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? clientName = null,Object? workout = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? clientName = null,Object? workout = null,Object? clientAvatar = freezed,}) {
   return _then(TodayWorkout(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,clientName: null == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
 as String,workout: null == workout ? _self.workout : workout // ignore: cast_nullable_to_non_nullable
-as ClientWorkoutSummary,
+as ClientWorkoutSummary,clientAvatar: freezed == clientAvatar ? _self.clientAvatar : clientAvatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of TodayWorkout
@@ -170,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String clientName,  ClientWorkoutSummary workout)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String clientName,  ClientWorkoutSummary workout,  String? clientAvatar)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TodayWorkout() when $default != null:
-return $default(_that.clientId,_that.clientName,_that.workout);case _:
+return $default(_that.clientId,_that.clientName,_that.workout,_that.clientAvatar);case _:
   return orElse();
 
 }
@@ -191,10 +192,10 @@ return $default(_that.clientId,_that.clientName,_that.workout);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String clientName,  ClientWorkoutSummary workout)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String clientName,  ClientWorkoutSummary workout,  String? clientAvatar)  $default,) {final _that = this;
 switch (_that) {
 case _TodayWorkout():
-return $default(_that.clientId,_that.clientName,_that.workout);case _:
+return $default(_that.clientId,_that.clientName,_that.workout,_that.clientAvatar);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +212,10 @@ return $default(_that.clientId,_that.clientName,_that.workout);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String clientName,  ClientWorkoutSummary workout)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String clientName,  ClientWorkoutSummary workout,  String? clientAvatar)?  $default,) {final _that = this;
 switch (_that) {
 case _TodayWorkout() when $default != null:
-return $default(_that.clientId,_that.clientName,_that.workout);case _:
+return $default(_that.clientId,_that.clientName,_that.workout,_that.clientAvatar);case _:
   return null;
 
 }
@@ -226,12 +227,13 @@ return $default(_that.clientId,_that.clientName,_that.workout);case _:
 @JsonSerializable()
 
 class _TodayWorkout implements TodayWorkout {
-  const _TodayWorkout({required this.clientId, required this.clientName, required this.workout});
+  const _TodayWorkout({required this.clientId, required this.clientName, required this.workout, this.clientAvatar});
   factory _TodayWorkout.fromJson(Map<String, dynamic> json) => _$TodayWorkoutFromJson(json);
 
 @override final  String clientId;
 @override final  String clientName;
 @override final  ClientWorkoutSummary workout;
+@override final  String? clientAvatar;
 
 /// Create a copy of TodayWorkout
 /// with the given fields replaced by the non-null parameter values.
@@ -246,18 +248,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TodayWorkout&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientName, clientName) || other.clientName == clientName)&&(identical(other.workout, workout) || other.workout == workout));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TodayWorkout&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientName, clientName) || other.clientName == clientName)&&(identical(other.workout, workout) || other.workout == workout)&&(identical(other.clientAvatar, clientAvatar) || other.clientAvatar == clientAvatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientId,clientName,workout);
+    return Object.hash(runtimeType,clientId,clientName,workout,clientAvatar);
 }
 
 @override
 String toString() {
-    return 'TodayWorkout(clientId: $clientId, clientName: $clientName, workout: $workout)';
+    return 'TodayWorkout(clientId: $clientId, clientName: $clientName, workout: $workout, clientAvatar: $clientAvatar)';
 }
 
 
@@ -268,7 +270,7 @@ abstract mixin class _$TodayWorkoutCopyWith<$Res> implements $TodayWorkoutCopyWi
   factory _$TodayWorkoutCopyWith(_TodayWorkout value, $Res Function(_TodayWorkout) _then) = __$TodayWorkoutCopyWithImpl;
 @override @useResult
 $Res call({
- String clientId, String clientName, ClientWorkoutSummary workout
+ String clientId, String clientName, ClientWorkoutSummary workout, String? clientAvatar
 });
 
 
@@ -285,12 +287,13 @@ class __$TodayWorkoutCopyWithImpl<$Res>
 
 /// Create a copy of TodayWorkout
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? clientName = null,Object? workout = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? clientName = null,Object? workout = null,Object? clientAvatar = freezed,}) {
   return _then(_TodayWorkout(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,clientName: null == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
 as String,workout: null == workout ? _self.workout : workout // ignore: cast_nullable_to_non_nullable
-as ClientWorkoutSummary,
+as ClientWorkoutSummary,clientAvatar: freezed == clientAvatar ? _self.clientAvatar : clientAvatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

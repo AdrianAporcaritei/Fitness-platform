@@ -31,6 +31,9 @@ public class UserActionToken {
 	@Column(name = "token_hash")
 	private String tokenHash;
 
+	@Column(name = "new_email")
+	private String newEmail;
+
 	@Column(name = "expires_at")
 	private Instant expiresAt;
 
@@ -71,6 +74,14 @@ public class UserActionToken {
 
 	public void setTokenHash(String tokenHash) {
 		this.tokenHash = tokenHash;
+	}
+
+	public String getNewEmail() {
+		return newEmail;
+	}
+
+	public void setNewEmail(String newEmail) {
+		this.newEmail = newEmail;
 	}
 
 	public Instant getExpiresAt() {

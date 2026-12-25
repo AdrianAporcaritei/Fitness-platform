@@ -18,6 +18,7 @@ _ClientSummary _$ClientSummaryFromJson(Map<String, dynamic> json) =>
               json['relationshipStatus'] as String?,
             ),
       canWrite: json['canWrite'] as bool,
+      avatar: json['avatar'] as String?,
     );
 
 Map<String, dynamic> _$ClientSummaryToJson(_ClientSummary instance) =>
@@ -28,4 +29,5 @@ Map<String, dynamic> _$ClientSummaryToJson(_ClientSummary instance) =>
       'email': instance.email,
       'relationshipStatus': instance.relationshipStatus?.toJson(),
       'canWrite': instance.canWrite,
+      'avatar': instance.avatar,
     };

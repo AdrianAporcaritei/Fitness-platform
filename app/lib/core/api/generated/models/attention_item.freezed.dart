@@ -18,7 +18,8 @@ mixin _$AttentionItem {
 
  AttentionItemKind get kind;/// The client's user id, or the invitation id.
  String get id;/// The client's full name; for an invitation its label, else the email.
- String get name; List<AttentionReason> get reasons;
+ String get name; List<AttentionReason> get reasons;/// Null for an invitation.
+ String? get avatar;
 /// Create a copy of AttentionItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +33,20 @@ $AttentionItemCopyWith<AttentionItem> get copyWith => _$AttentionItemCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as AttentionItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AttentionItem&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.reasons, _this.reasons));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AttentionItem&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.reasons, _this.reasons)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AttentionItem;
-  return Object.hash(runtimeType,_this.kind,_this.id,_this.name,const DeepCollectionEquality().hash(_this.reasons));
+  return Object.hash(runtimeType,_this.kind,_this.id,_this.name,const DeepCollectionEquality().hash(_this.reasons),_this.avatar);
 }
 
 @override
 String toString() {
   final _this = this as AttentionItem;
-  return 'AttentionItem(kind: ${_this.kind}, id: ${_this.id}, name: ${_this.name}, reasons: ${_this.reasons})';
+  return 'AttentionItem(kind: ${_this.kind}, id: ${_this.id}, name: ${_this.name}, reasons: ${_this.reasons}, avatar: ${_this.avatar})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $AttentionItemCopyWith<$Res>  {
   factory $AttentionItemCopyWith(AttentionItem value, $Res Function(AttentionItem) _then) = _$AttentionItemCopyWithImpl;
 @useResult
 $Res call({
- AttentionItemKind kind, String id, String name, List<AttentionReason> reasons
+ AttentionItemKind kind, String id, String name, List<AttentionReason> reasons, String? avatar
 });
 
 
@@ -73,13 +74,14 @@ class _$AttentionItemCopyWithImpl<$Res>
 
 /// Create a copy of AttentionItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? id = null,Object? name = null,Object? reasons = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? id = null,Object? name = null,Object? reasons = null,Object? avatar = freezed,}) {
   return _then(AttentionItem(
 kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as AttentionItemKind,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,reasons: null == reasons ? _self.reasons : reasons // ignore: cast_nullable_to_non_nullable
-as List<AttentionReason>,
+as List<AttentionReason>,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -164,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AttentionItemKind kind,  String id,  String name,  List<AttentionReason> reasons)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AttentionItemKind kind,  String id,  String name,  List<AttentionReason> reasons,  String? avatar)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AttentionItem() when $default != null:
-return $default(_that.kind,_that.id,_that.name,_that.reasons);case _:
+return $default(_that.kind,_that.id,_that.name,_that.reasons,_that.avatar);case _:
   return orElse();
 
 }
@@ -185,10 +187,10 @@ return $default(_that.kind,_that.id,_that.name,_that.reasons);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AttentionItemKind kind,  String id,  String name,  List<AttentionReason> reasons)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AttentionItemKind kind,  String id,  String name,  List<AttentionReason> reasons,  String? avatar)  $default,) {final _that = this;
 switch (_that) {
 case _AttentionItem():
-return $default(_that.kind,_that.id,_that.name,_that.reasons);case _:
+return $default(_that.kind,_that.id,_that.name,_that.reasons,_that.avatar);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +207,10 @@ return $default(_that.kind,_that.id,_that.name,_that.reasons);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AttentionItemKind kind,  String id,  String name,  List<AttentionReason> reasons)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AttentionItemKind kind,  String id,  String name,  List<AttentionReason> reasons,  String? avatar)?  $default,) {final _that = this;
 switch (_that) {
 case _AttentionItem() when $default != null:
-return $default(_that.kind,_that.id,_that.name,_that.reasons);case _:
+return $default(_that.kind,_that.id,_that.name,_that.reasons,_that.avatar);case _:
   return null;
 
 }
@@ -220,7 +222,7 @@ return $default(_that.kind,_that.id,_that.name,_that.reasons);case _:
 @JsonSerializable()
 
 class _AttentionItem implements AttentionItem {
-  const _AttentionItem({required this.kind, required this.id, required this.name, required  List<AttentionReason> reasons}): _reasons = reasons;
+  const _AttentionItem({required this.kind, required this.id, required this.name, required  List<AttentionReason> reasons, this.avatar}): _reasons = reasons;
   factory _AttentionItem.fromJson(Map<String, dynamic> json) => _$AttentionItemFromJson(json);
 
 @override final  AttentionItemKind kind;
@@ -235,6 +237,8 @@ class _AttentionItem implements AttentionItem {
   return EqualUnmodifiableListView(_reasons);
 }
 
+/// Null for an invitation.
+@override final  String? avatar;
 
 /// Create a copy of AttentionItem
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AttentionItem&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.reasons, _reasons));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AttentionItem&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.reasons, _reasons)&&(identical(other.avatar, avatar) || other.avatar == avatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,kind,id,name,const DeepCollectionEquality().hash(_reasons));
+    return Object.hash(runtimeType,kind,id,name,const DeepCollectionEquality().hash(_reasons),avatar);
 }
 
 @override
 String toString() {
-    return 'AttentionItem(kind: $kind, id: $id, name: $name, reasons: $reasons)';
+    return 'AttentionItem(kind: $kind, id: $id, name: $name, reasons: $reasons, avatar: $avatar)';
 }
 
 
@@ -271,7 +275,7 @@ abstract mixin class _$AttentionItemCopyWith<$Res> implements $AttentionItemCopy
   factory _$AttentionItemCopyWith(_AttentionItem value, $Res Function(_AttentionItem) _then) = __$AttentionItemCopyWithImpl;
 @override @useResult
 $Res call({
- AttentionItemKind kind, String id, String name, List<AttentionReason> reasons
+ AttentionItemKind kind, String id, String name, List<AttentionReason> reasons, String? avatar
 });
 
 
@@ -288,13 +292,14 @@ class __$AttentionItemCopyWithImpl<$Res>
 
 /// Create a copy of AttentionItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? id = null,Object? name = null,Object? reasons = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? id = null,Object? name = null,Object? reasons = null,Object? avatar = freezed,}) {
   return _then(_AttentionItem(
 kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as AttentionItemKind,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,reasons: null == reasons ? _self._reasons : reasons // ignore: cast_nullable_to_non_nullable
-as List<AttentionReason>,
+as List<AttentionReason>,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

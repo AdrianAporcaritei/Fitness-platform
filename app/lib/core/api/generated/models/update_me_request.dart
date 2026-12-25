@@ -18,6 +18,9 @@ abstract class UpdateMeRequest with _$UpdateMeRequest {
 
     /// IANA time zone name.
     String? timezone,
+
+    /// Key of a built-in avatar; an empty string removes it. A bad format is INVALID_AVATAR.
+    String? avatar,
   }) = _UpdateMeRequest;
   
   factory UpdateMeRequest.fromJson(Map<String, Object?> json) => _$UpdateMeRequestFromJson(json);

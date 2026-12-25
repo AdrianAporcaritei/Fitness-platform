@@ -19,18 +19,20 @@ public class DashboardClientQuery {
 		this.jdbc = jdbc;
 	}
 
-	public record DashboardClient(UUID id, String name, RelationshipStatus status, String timezone) {
+	public record DashboardClient(UUID id, String name, RelationshipStatus status, String timezone,
+			String avatar) {
 	}
 
 	public List<DashboardClient> clients(UUID coachId) {
 		return jdbc.query("""
-				SELECT u.id, u.first_name || ' ' || u.last_name AS name, c.status, u.timezone
+				SELECT u.id, u.first_name || ' ' || u.last_name AS name, c.status, u.timezone, u.avatar
 				FROM coach_client c JOIN app_user u ON u.id = c.client_id
 				WHERE c.coach_id = :coachId AND c.status IN ('ACTIVE', 'PAUSED')
 				ORDER BY lower(u.first_name || ' ' || u.last_name), u.id
 				""", new MapSqlParameterSource("coachId", coachId),
 				(rs, n) -> new DashboardClient(rs.getObject("id", UUID.class), rs.getString("name"),
-						RelationshipStatus.valueOf(rs.getString("status")), rs.getString("timezone")));
+						RelationshipStatus.valueOf(rs.getString("status")), rs.getString("timezone"),
+						rs.getString("avatar")));
 	}
 
 }

@@ -16,6 +16,7 @@ _MyCoachResponse _$MyCoachResponseFromJson(Map<String, dynamic> json) =>
           .toList(),
       status: MyCoachResponseStatus.fromJson(json['status'] as String),
       startedAt: DateTime.parse(json['startedAt'] as String),
+      avatar: json['avatar'] as String?,
       bio: json['bio'] as String?,
     );
 
@@ -27,5 +28,6 @@ Map<String, dynamic> _$MyCoachResponseToJson(_MyCoachResponse instance) =>
       'specializations': instance.specializations,
       'status': instance.status.toJson(),
       'startedAt': instance.startedAt.toIso8601String(),
+      'avatar': instance.avatar,
       'bio': instance.bio,
     };

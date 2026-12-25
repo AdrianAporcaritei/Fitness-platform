@@ -15,6 +15,7 @@ abstract class TodayWorkout with _$TodayWorkout {
     required String clientId,
     required String clientName,
     required ClientWorkoutSummary workout,
+    String? clientAvatar,
   }) = _TodayWorkout;
   
   factory TodayWorkout.fromJson(Map<String, Object?> json) => _$TodayWorkoutFromJson(json);

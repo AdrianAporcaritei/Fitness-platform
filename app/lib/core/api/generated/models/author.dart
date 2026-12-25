@@ -17,6 +17,7 @@ abstract class Author with _$Author {
     required String firstName,
     required String lastName,
     required AuthorRole role,
+    String? avatar,
   }) = _Author;
   
   factory Author.fromJson(Map<String, Object?> json) => _$AuthorFromJson(json);

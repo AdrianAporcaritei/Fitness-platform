@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Author {
 
- String get id; String get firstName; String get lastName; AuthorRole get role;
+ String get id; String get firstName; String get lastName; AuthorRole get role; String? get avatar;
 /// Create a copy of Author
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $AuthorCopyWith<Author> get copyWith => _$AuthorCopyWithImpl<Author>(this as Aut
 @override
 bool operator ==(Object other) {
   final _this = this as Author;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Author&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.role, _this.role) || other.role == _this.role));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Author&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Author;
-  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.role);
+  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.role,_this.avatar);
 }
 
 @override
 String toString() {
   final _this = this as Author;
-  return 'Author(id: ${_this.id}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, role: ${_this.role})';
+  return 'Author(id: ${_this.id}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, role: ${_this.role}, avatar: ${_this.avatar})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AuthorCopyWith<$Res>  {
   factory $AuthorCopyWith(Author value, $Res Function(Author) _then) = _$AuthorCopyWithImpl;
 @useResult
 $Res call({
- String id, String firstName, String lastName, AuthorRole role
+ String id, String firstName, String lastName, AuthorRole role, String? avatar
 });
 
 
@@ -71,13 +71,14 @@ class _$AuthorCopyWithImpl<$Res>
 
 /// Create a copy of Author
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? role = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? role = null,Object? avatar = freezed,}) {
   return _then(Author(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as AuthorRole,
+as AuthorRole,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -162,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  AuthorRole role)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  AuthorRole role,  String? avatar)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Author() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.role);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.role,_that.avatar);case _:
   return orElse();
 
 }
@@ -183,10 +184,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.role);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  AuthorRole role)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  AuthorRole role,  String? avatar)  $default,) {final _that = this;
 switch (_that) {
 case _Author():
-return $default(_that.id,_that.firstName,_that.lastName,_that.role);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.role,_that.avatar);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +204,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.role);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstName,  String lastName,  AuthorRole role)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstName,  String lastName,  AuthorRole role,  String? avatar)?  $default,) {final _that = this;
 switch (_that) {
 case _Author() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.role);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.role,_that.avatar);case _:
   return null;
 
 }
@@ -218,13 +219,14 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.role);case _:
 @JsonSerializable()
 
 class _Author implements Author {
-  const _Author({required this.id, required this.firstName, required this.lastName, required this.role});
+  const _Author({required this.id, required this.firstName, required this.lastName, required this.role, this.avatar});
   factory _Author.fromJson(Map<String, dynamic> json) => _$AuthorFromJson(json);
 
 @override final  String id;
 @override final  String firstName;
 @override final  String lastName;
 @override final  AuthorRole role;
+@override final  String? avatar;
 
 /// Create a copy of Author
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Author&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.role, role) || other.role == role));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Author&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.role, role) || other.role == role)&&(identical(other.avatar, avatar) || other.avatar == avatar));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,firstName,lastName,role);
+    return Object.hash(runtimeType,id,firstName,lastName,role,avatar);
 }
 
 @override
 String toString() {
-    return 'Author(id: $id, firstName: $firstName, lastName: $lastName, role: $role)';
+    return 'Author(id: $id, firstName: $firstName, lastName: $lastName, role: $role, avatar: $avatar)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$AuthorCopyWith<$Res> implements $AuthorCopyWith<$Res> {
   factory _$AuthorCopyWith(_Author value, $Res Function(_Author) _then) = __$AuthorCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String firstName, String lastName, AuthorRole role
+ String id, String firstName, String lastName, AuthorRole role, String? avatar
 });
 
 
@@ -278,13 +280,14 @@ class __$AuthorCopyWithImpl<$Res>
 
 /// Create a copy of Author
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? role = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? role = null,Object? avatar = freezed,}) {
   return _then(_Author(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as AuthorRole,
+as AuthorRole,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

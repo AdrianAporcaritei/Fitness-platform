@@ -25,6 +25,9 @@ abstract class ClientListItem with _$ClientListItem {
     /// Invitation email for INVITED (may be null for older invitations), otherwise the client's email.
     String? email,
 
+    /// Null for INVITED rows.
+    String? avatar,
+
     /// When the invitation was created.
     DateTime? invitedAt,
 

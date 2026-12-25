@@ -398,6 +398,26 @@ class CoachDashboardTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.today[?(@.clientId == '" + la.getId() + "')].workout.name", contains("LA 09")));
 	}
 
+	// ---- avatars
+
+	@Test
+	void showsAvatars() throws Exception {
+		AppUser ana = client("Ana");
+		AppUser bob = client("Bob");
+		jdbc.update("UPDATE app_user SET avatar = 'coach-bear' WHERE id = ?", ana.getId());
+		workout(coach, ana, "Morning", "2026-12-09", "PLANNED", "09:00");
+		workout(coach, bob, "Evening", "2026-12-09", "PLANNED", "18:00");
+		workout(ana, "Missed", "2026-12-01", "PLANNED");
+		workout(bob, "Missed", "2026-12-01", "PLANNED");
+		fixtures.invite(coach, "Zoe", "zoe@x.test", InviteStatus.PENDING, Instant.parse("2026-12-05T10:00:00Z"));
+		dashboard(coach).andExpect(status().isOk())
+			.andExpect(jsonPath("$.today[0].clientAvatar").value("coach-bear"))
+			.andExpect(jsonPath("$.today[1].clientAvatar").value(nullValue()))
+			.andExpect(jsonPath("$.attention[?(@.name == 'Ana Client')].avatar", contains("coach-bear")))
+			.andExpect(jsonPath("$.attention[?(@.name == 'Bob Client')].avatar", contains(nullValue())))
+			.andExpect(jsonPath("$.attention[?(@.name == 'Zoe')].avatar", contains(nullValue())));
+	}
+
 	// ---- invitations
 
 	@Test

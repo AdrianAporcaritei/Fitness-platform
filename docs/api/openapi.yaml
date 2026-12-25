@@ -8552,6 +8552,9 @@ components:
         email:
           type: [string, 'null']
           description: Invitation email for INVITED (may be null for older invitations), otherwise the client's email.
+        avatar:
+          type: [string, 'null']
+          description: Null for INVITED rows.
         status:
           $ref: '#/components/schemas/ClientListStatus'
         invitedAt:
@@ -10097,6 +10100,10 @@ components:
         timezone:
           type: string
           description: IANA time zone name.
+        avatar:
+          type: string
+          pattern: '^$|^[a-z0-9_-]{1,40}$'
+          description: Key of a built-in avatar; an empty string removes it. A bad format is INVALID_AVATAR.
     ChangeRelationshipRequest:
       type: object
       required: [status]
@@ -10115,6 +10122,8 @@ components:
           type: string
         lastName:
           type: string
+        avatar:
+          type: [string, 'null']
         email:
           type: string
           format: email
@@ -10135,6 +10144,8 @@ components:
           type: string
         lastName:
           type: string
+        avatar:
+          type: [string, 'null']
         bio:
           type: [string, 'null']
         specializations:
@@ -10181,6 +10192,8 @@ components:
           type: string
         lastName:
           type: string
+        avatar:
+          type: [string, 'null']
         email:
           type: string
           format: email
@@ -10260,6 +10273,8 @@ components:
           type: string
         lastName:
           type: string
+        avatar:
+          type: [string, 'null']
         role:
           type: string
           enum: [COACH, CLIENT, ADMIN]
@@ -10973,6 +10988,8 @@ components:
           format: uuid
         clientName:
           type: string
+        clientAvatar:
+          type: [string, 'null']
         workout:
           $ref: '#/components/schemas/ClientWorkoutSummary'
     AttentionItemKind:
@@ -10994,6 +11011,9 @@ components:
         name:
           type: string
           description: The client's full name; for an invitation its label, else the email.
+        avatar:
+          type: [string, 'null']
+          description: Null for an invitation.
         reasons:
           type: array
           items:
@@ -11275,6 +11295,9 @@ components:
         timezone:
           type: string
           description: IANA time zone name.
+        avatar:
+          type: [string, 'null']
+          description: Key of a built-in avatar; null shows initials.
         consentRequired:
           type: boolean
           description: The current legal texts are not accepted yet; see POST /me/consents. Always false for an ADMIN.

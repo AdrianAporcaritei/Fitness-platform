@@ -18,6 +18,7 @@ abstract class CoachClientResponse with _$CoachClientResponse {
     required String email,
     required CoachClientResponseStatus status,
     required DateTime startedAt,
+    String? avatar,
   }) = _CoachClientResponse;
   
   factory CoachClientResponse.fromJson(Map<String, Object?> json) => _$CoachClientResponseFromJson(json);

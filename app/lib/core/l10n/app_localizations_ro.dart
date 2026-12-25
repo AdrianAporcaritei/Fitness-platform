@@ -303,6 +303,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get error_INVALID_TIMEZONE => 'Acest fus orar nu este acceptat.';
 
   @override
+  String get error_INVALID_AVATAR => 'Acest avatar nu este valid.';
+
+  @override
   String get error_INVITE_EXPIRED => 'Această invitație a expirat.';
 
   @override

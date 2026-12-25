@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MyCoachResponse {
 
- String get coachId; String get firstName; String get lastName; List<String> get specializations; MyCoachResponseStatus get status; DateTime get startedAt; String? get bio;
+ String get coachId; String get firstName; String get lastName; List<String> get specializations; MyCoachResponseStatus get status; DateTime get startedAt; String? get avatar; String? get bio;
 /// Create a copy of MyCoachResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $MyCoachResponseCopyWith<MyCoachResponse> get copyWith => _$MyCoachResponseCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as MyCoachResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MyCoachResponse&&(identical(other.coachId, _this.coachId) || other.coachId == _this.coachId)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&const DeepCollectionEquality().equals(other.specializations, _this.specializations)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.bio, _this.bio) || other.bio == _this.bio));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MyCoachResponse&&(identical(other.coachId, _this.coachId) || other.coachId == _this.coachId)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&const DeepCollectionEquality().equals(other.specializations, _this.specializations)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar)&&(identical(other.bio, _this.bio) || other.bio == _this.bio));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MyCoachResponse;
-  return Object.hash(runtimeType,_this.coachId,_this.firstName,_this.lastName,const DeepCollectionEquality().hash(_this.specializations),_this.status,_this.startedAt,_this.bio);
+  return Object.hash(runtimeType,_this.coachId,_this.firstName,_this.lastName,const DeepCollectionEquality().hash(_this.specializations),_this.status,_this.startedAt,_this.avatar,_this.bio);
 }
 
 @override
 String toString() {
   final _this = this as MyCoachResponse;
-  return 'MyCoachResponse(coachId: ${_this.coachId}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, specializations: ${_this.specializations}, status: ${_this.status}, startedAt: ${_this.startedAt}, bio: ${_this.bio})';
+  return 'MyCoachResponse(coachId: ${_this.coachId}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, specializations: ${_this.specializations}, status: ${_this.status}, startedAt: ${_this.startedAt}, avatar: ${_this.avatar}, bio: ${_this.bio})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $MyCoachResponseCopyWith<$Res>  {
   factory $MyCoachResponseCopyWith(MyCoachResponse value, $Res Function(MyCoachResponse) _then) = _$MyCoachResponseCopyWithImpl;
 @useResult
 $Res call({
- String coachId, String firstName, String lastName, List<String> specializations, MyCoachResponseStatus status, DateTime startedAt, String? bio
+ String coachId, String firstName, String lastName, List<String> specializations, MyCoachResponseStatus status, DateTime startedAt, String? avatar, String? bio
 });
 
 
@@ -71,7 +71,7 @@ class _$MyCoachResponseCopyWithImpl<$Res>
 
 /// Create a copy of MyCoachResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? coachId = null,Object? firstName = null,Object? lastName = null,Object? specializations = null,Object? status = null,Object? startedAt = null,Object? bio = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? coachId = null,Object? firstName = null,Object? lastName = null,Object? specializations = null,Object? status = null,Object? startedAt = null,Object? avatar = freezed,Object? bio = freezed,}) {
   return _then(MyCoachResponse(
 coachId: null == coachId ? _self.coachId : coachId // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -79,7 +79,8 @@ as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast
 as String,specializations: null == specializations ? _self.specializations : specializations // ignore: cast_nullable_to_non_nullable
 as List<String>,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MyCoachResponseStatus,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
+as DateTime,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -165,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String coachId,  String firstName,  String lastName,  List<String> specializations,  MyCoachResponseStatus status,  DateTime startedAt,  String? bio)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String coachId,  String firstName,  String lastName,  List<String> specializations,  MyCoachResponseStatus status,  DateTime startedAt,  String? avatar,  String? bio)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MyCoachResponse() when $default != null:
-return $default(_that.coachId,_that.firstName,_that.lastName,_that.specializations,_that.status,_that.startedAt,_that.bio);case _:
+return $default(_that.coachId,_that.firstName,_that.lastName,_that.specializations,_that.status,_that.startedAt,_that.avatar,_that.bio);case _:
   return orElse();
 
 }
@@ -186,10 +187,10 @@ return $default(_that.coachId,_that.firstName,_that.lastName,_that.specializatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String coachId,  String firstName,  String lastName,  List<String> specializations,  MyCoachResponseStatus status,  DateTime startedAt,  String? bio)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String coachId,  String firstName,  String lastName,  List<String> specializations,  MyCoachResponseStatus status,  DateTime startedAt,  String? avatar,  String? bio)  $default,) {final _that = this;
 switch (_that) {
 case _MyCoachResponse():
-return $default(_that.coachId,_that.firstName,_that.lastName,_that.specializations,_that.status,_that.startedAt,_that.bio);case _:
+return $default(_that.coachId,_that.firstName,_that.lastName,_that.specializations,_that.status,_that.startedAt,_that.avatar,_that.bio);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +207,10 @@ return $default(_that.coachId,_that.firstName,_that.lastName,_that.specializatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String coachId,  String firstName,  String lastName,  List<String> specializations,  MyCoachResponseStatus status,  DateTime startedAt,  String? bio)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String coachId,  String firstName,  String lastName,  List<String> specializations,  MyCoachResponseStatus status,  DateTime startedAt,  String? avatar,  String? bio)?  $default,) {final _that = this;
 switch (_that) {
 case _MyCoachResponse() when $default != null:
-return $default(_that.coachId,_that.firstName,_that.lastName,_that.specializations,_that.status,_that.startedAt,_that.bio);case _:
+return $default(_that.coachId,_that.firstName,_that.lastName,_that.specializations,_that.status,_that.startedAt,_that.avatar,_that.bio);case _:
   return null;
 
 }
@@ -221,7 +222,7 @@ return $default(_that.coachId,_that.firstName,_that.lastName,_that.specializatio
 @JsonSerializable()
 
 class _MyCoachResponse implements MyCoachResponse {
-  const _MyCoachResponse({required this.coachId, required this.firstName, required this.lastName, required  List<String> specializations, required this.status, required this.startedAt, this.bio}): _specializations = specializations;
+  const _MyCoachResponse({required this.coachId, required this.firstName, required this.lastName, required  List<String> specializations, required this.status, required this.startedAt, this.avatar, this.bio}): _specializations = specializations;
   factory _MyCoachResponse.fromJson(Map<String, dynamic> json) => _$MyCoachResponseFromJson(json);
 
 @override final  String coachId;
@@ -236,6 +237,7 @@ class _MyCoachResponse implements MyCoachResponse {
 
 @override final  MyCoachResponseStatus status;
 @override final  DateTime startedAt;
+@override final  String? avatar;
 @override final  String? bio;
 
 /// Create a copy of MyCoachResponse
@@ -251,18 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MyCoachResponse&&(identical(other.coachId, coachId) || other.coachId == coachId)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&const DeepCollectionEquality().equals(other.specializations, _specializations)&&(identical(other.status, status) || other.status == status)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.bio, bio) || other.bio == bio));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MyCoachResponse&&(identical(other.coachId, coachId) || other.coachId == coachId)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&const DeepCollectionEquality().equals(other.specializations, _specializations)&&(identical(other.status, status) || other.status == status)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.avatar, avatar) || other.avatar == avatar)&&(identical(other.bio, bio) || other.bio == bio));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,coachId,firstName,lastName,const DeepCollectionEquality().hash(_specializations),status,startedAt,bio);
+    return Object.hash(runtimeType,coachId,firstName,lastName,const DeepCollectionEquality().hash(_specializations),status,startedAt,avatar,bio);
 }
 
 @override
 String toString() {
-    return 'MyCoachResponse(coachId: $coachId, firstName: $firstName, lastName: $lastName, specializations: $specializations, status: $status, startedAt: $startedAt, bio: $bio)';
+    return 'MyCoachResponse(coachId: $coachId, firstName: $firstName, lastName: $lastName, specializations: $specializations, status: $status, startedAt: $startedAt, avatar: $avatar, bio: $bio)';
 }
 
 
@@ -273,7 +275,7 @@ abstract mixin class _$MyCoachResponseCopyWith<$Res> implements $MyCoachResponse
   factory _$MyCoachResponseCopyWith(_MyCoachResponse value, $Res Function(_MyCoachResponse) _then) = __$MyCoachResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String coachId, String firstName, String lastName, List<String> specializations, MyCoachResponseStatus status, DateTime startedAt, String? bio
+ String coachId, String firstName, String lastName, List<String> specializations, MyCoachResponseStatus status, DateTime startedAt, String? avatar, String? bio
 });
 
 
@@ -290,7 +292,7 @@ class __$MyCoachResponseCopyWithImpl<$Res>
 
 /// Create a copy of MyCoachResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? coachId = null,Object? firstName = null,Object? lastName = null,Object? specializations = null,Object? status = null,Object? startedAt = null,Object? bio = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? coachId = null,Object? firstName = null,Object? lastName = null,Object? specializations = null,Object? status = null,Object? startedAt = null,Object? avatar = freezed,Object? bio = freezed,}) {
   return _then(_MyCoachResponse(
 coachId: null == coachId ? _self.coachId : coachId // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -298,7 +300,8 @@ as String,lastName: null == lastName ? _self.lastName : lastName // ignore: cast
 as String,specializations: null == specializations ? _self._specializations : specializations // ignore: cast_nullable_to_non_nullable
 as List<String>,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MyCoachResponseStatus,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
+as DateTime,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as String?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

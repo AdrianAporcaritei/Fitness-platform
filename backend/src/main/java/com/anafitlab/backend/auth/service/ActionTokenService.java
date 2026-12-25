@@ -69,7 +69,7 @@ public class ActionTokenService {
 	private static Duration ttl(ActionTokenPurpose purpose) {
 		return switch (purpose) {
 			case EMAIL_VERIFICATION -> Duration.ofHours(48);
-			case PASSWORD_RESET -> Duration.ofHours(1);
+			case PASSWORD_RESET, EMAIL_CHANGE -> Duration.ofHours(1);
 		};
 	}
 

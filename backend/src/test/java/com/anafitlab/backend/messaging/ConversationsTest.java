@@ -234,6 +234,27 @@ class ConversationsTest extends IntegrationTestBase {
 	}
 
 	@Test
+	void showsTheOtherPersonsAvatar() throws Exception {
+		AppUser coach = coach("coach@example.com");
+		AppUser client = client("client@example.com", "Ana");
+		CoachClient link = link(coach, client, RelationshipStatus.ACTIVE);
+		list(coach).andExpect(jsonPath("$[0].other.avatar").value(nullValue()));
+		jdbc.update("UPDATE app_user SET avatar = 'gym-fox' WHERE id = ?", client.getId());
+		list(coach).andExpect(jsonPath("$[0].other.avatar").value("gym-fox"));
+		list(client).andExpect(jsonPath("$[0].other.avatar").value(nullValue()));
+		jdbc.update("UPDATE app_user SET avatar = 'coach-bear' WHERE id = ?", coach.getId());
+		list(client).andExpect(jsonPath("$[0].other.avatar").value("coach-bear"));
+
+		// An ended conversation is listed only when it has messages.
+		sendOk(coach, link, "Hello");
+		changeStatus(link, RelationshipStatus.ENDED);
+
+		list(coach).andExpect(jsonPath("$[0].status").value("ENDED"))
+			.andExpect(jsonPath("$[0].other.avatar").value("gym-fox"));
+		list(client).andExpect(jsonPath("$[0].other.avatar").value("coach-bear"));
+	}
+
+	@Test
 	void strangersAndAdminGet404() throws Exception {
 		AppUser coach = coach("coach@example.com");
 		AppUser client = client("client@example.com", "Ana");

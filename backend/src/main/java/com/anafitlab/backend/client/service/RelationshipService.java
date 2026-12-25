@@ -67,7 +67,7 @@ public class RelationshipService {
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NO_COACH"));
 		CoachProfile profile = profiles.findById(coach.getId()).orElse(null);
 		return new MyCoachResponse(coach.getId(), coach.getFirstName(), coach.getLastName(),
-				profile == null ? null : profile.getBio(),
+				coach.getAvatar(), profile == null ? null : profile.getBio(),
 				profile == null ? List.of() : List.copyOf(profile.getSpecializations()), link.getStatus(),
 				link.getStartedAt());
 	}
@@ -102,8 +102,8 @@ public class RelationshipService {
 	}
 
 	private static CoachClientResponse toResponse(CoachClient link, AppUser client) {
-		return new CoachClientResponse(client.getId(), client.getFirstName(), client.getLastName(), client.getEmail(),
-				link.getStatus(), link.getStartedAt());
+		return new CoachClientResponse(client.getId(), client.getFirstName(), client.getLastName(), client.getAvatar(),
+				client.getEmail(), link.getStatus(), link.getStartedAt());
 	}
 
 }

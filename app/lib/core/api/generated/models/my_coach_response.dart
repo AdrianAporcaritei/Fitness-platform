@@ -18,6 +18,7 @@ abstract class MyCoachResponse with _$MyCoachResponse {
     required List<String> specializations,
     required MyCoachResponseStatus status,
     required DateTime startedAt,
+    String? avatar,
     String? bio,
   }) = _MyCoachResponse;
   

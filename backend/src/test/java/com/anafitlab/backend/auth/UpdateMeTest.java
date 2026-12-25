@@ -1,11 +1,17 @@
 package com.anafitlab.backend.auth;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -83,6 +89,47 @@ class UpdateMeTest extends IntegrationTestBase {
 			.andExpect(jsonPath("$.errors[0].code").value("TOO_LONG"));
 		update(user, "{\"locale\":\"fr\"}").andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.errors[0].code").value("INVALID_LOCALE"));
+	}
+
+	private ResultActions me(AppUser user) throws Exception {
+		return mockMvc.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, fixtures.bearer(user)));
+	}
+
+	@Test
+	void setsKeepsAndRemovesTheAvatar() throws Exception {
+		AppUser user = fixtures.user(Role.COACH, UserStatus.ACTIVE, "u@x.test");
+		me(user).andExpect(jsonPath("$.avatar").value(nullValue()));
+		update(user, "{\"avatar\":\"coach-bear\"}").andExpect(status().isOk())
+			.andExpect(jsonPath("$.avatar").value("coach-bear"));
+		me(user).andExpect(jsonPath("$.avatar").value("coach-bear"));
+		update(user, "{}").andExpect(jsonPath("$.avatar").value("coach-bear"));
+		update(user, "{\"avatar\":null}").andExpect(jsonPath("$.avatar").value("coach-bear"));
+		update(user, "{\"avatar\":\"\"}").andExpect(status().isOk())
+			.andExpect(jsonPath("$.avatar").value(nullValue()));
+		me(user).andExpect(jsonPath("$.avatar").value(nullValue()));
+	}
+
+	static Stream<String> badAvatars() {
+		return Stream.of("Coach-Bear", "a b", "../x", "é", "a".repeat(41));
+	}
+
+	@ParameterizedTest
+	@MethodSource("badAvatars")
+	void rejectsABadAvatar(String avatar) throws Exception {
+		AppUser user = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "u@x.test");
+		update(user, "{\"avatar\":\"" + avatar + "\"}").andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.errors[0].field").value("avatar"))
+			.andExpect(jsonPath("$.errors[0].code").value("INVALID_AVATAR"));
+	}
+
+	@Test
+	void loginReturnsTheAvatar() throws Exception {
+		AppUser user = fixtures.user(Role.CLIENT, UserStatus.ACTIVE, "u@x.test");
+		update(user, "{\"avatar\":\"coach-bear\"}").andExpect(status().isOk());
+		mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"email\":\"u@x.test\",\"password\":\"" + TestFixtures.PASSWORD + "\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.user.avatar").value("coach-bear"));
 	}
 
 	@Test

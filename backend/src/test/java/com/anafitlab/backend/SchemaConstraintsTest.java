@@ -104,6 +104,29 @@ class SchemaConstraintsTest extends IntegrationTestBase {
 		assertThat(jdbc.queryForObject("SELECT used_by_client_id FROM coach_invite", UUID.class)).isNull();
 	}
 
+	private void insertActionToken(UUID user, String purpose, String newEmail) {
+		jdbc.update("""
+				INSERT INTO user_action_token (user_id, purpose, token_hash, new_email, expires_at)
+				VALUES (?, ?, ?, ?, now() + interval '1 hour')
+				""", user, purpose, UUID.randomUUID().toString(), newEmail);
+	}
+
+	@Test
+	void actionTokenHasANewEmailExactlyForAnEmailChange() {
+		UUID user = insertUser("cl@x.ro", "CLIENT");
+		insertActionToken(user, "EMAIL_CHANGE", "new@x.ro");
+		insertActionToken(user, "PASSWORD_RESET", null);
+		assertThatThrownBy(() -> insertActionToken(user, "EMAIL_CHANGE", null))
+			.isInstanceOf(DataIntegrityViolationException.class)
+			.hasMessageContaining("ck_user_action_token_new_email");
+		assertThatThrownBy(() -> insertActionToken(user, "PASSWORD_RESET", "new@x.ro"))
+			.isInstanceOf(DataIntegrityViolationException.class)
+			.hasMessageContaining("ck_user_action_token_new_email");
+		assertThatThrownBy(() -> insertActionToken(user, "EMAIL_CHANGE", "New@x.ro"))
+			.isInstanceOf(DataIntegrityViolationException.class)
+			.hasMessageContaining("ck_user_action_token_new_email_lower");
+	}
+
 	private void insertProfile(UUID client, String sex, String height) {
 		jdbc.update("""
 				INSERT INTO client_profile (user_id, birth_date, sex, height_cm, activity_level)

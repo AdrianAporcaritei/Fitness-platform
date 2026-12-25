@@ -13,6 +13,7 @@ _ClientListItem _$ClientListItemFromJson(Map<String, dynamic> json) =>
       status: ClientListStatus.fromJson(json['status'] as String),
       invitationExpired: json['invitationExpired'] as bool,
       email: json['email'] as String?,
+      avatar: json['avatar'] as String?,
       invitedAt: json['invitedAt'] == null
           ? null
           : DateTime.parse(json['invitedAt'] as String),
@@ -28,6 +29,7 @@ Map<String, dynamic> _$ClientListItemToJson(_ClientListItem instance) =>
       'status': instance.status.toJson(),
       'invitationExpired': instance.invitationExpired,
       'email': instance.email,
+      'avatar': instance.avatar,
       'invitedAt': instance.invitedAt?.toIso8601String(),
       'invitationExpiresAt': instance.invitationExpiresAt?.toIso8601String(),
     };

@@ -1,6 +1,7 @@
 package com.anafitlab.backend.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -184,6 +185,23 @@ class RelationshipsTest extends IntegrationTestBase {
 		setStatus(coach, client.getId(), "PAUSED").andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("CLIENT_NOT_FOUND"));
 		setStatus(coach, UUID.randomUUID(), "PAUSED").andExpect(status().isNotFound());
+	}
+
+	@Test
+	void showsTheOtherPersonsAvatar() throws Exception {
+		AppUser coach = coach("c@x.test");
+		AppUser client = client("cl@x.test");
+		fixtures.link(coach, client, RelationshipStatus.ACTIVE);
+		String bearer = fixtures.bearer(client);
+		setStatus(coach, client.getId(), "PAUSED").andExpect(jsonPath("$.avatar").value(nullValue()));
+		mockMvc.perform(get("/api/v1/me/coach").header(HttpHeaders.AUTHORIZATION, bearer))
+			.andExpect(jsonPath("$.avatar").value(nullValue()));
+		jdbc.update("UPDATE app_user SET avatar = 'coach-bear' WHERE id = ?", coach.getId());
+		jdbc.update("UPDATE app_user SET avatar = 'gym-fox' WHERE id = ?", client.getId());
+
+		setStatus(coach, client.getId(), "ACTIVE").andExpect(jsonPath("$.avatar").value("gym-fox"));
+		mockMvc.perform(get("/api/v1/me/coach").header(HttpHeaders.AUTHORIZATION, bearer))
+			.andExpect(jsonPath("$.avatar").value("coach-bear"));
 	}
 
 	@Test
