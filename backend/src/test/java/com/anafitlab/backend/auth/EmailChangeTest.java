@@ -421,6 +421,17 @@ class EmailChangeTest extends IntegrationTestBase {
 		assertThat(usableLinks()).isOne();
 	}
 
+	/** The change was requested before the account was converted to ADMIN, whose email cannot change this way. */
+	@Test
+	void anAccountThatIsNowAdminCannotConfirm() throws Exception {
+		String token = requested();
+		jdbc.update("UPDATE app_user SET role = 'ADMIN' WHERE id = ?", user.getId());
+		refused(confirm(token), 400, "INVALID_TOKEN");
+		assertThat(currentEmail()).isEqualTo(OLD);
+		assertThat(usableLinks()).isOne();
+		assertThat(auditRows.all()).isEmpty();
+	}
+
 	@Test
 	void adminIsRefused() throws Exception {
 		AppUser admin = fixtures.user(Role.ADMIN, UserStatus.ACTIVE, "admin@x.test");

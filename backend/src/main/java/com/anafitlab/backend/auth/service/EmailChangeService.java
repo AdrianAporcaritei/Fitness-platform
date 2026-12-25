@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.anafitlab.backend.auth.dto.ChangeEmailRequest;
 import com.anafitlab.backend.auth.entity.ActionTokenPurpose;
 import com.anafitlab.backend.auth.entity.AppUser;
+import com.anafitlab.backend.auth.entity.Role;
 import com.anafitlab.backend.auth.entity.UserStatus;
 import com.anafitlab.backend.common.audit.AuditAction;
 import com.anafitlab.backend.common.audit.AuditEntityType;
@@ -87,12 +88,16 @@ public class EmailChangeService {
 	/**
 	 * A refusal rolls everything back, the consumed token included, so the link stays usable. The user is saved before
 	 * the bulk updates: they clear the persistence context and would drop unflushed changes. Links sent to the old
-	 * address die here, so that mailbox cannot take the account back.
+	 * address die here, so that mailbox cannot take the account back. An account converted to ADMIN since the request is
+	 * refused: an admin's email never changes this way.
 	 */
 	@Transactional
 	public void confirm(String token) {
 		ActionTokenService.EmailChange change = actionTokens.consumeEmailChange(token);
 		AppUser user = change.user();
+		if (user.getRole() == Role.ADMIN) {
+			throw ActionTokenService.invalid();
+		}
 		if (user.getStatus() == UserStatus.SUSPENDED) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_SUSPENDED");
 		}

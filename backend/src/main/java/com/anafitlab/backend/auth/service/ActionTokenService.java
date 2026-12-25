@@ -123,7 +123,7 @@ public class ActionTokenService {
 		return tokens.save(token);
 	}
 
-	private static ApiException invalid() {
+	static ApiException invalid() {
 		return new ApiException(HttpStatus.BAD_REQUEST, "INVALID_TOKEN");
 	}
 
