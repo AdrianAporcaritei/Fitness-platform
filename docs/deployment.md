@@ -109,6 +109,8 @@ A version from before the admin area ignores the **Coach signup** switch and rea
 
 A version from before two-factor login ignores it: the password alone is enough to sign in. No database restore is needed for that rollback: the migration (V30) only adds tables, and the older version starts with them in place. Releasing the newer version again brings two-factor login back as it was.
 
+A version from before the account profile runs on the newer database, so that rollback needs no restore either: the migration (V32) only adds two optional columns and allows one more kind of link. Avatars show as initials until the newer version returns. The older version does not cancel a pending email change when the password is changed or reset, so if the newer version returns within the hour that the link is valid, the link could still work after the password change.
+
 ## 7. Backups
 
 Nightly at 02:30 UTC: an encrypted `pg_dump` in the bucket, kept for 14 days. A failure only shows in `dc logs backup`, so set `BACKUP_PING_URL` (e.g. healthchecks.io) to be alerted when one is missing.
