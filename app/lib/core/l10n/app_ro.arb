@@ -1277,5 +1277,15 @@
   "avatarPickerTitle": "Alege un avatar",
   "avatarUseInitials": "Folosește inițialele mele",
   "coachProfileTitle": "Profilul meu",
-  "coachOpenProfile": "Profilul tău"
+  "coachOpenProfile": "Profilul tău",
+  "accountChangeEmail": "Schimbă emailul",
+  "accountNewEmail": "Email nou",
+  "accountChangeEmailHint": "Trimitem un link de confirmare la noua adresă. Până îl deschizi, se folosește în continuare emailul actual.",
+  "accountEmailPending": "Se așteaptă confirmarea la {email}",
+  "accountEmailLinkSent": "Am trimis un link de confirmare la noua adresă.",
+  "confirmingNewEmail": "Se confirmă noul email…",
+  "emailChangedTitle": "Email schimbat",
+  "emailChangedText": "Noua adresă de email este activă. Autentifică-te cu ea.",
+  "emailChangeFailedTitle": "Emailul nu a fost schimbat",
+  "emailChangeLinkInvalidText": "Poți cere un link nou din profil."
 }

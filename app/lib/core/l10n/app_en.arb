@@ -1400,5 +1400,22 @@
   "avatarPickerTitle": "Choose an avatar",
   "avatarUseInitials": "Use my initials",
   "coachProfileTitle": "My profile",
-  "coachOpenProfile": "Your profile"
+  "coachOpenProfile": "Your profile",
+  "accountChangeEmail": "Change email",
+  "accountNewEmail": "New email",
+  "accountChangeEmailHint": "We'll send a confirmation link to the new address. Your current email stays in use until you open it.",
+  "accountEmailPending": "Waiting for confirmation at {email}",
+  "@accountEmailPending": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountEmailLinkSent": "We sent a confirmation link to the new address.",
+  "confirmingNewEmail": "Confirming your new email…",
+  "emailChangedTitle": "Email changed",
+  "emailChangedText": "Your new email address is now active. Sign in with it.",
+  "emailChangeFailedTitle": "The email wasn't changed",
+  "emailChangeLinkInvalidText": "You can ask for a new link from your profile."
 }

@@ -3850,4 +3850,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachOpenProfile => 'Your profile';
+
+  @override
+  String get accountChangeEmail => 'Change email';
+
+  @override
+  String get accountNewEmail => 'New email';
+
+  @override
+  String get accountChangeEmailHint =>
+      'We\'ll send a confirmation link to the new address. Your current email stays in use until you open it.';
+
+  @override
+  String accountEmailPending(String email) {
+    return 'Waiting for confirmation at $email';
+  }
+
+  @override
+  String get accountEmailLinkSent =>
+      'We sent a confirmation link to the new address.';
+
+  @override
+  String get confirmingNewEmail => 'Confirming your new email…';
+
+  @override
+  String get emailChangedTitle => 'Email changed';
+
+  @override
+  String get emailChangedText =>
+      'Your new email address is now active. Sign in with it.';
+
+  @override
+  String get emailChangeFailedTitle => 'The email wasn\'t changed';
+
+  @override
+  String get emailChangeLinkInvalidText =>
+      'You can ask for a new link from your profile.';
 }

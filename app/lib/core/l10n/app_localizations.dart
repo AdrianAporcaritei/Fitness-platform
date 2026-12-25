@@ -6857,6 +6857,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your profile'**
   String get coachOpenProfile;
+
+  /// No description provided for @accountChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get accountChangeEmail;
+
+  /// No description provided for @accountNewEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'New email'**
+  String get accountNewEmail;
+
+  /// No description provided for @accountChangeEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a confirmation link to the new address. Your current email stays in use until you open it.'**
+  String get accountChangeEmailHint;
+
+  /// No description provided for @accountEmailPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation at {email}'**
+  String accountEmailPending(String email);
+
+  /// No description provided for @accountEmailLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a confirmation link to the new address.'**
+  String get accountEmailLinkSent;
+
+  /// No description provided for @confirmingNewEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming your new email…'**
+  String get confirmingNewEmail;
+
+  /// No description provided for @emailChangedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email changed'**
+  String get emailChangedTitle;
+
+  /// No description provided for @emailChangedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new email address is now active. Sign in with it.'**
+  String get emailChangedText;
+
+  /// No description provided for @emailChangeFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The email wasn\'t changed'**
+  String get emailChangeFailedTitle;
+
+  /// No description provided for @emailChangeLinkInvalidText.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask for a new link from your profile.'**
+  String get emailChangeLinkInvalidText;
 }
 
 class _AppLocalizationsDelegate

@@ -268,6 +268,22 @@ void main() {
     });
   });
 
+  group('/confirm-email-change', () {
+    const link = '/confirm-email-change?token=x';
+    String? go(AuthState auth) => authRedirect(auth, Uri.parse(link));
+
+    test('is open signed out', () => expect(go(const SignedOut()), isNull));
+
+    for (final role in ['CLIENT', 'COACH', 'ADMIN']) {
+      for (final consentRequired in [false, true]) {
+        test('is open to a $role (consent required: $consentRequired)', () {
+          final user = userJson(role: role, consentRequired: consentRequired);
+          expect(go(SignedIn(UserResponse.fromJson(user))), isNull);
+        });
+      }
+    }
+  });
+
   group('admin area', () {
     AuthState signedIn(String role) =>
         SignedIn(UserResponse.fromJson(userJson(role: role)));

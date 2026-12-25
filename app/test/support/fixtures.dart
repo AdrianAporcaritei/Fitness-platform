@@ -7,8 +7,10 @@ Map<String, dynamic> userJson({
   String firstName = 'Ana',
   bool consentRequired = false,
   String? avatar,
+  String? pendingEmail,
 }) => {
   'avatar': avatar,
+  'pendingEmail': pendingEmail,
   'id': id,
   'email': email,
   'role': role,

@@ -3901,4 +3901,39 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get coachOpenProfile => 'Profilul tău';
+
+  @override
+  String get accountChangeEmail => 'Schimbă emailul';
+
+  @override
+  String get accountNewEmail => 'Email nou';
+
+  @override
+  String get accountChangeEmailHint =>
+      'Trimitem un link de confirmare la noua adresă. Până îl deschizi, se folosește în continuare emailul actual.';
+
+  @override
+  String accountEmailPending(String email) {
+    return 'Se așteaptă confirmarea la $email';
+  }
+
+  @override
+  String get accountEmailLinkSent =>
+      'Am trimis un link de confirmare la noua adresă.';
+
+  @override
+  String get confirmingNewEmail => 'Se confirmă noul email…';
+
+  @override
+  String get emailChangedTitle => 'Email schimbat';
+
+  @override
+  String get emailChangedText =>
+      'Noua adresă de email este activă. Autentifică-te cu ea.';
+
+  @override
+  String get emailChangeFailedTitle => 'Emailul nu a fost schimbat';
+
+  @override
+  String get emailChangeLinkInvalidText => 'Poți cere un link nou din profil.';
 }

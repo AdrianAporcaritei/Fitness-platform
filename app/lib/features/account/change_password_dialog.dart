@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/auth/auth_controller.dart';
 import '../../core/errors/api_error.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -44,6 +45,9 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
     // Taken now: the confirmation shows even if the dialog is gone by then.
     final messenger = ScaffoldMessenger.of(context);
     final done = AppLocalizations.of(context).accountPasswordChanged;
+    final auth = ref.read(authControllerProvider.notifier);
+    final state = ref.read(authControllerProvider);
+    final emailPending = state is SignedIn && state.user.pendingEmail != null;
     try {
       await ref
           .read(accountRepositoryProvider)
@@ -58,6 +62,14 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
     }
     if (mounted) Navigator.of(context).pop();
     showAppSnackOn(messenger, done, kind: SnackKind.success);
+    // The server cancelled the pending email change along with it.
+    if (emailPending) {
+      try {
+        await auth.reloadUser();
+      } catch (_) {
+        // The password is changed regardless; the line goes on the next load.
+      }
+    }
   }
 
   @override

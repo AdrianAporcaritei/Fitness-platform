@@ -10,6 +10,7 @@ import '../../features/admin/admin_user_page.dart';
 import '../../features/admin/admin_user_query.dart';
 import '../../features/admin/admin_users_page.dart';
 import '../../features/account/coach_profile_page.dart';
+import '../../features/auth/confirm_email_change/confirm_email_change_page.dart';
 import '../../features/auth/join/join_page.dart';
 import '../../features/auth/login/login_page.dart';
 import '../../features/auth/password_reset/forgot_password_page.dart';
@@ -75,6 +76,7 @@ abstract final class Routes {
   static const register = '/register';
   static const join = '/join';
   static const verifyEmail = '/verify-email';
+  static const confirmEmailChange = '/confirm-email-change';
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
   static const terms = '/terms';
@@ -215,6 +217,7 @@ const _known = {
   Routes.login,
   Routes.register,
   Routes.verifyEmail,
+  Routes.confirmEmailChange,
   Routes.forgotPassword,
   Routes.resetPassword,
   Routes.home,
@@ -253,6 +256,7 @@ const _withoutConsent = {
   Routes.terms,
   Routes.privacy,
   Routes.verifyEmail,
+  Routes.confirmEmailChange,
   Routes.resetPassword,
 };
 final _clientWorkoutPath = RegExp(r'^/workouts/[^/]+$');
@@ -432,6 +436,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.verifyEmail,
         builder: (_, s) =>
             VerifyEmailPage(token: s.uri.queryParameters['token']),
+      ),
+      GoRoute(
+        path: Routes.confirmEmailChange,
+        builder: (_, s) =>
+            ConfirmEmailChangePage(token: s.uri.queryParameters['token']),
       ),
       GoRoute(
         path: Routes.terms,

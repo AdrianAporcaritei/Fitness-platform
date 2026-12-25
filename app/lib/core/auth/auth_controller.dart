@@ -210,6 +210,19 @@ class AuthController extends Notifier<AuthState> {
     return current?.accessToken;
   }
 
+  /// Refreshes now, after something that may have revoked this session on the
+  /// server (a confirmed email change). Ends it only on a terminal answer and
+  /// keeps it otherwise. Never throws.
+  Future<void> recheckSession() async {
+    final current = _session;
+    if (current == null) return;
+    try {
+      await _refresh(current);
+    } catch (_) {
+      // Transient: the next request finds out.
+    }
+  }
+
   /// `GET /me` and replace the user (e.g. after email verification).
   Future<void> reloadUser() async =>
       _replaceUser(await apiCall(() => _api.getMe()));
