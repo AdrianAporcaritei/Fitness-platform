@@ -1,6 +1,6 @@
 # Account profile: avatar, email and password — design
 
-Status: design approved in chat 2026-12-25; this document awaits review. Branch `feature/account-profile` (from `master` f8721ec). To be recorded as domain model decision #64.
+Status: approved 2026-12-25. Branch `feature/account-profile` (from `master` f8721ec). To be recorded as domain model decision #64.
 
 ## Goal
 
@@ -14,7 +14,7 @@ Out: uploaded photos; avatars in the calendar, notifications, admin area and inv
 
 ## Decisions
 
-1. **An avatar is a name, not a file.** `app_user.avatar` holds a key such as `fox`; the app bundles `app/assets/avatars/fox.png`. Adding an icon needs only an app release.
+1. **An avatar is a name, not a file.** `app_user.avatar` holds a key such as `coach-bear`; the app bundles `app/assets/avatars/coach-bear.webp`. Adding an icon needs only an app release.
 2. **The server checks the key's format, not whether the icon exists:** `^[a-z0-9_-]{1,40}$`. The app shows initials for null and for any key it does not know.
 3. **Who sees it:** the user, and whoever already receives their name through a coach–client relationship. A past conversation keeps showing it next to the name.
 4. **An email change is confirmed from the new address.** Until then the old email stays in use for sign-in and all emails.
@@ -73,7 +73,7 @@ A nullable `avatar` is added to `Author` (used by `Conversation.other`), `CoachC
 
 ## Icons
 
-The user supplies them in `app/assets/avatars/`: square PNG or WebP, at least 256×256, lower-case names, licensed for commercial use. They are resized to 256×256 before being committed. Development uses a few placeholders, which must be replaced before release.
+The user supplied 24 gym mascots, made as hand-written SVG with no stock or third-party artwork (their art brief). The app uses the WebP set with coloured backgrounds: 512×512, about 18 KB each, 436 KB in total. No resizing, no placeholders and no new dependency. The SVG sources, the brief and `avatars.json` are kept in `docs/design/avatars/`; the other exports stay out of the repository.
 
 ## Tests
 
