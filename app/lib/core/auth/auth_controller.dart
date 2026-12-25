@@ -118,18 +118,19 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  void _install(TokenResponse response) {
+  /// [user]: instead of the one in [response].
+  void _install(TokenResponse response, {UserResponse? user}) {
     final previous = state;
-    _session = Session.from(response);
+    final installed = user ?? response.user;
+    _session = Session.from(response).withUser(installed);
     // The account language applies when entering SignedIn (or switching
     // user), not on routine refreshes: those would undo a manual choice.
-    final entering =
-        previous is! SignedIn || previous.user.id != response.user.id;
-    final locale = response.user.locale.json;
+    final entering = previous is! SignedIn || previous.user.id != installed.id;
+    final locale = installed.locale.json;
     if (entering && locale != null) {
       ref.read(localeControllerProvider.notifier).applyUserLocale(locale);
     }
-    state = SignedIn(response.user);
+    state = SignedIn(installed);
   }
 
   /// The access token to send, refreshed first when it expires within
@@ -178,13 +179,21 @@ class AuthController extends Notifier<AuthState> {
       if (reason == null) rethrow;
       // Only end the session this refresh belonged to (several callers may
       // share one failed refresh; a newer login must survive it).
-      if (identical(_session, used)) await _endLocally(reason);
+      // By token: the object is replaced when the user is.
+      if (_session?.refreshToken == used.refreshToken) {
+        await _endLocally(reason);
+      }
       return _session?.accessToken;
     }
 
     final current = _session;
-    if (identical(current, used)) {
-      _install(response);
+    if (current != null && current.refreshToken == used.refreshToken) {
+      // A user replaced meanwhile is newer than the one in the response,
+      // which may be from before that change.
+      _install(
+        response,
+        user: identical(current.user, used.user) ? null : current.user,
+      );
       return response.accessToken;
     }
     // Another caller sharing this refresh already installed it.
@@ -213,9 +222,10 @@ class AuthController extends Notifier<AuthState> {
   Future<void> acceptConsents(LegalConsent consent) async =>
       _replaceUser(await apiCall(() => _api.acceptConsents(body: consent)));
 
+  /// Ignored when signed out, or signed in as someone else, by now.
   void _replaceUser(UserResponse user) {
     final current = _session;
-    if (current == null) return;
+    if (current == null || current.user.id != user.id) return;
     _session = current.withUser(user);
     state = SignedIn(user);
   }

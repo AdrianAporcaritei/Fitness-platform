@@ -51,6 +51,12 @@ void main() {
     expect(reviews, lessThan(profile));
   });
 
+  testWidgets('the coach sees the name and email as heading', (t) async {
+    await openClient(t);
+    expect(find.text('Andrei Popescu'), findsOneWidget);
+    expect(find.text('andrei@example.ro'), findsOneWidget);
+  });
+
   testWidgets('header shows the client avatar', (t) async {
     await openClient(t, summary: clientSummaryJson(avatar: 'coach-bear'));
     expect(

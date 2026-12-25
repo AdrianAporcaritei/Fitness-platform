@@ -60,9 +60,10 @@ class _AvatarPickerDialogState extends ConsumerState<AvatarPickerDialog> {
       busy: _saving,
       actions: [
         AccountDialogCancel(busy: _saving),
-        OutlinedButton(
-          onPressed: _saving ? null : () => _choose(null),
-          child: Text(l.avatarUseInitials),
+        _Initials(
+          // Also for a key this app version does not know.
+          selected: avatarAsset(widget.current) == null,
+          onTap: _saving ? null : () => _choose(null),
         ),
       ],
       child: Column(
@@ -91,6 +92,29 @@ class _AvatarPickerDialogState extends ConsumerState<AvatarPickerDialog> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Use my initials"; a tick marks that the initials are in use.
+class _Initials extends StatelessWidget {
+  const _Initials({required this.selected, required this.onTap});
+
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        child: OutlinedButton.icon(
+          key: const ValueKey('avatar-initials'),
+          onPressed: onTap,
+          icon: selected ? const Icon(Icons.check, size: 18) : null,
+          label: Text(AppLocalizations.of(context).avatarUseInitials),
+        ),
       ),
     );
   }

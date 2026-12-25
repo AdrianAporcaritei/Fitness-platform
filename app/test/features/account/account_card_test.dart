@@ -71,6 +71,8 @@ Finder _inDialog(Finder f) =>
 Finder _button(String label) =>
     find.descendant(of: find.byTooltip(label), matching: find.byType(InkWell));
 
+final _initialsButton = find.byKey(const ValueKey('avatar-initials'));
+
 Finder _field(String label) => find.widgetWithText(TextFormField, label);
 
 Future<void> _openDialog(WidgetTester t, String button) async {
@@ -163,6 +165,41 @@ void main() {
       {'avatar': ''},
     ]);
     expect(_inCard(initialsOf('Ana Popescu', 'AP')), findsOneWidget);
+  });
+
+  for (final (avatar, description) in [
+    (null, 'without an avatar'),
+    ('from-a-newer-version', 'with an unknown one'),
+  ]) {
+    testWidgets('the initials are selected $description', (t) async {
+      await _open(t, avatar: avatar);
+      await _openDialog(t, 'Change avatar');
+      final semantics = t.ensureSemantics();
+      expect(
+        t.getSemantics(_initialsButton),
+        isSemantics(label: 'Use my initials', isButton: true, isSelected: true),
+      );
+      semantics.dispose();
+      expect(
+        find.descendant(
+          of: _initialsButton,
+          matching: find.byIcon(Icons.check),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('the initials are not selected beside an avatar', (t) async {
+    await _open(t, avatar: 'coach-bear');
+    await _openDialog(t, 'Change avatar');
+    final semantics = t.ensureSemantics();
+    expect(
+      t.getSemantics(_initialsButton),
+      isSemantics(label: 'Use my initials', isSelected: false),
+    );
+    semantics.dispose();
+    expect(_inDialog(find.byIcon(Icons.check)), findsNothing);
   });
 
   testWidgets('a failed avatar change keeps the picker open', (t) async {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:ana_fit_lab/core/api/generated/export.dart';
@@ -494,6 +495,92 @@ void main() {
     expect(c.read(authControllerProvider), isA<SignedIn>());
     expect(_auth(c).session, isNotNull);
     expect((await store.read())!.token, 'refresh-1');
+  });
+
+  group('the user replaced while the session changes', () {
+    /// Signed in on 'refresh-1', with `PATCH /me` answering a new first name
+    /// and `/auth/refresh` held until the test completes it.
+    Future<
+      ({
+        ProviderContainer c,
+        FakeApi api,
+        MemoryTokenStore store,
+        Completer<FakeResponse> refresh,
+      })
+    >
+    signedIn() async {
+      final api = FakeApi();
+      final store = MemoryTokenStore();
+      final refresh = Completer<FakeResponse>();
+      api.on('POST', '/auth/refresh', (_) => refresh.future);
+      api.on(
+        'PATCH',
+        '/me',
+        (_) => FakeResponse.json(200, userJson(firstName: 'Maria')),
+      );
+      final c = await makeContainer(api: api, store: store);
+      await _auth(c).applySession(_token());
+      return (c: c, api: api, store: store, refresh: refresh);
+    }
+
+    Future<void> rename(ProviderContainer c) =>
+        _auth(c).updateMe(const UpdateMeRequest(firstName: 'Maria'));
+
+    String firstName(ProviderContainer c) =>
+        (c.read(authControllerProvider) as SignedIn).user.firstName;
+
+    test('a refresh in flight keeps its new token and the new user', () async {
+      final s = await signedIn();
+      final refreshing = _auth(s.c).refreshAfterUnauthorized('access-1');
+      await rename(s.c);
+      // The answer still carries the user from before the change.
+      s.refresh.complete(
+        FakeResponse.json(
+          200,
+          tokenJson(access: 'access-2', refresh: 'refresh-2', now: _now),
+        ),
+      );
+      expect(await refreshing, 'access-2');
+      expect(_auth(s.c).session!.refreshToken, 'refresh-2');
+      expect(_auth(s.c).session!.accessToken, 'access-2');
+      expect((await s.store.read())!.token, 'refresh-2');
+      expect(firstName(s.c), 'Maria');
+      expect(_auth(s.c).session!.user.firstName, 'Maria');
+    });
+
+    test('a refresh that ends the session still signs out', () async {
+      final s = await signedIn();
+      final refreshing = _auth(s.c).refreshAfterUnauthorized('access-1');
+      await rename(s.c);
+      s.refresh.complete(FakeResponse.problem(401, 'INVALID_REFRESH_TOKEN'));
+      expect(await refreshing, isNull);
+      expect(
+        s.c.read(authControllerProvider),
+        const SignedOut(reason: SignedOutReason.sessionEnded),
+      );
+      expect(await s.store.read(), isNull);
+    });
+
+    test('an answer for someone signed out meanwhile is ignored', () async {
+      final s = await signedIn();
+      final answer = Completer<FakeResponse>();
+      s.api.on('PATCH', '/me', (_) => answer.future);
+      final renaming = rename(s.c);
+      await _auth(s.c).applySession(
+        _token(
+          access: 'access-9',
+          refresh: 'refresh-9',
+          user: userJson(
+            id: '99999999-9999-9999-9999-999999999999',
+            firstName: 'Ion',
+          ),
+        ),
+      );
+      answer.complete(FakeResponse.json(200, userJson(firstName: 'Maria')));
+      await renaming;
+      expect(firstName(s.c), 'Ion');
+      expect(_auth(s.c).session!.user.firstName, 'Ion');
+    });
   });
 
   group('user locale', () {

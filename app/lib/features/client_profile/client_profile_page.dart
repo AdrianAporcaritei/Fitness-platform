@@ -85,16 +85,20 @@ class ClientProfilePage extends ConsumerWidget {
             ?header,
             ...switch (summary) {
               AsyncValue(:final value?) => [
-                _Header(
-                  value,
-                  showAvatar: isCoach,
-                  onMessage: conversation == null
-                      ? null
-                      : () => context.go(
-                          Routes.coachMessagesSelected(conversation.id),
-                        ),
-                ),
-                const SizedBox(height: 20),
+                // On the client's own page the Account card above already
+                // shows the name and email.
+                if (isCoach || !value.canWrite) ...[
+                  _Header(
+                    value,
+                    showIdentity: isCoach,
+                    onMessage: conversation == null
+                        ? null
+                        : () => context.go(
+                            Routes.coachMessagesSelected(conversation.id),
+                          ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
                 if (isCoach) ...[
                   AppCard(
                     child: Column(
@@ -168,12 +172,12 @@ class ClientProfilePage extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header(this.summary, {required this.showAvatar, this.onMessage});
+  const _Header(this.summary, {required this.showIdentity, this.onMessage});
 
   final ClientSummary summary;
 
-  /// For the coach; the client's own avatar is not part of this header.
-  final bool showAvatar;
+  /// The avatar, name and email: for the coach.
+  final bool showIdentity;
 
   /// Opens the conversation with the client; no button when null.
   final VoidCallback? onMessage;
@@ -187,28 +191,28 @@ class _Header extends StatelessWidget {
       spacing: 12,
       runSpacing: 4,
       children: [
-        // One child, so the avatar never wraps away from the name.
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (showAvatar) ...[
+        if (showIdentity)
+          // One child, so the avatar never wraps away from the name.
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               UserAvatar(name: name, avatar: summary.avatar, radius: 16),
               const SizedBox(width: 12),
-            ],
-            Flexible(
-              child: Text(
-                name,
-                style: Theme.of(context).textTheme.headlineSmall,
+              Flexible(
+                child: Text(
+                  name,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         if (!summary.canWrite)
           StatusBadge(StatusKind.warning, l.clientReadOnlyBadge),
-        Text(
-          summary.email,
-          style: Theme.of(context).textTheme.bodyMedium!.subtle,
-        ),
+        if (showIdentity)
+          Text(
+            summary.email,
+            style: Theme.of(context).textTheme.bodyMedium!.subtle,
+          ),
         if (onMessage != null)
           OutlinedButton.icon(
             onPressed: onMessage,

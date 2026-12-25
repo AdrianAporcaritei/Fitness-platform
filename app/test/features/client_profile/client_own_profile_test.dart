@@ -123,43 +123,17 @@ void main() {
     expect(card, findsOneWidget);
     expect(
       t.getBottomLeft(card).dy,
-      lessThan(t.getTopLeft(find.byType(ProfileSection)).dy),
+      lessThanOrEqualTo(t.getTopLeft(find.byType(ProfileSection)).dy),
     );
   });
 
-  testWidgets('a new name replaces the old one on the whole page', (t) async {
-    var renamed = false;
-    await _openOwn(
-      t,
-      goals: [],
-      more: (api) {
-        api.on(
-          'GET',
-          '/clients/$_id',
-          (_) => FakeResponse.json(
-            200,
-            clientSummaryJson(id: _id, firstName: renamed ? 'Maria' : 'Ana'),
-          ),
-        );
-        api.on('PATCH', '/me', (_) {
-          renamed = true;
-          return FakeResponse.json(
-            200,
-            userJson(status: 'ACTIVE', firstName: 'Maria'),
-          );
-        });
-      },
-    );
-    await t.tap(find.text('Change name'));
-    await t.pumpAndSettle();
-    await t.enterText(
-      find.widgetWithText(TextFormField, 'First name'),
-      'Maria',
-    );
-    await t.tap(find.widgetWithText(FilledButton, 'Save'));
-    await t.pumpAndSettle();
-    expect(find.text('Maria Popescu'), findsNWidgets(2));
-    expect(find.text('Ana Popescu'), findsNothing);
+  testWidgets('the account card alone shows the name and email', (t) async {
+    await _openOwn(t, goals: []);
+    expect(find.text('Ana Popescu'), findsOneWidget);
+    expect(find.text('ana@example.ro'), findsOneWidget);
+    // No second heading from the client summary.
+    expect(find.text('Andrei Popescu'), findsNothing);
+    expect(find.text('andrei@example.ro'), findsNothing);
   });
 
   testWidgets('wording speaks to the client', (t) async {
