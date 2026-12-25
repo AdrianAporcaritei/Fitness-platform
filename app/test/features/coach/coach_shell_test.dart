@@ -1,4 +1,7 @@
+import 'package:ana_fit_lab/core/api/generated/export.dart';
+import 'package:ana_fit_lab/core/auth/auth_controller.dart';
 import 'package:ana_fit_lab/features/coach/workouts/workouts_tabs.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -162,6 +165,58 @@ void main() {
     );
     expect(avatarImage('coach-bear'), findsOneWidget);
     expect(initialsOf('Ana Popescu', 'AP'), findsNothing);
+  });
+
+  testWidgets('the user block opens the profile', (t) async {
+    await pumpCoach(t);
+    await t.tap(find.byTooltip('Your profile'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/profile');
+  });
+
+  testWidgets('the user block in the drawer closes it', (t) async {
+    await pumpCoach(t, size: const Size(700, 900));
+    await t.tap(find.byTooltip('Open menu'));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Your profile'));
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/profile');
+    expect(find.byType(Drawer), findsNothing);
+  });
+
+  testWidgets('the user block is reachable by keyboard', (t) async {
+    await pumpCoach(t);
+    final block = find.byKey(const ValueKey('sidebar-profile'));
+    final semantics = t.ensureSemantics();
+    expect(
+      t.getSemantics(block),
+      isSemantics(isButton: true, isFocusable: true, hasTapAction: true),
+    );
+    semantics.dispose();
+    Focus.of(t.element(find.text('Ana Popescu'))).requestFocus();
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(currentLocation(t), '/coach/profile');
+  });
+
+  testWidgets('the user block follows a new avatar', (t) async {
+    final api = await pumpCoach(t);
+    api.on(
+      'PATCH',
+      '/me',
+      (_) => FakeResponse.json(
+        200,
+        userJson(role: 'COACH', status: 'ACTIVE', avatar: 'gym-gorilla'),
+      ),
+    );
+    // Not awaited before pumping: the request sits behind the test's clock.
+    final update = appContainer(t)
+        .read(authControllerProvider.notifier)
+        .updateMe(const UpdateMeRequest(avatar: 'gym-gorilla'));
+    await t.pumpAndSettle();
+    await update;
+    expect(avatarImage('gym-gorilla'), findsOneWidget);
   });
 
   testWidgets('sidebar shows initials without an avatar', (t) async {

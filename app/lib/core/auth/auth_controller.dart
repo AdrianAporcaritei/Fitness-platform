@@ -205,6 +205,10 @@ class AuthController extends Notifier<AuthState> {
   Future<void> reloadUser() async =>
       _replaceUser(await apiCall(() => _api.getMe()));
 
+  /// `PATCH /me` and replace the user with the answer.
+  Future<void> updateMe(UpdateMeRequest request) async =>
+      _replaceUser(await apiCall(() => _api.updateMe(body: request)));
+
   /// Records the accepted legal texts; the router then leaves `/consent`.
   Future<void> acceptConsents(LegalConsent consent) async =>
       _replaceUser(await apiCall(() => _api.acceptConsents(body: consent)));

@@ -28,9 +28,17 @@ import 'profile_section.dart';
 /// A client's profile, health notes and goals. Each section loads and fails
 /// on its own; all four requests start together.
 class ClientProfilePage extends ConsumerWidget {
-  const ClientProfilePage({super.key, required this.clientId, this.footer});
+  const ClientProfilePage({
+    super.key,
+    required this.clientId,
+    this.header,
+    this.footer,
+  });
 
   final String clientId;
+
+  /// Shown above everything else.
+  final Widget? header;
 
   /// Shown below everything else.
   final Widget? footer;
@@ -74,6 +82,7 @@ class ClientProfilePage extends ConsumerWidget {
                 ),
               ),
             const SizedBox(height: 8),
+            ?header,
             ...switch (summary) {
               AsyncValue(:final value?) => [
                 _Header(

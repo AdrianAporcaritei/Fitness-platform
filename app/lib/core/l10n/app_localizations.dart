@@ -6797,6 +6797,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cheat-day donut'**
   String get avatar_cheat_day_donut;
+
+  /// No description provided for @accountSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSectionTitle;
+
+  /// No description provided for @accountChangeAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Change avatar'**
+  String get accountChangeAvatar;
+
+  /// No description provided for @accountChangeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Change name'**
+  String get accountChangeName;
+
+  /// No description provided for @accountChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get accountChangePassword;
+
+  /// No description provided for @accountPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. You\'ve been signed out on your other devices.'**
+  String get accountPasswordChanged;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @avatarPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an avatar'**
+  String get avatarPickerTitle;
+
+  /// No description provided for @avatarUseInitials.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my initials'**
+  String get avatarUseInitials;
+
+  /// No description provided for @coachProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get coachProfileTitle;
+
+  /// No description provided for @coachOpenProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile'**
+  String get coachOpenProfile;
 }
 
 class _AppLocalizationsDelegate

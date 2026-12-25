@@ -3819,4 +3819,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avatar_cheat_day_donut => 'Cheat-day donut';
+
+  @override
+  String get accountSectionTitle => 'Account';
+
+  @override
+  String get accountChangeAvatar => 'Change avatar';
+
+  @override
+  String get accountChangeName => 'Change name';
+
+  @override
+  String get accountChangePassword => 'Change password';
+
+  @override
+  String get accountPasswordChanged =>
+      'Password changed. You\'ve been signed out on your other devices.';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get avatarPickerTitle => 'Choose an avatar';
+
+  @override
+  String get avatarUseInitials => 'Use my initials';
+
+  @override
+  String get coachProfileTitle => 'My profile';
+
+  @override
+  String get coachOpenProfile => 'Your profile';
 }

@@ -1390,5 +1390,15 @@
   "avatar_avocado_lifter": "Avocado lifter",
   "avatar_power_egg": "Power egg",
   "avatar_buff_broccoli": "Buff broccoli",
-  "avatar_cheat_day_donut": "Cheat-day donut"
+  "avatar_cheat_day_donut": "Cheat-day donut",
+  "accountSectionTitle": "Account",
+  "accountChangeAvatar": "Change avatar",
+  "accountChangeName": "Change name",
+  "accountChangePassword": "Change password",
+  "accountPasswordChanged": "Password changed. You've been signed out on your other devices.",
+  "currentPasswordLabel": "Current password",
+  "avatarPickerTitle": "Choose an avatar",
+  "avatarUseInitials": "Use my initials",
+  "coachProfileTitle": "My profile",
+  "coachOpenProfile": "Your profile"
 }

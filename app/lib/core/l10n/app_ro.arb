@@ -1267,5 +1267,15 @@
   "avatar_avocado_lifter": "Avocado la haltere",
   "avatar_power_egg": "Ou puternic",
   "avatar_buff_broccoli": "Broccoli musculos",
-  "avatar_cheat_day_donut": "Gogoașă de cheat day"
+  "avatar_cheat_day_donut": "Gogoașă de cheat day",
+  "accountSectionTitle": "Cont",
+  "accountChangeAvatar": "Schimbă avatarul",
+  "accountChangeName": "Schimbă numele",
+  "accountChangePassword": "Schimbă parola",
+  "accountPasswordChanged": "Parola a fost schimbată. Te-am deconectat de pe celelalte dispozitive.",
+  "currentPasswordLabel": "Parola actuală",
+  "avatarPickerTitle": "Alege un avatar",
+  "avatarUseInitials": "Folosește inițialele mele",
+  "coachProfileTitle": "Profilul meu",
+  "coachOpenProfile": "Profilul tău"
 }

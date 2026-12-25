@@ -191,7 +191,12 @@ class _Sidebar extends ConsumerWidget {
                 onTap: () => go(Routes.coachMessages),
               ),
               const Spacer(),
-              if (user != null) _UserBlock(user: user),
+              if (user != null)
+                _UserBlock(
+                  user: user,
+                  selected: location.startsWith(Routes.coachProfile),
+                  onTap: () => go(Routes.coachProfile),
+                ),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -214,40 +219,72 @@ class _Sidebar extends ConsumerWidget {
   }
 }
 
+/// The signed-in coach, opening their profile.
 class _UserBlock extends StatelessWidget {
-  const _UserBlock({required this.user});
+  const _UserBlock({
+    required this.user,
+    required this.selected,
+    required this.onTap,
+  });
 
   final UserResponse user;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Row(
-        children: [
-          UserAvatar(
-            name: '${user.firstName} ${user.lastName}',
-            avatar: user.avatar,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${user.firstName} ${user.lastName}',
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelLarge,
+    final name = '${user.firstName} ${user.lastName}';
+    final radius = BorderRadius.circular(AppTokens.radiusSmall);
+    return Tooltip(
+      message: l.coachOpenProfile,
+      child: Material(
+        color: selected ? AppTokens.surface3 : Colors.transparent,
+        borderRadius: radius,
+        child: MergeSemantics(
+          child: Semantics(
+            key: const ValueKey('sidebar-profile'),
+            button: true,
+            selected: selected,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: radius,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(
+                  children: [
+                    UserAvatar(
+                      name: name,
+                      avatar: user.avatar,
+                      // The default would vanish into the selected row.
+                      backgroundColor: selected ? AppTokens.surface : null,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                          Text(
+                            l.roleCoach,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelMedium
+                                ?.subtle,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  l.roleCoach,
-                  style: Theme.of(context).textTheme.labelMedium?.subtle,
-                ),
-              ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

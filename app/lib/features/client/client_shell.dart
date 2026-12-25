@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/generated/export.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../core/avatars.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/routing/router.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/pending_email_banner.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../coach/shell/coach_shell.dart';
 import '../messages/chat_session.dart';
 import '../messages/messages_repository.dart';
@@ -57,6 +59,13 @@ class ClientShell extends ConsumerWidget {
     ref.watch(notificationSessionProvider);
     final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
     final messagesIcon = _MessagesIcon(unread);
+    final hasAvatar = avatarAsset(user?.avatar) != null;
+    final profileIcon = hasAvatar
+        ? _AvatarIcon(user!.avatar!, selected: false)
+        : const Icon(Icons.person_outline);
+    final selectedProfileIcon = hasAvatar
+        ? _AvatarIcon(user!.avatar!, selected: true)
+        : const Icon(Icons.person);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -121,8 +130,8 @@ class ClientShell extends ConsumerWidget {
                       label: Text(l.clientNavMessages),
                     ),
                     NavigationRailDestination(
-                      icon: const Icon(Icons.person_outline),
-                      selectedIcon: const Icon(Icons.person),
+                      icon: profileIcon,
+                      selectedIcon: selectedProfileIcon,
                       label: Text(l.clientNavProfile),
                     ),
                   ],
@@ -172,14 +181,41 @@ class ClientShell extends ConsumerWidget {
                 label: l.clientNavMessages,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person),
+                icon: profileIcon,
+                selectedIcon: selectedProfileIcon,
                 label: l.clientNavProfile,
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// The chosen avatar as the Profile destination's icon, as big as the other
+/// icons; a ring marks the selected state.
+class _AvatarIcon extends StatelessWidget {
+  const _AvatarIcon(this.avatar, {required this.selected});
+
+  final String avatar;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: ValueKey(selected ? 'nav-avatar-selected' : 'nav-avatar'),
+      width: 24,
+      height: 24,
+      alignment: Alignment.center,
+      decoration: selected
+          ? BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppTokens.accent, width: 2),
+            )
+          : null,
+      // The destination's label names it, so the avatar needs no name.
+      child: UserAvatar(name: '', avatar: avatar, radius: selected ? 10 : 12),
     );
   }
 }

@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:ana_fit_lab/core/auth/token_store.dart';
 import 'package:ana_fit_lab/core/widgets/form_error_banner.dart';
+import 'package:ana_fit_lab/features/account/account_card.dart';
 import 'package:ana_fit_lab/features/client_profile/delete_account_dialog.dart';
+import 'package:ana_fit_lab/features/client_profile/profile_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -65,6 +67,9 @@ Future<FakeApi> _openOwn(
   );
   more?.call(api);
   await pumpApp(t, api: api, store: store, initialLocation: '/profile');
+  // Tall enough to build the sections below the account card.
+  t.view.physicalSize = const Size(1280, 1800);
+  await t.pumpAndSettle();
   return api;
 }
 
@@ -110,6 +115,51 @@ void main() {
 
     expect(find.byType(DeleteAccountDialog), findsOneWidget);
     expect(find.text("This can't be undone."), findsOneWidget);
+  });
+
+  testWidgets('the account card is above the profile sections', (t) async {
+    await _openOwn(t, goals: []);
+    final card = find.byType(AccountCard);
+    expect(card, findsOneWidget);
+    expect(
+      t.getBottomLeft(card).dy,
+      lessThan(t.getTopLeft(find.byType(ProfileSection)).dy),
+    );
+  });
+
+  testWidgets('a new name replaces the old one on the whole page', (t) async {
+    var renamed = false;
+    await _openOwn(
+      t,
+      goals: [],
+      more: (api) {
+        api.on(
+          'GET',
+          '/clients/$_id',
+          (_) => FakeResponse.json(
+            200,
+            clientSummaryJson(id: _id, firstName: renamed ? 'Maria' : 'Ana'),
+          ),
+        );
+        api.on('PATCH', '/me', (_) {
+          renamed = true;
+          return FakeResponse.json(
+            200,
+            userJson(status: 'ACTIVE', firstName: 'Maria'),
+          );
+        });
+      },
+    );
+    await t.tap(find.text('Change name'));
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.widgetWithText(TextFormField, 'First name'),
+      'Maria',
+    );
+    await t.tap(find.widgetWithText(FilledButton, 'Save'));
+    await t.pumpAndSettle();
+    expect(find.text('Maria Popescu'), findsNWidgets(2));
+    expect(find.text('Ana Popescu'), findsNothing);
   });
 
   testWidgets('wording speaks to the client', (t) async {

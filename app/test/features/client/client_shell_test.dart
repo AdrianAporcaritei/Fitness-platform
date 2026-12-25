@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_container.dart';
+import '../../support/avatar_finders.dart';
 import '../../support/fake_api.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
@@ -55,6 +56,7 @@ Future<FakeApi> _pumpClient(
   Size size = const Size(1280, 900),
   String status = 'ACTIVE',
   String locale = 'en',
+  String? avatar,
 }) async {
   final api = FakeApi();
   _profileRoutes(api);
@@ -67,7 +69,12 @@ Future<FakeApi> _pumpClient(
       200,
       tokenJson(
         now: testNow,
-        user: userJson(role: 'CLIENT', status: status, locale: locale),
+        user: userJson(
+          role: 'CLIENT',
+          status: status,
+          locale: locale,
+          avatar: avatar,
+        ),
       ),
     ),
   );
@@ -229,6 +236,43 @@ void main() {
     await _pumpClient(t, status: 'PENDING');
     expect(find.text('Resend'), findsOneWidget);
   });
+
+  for (final wide in [false, true]) {
+    final size = wide ? const Size(1280, 900) : const Size(390, 844);
+    final bar = wide ? NavigationRail : NavigationBar;
+    final where = wide ? 'rail' : 'bottom bar';
+
+    testWidgets('the Profile tab shows the avatar ($where)', (t) async {
+      await _pumpClient(t, size: size, avatar: 'coach-bear');
+      Finder inNav(Finder f) =>
+          find.descendant(of: find.byType(bar), matching: f);
+      expect(inNav(avatarImage('coach-bear')), findsOneWidget);
+      expect(inNav(find.byIcon(Icons.person_outline)), findsNothing);
+      // As big as the other icons, so the labels stay in line.
+      final tab = inNav(find.byKey(const ValueKey('nav-avatar')));
+      expect(t.getSize(tab), const Size(24, 24));
+
+      await t.tap(inNav(find.text('Profile')));
+      await t.pumpAndSettle();
+      final selected = inNav(find.byKey(const ValueKey('nav-avatar-selected')));
+      expect(t.getSize(selected), const Size(24, 24));
+      expect(inNav(avatarImage('coach-bear')), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('the Profile tab keeps the person without one ($where)', (
+      t,
+    ) async {
+      await _pumpClient(t, size: size);
+      expect(
+        find.descendant(
+          of: find.byType(bar),
+          matching: find.byIcon(Icons.person_outline),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
 
   for (final wide in [false, true]) {
     testWidgets(wide ? 'signOutOnWide' : 'signOutOnNarrow', (t) async {

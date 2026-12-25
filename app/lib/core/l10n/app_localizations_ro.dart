@@ -3870,4 +3870,35 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get avatar_cheat_day_donut => 'Gogoașă de cheat day';
+
+  @override
+  String get accountSectionTitle => 'Cont';
+
+  @override
+  String get accountChangeAvatar => 'Schimbă avatarul';
+
+  @override
+  String get accountChangeName => 'Schimbă numele';
+
+  @override
+  String get accountChangePassword => 'Schimbă parola';
+
+  @override
+  String get accountPasswordChanged =>
+      'Parola a fost schimbată. Te-am deconectat de pe celelalte dispozitive.';
+
+  @override
+  String get currentPasswordLabel => 'Parola actuală';
+
+  @override
+  String get avatarPickerTitle => 'Alege un avatar';
+
+  @override
+  String get avatarUseInitials => 'Folosește inițialele mele';
+
+  @override
+  String get coachProfileTitle => 'Profilul meu';
+
+  @override
+  String get coachOpenProfile => 'Profilul tău';
 }

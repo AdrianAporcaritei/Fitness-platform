@@ -9,6 +9,7 @@ import '../../features/admin/admin_two_factor_state.dart';
 import '../../features/admin/admin_user_page.dart';
 import '../../features/admin/admin_user_query.dart';
 import '../../features/admin/admin_users_page.dart';
+import '../../features/account/coach_profile_page.dart';
 import '../../features/auth/join/join_page.dart';
 import '../../features/auth/login/login_page.dart';
 import '../../features/auth/password_reset/forgot_password_page.dart';
@@ -102,6 +103,7 @@ abstract final class Routes {
   static const adminSecurity = '/admin/security';
   static String adminUser(String id) => '/admin/users/$id';
   static const coachDashboard = '/coach/dashboard';
+  static const coachProfile = '/coach/profile';
   static const coachClients = '/coach/clients';
   static const coachWorkouts = '/coach/workouts';
   static const coachWorkoutLibrary = '/coach/workouts/library';
@@ -195,6 +197,7 @@ const _signedInOnly = {
   Routes.notifications,
   Routes.coachNotifications,
   Routes.coachDashboard,
+  Routes.coachProfile,
   Routes.coachClients,
   Routes.coachWorkouts,
   Routes.coachNutrition,
@@ -226,6 +229,7 @@ const _known = {
   Routes.notifications,
   Routes.coachNotifications,
   Routes.coachDashboard,
+  Routes.coachProfile,
   Routes.coachClients,
   Routes.coachWorkouts,
   Routes.coachNutrition,
@@ -371,9 +375,8 @@ String? authRedirect(AuthState auth, Uri uri) {
     // Coaches work in the coach area; clients stay out of it.
     final isCoach = auth.user.role == UserResponseRole.coach;
     if (isAdminPage) return isCoach ? Routes.coachDashboard : Routes.home;
-    if (isCoach && (path == Routes.home || path == Routes.profile)) {
-      return Routes.coachDashboard;
-    }
+    if (isCoach && path == Routes.home) return Routes.coachDashboard;
+    if (isCoach && path == Routes.profile) return Routes.coachProfile;
     // One bell link per role.
     if (isCoach && path == Routes.notifications) {
       return Routes.coachNotifications;
@@ -720,6 +723,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               );
             },
+          ),
+          GoRoute(
+            path: Routes.coachProfile,
+            builder: (_, _) => const CoachProfilePage(),
           ),
           GoRoute(
             path: Routes.coachNotifications,

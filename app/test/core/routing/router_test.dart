@@ -847,9 +847,25 @@ void main() {
   });
 
   group('own profile', () {
-    testWidgets('coach at /profile -> /coach/dashboard', (t) async {
+    testWidgets('coach at /profile -> /coach/profile', (t) async {
       await _pumpSignedIn(t, '/profile', role: 'COACH');
-      expect(currentLocation(t), '/coach/dashboard');
+      expect(currentLocation(t), '/coach/profile');
+    });
+
+    for (final (role, target) in [
+      ('COACH', '/coach/profile'),
+      ('CLIENT', '/home'),
+      ('ADMIN', '/admin'),
+    ]) {
+      testWidgets('$role at /coach/profile -> $target', (t) async {
+        await _pumpSignedIn(t, '/coach/profile', role: role);
+        expect(currentLocation(t), target);
+      });
+    }
+
+    testWidgets('signed out at /coach/profile -> login with from', (t) async {
+      await pumpApp(t, initialLocation: '/coach/profile');
+      expect(currentLocation(t), '/login?from=%2Fcoach%2Fprofile');
     });
 
     testWidgets('admin at /profile -> /admin', (t) async {
